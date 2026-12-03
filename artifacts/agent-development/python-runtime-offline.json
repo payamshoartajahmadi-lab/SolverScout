@@ -1,0 +1,46 @@
+{
+  "base_image": "python:3.12.13-slim-bookworm@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2",
+  "lock_changes": "NumPy 1.26.4 rejected by resolver because MEALPY 3.0.3 requires NumPy <= 1.26.0. Resolved with NumPy 1.26.0.",
+  "platforms": {
+    "linux/amd64": {
+      "base_platform_manifest": "sha256:6e13e65c55e33adf203d77ee371cf8bf5d81bd4902ef07565721f46bf44917af",
+      "lock": "runtime/agent/requirements-linux-amd64.lock",
+      "lock_sha256": "499571a39d256c7d0d96b9b46be606b1a1620ea75f052895ef80b999bab270a5",
+      "build_context_fingerprint": "71f351fca550db479e5aff0ce79cc94ce48f174b177daa7f89d04d348447977f",
+      "resolver": "uv 0.13.12, target Python 3.12.13, manylinux_2_36, wheels only",
+      "cross_target_download_and_hash_verification": "PASS",
+      "pinned_distributions": 42,
+      "built_image_id": null,
+      "actual_container_execution": "BLOCKED"
+    },
+    "linux/arm64": {
+      "base_platform_manifest": "sha256:3f9c7f75b916e8279e24136d7a57769aba9e193715be52570417698c52d6eed0",
+      "lock": "runtime/agent/requirements-linux-arm64.lock",
+      "lock_sha256": "b2435bb75cc7424a906ab0fddce27d939dea1beb512d3a4f3cab869e4f7d8c7a",
+      "build_context_fingerprint": "a0774b1a524bb2bd9126cb46305c3ab4adc8736b5c6a2ac730073f7da9cd633f",
+      "resolver": "uv 0.13.12, target Python 3.12.13, manylinux_2_36, wheels only",
+      "cross_target_download_and_hash_verification": "PASS",
+      "pinned_distributions": 42,
+      "built_image_id": null,
+      "actual_container_execution": "BLOCKED"
+    }
+  },
+  "docker_health": {
+    "available": false,
+    "reason_code": "DOCKER_CLI_UNAVAILABLE",
+    "image_id": null,
+    "architecture": null,
+    "libraries": {},
+    "runtime_binding": null
+  },
+  "actual_a6_container": "BLOCKED",
+  "unit_tests": {
+    "passed": 5,
+    "skipped_real_docker": 3
+  },
+  "source_refs": [
+    "https://docs.docker.com/engine/containers/run/",
+    "https://docs.docker.com/engine/storage/tmpfs/",
+    "https://raw.githubusercontent.com/moby/moby/v27.5.1/api/types/system/info.go"
+  ]
+}

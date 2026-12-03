@@ -471,10 +471,17 @@ class Engine:
                              (invocation_id, identity, batch["id"], call_id, tool, db.dump(arguments),
                               "reserved", 0 if reason else reserve, ordinal, None, utc_now()))
                 db.update_job(conn, job)
+                if reason:
+                    details = {"reason_code": runtime.get("reason_code")} if reason == "COMPUTE_RUNTIME_UNAVAILABLE" else {}
+                    result = rejection(tool, invocation_id, reason,
+                                       "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.", details)
+                    conn.execute("UPDATE agent_invocations SET status='rejected',result=? WHERE id=?",
+                                 (db.dump(result), invocation_id))
+                    self.tool_message(conn, identity, call_id, result)
+                    db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
+                    continue
                 db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
-            if reason:
-                result = rejection(tool, invocation_id, reason, "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.")
-            else:
+            if reason is None:
                 limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
                 call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": raw_args,
                         "timeout": limit, "ordinal": ordinal, "runtime_binding": binding}

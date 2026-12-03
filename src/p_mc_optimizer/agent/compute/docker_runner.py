@@ -230,8 +230,7 @@ def _server(driver: Driver, config: Path, deadline: float, cancelled=lambda: Fal
         raise RuntimeUnavailable("LINUX_DOCKER_REQUIRED")
     if not all(info.get(key) is True for key in ("MemoryLimit", "SwapLimit", "PidsLimit", "CPUCfsQuota")):
         raise RuntimeUnavailable("DOCKER_RESOURCE_CONTROLS_UNAVAILABLE")
-    if not any(isinstance(option, str) and option.startswith("name=seccomp") and "unconfined" not in option
-               for option in (info.get("SecurityOptions") or [])):
+    if "name=seccomp,profile=builtin" not in (info.get("SecurityOptions") or []):
         raise RuntimeUnavailable("DOCKER_SECCOMP_UNAVAILABLE")
     if not info.get("ID"):
         raise RuntimeUnavailable("DOCKER_DAEMON_ID_UNAVAILABLE")
