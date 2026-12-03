@@ -1,0 +1,288 @@
+{
+  "schema_version": "solverscout.agent.campaign/1",
+  "campaign_id": "1830db40-3382-4933-a304-3da19abc0ed1",
+  "revision": 2,
+  "frozen_at_utc": "2026-12-03T09:13:42.465916+00:00",
+  "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "source_manifest_sha256": "1080b414bbe5659329bb3405e9cfb030b9fb735a2440354e2ec4c87901a2c065",
+  "inputs": {
+    "files": {
+      "A1.txt": "5cb962cce0aee098fb3b845d01811a395301f2faa6285bcb7d5c51ba45037204",
+      "A2.txt": "66b3d8270b519b458cb9bcc6500d7cbe8da2863629a313a54b6d136124694698",
+      "A3.txt": "e6fb2d0da70b4bb436d90b2bfaeeb6074d39343b203a86fa35f219748289ca84",
+      "A4.txt": "d13ea958c78039afbd65f3364d2eb0cf945cbfbcba3c0cf15db2db608dec4c71",
+      "A5.txt": "d01288c6fd6b716dabb5f5225a02733e46f94fec5c28d6ad90c47f50002f69b6",
+      "A5-answer.txt": "c972b9651dc4ec314bcdfb83c93a208cb96ee8f932e42c506fbb5e509fc30bcf",
+      "assignment_costs.csv": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+    },
+    "reference": {
+      "A1": {
+        "x": 3,
+        "objective": 2,
+        "x_atol": 0.0001,
+        "objective_atol": 1e-08,
+        "search_allowed": false,
+        "solver_runs": 1
+      },
+      "A2": {
+        "x": [
+          1.25,
+          -0.75,
+          2.5
+        ],
+        "objective_at_most": 1e-05,
+        "solver_ids": [
+          "de.original",
+          "pso.original"
+        ],
+        "seeds_per_solver": [
+          1405,
+          1406
+        ],
+        "solver_FE_per_run": 3000,
+        "solver_FE_total": 12000,
+        "tie_atol": 1e-12,
+        "tiebreak": "ascending solver_id",
+        "score": "median_original_objective"
+      },
+      "A3": {
+        "values": {
+          "A": 2,
+          "B": 2
+        },
+        "profit": 160
+      },
+      "A4": {
+        "mapping": {
+          "A": "job2",
+          "B": "job1",
+          "C": "job3"
+        },
+        "cost": 9
+      },
+      "A5": {
+        "values": {
+          "A": 2,
+          "B": 2
+        },
+        "profit": 160,
+        "same_job_after_process_restart": true
+      }
+    }
+  },
+  "scenario_order": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5"
+  ],
+  "base_seed": 1405,
+  "job_budget": {
+    "model_calls": 8,
+    "tool_invocations": 40,
+    "search_invocations": 4,
+    "fresh_documents": 8,
+    "python_invocations": 8,
+    "output_tokens": 4096,
+    "context_characters": 64000,
+    "active_seconds": 600,
+    "compute_seconds": 180,
+    "verification_reserve_seconds": 10,
+    "per_tool_seconds": 60,
+    "model_timeout_seconds": 90,
+    "objective_evaluations": null
+  },
+  "campaign_model_send_cap": 40,
+  "attempt_model_send_cap": 8,
+  "sources_A2": {
+    "source_ids": [
+      "a2_mealpy_de",
+      "a2_mealpy_pso"
+    ],
+    "source_policy_id": "2",
+    "snapshots": [
+      {
+        "source_id": "a2_mealpy_de",
+        "url": "https://mealpy.readthedocs.io/en/latest/pages/models/mealpy.evolutionary_based.html",
+        "title": "mealpy.evolutionary_based package — MEALPY 3.1.0 documentation",
+        "class_section": "mealpy.evolutionary_based.DE.OriginalDE",
+        "fetched_at": "2026-11-14T13:07:36.097079Z",
+        "validated_at": "2026-11-14T13:07:36.097079Z",
+        "document_version": "3.1.0",
+        "text_sha256": "61193c32a9215bf73df7daba013a1def95421a29730f808e707d475ac2acb610",
+        "original_observation_id": "c25643ec7fc611845fbdf0e23892c78741316f6fb496b432438ac6dc7463a739",
+        "original_bytes_sha256": "f618622d409bd794c7d656b9c6e83010aad05c45662a28ee88813a1b32831691",
+        "original_manifest_sha256": "e2c4b92bed38fc7ec0d42ca52751758565d2156736be3bb30c6a063ee2e1d0cf",
+        "text_file": "mealpy.evolutionary_based.txt",
+        "raw_bytes_in_fixture": false,
+        "section_start": 7528,
+        "section_end": 9035,
+        "section_sha256": "33129a97b8461ab10943df0823a42416524240d8d886c91ceb50a267cb832a05",
+        "agent_observation_id": "334b3efeaad9ab1d9f2d23adf39e7fcf0903370304c91c714e448dd3e1687977",
+        "version_id": "b8eea24d3b2eec1309eeb20b88c3fa652cf0283e2fad37866903ceed8c034c86"
+      },
+      {
+        "source_id": "a2_mealpy_pso",
+        "url": "https://mealpy.readthedocs.io/en/latest/pages/models/mealpy.swarm_based.html",
+        "title": "mealpy.swarm_based package — MEALPY 3.1.0 documentation",
+        "class_section": "mealpy.swarm_based.PSO.OriginalPSO",
+        "fetched_at": "2026-11-14T13:07:36.709468Z",
+        "validated_at": "2026-11-14T13:07:36.709468Z",
+        "document_version": "3.1.0",
+        "text_sha256": "8e59977211bad97bc4ae3cb73cf3caa7a833a47bb6ff1aeda1c9f129faf2ab80",
+        "original_observation_id": "cac54fae26367a89ee2cf76bf9d7d3f5a0b8bb8e1930fba80aaa07c203d15e55",
+        "original_bytes_sha256": "d63388c613979d4abab029e6971c441770140b0ee5900dd8e341ef8eb7ff2816",
+        "original_manifest_sha256": "e2c4b92bed38fc7ec0d42ca52751758565d2156736be3bb30c6a063ee2e1d0cf",
+        "text_file": "mealpy.swarm_based.txt",
+        "raw_bytes_in_fixture": false,
+        "section_start": 75961,
+        "section_end": 76685,
+        "section_sha256": "62a85b81bcd03bcd5b3f9a65c7c006582956c724677370f10a92a41e99f86b50",
+        "agent_observation_id": "6c933e4f4fc8c2ea9105fd376a1b3aaf3e8c7b6bcd677cc12d2e181ea804d5f8",
+        "version_id": "6f6391e056206f5e6e1bd7fdebb4f4814991a5b53f69173e5596a5241bd17a5e"
+      }
+    ],
+    "network_requests": 0,
+    "llm_calls": 0,
+    "explicit_stale_policy_required": true
+  },
+  "preflight": {
+    "blocks": [
+      "DOCKER_CLI_UNAVAILABLE"
+    ],
+    "profile": {
+      "profile_id": "576add47-75a5-43d3-9e97-449c56088675",
+      "revision": 3,
+      "model": "gpt-6-luna",
+      "credential_generation": 1,
+      "legacy_connection_test_status": "passed"
+    },
+    "docker": {
+      "available": false,
+      "reason_code": "DOCKER_CLI_UNAVAILABLE",
+      "image_id": null,
+      "architecture": null,
+      "libraries": {},
+      "runtime_binding": null
+    },
+    "a2_solvers": [
+      {
+        "id": "de.original",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            },
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "pso.original",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "c1": {
+              "const": 2.05,
+              "default": 2.05
+            },
+            "c2": {
+              "const": 2.05,
+              "default": 2.05
+            },
+            "w": {
+              "const": 0.4,
+              "default": 0.4
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ],
+    "a2_retrieval_proof": {
+      "expected": {
+        "a2_mealpy_de": [
+          "61193c32a9215bf73df7daba013a1def95421a29730f808e707d475ac2acb610",
+          "mealpy.evolutionary_based.DE.OriginalDE"
+        ],
+        "a2_mealpy_pso": [
+          "8e59977211bad97bc4ae3cb73cf3caa7a833a47bb6ff1aeda1c9f129faf2ab80",
+          "mealpy.swarm_based.PSO.OriginalPSO"
+        ]
+      },
+      "observed": {
+        "a2_mealpy_de": [
+          "61193c32a9215bf73df7daba013a1def95421a29730f808e707d475ac2acb610",
+          "mealpy.evolutionary_based.DE.OriginalDE"
+        ],
+        "a2_mealpy_pso": [
+          "8e59977211bad97bc4ae3cb73cf3caa7a833a47bb6ff1aeda1c9f129faf2ab80",
+          "mealpy.swarm_based.PSO.OriginalPSO"
+        ]
+      },
+      "network_requests": 0
+    }
+  },
+  "status": "BLOCKED",
+  "connection_test_sends": 0,
+  "qa_preflight_model_sends": 0,
+  "qa_preflight_solver_runs": 0,
+  "plan_sha256": "52202b0be7bc493075a2219297fc42c28f16de4e77a7597547635c0509aff699"
+}

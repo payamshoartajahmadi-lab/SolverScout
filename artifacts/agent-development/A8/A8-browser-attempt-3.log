@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('روش تولیدکنندهٔ جواب', { exact: true }) to be visible[22m
+
+    at /private/tmp/solverscout-agent-a8-ui.mjs:35:61 {
+  log: [
+    "  - waiting for getByText('روش تولیدکنندهٔ جواب', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

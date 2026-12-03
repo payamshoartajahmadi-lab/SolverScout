@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "Archive integrity and executable equivalence to the original fresh macOS install. The final ZIP was not freshly installed or executed.",
+  "installed_original_commit": "e59dad4f1bfd5737394f412c73a5718c7b9318fc",
+  "installed_original_zip_sha256": "a69defad4a0ce02dd88173e7f14e893dda118609897614c51c0f7829f442dbd9",
+  "installed_original_manifest_sha256": "665b104b19df4470b5573b686eb409b3894c6a57d25cdc4e18acf7ab36220421",
+  "final_package_commit": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "final_package_zip_sha256": "8acc4af7662e4d1400966ab193aee932cffbdd9dd40cae39e3af53ed16255403",
+  "final_package_manifest_sha256": "2dd28bd6ff7a2fa9a8d6daaffb9355297bfac0adc867ddecf6720afccfb5a8f6",
+  "final_archive": "artifacts/agent-development/package/final/p_mc_optimizer-2.1.0rc3.zip",
+  "archive_content_files_each": 421,
+  "changed_archive_members": [
+    "MANIFEST.json",
+    "tests/agent/test_recovery.py"
+  ],
+  "changed_test_previous_sha256": "7f6fe0c30781134a6b4d46074543f367f6cc59e38a29e55188486419ae850043",
+  "changed_test_final_sha256": "4b514557493edcfaa291db9e2be9608727aef07ed400bf16c5be6745b44547d7",
+  "changed_test_matches_final_git_blob": true,
+  "installed_files_matching_original": 421,
+  "installed_files_matching_final_excluding_changed_test": 420,
+  "runtime_lock_setup_bytes_equal_to_installed": true,
+  "ready_mac_without_docker_subtest": "PASS",
+  "whole_scenario_A8_status": "BLOCKED",
+  "blocker": "DOCKER_CLI_UNAVAILABLE",
+  "windows": "NOT_RUN",
+  "new_setup_runs": 0,
+  "new_model_sends": 0,
+  "new_solver_runs": 0,
+  "new_objective_evaluations": 0,
+  "a8_installation_receipt": "A8-installation.json"
+}

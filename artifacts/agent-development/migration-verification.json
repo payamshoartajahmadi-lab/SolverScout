@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "Real rc3 schema 4 to agent schema 5 migration in disposable data directory; offline synthetic legacy record",
+  "baseline_schema": 4,
+  "upgraded_schema": 5,
+  "baseline_sha": "92d1e2bee678faaef4f110cb9c972081f7e4b24e",
+  "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "requires_explicit_migration": true,
+  "backup_count": 1,
+  "legacy_report_sha256": "5992f12de204d5460a84c0fa267627f048f751249993612277750ba5e093e5ff",
+  "legacy_report_bytes_unchanged": true,
+  "agent_jobs_initially_empty": true,
+  "new_solver_and_model_calls": 0
+}
