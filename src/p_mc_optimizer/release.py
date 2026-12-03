@@ -23,9 +23,10 @@ TREE_FILES = {
     "examples": {".json", ".txt"},
     "prompts": {".txt", ".md"},
     "schemas": {".json"},
-    "tests": {".py", ".json", ".txt"},
+    "tests": {".py", ".json", ".txt", ".csv"},
     "ui": {".py", ".toml"},
     "docs": {".md"},
+    "runtime/agent": {".py", ".in", ".lock", ".md", ".json"},
 }
 EXPLICIT_FILES = {"prompts/SHA256SUMS"}
 
@@ -34,7 +35,13 @@ def build_zip(root: Path, output: Path) -> Path:
     root, output = root.resolve(), output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"p_mc_optimizer-{__version__}.zip"
-    files = sorted(ROOT_FILES | EXPLICIT_FILES | {
+    extra = {"runtime/agent/Dockerfile"} if (root / "runtime/agent/Dockerfile").is_file() else set()
+    snapshots = root / "artifacts/university-delivery/20261114T120916Z-university/public-documents"
+    public_a2 = {p.relative_to(root).as_posix() for p in snapshots.iterdir()
+                 if p.is_file() and p.name in {"snapshot_manifest.json", "SHA256SUMS",
+                     "SOURCE_ATTRIBUTION_FA.txt", "MEALPY_LICENSE_MIT.txt", "mealpy.evolutionary_based.txt",
+                     "mealpy.swarm_based.txt", "mealpy.bio_based.txt", "introduction.txt"}} if snapshots.is_dir() else set()
+    files = sorted(ROOT_FILES | EXPLICIT_FILES | extra | public_a2 | {
         path.relative_to(root).as_posix()
         for directory, suffixes in TREE_FILES.items()
         for path in (root / directory).rglob("*")

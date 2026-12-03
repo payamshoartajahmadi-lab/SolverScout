@@ -1,0 +1,268 @@
+{
+  "$defs": {
+    "AgentConstraint": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "lhs": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "title": "Lhs",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "le",
+            "eq",
+            "ge"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "rhs": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "title": "Rhs",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "lhs",
+        "relation",
+        "rhs"
+      ],
+      "title": "AgentConstraint",
+      "type": "object"
+    },
+    "AgentObjective": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sense": {
+          "enum": [
+            "minimize",
+            "maximize"
+          ],
+          "title": "Sense",
+          "type": "string"
+        },
+        "expression": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sense",
+        "expression"
+      ],
+      "title": "AgentObjective",
+      "type": "object"
+    },
+    "AgentVariable": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label_fa": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Fa"
+        },
+        "type": {
+          "enum": [
+            "real",
+            "integer",
+            "binary"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "lower": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lower"
+        },
+        "upper": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upper"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "AgentVariable",
+      "type": "object"
+    },
+    "Tolerances": {
+      "additionalProperties": false,
+      "properties": {
+        "objective_atol": {
+          "default": 1e-08,
+          "ge": 0,
+          "title": "Objective Atol",
+          "type": "number"
+        },
+        "objective_rtol": {
+          "default": 1e-08,
+          "ge": 0,
+          "title": "Objective Rtol",
+          "type": "number"
+        },
+        "constraint_atol": {
+          "default": 1e-08,
+          "ge": 0,
+          "title": "Constraint Atol",
+          "type": "number"
+        },
+        "constraint_rtol": {
+          "default": 1e-08,
+          "ge": 0,
+          "title": "Constraint Rtol",
+          "type": "number"
+        },
+        "integrality_atol": {
+          "default": 1e-08,
+          "ge": 0,
+          "title": "Integrality Atol",
+          "type": "number"
+        }
+      },
+      "title": "Tolerances",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "agent.problem/1",
+      "default": "agent.problem/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+    },
+    "variables": {
+      "items": {
+        "$ref": "#/$defs/AgentVariable"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Variables",
+      "type": "array"
+    },
+    "parameters": {
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_]*$": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "objectives": {
+      "items": {
+        "$ref": "#/$defs/AgentObjective"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Objectives",
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "$ref": "#/$defs/AgentConstraint"
+      },
+      "maxItems": 10000,
+      "title": "Constraints",
+      "type": "array"
+    },
+    "data_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Data Refs",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "deterministic": {
+      "default": true,
+      "title": "Deterministic",
+      "type": "boolean"
+    },
+    "tolerances": {
+      "$ref": "#/$defs/Tolerances"
+    }
+  },
+  "required": [
+    "variables",
+    "objectives"
+  ],
+  "title": "AgentProblem",
+  "type": "object"
+}

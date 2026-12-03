@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "ToolError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message_fa": {
+          "title": "Message Fa",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message_fa"
+      ],
+      "title": "ToolError",
+      "type": "object"
+    },
+    "ToolUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "elapsed_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Elapsed Seconds",
+          "type": "number"
+        },
+        "compute_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Compute Seconds",
+          "type": "number"
+        },
+        "cleanup_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cleanup Seconds",
+          "type": "number"
+        },
+        "objective_evaluations": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objective Evaluations"
+        },
+        "evaluation_accounting": {
+          "default": "not_applicable",
+          "enum": [
+            "not_applicable",
+            "metered",
+            "unmetered"
+          ],
+          "title": "Evaluation Accounting",
+          "type": "string"
+        }
+      },
+      "title": "ToolUsage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "agent.tool_result/1",
+      "default": "agent.tool_result/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "invocation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Invocation Id"
+    },
+    "tool": {
+      "title": "Tool",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "partial",
+        "rejected",
+        "failed",
+        "timed_out",
+        "cancelled",
+        "outcome_unknown"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "data": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data"
+    },
+    "artifact_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Artifact Refs",
+      "type": "array"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "usage": {
+      "$ref": "#/$defs/ToolUsage"
+    }
+  },
+  "required": [
+    "invocation_id",
+    "tool",
+    "status"
+  ],
+  "title": "ToolResult",
+  "type": "object"
+}

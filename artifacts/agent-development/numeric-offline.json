@@ -1,0 +1,165 @@
+{
+  "scope": "Direct numeric adapter and independent verifier tests. No model provider, source fetch, or Docker containers.",
+  "execution_mode": "real_numeric_offline",
+  "command": "PYTHONPATH=src python -m pytest -q tests/agent/test_numeric.py",
+  "pytest_result": {
+    "passed": 12,
+    "failed": 0,
+    "elapsed_seconds": 8.77
+  },
+  "model_calls": 0,
+  "a1": {
+    "status": "PASS_NUMERIC_SUBTEST",
+    "x": 3.0,
+    "objective": 2.0,
+    "x_atol": 0.0001,
+    "objective_atol": 1e-08,
+    "solver": "scipy.minimize.slsqp",
+    "verification": "verified_feasible",
+    "counts_from_manual_direct_smoke": {
+      "solver_fe": 5,
+      "verification_fe": 1
+    }
+  },
+  "a2": {
+    "status": "PASS_NUMERIC_SUBTEST",
+    "runs": [
+      {
+        "solver_id": "de.original",
+        "seed": 1405,
+        "objective_evaluations": 3000,
+        "complete_history": true,
+        "termination_reason": "evaluation_budget",
+        "best_x": [
+          1.2499998205706682,
+          -0.750000129730305,
+          2.4999997021987728
+        ],
+        "best_objective": 1.1019757469319869e-13,
+        "sum_evaluation_seconds": 0.024659432985572494,
+        "evaluation_history_sha256": "a255caf99603147788f799ca53c24be7ee29ef7d25ece55c210ce983cc52e601"
+      },
+      {
+        "solver_id": "de.original",
+        "seed": 1406,
+        "objective_evaluations": 3000,
+        "complete_history": true,
+        "termination_reason": "evaluation_budget",
+        "best_x": [
+          1.2500003956020742,
+          -0.7499996818759472,
+          2.5000018343784047
+        ],
+        "best_objective": 2.0413788928879686e-12,
+        "sum_evaluation_seconds": 0.028666422917012824,
+        "evaluation_history_sha256": "17fed6b5f7b40109dfdc2590808f30f10ce277e52dee078bb3c10db2b5f632e6"
+      },
+      {
+        "solver_id": "pso.original",
+        "seed": 1405,
+        "objective_evaluations": 3000,
+        "complete_history": true,
+        "termination_reason": "evaluation_budget",
+        "best_x": [
+          1.250000000000024,
+          -0.7500000000000224,
+          2.4999999999999885
+        ],
+        "best_objective": 1.6476346081672358e-27,
+        "sum_evaluation_seconds": 0.025974710020818748,
+        "evaluation_history_sha256": "b345b4fdf8cb70074d4969216fabc594b9e2411168368b66103e7f6cf0503d79"
+      },
+      {
+        "solver_id": "pso.original",
+        "seed": 1406,
+        "objective_evaluations": 3000,
+        "complete_history": true,
+        "termination_reason": "evaluation_budget",
+        "best_x": [
+          1.249999999999497,
+          -0.7500000000000345,
+          2.5000000000005156
+        ],
+        "best_objective": 3.882392503592018e-25,
+        "sum_evaluation_seconds": 0.026197039032922476,
+        "evaluation_history_sha256": "da870143dbe756988230109b3b38a64f6c0e4146c53ddc1822387361b334ec5a"
+      }
+    ],
+    "comparison_medians": {
+      "de.original": 1.0757882337905837e-12,
+      "pso.original": 1.9494344248368452e-25
+    },
+    "tie_atol": 1e-12,
+    "winner": "pso.original",
+    "best_point_producer": {
+      "solver_id": "pso.original",
+      "seed": 1405
+    },
+    "verification_threshold": 1e-05,
+    "verified_best_x": [
+      1.250000000000024,
+      -0.7500000000000224,
+      2.4999999999999885
+    ],
+    "verified_best_objective": 1.6476346081672358e-27,
+    "measured_solver_fe": 12000,
+    "measured_verification_fe": 4
+  },
+  "a3": {
+    "status": "PASS_NUMERIC_SUBTEST",
+    "solver": "scipy.milp.highs",
+    "verified_values": {
+      "A": 2.0,
+      "B": 2.0
+    },
+    "verified_profit": 160.0,
+    "solver_fe": null,
+    "solver_evaluation_accounting": "unmetered",
+    "verification_fe": 1
+  },
+  "a7": {
+    "status": "PASS_NUMERIC_SUBTEST",
+    "violating_point": {
+      "A": 3.0,
+      "B": 2.0
+    },
+    "capacity_constraint_violation": 1.0,
+    "lp": {
+      "A": 3.2,
+      "B": 1.6,
+      "profit": 176.0
+    },
+    "constrained_slsqp_reference": {
+      "values": [
+        0.5,
+        0.5
+      ],
+      "objective": 4.5,
+      "target_objective_atol": 1e-05
+    },
+    "nondominated_in_submitted_set": [
+      0,
+      1,
+      2
+    ],
+    "additional_numeric_checks": [
+      "nonfinite arithmetic",
+      "unresolved symbol diagnostics",
+      "binary bounds",
+      "empty integer domain",
+      "parameter arrays",
+      "free and fixed variables",
+      "infeasible and unbounded backend labels",
+      "objective mismatch",
+      "stochastic verification unavailable",
+      "hard FE rejection for nonmetered solver",
+      "cancellation and deadline"
+    ]
+  },
+  "notes": [
+    "A1 through A5 still require real model runs to pass acceptance. These results cover only numeric subtests.",
+    "FE counts shown cover named runs only. The total physical FE of all targeted tests was not measured.",
+    "Evaluation seconds in A2 are summed objective evaluation durations, not wall clock compute seconds.",
+    "History SHA-256 values attest to direct local test histories. The report provides summaries of all four histories."
+  ]
+}

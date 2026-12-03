@@ -23,11 +23,15 @@ class ApiFailure(Exception):
     pass
 
 
-def call(method, route, data=None, *, idempotency_key=None):
+def call(method, route, data=None, *, idempotency_key=None, files=None, agent_session=None):
     headers = {"X-PMC-Internal-Token": os.environ["PMC_INTERNAL_TOKEN"]}
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
+    if agent_session:
+        headers["X-PMC-Agent-Session"] = agent_session
     args = {"json": data} if data is not None else {}
+    if files:
+        args["files"] = files
     try:
         with httpx.Client(base_url=os.environ["PMC_API_URL"], trust_env=False, timeout=315) as client:
             reply = client.request(method, route, headers=headers, **args)
@@ -53,6 +57,7 @@ def attempt(method, route, data=None, **kwargs):
 
 def open_problem(problem=None):
     reset_wizard(problem)
+    st.session_state["agent-engine-choice"] = "گردش‌کار قبلی"
     navigate(PROBLEM)
 
 
@@ -131,12 +136,23 @@ def runtime_notice():
             st.json(status, expanded=False)
 
 
+def problem_page():
+    from p_mc_optimizer.ui.agent import agent_page
+
+    with st.expander("روش اجرا"):
+        mode = st.radio("مسیر حل", ["عامل با ابزارها", "گردش‌کار قبلی"], horizontal=True, key="agent-engine-choice")
+    if mode == "گردش‌کار قبلی":
+        wizard(attempt, open_execution, open_connections, open_library)
+    else:
+        agent_page(attempt, open_connections, open_library)
+
+
 def main():
     st.set_page_config(page_title="SolverScout | بهینه‌ساز محلی", layout="wide", initial_sidebar_state="expanded")
     st.html(UI_CSS)
     runtime_notice()
     pages = {
-        PROBLEM: lambda: wizard(attempt, open_execution, open_connections, open_library),
+        PROBLEM: problem_page,
         RUNS: lambda: executions_page(attempt, open_problem, model_settings, show_report),
         LIBRARY: library,
         SETTINGS: connections,

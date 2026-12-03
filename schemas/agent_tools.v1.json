@@ -1,0 +1,953 @@
+{
+  "schema_version": "agent.tools/1",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "list_capabilities",
+        "description": "List available adapters, libraries, and runtime support.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            },
+            "problem_ref": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Problem Ref"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Cursor"
+            },
+            "limit": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          "title": "ListCapabilities",
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "search_sources",
+        "description": "Search only the sources authorized for the current job.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Query",
+              "type": "string"
+            },
+            "mode": {
+              "default": "auto",
+              "enum": [
+                "local",
+                "web",
+                "auto"
+              ],
+              "title": "Mode",
+              "type": "string"
+            },
+            "source_ids": {
+              "items": {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 20,
+              "title": "Source Ids",
+              "type": "array"
+            },
+            "limit": {
+              "default": 5,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "freshness": {
+              "default": "allow_cached",
+              "enum": [
+                "current",
+                "allow_cached"
+              ],
+              "title": "Freshness",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "SearchSources",
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read_data",
+        "description": "Inspect or page through a permitted data or output artifact.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_ref": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Artifact Ref",
+              "type": "string"
+            },
+            "operation": {
+              "default": "inspect",
+              "enum": [
+                "inspect",
+                "read"
+              ],
+              "title": "Operation",
+              "type": "string"
+            },
+            "sheet": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Sheet"
+            },
+            "columns": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 2000,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Columns"
+            },
+            "offset": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "limit": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "artifact_ref"
+          ],
+          "title": "ReadData",
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_solver",
+        "description": "Run a registered numerical solver against an immutable problem.",
+        "parameters": {
+          "$defs": {
+            "AgentConstraint": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "lhs": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Lhs",
+                  "type": "string"
+                },
+                "relation": {
+                  "enum": [
+                    "le",
+                    "eq",
+                    "ge"
+                  ],
+                  "title": "Relation",
+                  "type": "string"
+                },
+                "rhs": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Rhs",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "lhs",
+                "relation",
+                "rhs"
+              ],
+              "title": "AgentConstraint",
+              "type": "object"
+            },
+            "AgentObjective": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "sense": {
+                  "enum": [
+                    "minimize",
+                    "maximize"
+                  ],
+                  "title": "Sense",
+                  "type": "string"
+                },
+                "expression": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Expression",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "sense",
+                "expression"
+              ],
+              "title": "AgentObjective",
+              "type": "object"
+            },
+            "AgentProblem": {
+              "additionalProperties": false,
+              "properties": {
+                "schema_version": {
+                  "const": "agent.problem/1",
+                  "default": "agent.problem/1",
+                  "title": "Schema Version",
+                  "type": "string"
+                },
+                "title": {
+                  "default": "",
+                  "title": "Title",
+                  "type": "string"
+                },
+                "variables": {
+                  "items": {
+                    "$ref": "#/$defs/AgentVariable"
+                  },
+                  "maxItems": 2000,
+                  "minItems": 1,
+                  "title": "Variables",
+                  "type": "array"
+                },
+                "parameters": {
+                  "patternProperties": {
+                    "^[A-Za-z_][A-Za-z0-9_]*$": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "items": {
+                            "type": "number"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "type": "array"
+                          },
+                          "type": "array"
+                        }
+                      ]
+                    }
+                  },
+                  "title": "Parameters",
+                  "type": "object"
+                },
+                "objectives": {
+                  "items": {
+                    "$ref": "#/$defs/AgentObjective"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "title": "Objectives",
+                  "type": "array"
+                },
+                "constraints": {
+                  "items": {
+                    "$ref": "#/$defs/AgentConstraint"
+                  },
+                  "maxItems": 10000,
+                  "title": "Constraints",
+                  "type": "array"
+                },
+                "data_refs": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Data Refs",
+                  "type": "array"
+                },
+                "assumptions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Assumptions",
+                  "type": "array"
+                },
+                "deterministic": {
+                  "default": true,
+                  "title": "Deterministic",
+                  "type": "boolean"
+                },
+                "tolerances": {
+                  "$ref": "#/$defs/Tolerances"
+                }
+              },
+              "required": [
+                "variables",
+                "objectives"
+              ],
+              "title": "AgentProblem",
+              "type": "object"
+            },
+            "AgentVariable": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "label_fa": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Label Fa"
+                },
+                "type": {
+                  "enum": [
+                    "real",
+                    "integer",
+                    "binary"
+                  ],
+                  "title": "Type",
+                  "type": "string"
+                },
+                "lower": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Lower"
+                },
+                "upper": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Upper"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "title": "AgentVariable",
+              "type": "object"
+            },
+            "Tolerances": {
+              "additionalProperties": false,
+              "properties": {
+                "objective_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Objective Atol",
+                  "type": "number"
+                },
+                "objective_rtol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Objective Rtol",
+                  "type": "number"
+                },
+                "constraint_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Constraint Atol",
+                  "type": "number"
+                },
+                "constraint_rtol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Constraint Rtol",
+                  "type": "number"
+                },
+                "integrality_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Integrality Atol",
+                  "type": "number"
+                }
+              },
+              "title": "Tolerances",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "problem_ref": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Problem Ref"
+            },
+            "problem": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AgentProblem"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "solver_id": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Solver Id",
+              "type": "string"
+            },
+            "parameters": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxProperties": 50,
+              "title": "Parameters",
+              "type": "object"
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "maximum": 4294967295,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Seed"
+            },
+            "time_limit_seconds": {
+              "default": 30,
+              "exclusiveMinimum": 0,
+              "title": "Time Limit Seconds",
+              "type": "number"
+            },
+            "evaluation_limit": {
+              "anyOf": [
+                {
+                  "maximum": 1000000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Evaluation Limit"
+            }
+          },
+          "required": [
+            "solver_id"
+          ],
+          "title": "RunSolver",
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_python",
+        "description": "Run research Python in a new Linux container. See the system instructions for files and result.json.",
+        "parameters": {
+          "$defs": {
+            "AgentConstraint": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "lhs": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Lhs",
+                  "type": "string"
+                },
+                "relation": {
+                  "enum": [
+                    "le",
+                    "eq",
+                    "ge"
+                  ],
+                  "title": "Relation",
+                  "type": "string"
+                },
+                "rhs": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Rhs",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "lhs",
+                "relation",
+                "rhs"
+              ],
+              "title": "AgentConstraint",
+              "type": "object"
+            },
+            "AgentObjective": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "sense": {
+                  "enum": [
+                    "minimize",
+                    "maximize"
+                  ],
+                  "title": "Sense",
+                  "type": "string"
+                },
+                "expression": {
+                  "maxLength": 65536,
+                  "minLength": 1,
+                  "title": "Expression",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "sense",
+                "expression"
+              ],
+              "title": "AgentObjective",
+              "type": "object"
+            },
+            "AgentProblem": {
+              "additionalProperties": false,
+              "properties": {
+                "schema_version": {
+                  "const": "agent.problem/1",
+                  "default": "agent.problem/1",
+                  "title": "Schema Version",
+                  "type": "string"
+                },
+                "title": {
+                  "default": "",
+                  "title": "Title",
+                  "type": "string"
+                },
+                "variables": {
+                  "items": {
+                    "$ref": "#/$defs/AgentVariable"
+                  },
+                  "maxItems": 2000,
+                  "minItems": 1,
+                  "title": "Variables",
+                  "type": "array"
+                },
+                "parameters": {
+                  "patternProperties": {
+                    "^[A-Za-z_][A-Za-z0-9_]*$": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "items": {
+                            "type": "number"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "type": "array"
+                          },
+                          "type": "array"
+                        }
+                      ]
+                    }
+                  },
+                  "title": "Parameters",
+                  "type": "object"
+                },
+                "objectives": {
+                  "items": {
+                    "$ref": "#/$defs/AgentObjective"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "title": "Objectives",
+                  "type": "array"
+                },
+                "constraints": {
+                  "items": {
+                    "$ref": "#/$defs/AgentConstraint"
+                  },
+                  "maxItems": 10000,
+                  "title": "Constraints",
+                  "type": "array"
+                },
+                "data_refs": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Data Refs",
+                  "type": "array"
+                },
+                "assumptions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Assumptions",
+                  "type": "array"
+                },
+                "deterministic": {
+                  "default": true,
+                  "title": "Deterministic",
+                  "type": "boolean"
+                },
+                "tolerances": {
+                  "$ref": "#/$defs/Tolerances"
+                }
+              },
+              "required": [
+                "variables",
+                "objectives"
+              ],
+              "title": "AgentProblem",
+              "type": "object"
+            },
+            "AgentVariable": {
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "title": "Name",
+                  "type": "string"
+                },
+                "label_fa": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Label Fa"
+                },
+                "type": {
+                  "enum": [
+                    "real",
+                    "integer",
+                    "binary"
+                  ],
+                  "title": "Type",
+                  "type": "string"
+                },
+                "lower": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Lower"
+                },
+                "upper": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Upper"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "title": "AgentVariable",
+              "type": "object"
+            },
+            "Tolerances": {
+              "additionalProperties": false,
+              "properties": {
+                "objective_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Objective Atol",
+                  "type": "number"
+                },
+                "objective_rtol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Objective Rtol",
+                  "type": "number"
+                },
+                "constraint_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Constraint Atol",
+                  "type": "number"
+                },
+                "constraint_rtol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Constraint Rtol",
+                  "type": "number"
+                },
+                "integrality_atol": {
+                  "default": 1e-08,
+                  "ge": 0,
+                  "title": "Integrality Atol",
+                  "type": "number"
+                }
+              },
+              "title": "Tolerances",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "problem_ref": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Problem Ref"
+            },
+            "problem": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AgentProblem"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "code": {
+              "maxLength": 262144,
+              "minLength": 1,
+              "title": "Code",
+              "type": "string"
+            },
+            "input_artifact_refs": {
+              "items": {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 20,
+              "title": "Input Artifact Refs",
+              "type": "array"
+            },
+            "purpose": {
+              "enum": [
+                "prepare_data",
+                "analyze",
+                "solve",
+                "plot"
+              ],
+              "title": "Purpose",
+              "type": "string"
+            },
+            "time_limit_seconds": {
+              "default": 30,
+              "exclusiveMinimum": 0,
+              "title": "Time Limit Seconds",
+              "type": "number"
+            }
+          },
+          "required": [
+            "code",
+            "purpose"
+          ],
+          "title": "RunPython",
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "verify_solution",
+        "description": "Independently check a candidate or run against its exact problem revision.",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "target_ref": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Target Ref",
+              "type": "string"
+            },
+            "problem_ref": {
+              "maxLength": 160,
+              "minLength": 1,
+              "title": "Problem Ref",
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_ref",
+            "problem_ref"
+          ],
+          "title": "VerifySolution",
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+"""Bridge qualified MEALPY configurations to the existing numerical supervisor."""
+
+from __future__ import annotations
+
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+from uuid import uuid4
+
+from pydantic import ValidationError
+
+from p_mc_optimizer.domain.models import DomainError, ExecutionRequest, ProblemInput
+from p_mc_optimizer.execution.supervisor import run_execution
+from p_mc_optimizer.problems.registry import freeze_problem
+from p_mc_optimizer.solvers.registry import MEALPY_VERSION, solver_cards, trial_request
+
+from .expressions import NumericError
+
+
+_LEGACY_CARDS = {card["algorithm_id"]: card for card in solver_cards()}
+
+
+def _installed_version():
+    try:
+        return version("mealpy")
+    except PackageNotFoundError:
+        return None
+
+
+def _legacy_problem(problem):
+    if (
+        not problem.deterministic or problem.constraints or len(problem.objectives) != 1
+        or not 2 <= len(problem.variables) <= 30
+        or any(v.type != "real" or v.lower is None or v.upper is None or v.lower == v.upper for v in problem.variables)
+        or any(isinstance(value, list) for value in problem.parameters.values())
+    ):
+        raise NumericError("UNSUPPORTED_PROBLEM_CAPABILITY", "آداپتور MEALPY به مدل تک‌هدفه، حقیقی و کراندار سازگار با مسیر ثبت‌شده نیاز دارد.")
+    objective = problem.objectives[0]
+    try:
+        return ProblemInput.model_validate({
+            "schema_version": "1.0",
+            "deterministic": True,
+            "variables": [v.model_dump() for v in problem.variables],
+            "objective": {"sense": objective.sense, "source": {"kind": "expression", "expression": objective.expression}},
+            "parameters": problem.parameters, "constraints": [],
+        })
+    except ValidationError:
+        raise NumericError(
+            "UNSUPPORTED_PROBLEM_CAPABILITY",
+            "عبارت یا دامنهٔ مدل با آداپتور MEALPY موجود سازگار نیست.",
+        ) from None
+
+
+def _catalog_store(data_dir):
+    from p_mc_optimizer.catalog.store import CatalogStore
+    return CatalogStore(Path(data_dir) / "state.sqlite3")
+
+
+def _parameters_match(provided, configured):
+    return isinstance(provided, dict) and all(
+        name in configured and type(value) is type(configured[name]) and value == configured[name]
+        for name, value in provided.items()
+    )
+
+
+def _parameter_schema(parameters):
+    return {"type": "object", "properties": {
+        name: {"const": value, "default": value} for name, value in parameters.items()
+    }, "additionalProperties": False}
+
+
+def _compatibility(problem):
+    if problem is None:
+        return None
+    try:
+        _legacy_problem(problem)
+    except NumericError as error:
+        return error.code
+    return None
+
+
+def capabilities(problem, data_dir):
+    installed = _installed_version()
+    reason = "SOLVER_VERSION_MISMATCH" if installed != MEALPY_VERSION else _compatibility(problem)
+    support = {"variables": ["real"], "objectives": 1, "constraints": [],
+               "requires_finite_bounds": True, "min_dimension": 2, "max_dimension": 30,
+               "evaluation_accounting": "metered"}
+    rows = [{
+        "id": solver, "kind": "registered_solver", "available": reason is None,
+        "reason_code": reason, "supports": support, "version": installed,
+        "parameter_schema": _parameter_schema(card["configuration_snapshot"]),
+    } for solver, card in sorted(_LEGACY_CARDS.items())]
+    if data_dir is None or installed != MEALPY_VERSION or not (Path(data_dir) / "state.sqlite3").is_file():
+        return rows
+    store = _catalog_store(data_dir)
+    for item in store.list_implementations(limit=10_000)["items"]:
+        item_reason = reason
+        if item["status"] != "qualified":
+            item_reason = item.get("reason") or "CATALOG_QUALIFICATION_REQUIRED"
+        config = item.get("configuration") or {}
+        arguments = {row["name"]: row["value"] for row in config.get("parameters", [])}
+        rows.append({
+            "id": item["implementation_id"], "kind": "registered_solver", "available": item_reason is None,
+            "reason_code": item_reason, "supports": support, "version": installed,
+            "parameter_schema": _parameter_schema(arguments) if config else None,
+        })
+    return rows
+
+
+def _trial(revision, args, quota, timeout, data_dir, seed):
+    solver_id = args["solver_id"]
+    supplied = args.get("parameters", {})
+    trial_args = {
+        "job_id": str(uuid4()), "trial_id": str(uuid4()), "attempt_id": str(uuid4()),
+        "idempotency_key": str(uuid4()), "seed": seed, "phase": "main", "replicate_index": 0,
+        "evaluation_quota": quota, "deadline_seconds": timeout,
+    }
+    if solver_id in _LEGACY_CARDS:
+        configuration = _LEGACY_CARDS[solver_id]["configuration_snapshot"]
+        if not _parameters_match(supplied, configuration):
+            raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی ثبت‌شدهٔ روش برابر باشند.")
+        return trial_request(revision, algorithm_id=solver_id, **trial_args)
+
+    if not solver_id.startswith("mealpy:"):
+        raise NumericError("SOLVER_NOT_REGISTERED", "روش در رجیستری ثبت نشده است.")
+    if data_dir is None:
+        raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.")
+    from p_mc_optimizer.catalog import catalog_trial_request
+    store = _catalog_store(data_dir)
+    snapshot = store.snapshot()
+    card = next((card for card in snapshot.cards if card.implementation_id == solver_id), None)
+    if card is None:
+        raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.")
+    if not _parameters_match(supplied, card.configuration.kwargs()):
+        raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی تأییدشدهٔ روش برابر باشند.")
+    return catalog_trial_request(revision, snapshot=snapshot, implementation_id=solver_id,
+                                 config_id=card.config_id, **trial_args)
+
+
+def recognizes(solver):
+    return solver in _LEGACY_CARDS or isinstance(solver, str) and solver.startswith("mealpy:")
+
+
+def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None, ownership=None):
+    start = monotonic()
+    if _installed_version() != MEALPY_VERSION:
+        raise NumericError("SOLVER_VERSION_MISMATCH", "نسخهٔ لازم MEALPY در محیط محلی وجود ندارد.")
+    legacy = _legacy_problem(problem)
+    revision = freeze_problem(legacy)
+    quota = args.get("evaluation_limit")
+    seed = args.get("seed")
+    # Unspecified FE is limited by the requested time and the registered
+    # finite epoch count. Use an implementation sentinel beyond that horizon.
+    if quota is None:
+        quota = 2**53 - 1
+    if seed is None:
+        seed = 1405
+    remaining = timeout - (monotonic() - start)
+    if remaining <= 0:
+        raise NumericError("COMPUTE_TIMEOUT", "مهلت اجرای عددی پیش از راه‌اندازی پایان یافت.")
+    try:
+        trial = _trial(revision, args, quota, remaining, data_dir, seed)
+    except DomainError as error:
+        raise NumericError(error.code, str(error)) from None
+    request = ExecutionRequest(
+        job_id=trial.job_id, execution_id=trial.attempt_id, phase=trial.phase,
+        revision=revision, seed=seed, evaluation_quota=quota,
+        deadline_seconds=remaining, trial=trial,
+    )
+    def bind_process(identity):
+        if ownership is not None:
+            ownership.child_started(identity["identity"]["pid"])
+
+    try:
+        if history_path is None:
+            with TemporaryDirectory(prefix="solverscout-agent-mealpy-") as tmp:
+                result = run_execution(request, history_path=Path(tmp) / "evaluations.jsonl", cancelled=cancelled, on_identity=bind_process)
+        else:
+            result = run_execution(request, history_path=history_path, cancelled=cancelled, on_identity=bind_process)
+    except DomainError as error:
+        raise NumericError(error.code, str(error)) from None
+
+    candidates = []
+    if result.best is not None:
+        candidates.append({
+            "values": {v.name: val for v, val in zip(problem.variables, result.best.x, strict=True)},
+            "reported_objective_values": [result.best.objective_raw],
+        })
+    status = {
+        "completed": "succeeded", "cancelled": "cancelled", "timed_out": "timed_out",
+        "unknown_outcome": "outcome_unknown", "failed": "failed",
+    }[result.execution_status]
+    if result.error is not None:
+        error = {"code": result.error.error_code, "message_fa": result.error.message_fa,
+                 "details": {}, "retryable": False}
+    elif status in {"timed_out", "cancelled"}:
+        error = {
+            "code": "COMPUTE_TIMEOUT" if status == "timed_out" else "USER_CANCELLED",
+            "message_fa": "اجرای عددی متوقف شد.", "details": {}, "retryable": False,
+        }
+    else:
+        error = None
+    return {
+        "status": status,
+        "data": {
+            "solver_id": trial.algorithm_id, "solver_version": trial.library_version,
+            "adapter_version": trial.adapter_version, "seed": seed, "parameters": trial.configuration_snapshot,
+            "termination_reason": result.termination_reason, "candidates": candidates,
+            "backend_status": "best_found" if candidates else "no_feasible_found",
+            "optimality_status": "not_proven", "evaluation_limit": args.get("evaluation_limit"),
+            "history_complete": result.history_complete, "history_sha256": result.history_sha256,
+            "successful_evaluations": result.successful_evaluations,
+            "mip_gap": None, "objective_bound": None, "iterations": None, "nodes": None,
+        },
+        "error": error,
+        "usage": {"objective_evaluations": result.started_evaluations, "evaluation_accounting": "metered",
+                  "compute_seconds": monotonic() - start},
+    }

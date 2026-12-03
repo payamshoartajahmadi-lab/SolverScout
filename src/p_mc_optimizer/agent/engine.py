@@ -1,0 +1,603 @@
+"""One persisted agent loop, with admission limits before every external action."""
+import json
+import logging
+from threading import Event, Thread
+from time import monotonic
+
+from filelock import FileLock, Timeout
+from pydantic import ValidationError
+
+from p_mc_optimizer.application.errors import ApiError
+from p_mc_optimizer.domain.models import strict_json_loads
+from p_mc_optimizer.llm.agent_provider import assistant_message
+from p_mc_optimizer.persistence.repository import utc_now
+
+from . import storage as db
+from .context import bounded_context
+from .contracts import AskUser, Budget, Final, tool_definitions
+from .graph import build_graph
+from .tools import COMPUTE, ToolExecutor, rejection
+
+LOG = logging.getLogger(__name__)
+
+
+def unresolved_compute(conn):
+    return conn.execute("""SELECT 1 FROM agent_invocations
+        WHERE status IN ('reserved','outcome_unknown') AND tool IN ('run_solver','run_python','verify_solution')
+        LIMIT 1""").fetchone() is not None
+
+
+def computation_lock(repo):
+    path = repo.data_dir / "runtime"
+    path.mkdir(mode=0o700, exist_ok=True)
+    return FileLock(str(path / "local-computation.lock"), timeout=0)
+
+
+class Deadline(ValueError):
+    pass
+
+
+class Engine:
+    def __init__(self, repo, gateway, library, search_settings, *, campaign_guard=None, campaign_tool_guard=None):
+        self.repo = repo
+        self.gateway = gateway
+        self.library = library
+        self.search_settings = search_settings
+        self.campaign_guard = campaign_guard
+        self.campaign_tool_guard = campaign_tool_guard
+        self.stop = Event()
+        self.executor = ToolExecutor(repo, library, search_settings, self.sanitize)
+        self.graph = build_graph(self)
+
+    def sanitize(self, value):
+        return self.search_settings.sanitize(self.gateway.broker.sanitize(value))
+
+    def get(self, identity):
+        with self.repo.connect() as conn:
+            return db.get_job(conn, identity)
+
+    def create(self, payload, session):
+        from .sources import freeze_policy
+
+        budget = Budget.model_validate(payload.budget_overrides)
+        profile = self.gateway.agent_profile(payload.provider_profile_id)
+        source_policy = freeze_policy(self.search_settings, payload.source_policy_id,
+                                      source_ids=payload.source_ids or None, allow_search=payload.search_allowed and not any(phrase in payload.message for phrase in
+                                          ("از جست‌وجوی منابع استفاده نکن", "جست‌وجو نکن", "بدون پژوهش")),
+                                      allow_web=payload.web_allowed, allow_stale=payload.allow_stale_sources, library=self.library)
+        identity = db.new_id()
+        job = {"schema_version": "agent.job/1", "execution_engine": "agent_v1", "job_id": identity,
+               "status": "queued", "termination_reason": None, "profile": profile, "source_policy": source_policy,
+               "base_seed": payload.base_seed, "budget": budget.model_dump(), "created_at": utc_now(),
+               "cancel_requested": False, "pending_batch": None, "active_seconds": 0.,
+               "last_contract_error": None, "contract_repeats": 0, "transient_retries": 0,
+               "unknown_active_seconds_charged": 0., "unknown_compute_seconds_charged": 0.,
+               "fresh_documents": 0, "report": None, "question": None, "ordinal": 0}
+        with self.repo.transaction() as conn:
+            conn.execute("INSERT INTO agent_jobs VALUES(?,?,?)", (identity, job["status"], db.dump(job)))
+            total = 0
+            for ref in payload.upload_refs:
+                row = conn.execute("SELECT * FROM agent_uploads WHERE ref=? AND owner=?", (ref, session)).fetchone()
+                if row is None or row["job"] is not None:
+                    raise db.invalid_state("فایل بارگذاری‌شده به این نشست تعلق ندارد یا قبلاً استفاده شده است.")
+                total += row["size"]
+                if total > 50 * 1024 * 1024:
+                    raise ApiError(422, "UPLOAD_TOTAL_LIMIT", "فایل‌های کار بیش از ۵۰ MiB هستند.")
+                upload = {k: row[k] for k in ("name", "size", "storage_name", "media_type")}
+                conn.execute("UPDATE agent_uploads SET job=? WHERE ref=?", (identity, ref))
+                conn.execute("INSERT INTO agent_refs VALUES(?,?,?,?,?,?)",
+                             (ref, identity, "artifact", row["digest"], db.dump(upload), utc_now()))
+            db.message(conn, identity, db.new_id(), {"role": "user", "content": payload.message})
+            db.event(conn, identity, "queued")
+        return identity
+
+    def respond(self, identity, payload):
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            prior = conn.execute("SELECT payload FROM agent_messages WHERE job=? AND id=?",
+                                 (identity, payload.client_message_id)).fetchone()
+            body = {"role": "user", "content": payload.message}
+            if prior:
+                if json.loads(prior[0]) != body:
+                    raise db.invalid_state("شناسهٔ پیام قبلاً با متن دیگری استفاده شده است.")
+                return
+            if job["status"] != "waiting_user":
+                raise db.invalid_state()
+            db.message(conn, identity, payload.client_message_id, body)
+            job.update(status="queued", question=None, termination_reason=None)
+            db.update_job(conn, job)
+            db.event(conn, identity, "user_answered")
+
+    def cancel(self, identity):
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if job["status"] in {"completed", "failed", "cancelled", "interrupted"}:
+                return
+            job["cancel_requested"] = True
+            if job["status"] in {"queued", "waiting_user"}:
+                self.finish(conn, job, "cancelled", "user_cancelled")
+            else:
+                db.update_job(conn, job)
+                db.event(conn, identity, "cancellation_requested")
+
+    def recover(self):
+        with self.repo.transaction() as conn:
+            reserved_model = conn.execute("SELECT job,metadata FROM agent_model_calls WHERE status='reserved'").fetchall()
+            for row in reserved_model:
+                if row["job"]:
+                    job = db.get_job(conn, row["job"])
+                    job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + (
+                        json.loads(row["metadata"]).get("reserved_seconds", 0))
+                    db.update_job(conn, job)
+            conn.execute("UPDATE agent_model_calls SET status='outcome_unknown' WHERE status='reserved'")
+            rows = conn.execute("SELECT id FROM agent_jobs WHERE status='running'").fetchall()
+            for row in rows:
+                job = db.get_job(conn, row["id"])
+                conn.execute("UPDATE agent_invocations SET status='outcome_unknown' WHERE job=? AND status='reserved'",
+                             (row["id"],))
+                unknown = conn.execute("SELECT 1 FROM agent_invocations WHERE job=? AND status='outcome_unknown'",
+                                       (row["id"],)).fetchone()
+                self.finish(conn, job, "interrupted", "tool_outcome_unknown" if unknown else "runtime_shutdown")
+
+    def resume(self, identity):
+        from .compute.docker_runner import reconcile
+
+        job = self.get(identity)
+        if job["status"] != "interrupted":
+            raise db.invalid_state()
+        with self.repo.connect() as conn:
+            rows = [dict(row) for row in conn.execute(
+                "SELECT * FROM agent_invocations WHERE job=? AND status='outcome_unknown'", (identity,))]
+        for row in rows:
+            meta = json.loads(row["arguments"])
+            tool = row["tool"]
+            if tool == "run_python":
+                outcome = reconcile(job_id=identity, invocation_id=row["id"], runtime_binding=meta.get("runtime_binding"))
+                if outcome["status"] == "outcome_unknown":
+                    raise db.invalid_state("پایان کانتینر هنوز تأیید نشده است.")
+            elif tool in COMPUTE:
+                from .problems import numeric
+                if not numeric.reconcile(self.repo.data_dir, row["id"]):
+                    raise db.invalid_state("پایان پردازهٔ محاسباتی هنوز تأیید نشده است.")
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if job["status"] != "interrupted":
+                raise db.invalid_state()
+            for row in rows:
+                result = rejection(row["tool"], row["id"], "EXECUTION_INTERRUPTED",
+                                   "پایان فعالیت قبلی تأیید شد، خروجی کامل در دسترس نیست.", status="failed")
+                if row["tool"] in COMPUTE:
+                    result["usage"]["evaluation_accounting"] = "unmetered"
+                    job["unknown_compute_seconds_charged"] = job.get("unknown_compute_seconds_charged", 0.) + row["reserved"]
+                conn.execute("UPDATE agent_invocations SET status='failed', result=?, reserved=0 WHERE id=?",
+                             (db.dump(result), row["id"]))
+                job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + row["reserved"]
+            job.update(status="queued", termination_reason=None, report=None, cancel_requested=False)
+            db.update_job(conn, job)
+            db.event(conn, identity, "resumed")
+
+    def start_worker(self):
+        self.recover()
+        thread = Thread(target=self.serve, name="solverscout-agent-engine", daemon=True)
+        thread.start()
+        return thread
+
+    def serve(self):
+        while not self.stop.is_set():
+            try:
+                with computation_lock(self.repo):
+                    if self.run_one():
+                        continue
+            except Timeout:
+                pass
+            self.stop.wait(0.25)
+
+    def run_one(self):
+        with self.repo.transaction() as conn:
+            if unresolved_compute(conn):
+                return False
+            first = conn.execute("SELECT id FROM agent_jobs WHERE status='queued' ORDER BY rowid LIMIT 1").fetchone()
+            if first is None:
+                return False
+            job = db.get_job(conn, first["id"])
+            job["status"] = "running"
+            db.update_job(conn, job)
+            db.event(conn, first["id"], "running")
+        try:
+            self.graph.invoke({"job_id": first["id"], "action": "model"}, config={"recursion_limit": 500})
+        except Exception as exc:
+            LOG.error("Agent runtime interrupted (%s)", type(exc).__name__)
+            self.recover()
+        return True
+
+    def next_action(self, identity):
+        job = self.get(identity)
+        if job["status"] != "running":
+            return "stop"
+        return "tools" if job["pending_batch"] else "model"
+
+    def usage(self, conn, job):
+        identity = job["job_id"]
+        calls = [dict(row) for row in conn.execute(
+            "SELECT status,metadata FROM agent_model_calls WHERE job=?", (identity,))]
+        invocations = [dict(row) for row in conn.execute(
+            "SELECT tool,status,reserved,result FROM agent_invocations WHERE job=?", (identity,))]
+        recorded_tools = [(row["tool"], json.loads(row["result"])["usage"]) for row in invocations if row["result"]]
+        tools = [usage for _, usage in recorded_tools]
+        tokens = [json.loads(row["metadata"]).get("usage") or {} for row in calls]
+        unmetered = sum(x["evaluation_accounting"] == "unmetered" for x in tools)
+        unresolved = sum(x["status"] in {"reserved", "outcome_unknown"} and x["tool"] in COMPUTE for x in invocations)
+        fe = [x["objective_evaluations"] for x in tools if x["objective_evaluations"] is not None]
+        return {"model_calls": len(calls), "tool_invocations": len(invocations),
+                "unadmitted_tool_calls": conn.execute("SELECT count(*) FROM agent_unadmitted WHERE job=?", (identity,)).fetchone()[0],
+                "search_invocations": sum(x["tool"] == "search_sources" for x in invocations),
+                "python_invocations": sum(x["tool"] == "run_python" for x in invocations),
+                "fresh_documents": job["fresh_documents"], "active_seconds": job["active_seconds"],
+                "compute_seconds": sum(x["compute_seconds"] for x in tools),
+                "cleanup_seconds": sum(x["cleanup_seconds"] for x in tools),
+                "reserved_compute_seconds": sum(x["reserved"] for x in invocations),
+                "known_objective_evaluations": sum(fe),
+                "known_solver_objective_evaluations": sum(x["objective_evaluations"] or 0
+                                                         for name, x in recorded_tools if name == "run_solver"),
+                "unknown_active_seconds_charged": job.get("unknown_active_seconds_charged", 0.),
+                "unknown_compute_seconds_charged": job.get("unknown_compute_seconds_charged", 0.),
+                "evaluation_coverage": "partial" if unmetered or unresolved else "complete" if fe else "not_applicable",
+                "unmetered_compute_calls": unmetered, "unknown_compute_calls": unresolved,
+                "known_input_tokens": sum(x.get("prompt_tokens") or 0 for x in tokens),
+                "known_output_tokens": sum(x.get("completion_tokens") or 0 for x in tokens),
+                "unknown_token_calls": sum(x.get("prompt_tokens") is None or x.get("completion_tokens") is None for x in tokens),
+                "cost": None}
+
+    def finish(self, conn, job, status, reason, final=None):
+        from .report import snapshot
+        job.update(status=status, termination_reason=reason)
+        job["report"] = snapshot(conn, job, self.usage(conn, job), final)
+        db.update_job(conn, job)
+        db.event(conn, job["job_id"], "stopped", status=status, reason=reason)
+
+    def stop_if_needed(self, conn, job):
+        if job["cancel_requested"]:
+            self.finish(conn, job, "cancelled", "user_cancelled")
+        elif self.stop.is_set():
+            self.finish(conn, job, "interrupted", "runtime_shutdown")
+        else:
+            return False
+        return True
+
+    def contract_failure(self, conn, job, code):
+        count = job["contract_repeats"] + 1 if job["last_contract_error"] == code else 1
+        job.update(contract_repeats=count, last_contract_error=code)
+        db.event(conn, job["job_id"], "contract_feedback", code=code)
+        if count > 2 or code == "TOOL_CALLING_UNSUPPORTED":
+            self.finish(conn, job, "failed", "contract_error")
+            return "stop"
+        db.message(conn, job["job_id"], db.new_id(), {"role": "user", "content":
+            "بازخورد قرارداد برنامه: " + code + ". پاسخ معتبر را دوباره تولید کن."})
+        db.update_job(conn, job)
+        return "model"
+
+    def call_model(self, identity):
+        from .report import check_final
+
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if self.stop_if_needed(conn, job):
+                return "stop"
+            prior = conn.execute("SELECT * FROM agent_model_calls WHERE job=? AND status='received' ORDER BY rowid LIMIT 1",
+                                 (identity,)).fetchone()
+            if prior:
+                call_id, outcome = prior["id"], json.loads(prior["response"])
+            else:
+                call_id, outcome = db.new_id(), None
+            usage = self.usage(conn, job)
+            remaining = job["budget"]["active_seconds"] - job["active_seconds"] - job.get("unknown_active_seconds_charged", 0.)
+            if not prior and (remaining <= 0 or usage["model_calls"] >= job["budget"]["model_calls"]):
+                self.finish(conn, job, "completed", "budget_exhausted")
+                return "stop"
+            if not prior:
+                history = db.messages(conn, identity)
+                refs = db.refs(conn, identity)
+                working = [{"ref": r["ref"], "kind": r["kind"], **{k: r[k] for k in
+                            ("name", "title", "revision", "problem_ref", "solver_id", "candidate_refs",
+                             "verification_status", "backend_status", "status") if k in r}} for r in refs]
+                latest = next((r for r in reversed(refs) if r["kind"] == "problem"), None)
+                latest_problem = None
+                if latest:
+                    latest_problem = {"ref": latest["ref"], "revision": latest["revision"],
+                                      "problem": latest["problem"] if len(db.dump(latest["problem"])) <= 8000 else None}
+                state = {"job": identity, "refs": working, "latest_problem": latest_problem, "remaining": {
+                    key: max(0, job["budget"][key] - usage[key]) for key in
+                    ("model_calls", "tool_invocations", "search_invocations", "fresh_documents", "python_invocations",
+                     "compute_seconds", "active_seconds")},
+                    "source_ids": job["source_policy"].get("source_ids"),
+                    "base_seed": job["base_seed"]}
+        if outcome is None:
+            # Capability observations are local and cached only for this application instance.
+            if not hasattr(self, "_initial_capabilities"):
+                self._initial_capabilities = self.executor.capabilities()
+            state["capabilities"] = [r for r in self._initial_capabilities["items"]
+                                     if r.get("kind") in {"tool", "python_library"} or r["id"].startswith("scipy.")]
+            try:
+                messages = bounded_context(history, state, job["budget"]["context_characters"])
+            except ValueError:
+                with self.repo.transaction() as conn:
+                    job = db.get_job(conn, identity)
+                    self.finish(conn, job, "completed", "budget_exhausted")
+                return "stop"
+            def reserve(request):
+                with self.repo.transaction() as conn:
+                    current = db.get_job(conn, identity)
+                    if current["cancel_requested"] or self.stop.is_set():
+                        raise Deadline("Cancelled before model dispatch")
+                    if self.campaign_guard:
+                        self.campaign_guard(identity, call_id)
+                    conn.execute("INSERT INTO agent_model_calls VALUES(?,?,?,?,?,?,?,?)",
+                                 (call_id, identity, "agent_turn", "reserved", db.dump(request), None,
+                                  db.dump({"reserved_seconds": min(job["budget"]["model_timeout_seconds"], remaining)}), utc_now()))
+                    db.event(conn, identity, "model_sending", call_id=call_id)
+            try:
+                outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(),
+                    job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve)
+            except (ApiError, Deadline) as exc:
+                with self.repo.transaction() as conn:
+                    job = db.get_job(conn, identity)
+                    if not self.stop_if_needed(conn, job):
+                        db.event(conn, identity, "provider_error", code=getattr(exc, "error_code", "MODEL_SEND_BLOCKED"))
+                        self.finish(conn, job, "failed", "provider_error")
+                return "stop"
+            with self.repo.transaction() as conn:
+                job = db.get_job(conn, identity)
+                job["active_seconds"] += outcome["metadata"]["elapsed_seconds"]
+                conn.execute("UPDATE agent_model_calls SET status=?,response=?,metadata=? WHERE id=?",
+                             (outcome["status"], db.dump(outcome), db.dump(outcome["metadata"]), call_id))
+                db.update_job(conn, job)
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if self.stop_if_needed(conn, job):
+                return "stop"
+            if outcome["status"] != "received":
+                error = outcome.get("error") or {}
+                db.event(conn, identity, "provider_error", code=error.get("error_code"))
+                if error.get("retryable") and not error.get("retry_after") and job["transient_retries"] == 0:
+                    job["transient_retries"] += 1
+                    db.update_job(conn, job)
+                    return "model"
+                self.finish(conn, job, "failed", "provider_error")
+                return "stop"
+            conn.execute("UPDATE agent_model_calls SET status='processed' WHERE id=?", (call_id,))
+            try:
+                reply = assistant_message(outcome["raw"])
+                if reply.get("tool_calls"):
+                    db.message(conn, identity, call_id, reply)
+                    job.update(pending_batch=call_id, last_contract_error=None, contract_repeats=0)
+                    db.update_job(conn, job)
+                    return "tools"
+                raw = strict_json_loads(reply["content"] or "", limit=65536)
+                if not isinstance(raw, dict):
+                    raise ValueError("INVALID_CONTENT")
+                if raw.get("kind") == "ask_user":
+                    question = AskUser.model_validate(raw).model_dump(mode="json")
+                    db.message(conn, identity, call_id, {"role": "assistant", "content": db.dump(question)})
+                    job.update(status="waiting_user", question=question, last_contract_error=None, contract_repeats=0)
+                    db.update_job(conn, job)
+                    db.event(conn, identity, "waiting_user")
+                    return "stop"
+                final = Final.model_validate(raw)
+                check_final(conn, identity, final)
+            except (ValueError, ValidationError) as exc:
+                code = getattr(exc, "code", None) or str(exc)
+                if not code.isascii() or not code.replace("_", "").isalnum() or len(code) > 100:
+                    code = "INVALID_ASSISTANT_CONTENT"
+                return self.contract_failure(conn, job, code)
+            db.message(conn, identity, call_id, reply)
+            self.finish(conn, job, "completed", "final_answer", final)
+            return "stop"
+
+    def dispatch_tools(self, identity):
+        from .compute.docker_runner import health
+
+        job = self.get(identity)
+        with self.repo.connect() as conn:
+            batch = next(row for row in db.messages(conn, identity) if row["id"] == job["pending_batch"])
+        for provider_call in batch["tool_calls"]:
+            tool = provider_call["function"]["name"]
+            call_id = provider_call["id"]
+            raw_args = provider_call["function"]["arguments"]
+            runtime = health() if tool == "run_python" and not self.stop.is_set() else {}
+            binding = runtime.get("runtime_binding")
+            with self.repo.transaction() as conn:
+                job = db.get_job(conn, identity)
+                old = conn.execute("SELECT result FROM agent_invocations WHERE job=? AND message_id=? AND call_id=?",
+                                   (identity, batch["id"], call_id)).fetchone()
+                old_unadmitted = conn.execute(
+                    "SELECT 1 FROM agent_unadmitted WHERE job=? AND message_id=? AND call_id=?",
+                    (identity, batch["id"], call_id)).fetchone()
+                if old:
+                    if old["result"] and not self.has_batch_reply(conn, identity, batch["id"], call_id):
+                        self.tool_message(conn, identity, call_id, json.loads(old["result"]))
+                    continue
+                if old_unadmitted:
+                    continue
+                usage = self.usage(conn, job)
+                budget = job["budget"]
+                active = budget["active_seconds"] - job["active_seconds"] - job.get("unknown_active_seconds_charged", 0.)
+                reason = None
+                if usage["unknown_compute_calls"]:
+                    reason = "TOOL_OUTCOME_UNKNOWN"
+                elif job["cancel_requested"] or self.stop.is_set():
+                    reason = "EXECUTION_STOPPED"
+                elif usage["tool_invocations"] >= budget["tool_invocations"] or active <= 0:
+                    reason = "BUDGET_EXHAUSTED"
+                if reason:
+                    result = rejection(tool, None, reason, "این فراخوانی ابزار برای اجرا پذیرفته نشد.")
+                    conn.execute("INSERT INTO agent_unadmitted VALUES(?,?,?,?)",
+                                 (identity, batch["id"], call_id, db.dump(result)))
+                    self.tool_message(conn, identity, call_id, result)
+                    continue
+                invocation_id = db.new_id()
+                reserve = 0.0
+                if tool in COMPUTE:
+                    reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
+                               - usage["unknown_compute_seconds_charged"])
+                    if tool != "verify_solution" and not conn.execute(
+                            "SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (identity,)).fetchone():
+                        reserve -= budget["verification_reserve_seconds"]
+                    try:
+                        requested = strict_json_loads(raw_args, limit=2 * 1024 * 1024).get("time_limit_seconds", 30)
+                        if type(requested) not in (int, float) or requested <= 0:
+                            requested = 30
+                    except (ValueError, AttributeError):
+                        requested = 30
+                    reserve = max(0, min(reserve, active, requested, budget["per_tool_seconds"]))
+                    if reserve <= 0:
+                        reason = "BUDGET_EXHAUSTED"
+                    if budget["objective_evaluations"] is not None:
+                        if tool == "run_python" or usage["evaluation_coverage"] == "partial":
+                            reason = "BUDGET_POLICY_INCOMPATIBLE"
+                        elif usage["known_objective_evaluations"] >= budget["objective_evaluations"]:
+                            reason = "BUDGET_EXHAUSTED"
+                if tool == "search_sources" and usage["search_invocations"] >= budget["search_invocations"]:
+                    reason = "BUDGET_EXHAUSTED"
+                if tool == "run_python" and usage["python_invocations"] >= budget["python_invocations"]:
+                    reason = "BUDGET_EXHAUSTED"
+                if tool == "run_python" and not runtime.get("available") and reason is None:
+                    reason = "COMPUTE_RUNTIME_UNAVAILABLE"
+                ordinal = None
+                if tool in {"run_solver", "run_python"} and reason is None:
+                    ordinal = job["ordinal"]
+                    job["ordinal"] += 1
+                arguments = {"raw": raw_args, "runtime_binding": binding}
+                conn.execute("INSERT INTO agent_invocations VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                             (invocation_id, identity, batch["id"], call_id, tool, db.dump(arguments),
+                              "reserved", 0 if reason else reserve, ordinal, None, utc_now()))
+                db.update_job(conn, job)
+                db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
+            if reason:
+                result = rejection(tool, invocation_id, reason, "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.")
+            else:
+                limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
+                call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": raw_args,
+                        "timeout": limit, "ordinal": ordinal, "runtime_binding": binding}
+                if budget["objective_evaluations"] is not None:
+                    call["fe_remaining"] = budget["objective_evaluations"] - usage["known_objective_evaluations"]
+                try:
+                    if self.campaign_tool_guard:
+                        parsed = strict_json_loads(raw_args, limit=2 * 1024 * 1024)
+                        self.campaign_tool_guard(job, tool, parsed, usage)
+                except (ValueError, ApiError) as exc:
+                    result = rejection(tool, invocation_id, getattr(exc, "error_code", "INVALID_TOOL_ARGUMENTS"),
+                                       getattr(exc, "message_fa", "درخواست با سیاست کمپین سازگار نیست."))
+                else:
+                    result = self.executor.run(job, call,
+                                               lambda: self.stop.is_set() or self.get(identity)["cancel_requested"],
+                                               lambda: self.reserve_fetch(identity))
+            result = self.sanitize(result)
+            with self.repo.transaction() as conn:
+                job = db.get_job(conn, identity)
+                job["active_seconds"] += result["usage"]["elapsed_seconds"]
+                conn.execute("UPDATE agent_invocations SET status=?,result=?,reserved=? WHERE id=? AND status='reserved'",
+                             (result["status"], db.dump(result),
+                              reserve if result["status"] == "outcome_unknown" else 0, invocation_id))
+                self.tool_message(conn, identity, call_id, result)
+                db.update_job(conn, job)
+                db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status=result["status"])
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            job["pending_batch"] = None
+            if self.usage(conn, job)["unknown_compute_calls"]:
+                self.finish(conn, job, "interrupted", "tool_outcome_unknown")
+                return "stop"
+            if self.stop_if_needed(conn, job):
+                return "stop"
+            db.update_job(conn, job)
+        return "model"
+
+    @staticmethod
+    def has_batch_reply(conn, job, message_id, call_id):
+        records = db.messages(conn, job)
+        start = next(i for i, row in enumerate(records) if row["id"] == message_id)
+        for row in records[start + 1:]:
+            if row["role"] != "tool":
+                break
+            if row.get("tool_call_id") == call_id:
+                return True
+        return False
+
+    def tool_message(self, conn, job_id, call_id, result):
+        content = db.dump(result)
+        if len(content) > 12000:
+            reference = self.executor.save_artifact(conn, job_id, content.encode(),
+                                                     "tool-result.json", "application/json")
+            data = result.get("data") or {}
+            primary = {k: data[k] for k in ("run_ref", "problem_ref", "verification_ref", "candidate_refs",
+                                           "verification_status", "objective_values", "artifact_ref") if k in data}
+            if "passages" in data:
+                primary["passages"] = [{k: x[k] for k in ("source_ref", "title", "url", "text") if k in x}
+                                       for x in data["passages"][:4]]
+                for excerpt in primary["passages"]:
+                    if "text" in excerpt:
+                        excerpt["text"] = excerpt["text"][:500]
+            shortened = dict(result, data={**primary, "artifact_ref": reference, "truncated": True,
+                                           "full_size_bytes": len(content.encode())})
+            content = db.dump(shortened)
+            if len(content) > 12000:
+                content = db.dump({"schema_version": result["schema_version"], "tool": result["tool"],
+                                   "status": result["status"], "invocation_id": result["invocation_id"],
+                                   "data": {"artifact_ref": reference, "truncated": True,
+                                            "full_size_bytes": len(db.dump(result).encode())}})
+        db.message(conn, job_id, db.new_id(), {"role": "tool", "tool_call_id": call_id, "content": content})
+
+    def reserve_fetch(self, identity):
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if job["cancel_requested"] or job["fresh_documents"] >= job["budget"]["fresh_documents"]:
+                return False
+            job["fresh_documents"] += 1
+            db.update_job(conn, job)
+            return True
+
+    def public_job(self, identity):
+        with self.repo.connect() as conn:
+            job = db.get_job(conn, identity)
+            visible = []
+            for item in db.messages(conn, identity):
+                if item["role"] == "tool" or "tool_calls" in item:
+                    continue
+                if item["role"] == "user" and item["content"].startswith("بازخورد قرارداد برنامه:"):
+                    continue
+                visible.append(item)
+            return {k: job[k] for k in ("job_id", "execution_engine", "status", "termination_reason",
+                    "question", "cancel_requested", "created_at", "budget")} | {
+                "messages": visible, "usage": self.usage(conn, job),
+                "refs": [{"ref": x["ref"], "kind": x["kind"], "title": x.get("title", x.get("name"))}
+                         for x in db.refs(conn, identity)]
+            }
+
+    def test_connection(self):
+        binding = self.gateway.agent_profile()
+        identity = db.new_id()
+        probe = {"type": "function", "function": {"name": "local_noop", "description": "No-effect capability probe",
+            "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}}
+
+        def before_send(request):
+            with self.repo.transaction() as conn:
+                conn.execute("INSERT INTO agent_model_calls VALUES(?,?,?,?,?,?,?,?)",
+                             (identity, None, "agent_connection_test", "reserved", db.dump(request), None,
+                              db.dump({"profile": binding}), utc_now()))
+
+        outcome = self.gateway.agent_chat(binding, [{"role": "user", "content":
+            "Call local_noop with an empty JSON object. Use native tool calling."}], [probe], 256, 30, before_send)
+        passed = False
+        try:
+            calls = assistant_message(outcome["raw"]).get("tool_calls", [])
+            passed = len(calls) == 1 and calls[0]["function"]["name"] == "local_noop" and (
+                strict_json_loads(calls[0]["function"]["arguments"], limit=1024) == {})
+        except ValueError:
+            pass
+        code = None if passed else (outcome.get("error") or {}).get("error_code", "TOOL_CALLING_UNSUPPORTED")
+        metadata = dict(outcome["metadata"], profile=binding, code=code)
+        with self.repo.transaction() as conn:
+            conn.execute("UPDATE agent_model_calls SET status=?,response=?,metadata=? WHERE id=?",
+                         ("passed" if passed else "failed", db.dump(outcome), db.dump(metadata), identity))
+        return {"status": "passed" if passed else "failed", "code": code, "usage": outcome["metadata"]["usage"],
+                "call_id": identity}

@@ -7,6 +7,7 @@ import pytest
 
 from p_mc_optimizer.persistence import Repository, migrations
 from p_mc_optimizer.persistence.migrations import MigrationError
+from p_mc_optimizer.persistence.schema import SCHEMA_VERSION
 
 
 @pytest.fixture
@@ -34,7 +35,7 @@ def test_incremental_v3_upgrade_preserves_rows_and_uses_only_new_step(installed_
     monkeypatch.setattr(migrations, "install_v3_features", forbidden)
     repo = Repository(path.parent, allow_upgrade=True)
     with repo.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert json.loads(db.execute("SELECT workflow FROM jobs WHERE job_id=?", (job_id,)).fetchone()[0]) == {"legacy": True}
         assert db.execute("SELECT COUNT(*) FROM numeric_policy_qualification_reports").fetchone()[0] == 0
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []

@@ -1,0 +1,204 @@
+"""Public contracts for the native tool-calling engine."""
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .problems import AgentProblem
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+
+Ref = Annotated[str, Field(min_length=1, max_length=160)]
+Positive = Annotated[float, Field(gt=0)]
+Seed = Annotated[int, Field(ge=0, le=2**32 - 1)]
+
+
+class Budget(Contract):
+    model_calls: int = Field(20, ge=1, le=100)
+    tool_invocations: int = Field(40, ge=1, le=200)
+    search_invocations: int = Field(4, ge=1, le=40)
+    fresh_documents: int = Field(8, ge=1, le=80)
+    python_invocations: int = Field(8, ge=1, le=40)
+    output_tokens: int = Field(4096, ge=1, le=8192)
+    context_characters: int = Field(64000, ge=1000, le=64000)
+    active_seconds: float = Field(600, gt=0, le=3600)
+    compute_seconds: float = Field(180, gt=0, le=1800)
+    verification_reserve_seconds: float = Field(10, gt=0, le=180)
+    per_tool_seconds: float = Field(60, gt=0, le=60)
+    model_timeout_seconds: float = Field(90, gt=0, le=90)
+    objective_evaluations: int | None = Field(None, ge=1, le=1000000)
+
+    @model_validator(mode="after")
+    def validate_reserve(self):
+        if self.verification_reserve_seconds >= self.compute_seconds:
+            raise ValueError("Verification reserve must be below total compute time")
+        return self
+
+
+class ListCapabilities(Contract):
+    query: str | None = Field(None, max_length=300)
+    problem_ref: Ref | None = None
+    cursor: Ref | None = None
+    limit: int = Field(50, ge=1, le=100)
+
+
+class SearchSources(Contract):
+    query: str = Field(min_length=1, max_length=500)
+    mode: Literal["local", "web", "auto"] = "auto"
+    source_ids: list[Ref] = Field(default_factory=list, max_length=20)
+    limit: int = Field(5, ge=1, le=10)
+    freshness: Literal["current", "allow_cached"] = "allow_cached"
+
+
+class ReadData(Contract):
+    artifact_ref: Ref
+    operation: Literal["inspect", "read"] = "inspect"
+    sheet: str | None = Field(None, max_length=128)
+    columns: list[str] | None = Field(None, max_length=2000)
+    offset: int = Field(0, ge=0)
+    limit: int = Field(50, ge=1, le=500)
+
+
+class ProblemInput(Contract):
+    problem_ref: Ref | None = None
+    problem: AgentProblem | None = None
+
+    @model_validator(mode="after")
+    def check_reference(self):
+        if self.problem is not None and self.problem_ref is not None:
+            raise ValueError("Use only one of problem and problem_ref")
+        return self
+
+
+class RunSolver(ProblemInput):
+    solver_id: Ref
+    parameters: dict[str, bool | int | float | str | list[float] | None] = Field(default_factory=dict, max_length=50)
+    seed: Seed | None = None
+    time_limit_seconds: Positive = 30
+    evaluation_limit: int | None = Field(None, ge=1, le=1000000)
+
+    @model_validator(mode="after")
+    def require_problem(self):
+        if self.problem is None and self.problem_ref is None:
+            raise ValueError("Supply a problem or a problem_ref")
+        return self
+
+
+class RunPython(ProblemInput):
+    code: str = Field(min_length=1, max_length=262144)
+    input_artifact_refs: list[Ref] = Field(default_factory=list, max_length=20)
+    purpose: Literal["prepare_data", "analyze", "solve", "plot"]
+    time_limit_seconds: Positive = 30
+
+
+class VerifySolution(Contract):
+    target_ref: Ref
+    problem_ref: Ref
+
+
+TOOLS = {
+    "list_capabilities": (ListCapabilities, "List available adapters, libraries, and runtime support."),
+    "search_sources": (SearchSources, "Search only the sources authorized for the current job."),
+    "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
+    "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem."),
+    "run_python": (RunPython, "Run research Python in a new Linux container. See the system instructions for files and result.json."),
+    "verify_solution": (VerifySolution, "Independently check a candidate or run against its exact problem revision."),
+}
+
+
+def tool_definitions():
+    return [{"type": "function", "function": {
+        "name": name, "description": description, "parameters": contract.model_json_schema(),
+    }} for name, (contract, description) in TOOLS.items()]
+
+
+class Question(Contract):
+    id: Ref
+    text_fa: str = Field(min_length=1, max_length=500)
+
+
+class AskUser(Contract):
+    kind: Literal["ask_user"]
+    message_fa: str = Field(min_length=1, max_length=1500)
+    questions: list[Question] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def unique_questions(self):
+        if len({item.id for item in self.questions}) != len(self.questions):
+            raise ValueError("Question IDs must be unique")
+        return self
+
+
+class Final(Contract):
+    kind: Literal["final"]
+    answer_type: Literal["conceptual", "computed_result", "partial_result"]
+    answer_markdown: str = Field(min_length=1, max_length=16000)
+    problem_ref: Ref | None = None
+    result_refs: list[Ref] = Field(default_factory=list, max_length=40)
+    verification_refs: list[Ref] = Field(default_factory=list, max_length=40)
+    source_refs: list[Ref] = Field(default_factory=list, max_length=40)
+
+    @model_validator(mode="after")
+    def require_result(self):
+        if self.answer_type == "computed_result" and not self.result_refs:
+            raise ValueError("computed_result requires a result_ref")
+        return self
+
+
+class CreateJob(Contract):
+    message: str = Field(min_length=1, max_length=24000)
+    upload_refs: list[Ref] = Field(default_factory=list, max_length=20)
+    provider_profile_id: Ref | None = None
+    source_policy_id: Ref | None = None
+    source_ids: list[Ref] = Field(default_factory=list, max_length=20)
+    search_allowed: bool = True
+    web_allowed: bool = False
+    allow_stale_sources: bool = False
+    budget_overrides: dict[str, int | float] = Field(default_factory=dict, max_length=20)
+    base_seed: Seed = 1405
+
+
+class UserMessage(Contract):
+    client_message_id: Ref
+    message: str = Field(min_length=1, max_length=24000)
+
+
+class ToolUsage(Contract):
+    elapsed_seconds: float = Field(0, ge=0)
+    compute_seconds: float = Field(0, ge=0)
+    cleanup_seconds: float = Field(0, ge=0)
+    objective_evaluations: int | None = Field(None, ge=0)
+    evaluation_accounting: Literal["not_applicable", "metered", "unmetered"] = "not_applicable"
+
+
+class ToolError(Contract):
+    code: str
+    message_fa: str
+    details: dict[str, Any] = Field(default_factory=dict)
+    retryable: bool = False
+
+
+class ToolResult(Contract):
+    schema_version: Literal["agent.tool_result/1"] = "agent.tool_result/1"
+    invocation_id: str | None
+    tool: str
+    status: Literal["succeeded", "partial", "rejected", "failed", "timed_out", "cancelled", "outcome_unknown"]
+    data: dict[str, Any] | None = None
+    artifact_refs: list[str] = Field(default_factory=list)
+    error: ToolError | None = None
+    usage: ToolUsage = Field(default_factory=ToolUsage)
+
+
+class AgentReportSnapshot(Contract):
+    schema_version: Literal["agent.report/1"] = "agent.report/1"
+    execution_engine: Literal["agent_v1"] = "agent_v1"
+    job_id: str
+    status: str
+    termination_reason: str
+    narrative_origin: Literal["llm", "deterministic_fallback"]
+    answer_markdown: str
+    final: Final | None = None
+    facts: dict[str, Any]
+    usage: dict[str, Any]

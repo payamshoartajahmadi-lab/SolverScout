@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text_fa": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Text Fa",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text_fa"
+      ],
+      "title": "Question",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ask_user",
+      "title": "Kind",
+      "type": "string"
+    },
+    "message_fa": {
+      "maxLength": 1500,
+      "minLength": 1,
+      "title": "Message Fa",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind",
+    "message_fa",
+    "questions"
+  ],
+  "title": "AskUser",
+  "type": "object"
+}

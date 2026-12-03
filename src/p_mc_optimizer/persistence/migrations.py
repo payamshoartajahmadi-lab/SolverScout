@@ -173,6 +173,7 @@ def extend_job_phases(connection):
 
 def migrate(path: Path, connect, *, allow_upgrade: bool):
     from p_mc_optimizer.llm.storage import LLM_SCHEMA
+    from p_mc_optimizer.agent.storage import SCHEMA as AGENT_SCHEMA
 
     with connect() as connection:
         if connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION:
@@ -185,7 +186,7 @@ def migrate(path: Path, connect, *, allow_upgrade: bool):
             if version == SCHEMA_VERSION:
                 connection.rollback()
                 return
-            if version not in (0, 1, 2, 3):
+            if version not in (0, 1, 2, 3, 4):
                 raise MigrationError(f"Unsupported state.sqlite3 schema version {version}")
             if version:
                 if not allow_upgrade:
@@ -209,7 +210,9 @@ def migrate(path: Path, connect, *, allow_upgrade: bool):
                 if not v2_features_ready(connection):
                     install_v2_features(connection)
                 install_v3_features(connection)
-            install_v4_features(connection)
+            if version < 4:
+                install_v4_features(connection)
+            execute_sql(connection, AGENT_SCHEMA)
             if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise MigrationError("Migration would leave invalid foreign keys")
             connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")

@@ -335,6 +335,45 @@ class LLMGateway:
                 self._ready_key(conn, snapshot)
             return snapshot.model_dump(mode="json")
 
+    def agent_profile(self, profile_id=None):
+        """Bind the model and credential generation without copying its key."""
+        with self._profile_lock, self.repo.connect() as conn:
+            row = self._active_row(conn) if profile_id is None else conn.execute(
+                "SELECT * FROM provider_profiles WHERE profile_id=? ORDER BY revision DESC LIMIT 1",
+                (profile_id,),
+            ).fetchone()
+            if row is None:
+                raise _config_required()
+            snapshot = self._snapshot(row)
+            credential = self._check_credential(conn, snapshot)
+            if not self._read_key(credential):
+                raise _config_required()
+            test = self._latest_test(conn, snapshot, credential["generation"])
+            return {"profile_id": snapshot.profile_id, "revision": snapshot.revision,
+                    "model": snapshot.model, "credential_generation": credential["generation"],
+                    "legacy_connection_test_status": self._test_status(test)[0]}
+
+    def agent_chat(self, binding, messages, tools, output_tokens, timeout, before_send):
+        from p_mc_optimizer.llm.agent_provider import send_once
+
+        with self._profile_lock, self.repo.connect() as conn:
+            row = self._profile_row(conn, binding["profile_id"], binding["revision"])
+            if row is None:
+                raise _config_required()
+            snapshot = self._snapshot(row)
+            credential = self._check_credential(conn, snapshot)
+            if credential["generation"] != binding["credential_generation"]:
+                raise _stale()
+            key = self._read_key(credential)
+            if not key:
+                raise _config_required()
+        sanitized = self._broker.sanitize(messages, extra_key=key)
+        return send_once(snapshot, key, sanitized, tools, output_tokens,
+                         min(timeout, snapshot.request_timeout_seconds),
+                         transport=self._transport,
+                         sanitize=lambda value: self._broker.sanitize(value, extra_key=key),
+                         before_send=before_send)
+
     def _ready_key(self, conn, snapshot: ProviderSnapshot):
         credential = self._check_credential(conn, snapshot)
         key = self._read_key(credential)

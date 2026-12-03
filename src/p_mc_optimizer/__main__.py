@@ -45,7 +45,7 @@ def solve(repo, problem, policy):
     return repo.get_report(created["job_id"])
 
 
-def doctor(data_dir, config):
+def doctor(data_dir, config, *, agent=False):
     from p_mc_optimizer.persistence import Repository
     from p_mc_optimizer.persistence.migrations import fts5_available
 
@@ -84,6 +84,11 @@ def doctor(data_dir, config):
 
     running = owner(data_dir)
     result["runtime"] = inspect_instance(data_dir, running["instance_id"] if running else None)
+    if agent:
+        from p_mc_optimizer.agent.compute.docker_runner import health as agent_health
+        from p_mc_optimizer.agent.problems.numeric import capabilities
+        result["agent"] = {"runtime": agent_health(), "registered_solvers": capabilities(data_dir=data_dir),
+                           "tool_calling": "EXPLICIT_TEST_REQUIRED"}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -123,11 +128,13 @@ def parser():
     root.add_argument("--data-dir", type=Path)
     root.add_argument("--config", type=Path)
     sub = root.add_subparsers(dest="command", required=True)
-    for command in ("doctor", "start", "stop", "solve", "benchmark", "package", "migrate", "library-reindex", "prepare-demo"):
+    for command in ("doctor", "start", "stop", "solve", "benchmark", "package", "migrate", "library-reindex", "prepare-demo", "prepare-agent-runtime"):
         part = sub.add_parser(command)
         part.add_argument("--data-dir", type=Path, default=argparse.SUPPRESS)
         part.add_argument("--config", type=Path, default=argparse.SUPPRESS)
-        if command == "start":
+        if command == "doctor":
+            part.add_argument("--agent", action="store_true")
+        elif command == "start":
             part.add_argument("--no-browser", action="store_true")
         elif command == "solve":
             part.add_argument("--problem", required=True, type=Path)
@@ -197,7 +204,12 @@ def main(argv=None):
             stop(directory)
             return 0
         if args.command == "doctor":
-            return doctor(directory, config)
+            return doctor(directory, config, agent=args.agent)
+        if args.command == "prepare-agent-runtime":
+            from p_mc_optimizer.agent.compute.docker_runner import prepare
+            result = prepare()
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["available"] else 4
         if args.command == "package":
             from p_mc_optimizer.release import build_zip
 
