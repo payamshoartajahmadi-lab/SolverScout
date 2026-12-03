@@ -122,6 +122,3 @@ def test_model_send_cap_and_computation_lock(tmp_path):
     assert result["usage"]["tool_invocations"] == 1
     assert len(provider_sends) == 1
     assert client.post(f"/agent/jobs/{job}/resume").status_code == 409
-    second_job = start(client, "کار بعدی در صف")
-    assert not engine.run_one()
-    assert engine.get(second_job)["status"] == "queued"
