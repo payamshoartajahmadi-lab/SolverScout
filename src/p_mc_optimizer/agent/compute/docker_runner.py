@@ -348,7 +348,7 @@ def _create_args(name: str, labels: dict[str, str], inputs: Path, image_id: str)
     return args + [image_id, "-I", "-B", "/opt/solverscout/supervisor.py"]
 
 
-def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], problem, seed) -> None:
+def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], problem, seed, *, local_paths=False) -> None:
     directory.mkdir(mode=0o755)
     data_dir = directory / "artifacts"
     data_dir.mkdir(mode=0o755)
@@ -376,7 +376,7 @@ def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], prob
         target = data_dir / filename
         target.write_bytes(body)
         target.chmod(0o444)
-        paths[ref] = "/inputs/artifacts/" + filename
+        paths[ref] = str(target.resolve()) if local_paths else "/inputs/artifacts/" + filename
     context = directory / "context.json"
     context.write_text(json.dumps({"problem": problem, "artifacts": paths, "seed": seed},
                                   ensure_ascii=False, allow_nan=False), encoding="utf-8")

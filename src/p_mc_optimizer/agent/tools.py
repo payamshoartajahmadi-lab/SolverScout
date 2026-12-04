@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from p_mc_optimizer.domain.models import strict_json_loads
 
 from . import storage as db
+from .compute.settings import load_compute_settings, runner_for, runtime_health
 from .contracts import TOOLS, ToolResult, ToolUsage
 from .problems import AgentProblem, Tolerances
 
@@ -56,16 +57,16 @@ class ToolExecutor:
         self.search_settings = search_settings
         self.sanitize = sanitize
 
-    def capabilities(self, problem=None):
-        from .compute.docker_runner import health
+    def capabilities(self, problem=None, *, backend=None):
         from .problems import numeric
 
-        runtime = health()
+        backend = backend or load_compute_settings(self.repo.data_dir).backend
+        runtime = runtime_health(backend, self.repo.data_dir)
         items = numeric.capabilities(problem, data_dir=self.repo.data_dir)
         for name, (version, available) in self.library_versions(runtime).items():
             items.append({"id": name, "kind": "python_library", "version": version, "available": available,
-                          "reason_code": None if available else runtime.get("reason_code"),
-                          "supports": {"runtime": "linux_container"}})
+                          "reason_code": None if available else runtime.get("reason_code") or "DEPENDENCY_UNAVAILABLE",
+                          "supports": {"runtime": "local_process" if backend == "local_process" else "linux_container"}})
         items.extend({"id": name, "kind": "tool", "version": "1",
                       "available": runtime["available"] if name == "run_python" else True,
                       "reason_code": runtime.get("reason_code") if name == "run_python" else None,
@@ -125,7 +126,7 @@ class ToolExecutor:
             if args["problem_ref"]:
                 with self.repo.connect() as conn:
                     problem = db.get_ref(conn, job_id, args["problem_ref"], {"problem"})["problem"]
-            data = self.capabilities(problem)
+            data = self.capabilities(problem, backend=job.get("python_backend", "docker"))
             items = sorted(data["items"], key=lambda row: (not row["available"], row["id"]))
             if args["query"]:
                 q = args["query"].casefold()
@@ -250,17 +251,21 @@ class ToolExecutor:
         return dict(record, run_ref=run_ref)
 
     def python(self, job, call, args, problem, paths, provenance, cancelled):
-        from .compute.docker_runner import execute
-
-        response = execute(code=args["code"], artifacts=paths, problem=problem["problem"] if problem else None,
-                           seed=args["seed"], timeout=call["timeout"], cancelled=cancelled, job_id=job["job_id"],
-                           invocation_id=call["id"], runtime_binding=call.get("runtime_binding"))
+        backend = job.get("python_backend", "docker")
+        location = {"data_dir": self.repo.data_dir} if backend == "local_process" else {}
+        response = runner_for(backend).execute(
+            code=args["code"], artifacts=paths, problem=problem["problem"] if problem else None,
+            seed=args["seed"], timeout=call["timeout"], cancelled=cancelled, job_id=job["job_id"],
+            invocation_id=call["id"], runtime_binding=call.get("runtime_binding"), **location,
+        )
         value = self.sanitize(response.get("result"))
         artifacts = []
         status, error = response["status"], response.get("error")
         elapsed = response.get("elapsed_seconds", 0)
         usage = {"compute_seconds": elapsed, "cleanup_seconds": response.get("cleanup_seconds", 0),
-                 "evaluation_accounting": "unmetered" if status != "rejected" else "not_applicable"}
+                 "evaluation_accounting": response.get(
+                     "evaluation_accounting", "unmetered" if status != "rejected" else "not_applicable"
+                 )}
         if value is None and not response.get("artifacts"):
             return status, None, error, usage, artifacts
         with self.repo.transaction() as conn:
@@ -285,6 +290,7 @@ class ToolExecutor:
             data = self.record_run(conn, job["job_id"], value, problem,
                                    {"invocation_id": call["id"], "trusted": False, "origin": "generated_code",
                                     "solver_id": "python.generated", "image_id": response.get("image_id"),
+                                    "backend": backend,
                                     "status": status, "usage": usage, "suggested_seed": args["seed"],
                                     "artifact_refs": artifacts})
         return status, data, error, usage, artifacts

@@ -1,1 +1,1 @@
-"""Local isolated Python computation for the SolverScout agent."""
+"""Python computation backends for the SolverScout agent."""

@@ -24,7 +24,9 @@ from filelock import FileLock, Timeout
 from agent_a2_sources import prepare_a2_sources
 
 from p_mc_optimizer.agent import storage
-from p_mc_optimizer.agent.compute.docker_runner import health
+from p_mc_optimizer.agent.compute.settings import (
+    ComputeSettings, load_compute_settings, runtime_health, save_compute_settings,
+)
 from p_mc_optimizer.agent.contracts import Budget, CreateJob
 from p_mc_optimizer.agent.problems import AgentProblem, numeric
 from p_mc_optimizer.agent.sources import freeze_policy, search_sources
@@ -261,9 +263,10 @@ def runtime_preflight(app, a2):
     except ApiError as error:
         profile = None
         blocks.append(error.error_code)
-    docker = health()
-    if not docker["available"]:
-        blocks.append(docker["reason_code"] or "COMPUTE_RUNTIME_UNAVAILABLE")
+    backend = load_compute_settings(engine.repo.data_dir).backend
+    runtime = runtime_health(backend, engine.repo.data_dir)
+    if not runtime["available"]:
+        blocks.append(runtime["reason_code"] or "COMPUTE_RUNTIME_UNAVAILABLE")
     local_proof = search_sources(
         app.state.library, app.state.search_settings,
         freeze_policy(app.state.search_settings, a2["source_policy_id"],
@@ -285,11 +288,11 @@ def runtime_preflight(app, a2):
     if any(not row or not row["available"] or row["supports"].get("evaluation_accounting") != "metered"
            for row in bindings):
         blocks.append("A2_FE_METERED_SOLVERS_UNAVAILABLE")
-    return {"blocks": blocks, "profile": profile, "docker": docker, "a2_solvers": bindings,
+    return {"blocks": blocks, "profile": profile, "python_runtime": runtime, "a2_solvers": bindings,
             "a2_retrieval_proof": {"expected": expected, "observed": found, "network_requests": 0}}
 
 
-def plan_campaign(directory, expected_sha, profile_source, revise):
+def plan_campaign(directory, expected_sha, profile_source, revise, python_backend=None):
     code = checkout(expected_sha)
     directory = directory.resolve()
     ledger = Ledger(directory / "agent-campaign")
@@ -312,6 +315,8 @@ def plan_campaign(directory, expected_sha, profile_source, revise):
         from p_mc_optimizer.persistence import Repository
 
         copy_profile_tables(profile_source.resolve(), Repository(directory))
+    if python_backend is not None:
+        save_compute_settings(directory, ComputeSettings(backend=python_backend))
     app, _ = application(directory, ledger)
     a2 = prepare_a2_sources(app.state.library, app.state.search_settings)
     preflight = runtime_preflight(app, a2)
@@ -590,7 +595,7 @@ def execute_attempt(directory, case, ledger, plan, authorization_ref, retry, con
         current = runtime_preflight(app, plan["sources_A2"])
         frozen = plan["preflight"]
         if current["blocks"] or any(current[field] != frozen[field]
-            for field in ("profile", "docker", "a2_solvers", "a2_retrieval_proof")):
+            for field in ("profile", "python_runtime", "a2_solvers", "a2_retrieval_proof")):
             raise ValueError("CAMPAIGN_RUNTIME_PROFILE_OR_SOURCE_CHANGED")
         engine = app.state.agent
         session = secrets.token_urlsafe(32)
@@ -675,6 +680,8 @@ def main(argv=None):
     plan = mode.add_parser("plan")
     plan.add_argument("--tested-sha", required=True)
     plan.add_argument("--profile-source", type=Path, help="Existing local profile database directory (read only)")
+    plan.add_argument("--python-backend", choices=("docker", "local_process"),
+                      help="Explicitly select the Python runner for this campaign data directory")
     plan.add_argument("--revise", action="store_true", help="Append plan revision without resetting any reservations")
     mode.add_parser("status")
     live = mode.add_parser("run")
@@ -687,7 +694,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.mode == "plan":
-            result = plan_campaign(args.data_dir, args.tested_sha, args.profile_source, args.revise)
+            result = plan_campaign(args.data_dir, args.tested_sha, args.profile_source, args.revise, args.python_backend)
         elif args.mode == "status":
             ledger = Ledger(args.data_dir / "agent-campaign")
             result = ledger.status()

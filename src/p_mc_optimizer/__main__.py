@@ -85,9 +85,10 @@ def doctor(data_dir, config, *, agent=False):
     running = owner(data_dir)
     result["runtime"] = inspect_instance(data_dir, running["instance_id"] if running else None)
     if agent:
-        from p_mc_optimizer.agent.compute.docker_runner import health as agent_health
+        from p_mc_optimizer.agent.compute.settings import load_compute_settings, runtime_health
         from p_mc_optimizer.agent.problems.numeric import capabilities
-        result["agent"] = {"runtime": agent_health(), "registered_solvers": capabilities(data_dir=data_dir),
+        backend = load_compute_settings(data_dir).backend
+        result["agent"] = {"runtime": runtime_health(backend, data_dir), "registered_solvers": capabilities(data_dir=data_dir),
                            "tool_calling": "EXPLICIT_TEST_REQUIRED"}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0

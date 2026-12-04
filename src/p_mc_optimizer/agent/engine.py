@@ -13,6 +13,7 @@ from p_mc_optimizer.llm.agent_provider import assistant_message
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
+from .compute.settings import load_compute_settings, runner_for, runtime_health
 from .context import bounded_context
 from .contracts import AskUser, Budget, Final, tool_definitions
 from .graph import build_graph
@@ -68,6 +69,7 @@ class Engine:
         identity = db.new_id()
         job = {"schema_version": "agent.job/1", "execution_engine": "agent_v1", "job_id": identity,
                "status": "queued", "termination_reason": None, "profile": profile, "source_policy": source_policy,
+               "python_backend": load_compute_settings(self.repo.data_dir).backend,
                "base_seed": payload.base_seed, "budget": budget.model_dump(), "created_at": utc_now(),
                "cancel_requested": False, "pending_batch": None, "active_seconds": 0.,
                "last_contract_error": None, "contract_repeats": 0, "transient_retries": 0,
@@ -140,8 +142,6 @@ class Engine:
                 self.finish(conn, job, "interrupted", "tool_outcome_unknown" if unknown else "runtime_shutdown")
 
     def resume(self, identity):
-        from .compute.docker_runner import reconcile
-
         job = self.get(identity)
         if job["status"] != "interrupted":
             raise db.invalid_state()
@@ -152,9 +152,12 @@ class Engine:
             meta = json.loads(row["arguments"])
             tool = row["tool"]
             if tool == "run_python":
-                outcome = reconcile(job_id=identity, invocation_id=row["id"], runtime_binding=meta.get("runtime_binding"))
+                backend = meta.get("python_backend", "docker")
+                location = {"data_dir": self.repo.data_dir} if backend == "local_process" else {}
+                outcome = runner_for(backend).reconcile(job_id=identity, invocation_id=row["id"],
+                                                        runtime_binding=meta.get("runtime_binding"), **location)
                 if outcome["status"] == "outcome_unknown":
-                    raise db.invalid_state("پایان کانتینر هنوز تأیید نشده است.")
+                    raise db.invalid_state("پایان اجرای قبلی Python هنوز تأیید نشده است.")
             elif tool in COMPUTE:
                 from .problems import numeric
                 if not numeric.reconcile(self.repo.data_dir, row["id"]):
@@ -312,10 +315,13 @@ class Engine:
                     "source_ids": job["source_policy"].get("source_ids"),
                     "base_seed": job["base_seed"]}
         if outcome is None:
-            # Capability observations are local and cached only for this application instance.
+            backend = job.get("python_backend", "docker")
             if not hasattr(self, "_initial_capabilities"):
-                self._initial_capabilities = self.executor.capabilities()
-            state["capabilities"] = [r for r in self._initial_capabilities["items"]
+                self._initial_capabilities = {}
+            if backend not in self._initial_capabilities:
+                self._initial_capabilities[backend] = self.executor.capabilities(backend=backend)
+            state["python_backend"] = backend
+            state["capabilities"] = [r for r in self._initial_capabilities[backend]["items"]
                                      if r.get("kind") in {"tool", "python_library"} or r["id"].startswith("scipy.")]
             try:
                 messages = bounded_context(history, state, job["budget"]["context_characters"])
@@ -394,16 +400,16 @@ class Engine:
             return "stop"
 
     def dispatch_tools(self, identity):
-        from .compute.docker_runner import health
-
         job = self.get(identity)
+        backend = job.get("python_backend", "docker")
         with self.repo.connect() as conn:
             batch = next(row for row in db.messages(conn, identity) if row["id"] == job["pending_batch"])
         for provider_call in batch["tool_calls"]:
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
             raw_args = provider_call["function"]["arguments"]
-            runtime = health() if tool == "run_python" and not self.stop.is_set() else {}
+            runtime = (runtime_health(backend, self.repo.data_dir)
+                       if tool == "run_python" and not self.stop.is_set() else {})
             binding = runtime.get("runtime_binding")
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
@@ -467,6 +473,8 @@ class Engine:
                     ordinal = job["ordinal"]
                     job["ordinal"] += 1
                 arguments = {"raw": raw_args, "runtime_binding": binding}
+                if tool == "run_python":
+                    arguments["python_backend"] = backend
                 conn.execute("INSERT INTO agent_invocations VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                              (invocation_id, identity, batch["id"], call_id, tool, db.dump(arguments),
                               "reserved", 0 if reason else reserve, ordinal, None, utc_now()))
@@ -576,6 +584,7 @@ class Engine:
             return {k: job[k] for k in ("job_id", "execution_engine", "status", "termination_reason",
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
+                "python_backend": job.get("python_backend", "docker"),
                 "refs": [{"ref": x["ref"], "kind": x["kind"], "title": x.get("title", x.get("name"))}
                          for x in db.refs(conn, identity)]
             }

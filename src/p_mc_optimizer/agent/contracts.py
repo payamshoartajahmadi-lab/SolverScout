@@ -103,7 +103,7 @@ TOOLS = {
     "search_sources": (SearchSources, "Search only the sources authorized for the current job."),
     "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
     "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem."),
-    "run_python": (RunPython, "Run research Python in a new Linux container. See the system instructions for files and result.json."),
+    "run_python": (RunPython, "Run research Python using the configured backend. See the system instructions for files and result.json."),
     "verify_solution": (VerifySolution, "Independently check a candidate or run against its exact problem revision."),
 }
 

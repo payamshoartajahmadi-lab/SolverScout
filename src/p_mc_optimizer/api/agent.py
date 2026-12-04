@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import ValidationError
 
 from p_mc_optimizer.agent import storage as db
+from p_mc_optimizer.agent.compute.settings import ComputeSettings, load_compute_settings, save_compute_settings
 from p_mc_optimizer.agent.contracts import CreateJob, UserMessage
 from p_mc_optimizer.agent.report import report_html, report_markdown
 from p_mc_optimizer.application.errors import ApiError
@@ -105,6 +106,15 @@ def agent_router(engine):
         if format == "markdown":
             return PlainTextResponse(report_markdown(value), media_type="text/markdown")
         return value
+
+    @router.get("/settings/compute", response_model=ComputeSettings)
+    def compute_settings():
+        return load_compute_settings(repo.data_dir)
+
+    @router.put("/settings/compute", response_model=ComputeSettings)
+    def update_compute_settings(settings: ComputeSettings):
+        save_compute_settings(repo.data_dir, settings)
+        return settings
 
     @router.get("/health")
     def health():

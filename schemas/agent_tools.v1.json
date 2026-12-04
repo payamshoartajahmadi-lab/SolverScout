@@ -580,7 +580,7 @@
       "type": "function",
       "function": {
         "name": "run_python",
-        "description": "Run research Python in a new Linux container. See the system instructions for files and result.json.",
+        "description": "Run research Python using the configured backend. See the system instructions for files and result.json.",
         "parameters": {
           "$defs": {
             "AgentConstraint": {

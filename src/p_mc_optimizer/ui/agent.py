@@ -10,10 +10,55 @@ STATUS = {
     "queued": "در صف", "running": "در حال اجرا", "waiting_user": "منتظر پاسخ شما",
     "completed": "پایان اجرا", "failed": "خطا", "cancelled": "لغوشده", "interrupted": "متوقف‌شده",
 }
+COMPUTE_BACKENDS = {
+    "docker": "کانتینر Docker",
+    "local_process": "پردازهٔ محلی Python",
+}
+
+
+def compute_settings(attempt):
+    settings = attempt("GET", "/agent/settings/compute")
+    current = (settings or {}).get("backend")
+    if current not in COMPUTE_BACKENDS:
+        return None
+    with st.form(f"agent-compute-{current}"):
+        backend = st.radio(
+            "محیط اجرای ابزار Python",
+            tuple(COMPUTE_BACKENDS),
+            index=list(COMPUTE_BACKENDS).index(current),
+            format_func=COMPUTE_BACKENDS.__getitem__,
+        )
+        st.caption("انتخاب برای کارهای جدید است. پردازهٔ محلی بدون جداسازی امنیتی و با دسترسی‌های حساب شما اجرا می‌شود.")
+        if st.form_submit_button("ذخیرهٔ محیط اجرا") and backend != current:
+            if attempt("PUT", "/agent/settings/compute", {"backend": backend}):
+                st.session_state["agent-compute-saved"] = True
+                st.rerun()
+    if st.session_state.pop("agent-compute-saved", False):
+        st.success("محیط اجرای Python ذخیره شد.")
+    return current
+
+
+def compute_status(runtime, selected):
+    backend = runtime.get("backend") or selected
+    if backend == "local_process":
+        if runtime["available"]:
+            st.success("پردازهٔ محلی Python آماده است.")
+        else:
+            st.info("محیط Python برنامه آماده نیست. نصب وابستگی‌ها را در محیط مجازی برنامه بررسی کنید.")
+    elif runtime["available"]:
+        architecture = runtime.get("architecture")
+        architecture_label = f" ({architecture})" if architecture else ""
+        st.success(f"کانتینر Python آماده است{architecture_label}.")
+    else:
+        st.info("برای اجرای کانتینر، Docker را روشن و تصویر را با prepare-agent-runtime آماده کنید.")
+    reason = runtime.get("reason_code")
+    if not runtime["available"] and reason:
+        st.caption(reason)
 
 
 def health_panel(attempt, open_connections, open_library):
     with st.expander("آمادگی ابزارها و منابع"):
+        selected = compute_settings(attempt)
         health = attempt("GET", "/agent/health")
         if not health:
             return
@@ -32,12 +77,7 @@ def health_panel(attempt, open_connections, open_library):
             if result:
                 st.write(result.get("code") or "فراخوانی بومی ابزار تأیید شد.")
         capabilities = health["capabilities"]
-        runtime = capabilities["runtime"]
-        if runtime["available"]:
-            st.success(f"Python در کانتینر آماده است ({runtime.get('architecture')}).")
-        else:
-            st.info("برای اجرای Python، Docker را روشن و تصویر عامل را با prepare-agent-runtime آماده کنید.")
-            st.caption(runtime.get("reason_code"))
+        compute_status(capabilities["runtime"], selected)
         st.dataframe([{"ابزار یا روش": row["id"], "آماده": row["available"], "نسخه": row.get("version"),
                        "علت": row.get("reason_code")} for row in capabilities["items"]], hide_index=True)
         sources = attempt("GET", "/agent/sources")
@@ -144,6 +184,8 @@ def show_job(attempt, identity, current):
             return
         status = job["status"]
         st.write(STATUS[status])
+        if backend := COMPUTE_BACKENDS.get(job.get("python_backend")):
+            st.caption(f"محیط Python این کار: {backend}")
         events = attempt("GET", f"/agent/jobs/{identity}/events")
         if events and events["events"]:
             last = events["events"][-1]

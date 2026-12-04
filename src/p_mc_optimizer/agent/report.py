@@ -123,6 +123,8 @@ def snapshot(conn, job, usage, final):
              "verified_candidates": good, "steps": steps,
              "comparisons": comparisons(runs, model["problem"] if model else None, checks_by_ref),
              "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]}}
+    if "python_backend" in job:
+        facts["python_backend"] = job["python_backend"]
     answer = final.answer_markdown if final else (
         "اجرا پایان یافت. نتیجه‌ها و مصرف ثبت‌شده در گزارش آمده‌اند." if good else
         "اجرا پایان یافت. جواب عددی بررسی‌شده برای این نسخهٔ مسئله ثبت نشده است.")
