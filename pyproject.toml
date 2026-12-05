@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "p-mc-optimizer"
-version = "2.1.0rc3"
-description = "Local, budgeted optimization experiments with optional language-model assistance"
+version = "2.2.0a1"
+description = "SolverScout Agent — University Demo for local numerical optimization with an API-based language model"
 requires-python = ">=3.12,<3.13"
 readme = "README_FA.md"
 dependencies = [
@@ -15,6 +15,7 @@ dependencies = [
     "keyring>=25",
     "langgraph>=1,<2",
     "langgraph-checkpoint-sqlite>=3,<4",
+    "markdown-it-py>=4.3,<5",
     "mealpy==3.0.3",
     "numpy>=1.26,<2",
     "opfunu==1.0.1",

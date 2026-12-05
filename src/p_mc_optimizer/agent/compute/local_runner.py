@@ -26,12 +26,13 @@ from .docker_runner import (
     MAX_ARTIFACT, MAX_ARTIFACTS_BYTES, MAX_CODE, MAX_LOG, MAX_MESSAGE, MAX_RESULT,
     MEDIA, READY_LIBRARIES, ExportContractError, _decode_export, _stage_inputs, missing_result_details,
 )
-from .local_worker import CLEANUP_SECONDS, POLL_SECONDS, write_marker
+from .local_worker import CLEANUP_SECONDS, DIAGNOSTIC_FILE, DIAGNOSTIC_MESSAGES, POLL_SECONDS, write_marker
 
 WORKER = Path(__file__).with_name("local_worker.py")
 KEEP_ENV = frozenset({"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT",
                       "LANG", "LC_ALL", "LC_CTYPE"})
 BUILD_BACKEND = "local_process"
+SAFE_DIAGNOSTICS = {kind.__name__: message for kind, message in DIAGNOSTIC_MESSAGES.items()}
 
 
 def _binding(data_dir: Path | None) -> str:
@@ -221,6 +222,21 @@ def _receipt(directory: Path, nonce: str) -> dict | None:
         return None
 
 
+def _child_failure_details(directory: Path, details: dict) -> dict:
+    try:
+        item = json.loads(_regular_file(directory, DIAGNOSTIC_FILE, 256))
+        if not isinstance(item, dict) or set(item) != {"error_type", "line"}:
+            return details
+        error_type, line = item["error_type"], item["line"]
+        if (not isinstance(error_type, str) or error_type not in SAFE_DIAGNOSTICS
+                or (line is not None and (type(line) is not int or not 1 <= line <= MAX_CODE + 1))):
+            return details
+    except (OSError, ValueError):
+        return details
+    return dict(details, diagnostic={"error_type": error_type, "line": line,
+                                     "message": SAFE_DIAGNOSTICS[error_type]})
+
+
 def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases=()):
     if receipt is None or not receipt["settled"]:
         return _response(start, "outcome_unknown", "TOOL_OUTCOME_UNKNOWN",
@@ -245,12 +261,14 @@ def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases
             status = "failed"
             code = ("PYTHON_CHILD_FAILED" if receipt["returncode"] and details["issue"] == "missing_result_file"
                     else "PYTHON_EXPORT_INVALID")
+        if code == "PYTHON_CHILD_FAILED":
+            details = _child_failure_details(directory, details)
         return _response(start, status, code, cleanup, launched=True, details=details)
     details = None
     if reason == "finished":
         if export["returncode"] != 0:
             code = "PYTHON_CHILD_FAILED"
-            details = {"child_exit_code": export["returncode"]}
+            details = _child_failure_details(directory, {"child_exit_code": export["returncode"]})
             export["stderr"] = ""
         elif export["result"] is None:
             code = "PYTHON_EXPORT_INVALID"
@@ -284,7 +302,7 @@ def _cleanup_files(directory: Path) -> None:
                 shutil.rmtree(path, onexc=writable)
         except OSError:
             continue
-    for name in ("stdout.log", "stderr.log"):
+    for name in ("stdout.log", "stderr.log", DIAGNOSTIC_FILE, "python-error.pending"):
         try:
             (directory / name).unlink(missing_ok=True)
         except OSError:

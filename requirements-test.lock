@@ -204,6 +204,10 @@ langsmith==0.14.17
     # via
     #   -c requirements.lock
     #   langchain-core
+markdown-it-py==4.3.0
+    # via
+    #   -c requirements.lock
+    #   p-mc-optimizer (pyproject.toml)
 markupsafe==3.0.4
     # via
     #   -c requirements.lock
@@ -213,6 +217,10 @@ matplotlib==3.11.2
     #   -c requirements.lock
     #   mealpy
     #   opfunu
+mdurl==0.1.2
+    # via
+    #   -c requirements.lock
+    #   markdown-it-py
 mealpy==3.0.3
     # via
     #   -c requirements.lock

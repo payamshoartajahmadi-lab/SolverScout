@@ -148,7 +148,7 @@ def problem_page():
 
 
 def main():
-    st.set_page_config(page_title="SolverScout | بهینه‌ساز محلی", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="SolverScout Agent — University Demo", layout="wide", initial_sidebar_state="expanded")
     st.html(UI_CSS)
     runtime_notice()
     pages = {

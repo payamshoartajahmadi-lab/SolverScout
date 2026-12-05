@@ -266,15 +266,17 @@ class Engine:
             return False
         return True
 
-    def contract_failure(self, conn, job, code):
+    def contract_failure(self, conn, job, code, *, details=None):
         count = job["contract_repeats"] + 1 if job["last_contract_error"] == code else 1
         job.update(contract_repeats=count, last_contract_error=code)
         db.event(conn, job["job_id"], "contract_feedback", code=code)
         if count > 2 or code == "TOOL_CALLING_UNSUPPORTED":
             self.finish(conn, job, "failed", "contract_error")
             return "stop"
-        db.message(conn, job["job_id"], db.new_id(), {"role": "user", "content":
-            "بازخورد قرارداد برنامه: " + code + ". پاسخ معتبر را دوباره تولید کن."})
+        content = "بازخورد قرارداد برنامه: " + code + ". پاسخ معتبر را دوباره تولید کن."
+        if details:
+            content += "\n" + db.dump({"code": code, "details": self.sanitize(details)})
+        db.message(conn, job["job_id"], db.new_id(), {"role": "user", "content": content})
         db.update_job(conn, job)
         return "model"
 
@@ -395,7 +397,8 @@ class Engine:
                 code = getattr(exc, "code", None) or str(exc)
                 if not code.isascii() or not code.replace("_", "").isalnum() or len(code) > 100:
                     code = "INVALID_ASSISTANT_CONTENT"
-                return self.contract_failure(conn, job, code)
+                details = exc.details if isinstance(exc, db.RefError) else None
+                return self.contract_failure(conn, job, code, details=details)
             db.message(conn, identity, call_id, reply)
             self.finish(conn, job, "completed", "final_answer", final)
             return "stop"
@@ -560,10 +563,14 @@ class Engine:
                                            "full_size_bytes": len(content.encode())})
             content = db.dump(shortened)
             if len(content) > 12000:
-                content = db.dump({"schema_version": result["schema_version"], "tool": result["tool"],
-                                   "status": result["status"], "invocation_id": result["invocation_id"],
-                                   "data": {**file_info, "artifact_ref": reference, "truncated": True,
-                                            "full_size_bytes": len(db.dump(result).encode())}})
+                abbreviated = {"schema_version": result["schema_version"], "tool": result["tool"],
+                               "status": result["status"], "invocation_id": result["invocation_id"],
+                               "data": {**file_info, "artifact_ref": reference, "truncated": True,
+                                        "full_size_bytes": len(db.dump(result).encode())}}
+                error = result.get("error")
+                if result["tool"] == "run_python" and error and "diagnostic" in error.get("details", {}):
+                    abbreviated["error"] = error
+                content = db.dump(abbreviated)
         db.message(conn, job_id, db.new_id(), {"role": "tool", "tool_call_id": call_id, "content": content})
 
     def reserve_fetch(self, identity):

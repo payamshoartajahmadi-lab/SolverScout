@@ -16,6 +16,23 @@ import psutil
 LOG_LIMIT = 256 * 1024
 POLL_SECONDS = 0.02
 CLEANUP_SECONDS = 2.0
+DIAGNOSTIC_FILE = "python-error.json"
+DIAGNOSTIC_MESSAGES = {
+    NameError: "Python could not resolve a name on this line.",
+    UnboundLocalError: "A local name was used before it was assigned.",
+    ImportError: "Python could not resolve this import.",
+    ModuleNotFoundError: "Python could not find a module required by this import.",
+    SyntaxError: "Python could not parse the generated code.",
+    IndentationError: "Python found inconsistent or missing indentation.",
+    TabError: "Python found inconsistent use of tabs and spaces.",
+    TypeError: "An operation received an incompatible type, argument, or object.",
+    ValueError: "An operation rejected a value.",
+    KeyError: "A mapping does not contain a requested key.",
+    IndexError: "A sequence index is out of range.",
+    AttributeError: "An object does not have the requested attribute.",
+    ZeroDivisionError: "An operation divided by zero.",
+    RuntimeError: "Python raised a runtime error.",
+}
 
 
 def parent_alive(identity: dict) -> bool:
@@ -136,14 +153,11 @@ def supervise(directory: Path, receipt: dict, request: dict) -> None:
         receipt.update(reason=reason, settled=True)
         return
     work = directory / "work"
-    inputs = directory / "inputs"
-    script = inputs / "main.py"
-    launch = [sys.executable, "-I", "-B", str(script)]
+    launch = [sys.executable, "-I", "-B", __file__, "--bootstrap", str(directory)]
     job = None
     if os.name == "nt":
-        job = WindowsJob()
         # Assign Job membership before this bootstrap can run user code.
-        launch = [sys.executable, "-I", "-B", __file__, "--bootstrap", str(directory)]
+        job = WindowsJob()
     child = None
     assigned = False
     stdout = stderr = None
@@ -191,21 +205,48 @@ def supervise(directory: Path, receipt: dict, request: dict) -> None:
             receipt["cleanup_seconds"] = monotonic() - started
 
 
-def bootstrap(directory: Path) -> None:
-    # On Windows this trusted bootstrap waits for Job membership before
-    # importing or executing generated Python.
+def windows_run_gate(directory: Path) -> bool:
+    # Wait for Job membership before loading the generated code.
     parent = psutil.Process(os.getppid())
     request = json.loads((directory / "request.json").read_text(encoding="utf-8"))
     owner = {"pid": parent.pid, "started": parent.create_time()}
     while not (directory / "run_gate").is_file():
         if not parent_alive(owner) or stop_reason(directory, request):
-            return
+            return False
         sleep(POLL_SECONDS)
-    if not parent_alive(owner) or stop_reason(directory, request):
+    return parent_alive(owner) and not stop_reason(directory, request)
+
+
+def record_diagnostic(directory: Path, source: str, error: Exception) -> None:
+    if type(error) not in DIAGNOSTIC_MESSAGES:
+        return
+    line = None
+    if isinstance(error, SyntaxError) and error.filename == source:
+        line = error.lineno
+    else:
+        frame = error.__traceback__
+        while frame is not None:
+            if frame.tb_frame.f_code.co_filename == source:
+                line = frame.tb_lineno
+            frame = frame.tb_next
+    # Exception strings and source text can contain imported data or secrets.
+    # Pass only the built-in type and generated-file line to the host.
+    write_marker(directory / DIAGNOSTIC_FILE, {"error_type": type(error).__name__, "line": line})
+
+
+def bootstrap(directory: Path) -> None:
+    if os.name == "nt" and not windows_run_gate(directory):
         return
     source = str(directory / "inputs" / "main.py")
     sys.argv[:] = [source]
-    runpy.run_path(source, run_name="__main__")
+    try:
+        runpy.run_path(source, run_name="__main__")
+    except Exception as error:
+        try:
+            record_diagnostic(directory, source, error)
+        except OSError:
+            pass
+        raise SystemExit(1) from None
 
 
 def main(directory: Path) -> None:
@@ -299,7 +340,7 @@ if os.name == "nt":
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--bootstrap" and os.name == "nt":
+    if len(sys.argv) == 3 and sys.argv[1] == "--bootstrap":
         bootstrap(Path(sys.argv[2]))
     else:
         main(Path(sys.argv[1]))

@@ -86,15 +86,35 @@ runtime["emit_result"](summary="Example", proposed_problem={"data_refs": ["priva
     assert "private-unknown-value" not in repr(result["error"])
 
 
-def test_child_exit_reports_missing_result_without_stderr(tmp_path):
-    result = local(tmp_path, "raise RuntimeError('private traceback')")
+@pytest.mark.parametrize(("code", "error_type", "line", "message"), [
+    ("pass\nprint(cost_matrix)", "NameError", 2, "Python could not resolve a name on this line."),
+    ("pass\nfrom math import private_module_member", "ImportError", 2,
+     "Python could not resolve this import."),
+    ("pass\nif True\n    pass", "SyntaxError", 2, "Python could not parse the generated code."),
+])
+def test_child_exception_reports_generated_line_without_stderr(tmp_path, code, error_type, line, message):
+    result = local(tmp_path, code)
     assert result["status"] == "failed"
     assert result["error"]["code"] == "PYTHON_CHILD_FAILED"
     assert result["error"]["details"] == {
         "field_path": ["result.json"], "expected": "valid result.json", "actual_type": "missing",
         "issue": "missing_result_file", "child_exit_code": 1,
+        "diagnostic": {"error_type": error_type, "line": line, "message": message},
     }
     assert result["stderr"] == ""
+    assert "private_module_member" not in repr(result)
+
+
+@pytest.mark.parametrize(("code", "expected"), [
+    ("pass", "PYTHON_EXPORT_INVALID"),
+    ("raise SystemExit(7)", "PYTHON_CHILD_FAILED"),
+])
+def test_missing_result_without_exception_has_no_diagnostic(tmp_path, code, expected):
+    result = local(tmp_path, code)
+    assert result["status"] == "failed"
+    assert result["error"]["code"] == expected
+    details = result["error"]["details"]
+    assert details["issue"] == "missing_result_file" and "diagnostic" not in details
 
 
 def test_child_exit_can_preserve_valid_result_without_stderr(tmp_path):
@@ -104,9 +124,14 @@ raise RuntimeError("private traceback")
 ''')
     assert result["status"] == "partial"
     assert result["error"]["code"] == "PYTHON_CHILD_FAILED"
-    assert result["error"]["details"] == {"child_exit_code": 1}
+    assert result["error"]["details"] == {
+        "child_exit_code": 1,
+        "diagnostic": {"error_type": "RuntimeError", "line": BOOTSTRAP.count("\n") + 3,
+                       "message": "Python raised a runtime error."},
+    }
     assert result["result"]["summary"] == "Validated data produced before child failure"
     assert result["stderr"] == ""
+    assert "private traceback" not in repr(result)
 
 
 def test_missing_input_files_key_reports_allowed_aliases(tmp_path):

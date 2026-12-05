@@ -124,12 +124,16 @@ langgraph-sdk==0.4.14
     # via langgraph
 langsmith==0.14.17
     # via langchain-core
+markdown-it-py==4.3.0
+    # via p-mc-optimizer (pyproject.toml)
 markupsafe==3.0.4
     # via jinja2
 matplotlib==3.11.2
     # via
     #   mealpy
     #   opfunu
+mdurl==0.1.2
+    # via markdown-it-py
 mealpy==3.0.3
     # via p-mc-optimizer (pyproject.toml)
 more-itertools==11.2.1

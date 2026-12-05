@@ -21,6 +21,9 @@ verify_solution را روی همان problem_ref اجرا کن. best-found یا 
 یا {"kind":"final","answer_type":"conceptual|computed_result|partial_result","answer_markdown":"...",
 "problem_ref":null,"result_refs":[],"verification_refs":[],"source_refs":[]}.
 فیلد answer_type یکی از سه مقدار است. برای computed_result یک ref واقعی لازم است.
+result_refs و verification_refs را عیناً از خروجی run_solver یا run_python و verify_solution همان کار کپی کن.
+source_refs فقط source_refهای ثبت‌شدهٔ خروجی search_sources را می‌پذیرد. فایل ورودی را از data_refs
+در صورت‌بندی و سوابق ابزار پیگیری کن. اگر منبع پژوهشی استفاده نشده است، source_refs را [] بگذار.
 سؤال پاسخ‌داده‌شده را تکرار نکن. هر fact را فقط بر اساس چیزی که واقعاً در ابزار ثبت شده توضیح بده.
 """
 

@@ -3,6 +3,8 @@ from collections import defaultdict
 from html import escape
 from statistics import median
 
+from markdown_it import MarkdownIt
+
 from . import storage as db
 from .contracts import AgentReportSnapshot
 
@@ -11,21 +13,81 @@ def result_candidates(record):
     return {record["ref"]} if record["kind"] == "candidate" else set(record["candidate_refs"])
 
 
+FINAL_REF_KINDS = {
+    "problem_ref": ("problem",),
+    "result_refs": ("run", "candidate"),
+    "verification_refs": ("verification",),
+    "source_refs": ("source",),
+}
+FINAL_REF_HINTS = {
+    "problem_ref": "شناسهٔ صورت‌بندی همین کار را از خروجی ابزار کپی کن.",
+    "result_refs": "شناسهٔ اجرا یا جواب همین صورت‌بندی را از خروجی ابزار محاسباتی کپی کن.",
+    "verification_refs": "شناسهٔ بررسی همین صورت‌بندی و نتیجه را از خروجی verify_solution کپی کن.",
+    "source_refs": "فقط source_ref ثبت‌شدهٔ خروجی search_sources را وارد کن. فایل ورودی از data_refs "
+                   "صورت‌بندی و سوابق ابزار قابل پیگیری است.",
+}
+FINAL_REF_SUGGESTION_LIMIT = 10
+
+
+def _final_ref(conn, job, final, field, index=None, *, candidate_refs=()):
+    value = getattr(final, field)
+    if index is not None:
+        value = value[index]
+    kinds = FINAL_REF_KINDS[field]
+    try:
+        return db.get_ref(conn, job, value, kinds)
+    except db.RefError as error:
+        path = field if index is None else f"{field}[{index}]"
+        marks = ",".join("?" for _ in kinds)
+        query = f"SELECT ref FROM agent_refs WHERE job=? AND kind IN ({marks})"
+        params = (job, *kinds)
+        if field in {"result_refs", "verification_refs"}:
+            query += " AND json_extract(payload, '$.problem_ref') IS ?"
+            params += (final.problem_ref,)
+        if field == "verification_refs":
+            query += """ AND (json_extract(payload, '$.target_ref') IN (SELECT value FROM json_each(?))
+                OR EXISTS (SELECT 1 FROM json_each(agent_refs.payload, '$.candidate_refs')
+                           WHERE value IN (SELECT value FROM json_each(?))))"""
+            params += (db.dump(final.result_refs), db.dump(sorted(candidate_refs)))
+        rows = conn.execute(query + " ORDER BY rowid DESC LIMIT ?", (*params, FINAL_REF_SUGGESTION_LIMIT + 1))
+        refs = [row["ref"] for row in rows]
+        hint = FINAL_REF_HINTS[field]
+        if field == "source_refs" and not refs:
+            hint += " در این کار منبع پژوهشی ثبت نشده است. source_refs را [] بگذار."
+        raise db.RefError(error.code, error.message_fa, {
+            "field_path": path,
+            "expected": list(kinds),
+            "repair_hint": hint,
+            "allowed_refs": refs[:FINAL_REF_SUGGESTION_LIMIT],
+            "allowed_refs_truncated": len(refs) > FINAL_REF_SUGGESTION_LIMIT,
+        }) from None
+
+
 def check_final(conn, job, final):
     if final.problem_ref:
-        db.get_ref(conn, job, final.problem_ref, {"problem"})
-    results = [db.get_ref(conn, job, r, {"run", "candidate"}) for r in final.result_refs]
-    verifications = [db.get_ref(conn, job, r, {"verification"}) for r in final.verification_refs]
-    for ref in final.source_refs:
-        db.get_ref(conn, job, ref, {"source"})
-    for record in results + verifications:
-        if record.get("problem_ref") != final.problem_ref:
-            raise db.RefError("FINAL_REVISION_MISMATCH", "ارجاع نهایی به صورت‌بندی دیگری مربوط است.")
+        _final_ref(conn, job, final, "problem_ref")
+    results = [_final_ref(conn, job, final, "result_refs", index) for index in range(len(final.result_refs))]
     candidates = set().union(*(result_candidates(record) for record in results))
-    for verification in verifications:
+    verifications = [_final_ref(conn, job, final, "verification_refs", index, candidate_refs=candidates)
+                     for index in range(len(final.verification_refs))]
+    for index in range(len(final.source_refs)):
+        _final_ref(conn, job, final, "source_refs", index)
+    for field, records in (("result_refs", results), ("verification_refs", verifications)):
+        for index, record in enumerate(records):
+            if record.get("problem_ref") != final.problem_ref:
+                raise db.RefError("FINAL_REVISION_MISMATCH", "ارجاع نهایی به صورت‌بندی دیگری مربوط است.", {
+                    "field_path": f"{field}[{index}]",
+                    "expected": list(FINAL_REF_KINDS[field]),
+                    "repair_hint": FINAL_REF_HINTS[field],
+                })
+    for index, verification in enumerate(verifications):
         if not (verification["target_ref"] in final.result_refs or
                 candidates.intersection(verification["candidate_refs"])):
-            raise db.RefError("FINAL_VERIFICATION_MISMATCH", "بررسی به نتیجهٔ ارجاع‌شده تعلق ندارد.")
+            raise db.RefError("FINAL_VERIFICATION_MISMATCH", "بررسی به نتیجهٔ ارجاع‌شده تعلق ندارد.", {
+                "field_path": f"verification_refs[{index}]",
+                "expected": list(FINAL_REF_KINDS["verification_refs"]),
+                "repair_hint": FINAL_REF_HINTS["verification_refs"],
+            })
 
 
 def comparisons(runs, problem, checks_by_ref=None):
@@ -142,14 +204,57 @@ def report_markdown(report):
             + db.dump({"facts": checked.facts, "usage": checked.usage}) + "\n````\n")
 
 
+class _ReportMarkdown(MarkdownIt):
+    def validateLink(self, url: str) -> bool:
+        return url.lower().startswith(("https://", "http://", "#")) and super().validateLink(url)
+
+
+def _image_as_text(renderer, tokens, idx, options, env):
+    return escape(renderer.renderInlineAsText(tokens[idx].children, options, env))
+
+
+# The JS preset disables raw HTML and enables tables. Images are rendered as text.
+_REPORT_MARKDOWN = _ReportMarkdown("js-default")
+_REPORT_MARKDOWN.add_render_rule("image", _image_as_text)
+
+
 def report_html(report):
     checked = AgentReportSnapshot.model_validate(report)
-    text = escape(checked.answer_markdown)
+    text = _REPORT_MARKDOWN.render(checked.answer_markdown)
     evidence = escape(db.dump({"facts": checked.facts, "usage": checked.usage}))
-    return ('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            '<title>گزارش ذخیره‌شده SolverScout</title>'
-            '<style>main{max-width:70rem;margin:auto;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>'
-            '<main><h1>گزارش ذخیره‌شده SolverScout</h1><p>' + escape(checked.narrative_origin) +
-            '</p><pre>' + text + '</pre><details><summary>شواهد و مصرف</summary>'
-            '<pre dir="ltr">' + evidence + '</pre></details></main></html>')
+    origin = escape(checked.narrative_origin)
+    return f"""<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>گزارش ذخیره‌شده SolverScout</title>
+<style>
+body {{ margin: 0; background: #f5f7fb; color: #172539; font: 1rem/1.8 system-ui, sans-serif; }}
+main {{ max-width: 62rem; margin: auto; padding: 1.5rem clamp(1rem, 5vw, 3rem); }}
+article, details {{ background: white; border: 1px solid #d5deea; border-radius: .7rem;
+  padding: clamp(1rem, 4vw, 2rem); overflow-wrap: anywhere; }}
+h1, h2, h3 {{ line-height: 1.4; }}
+article > :first-child {{ margin-top: 0; }}
+article > :last-child {{ margin-bottom: 0; }}
+table {{ border-collapse: collapse; width: 100%; }}
+th, td {{ border: 1px solid #d5deea; padding: .5rem .75rem; text-align: start; }}
+th, code, pre {{ background: #eef2f8; }}
+code, pre {{ direction: ltr; unicode-bidi: isolate; }}
+pre {{ padding: .8rem; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }}
+details {{ margin-top: 1rem; }}
+summary {{ cursor: pointer; font-weight: 600; }}
+a {{ color: #154e87; }}
+</style>
+</head>
+<body>
+<main>
+<h1>گزارش ذخیره‌شده SolverScout</h1>
+<p><bdi>{origin}</bdi></p>
+<article>{text}</article>
+<details><summary>شواهد و مصرف</summary><pre dir="ltr">{evidence}</pre></details>
+</main>
+</body>
+</html>"""

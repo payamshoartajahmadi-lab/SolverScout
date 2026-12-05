@@ -1,8 +1,10 @@
-# نصب و اجرای SolverScout در حالت عامل با ابزارها
+# نصب و اجرای SolverScout Agent — University Demo
 
 بسته را در پوشه‌ای قابل‌نوشتن استخراج کنید. برای رابط محلی، حل‌گرها و ابزار Python نسخهٔ 3.12 لازم است. نصب وابستگی‌های قفل‌شده به دسترسی اینترنت نیاز دارد.
 
-برای اجرای محلی ابزار Python، مراحل [راهنمای پردازهٔ محلی](LOCAL_PROCESS_FA.md) را دنبال کنید. بخش آماده‌سازی تصویر در این سند مربوط به انتخاب کانتینر Docker است.
+پس از شروع، اتصال مدل را در رابط تنظیم کنید، به «حل مسئله با عامل» بروید و در «آمادگی ابزارها و منابع»، «پردازهٔ محلی Python» را انتخاب و ذخیره کنید. این انتخاب بدون Docker کار می‌کند. مسیر کوتاه همراه با ورودی نمونه در [شروع سریع](../../QUICKSTART_FA.md) و جزئیات اجرا در [راهنمای پردازهٔ محلی](LOCAL_PROCESS_FA.md) آمده‌اند.
+
+فرمان‌ها را از پوشهٔ نصب اجرا کنید. پوشهٔ داده برای نگهداری تاریخچه، تنظیمات و منابع جداست. سه اجرای زندهٔ ثبت‌شدهٔ [نمایش دانشگاهی](UNIVERSITY_DEMO_RESULTS_FA.md) روی macOS arm64 انجام شده‌اند. دستورهای Windows راه‌اندازی این پیش‌نمایش را توضیح می‌دهند. حالت `local_process` روی Windows در این تحویل آزموده نشده است.
 
 ## macOS
 
@@ -11,7 +13,6 @@
 ```sh
 chmod +x scripts/*.sh
 ./scripts/setup.sh
-.venv/bin/python -m p_mc_optimizer doctor --agent --data-dir "$HOME/SolverScout Agent Data"
 ./scripts/start.sh --data-dir "$HOME/SolverScout Agent Data"
 ```
 
@@ -29,7 +30,6 @@ Python 3.12 نسخهٔ ۶۴ بیتی را نصب کنید و از PowerShell د�
 
 ```powershell
 .\scripts\setup.bat
-.\.venv\Scripts\python.exe -m p_mc_optimizer doctor --agent --data-dir "$env:LOCALAPPDATA\SolverScoutAgentTest"
 .\scripts\start.bat --data-dir "$env:LOCALAPPDATA\SolverScoutAgentTest"
 ```
 
@@ -40,17 +40,6 @@ Python 3.12 نسخهٔ ۶۴ بیتی را نصب کنید و از PowerShell د�
 ```
 
 دادهٔ پیش‌فرض ویندوز در `%LOCALAPPDATA%\P_MC_Optimizer` است. setup در هر دو سیستم یک حل آزمایشی با بودجهٔ ۱۰۰۲ ارزیابی در مسیر دادهٔ موقت اجرا می‌کند. برای استفادهٔ روزانه فقط start لازم است.
-
-## آماده‌سازی اختیاری کانتینر Docker
-
-در Windows، Docker Desktop را در حالت Linux containers راه‌اندازی کنید. در macOS، Docker Desktop یا Docker سازگار با daemon محلی را راه بیندازید. ساخت تصویر را از همان پوشهٔ نصب انجام دهید.
-
-- macOS با فرمان `.venv/bin/python -m p_mc_optimizer prepare-agent-runtime`
-- Windows با فرمان `.\.venv\Scripts\python.exe -m p_mc_optimizer prepare-agent-runtime`
-
-این فرمان تصویر معماری daemon را از Python 3.12.13 مبتنی بر Debian و lock هش‌دار همان معماری می‌سازد. سپس `doctor --agent` شناسهٔ تصویر و نسخهٔ کتابخانه‌ها را نشان می‌دهد. اجرای ابزار از همین تصویر محلی با شبکهٔ قطع استفاده می‌کند. در حالت کانتینر، اگر Docker روشن نباشد یا تصویر آماده نباشد، ابزار Python خطای `COMPUTE_RUNTIME_UNAVAILABLE` برمی‌گرداند. رابط و حل‌گرهای معتمد قابل استفاده‌اند.
-
-برای مشاهدهٔ علت، خروجی `doctor --agent` را بخوانید. با `DOCKER_CLI_UNAVAILABLE` در دسترس بودن فرمان Docker در ترمینال و برنامه را بررسی کنید. با `DOCKER_DAEMON_UNAVAILABLE` daemon محلی را روشن کنید. با `AGENT_IMAGE_UNAVAILABLE` یا `AGENT_IMAGE_MISMATCH` فرمان آماده‌سازی را برای همین checkout و همین معماری اجرا کنید. بررسی سلامت هیچ تماس مدل یا حل عددی ایجاد نمی‌کند.
 
 ## مدل، منابع و فایل
 
@@ -67,4 +56,13 @@ Python 3.12 نسخهٔ ۶۴ بیتی را نصب کنید و از PowerShell د�
 مهاجرت پیش از تغییر schema از اطلاعات نسخهٔ قبلی در زیرپوشهٔ `backups` نسخهٔ پشتیبان می‌گیرد.
 اگر کار قدیمی هنوز باز است، ابتدا آن را در نسخهٔ قبلی تعیین تکلیف کنید.
 
-نسخهٔ آمادهٔ تصویر و آزمون نصب هر سیستم‌عامل در گزارش پذیرش همین تحویل ثبت می‌شوند. در این checkout آزمون واقعی کانتینر به‌دلیل در دسترس نبودن Docker مسدود است.
+## آماده‌سازی اختیاری کانتینر Docker
+
+در Windows، Docker Desktop را در حالت Linux containers راه‌اندازی کنید. در macOS، Docker Desktop یا Docker سازگار با daemon محلی را راه بیندازید. ساخت تصویر را از همان پوشهٔ نصب انجام دهید.
+
+- macOS با فرمان `.venv/bin/python -m p_mc_optimizer prepare-agent-runtime`
+- Windows با فرمان `.\.venv\Scripts\python.exe -m p_mc_optimizer prepare-agent-runtime`
+
+این فرمان تصویر معماری daemon را از Python 3.12.13 مبتنی بر Debian و lock هش‌دار همان معماری می‌سازد. سپس `doctor --agent` شناسهٔ تصویر و نسخهٔ کتابخانه‌ها را نشان می‌دهد. اجرای ابزار از همین تصویر محلی با شبکهٔ قطع استفاده می‌کند. در حالت کانتینر، اگر Docker روشن نباشد یا تصویر آماده نباشد، ابزار Python خطای `COMPUTE_RUNTIME_UNAVAILABLE` برمی‌گرداند. رابط و حل‌گرهای معتمد قابل استفاده‌اند.
+
+برای مشاهدهٔ علت، خروجی `doctor --agent` را بخوانید. با `DOCKER_CLI_UNAVAILABLE` در دسترس بودن فرمان Docker در ترمینال و برنامه را بررسی کنید. با `DOCKER_DAEMON_UNAVAILABLE` daemon محلی را روشن کنید. با `AGENT_IMAGE_UNAVAILABLE` یا `AGENT_IMAGE_MISMATCH` فرمان آماده‌سازی را برای همین checkout و همین معماری اجرا کنید. بررسی سلامت هیچ تماس مدل یا حل عددی ایجاد نمی‌کند. آزمون واقعی کانتینر در بررسی آفلاین این پیش‌نمایش انجام نشده است.
