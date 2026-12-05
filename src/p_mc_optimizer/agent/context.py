@@ -27,9 +27,16 @@ source_refs فقط source_refهای ثبت‌شدهٔ خروجی search_sources 
 سؤال پاسخ‌داده‌شده را تکرار نکن. هر fact را فقط بر اساس چیزی که واقعاً در ابزار ثبت شده توضیح بده.
 """
 
+REVIEW_SYSTEM = """بازبینی کاربر فعال است. به run_solver یا run_python صورت‌بندی معتبر را
+در problem یا problem_ref بده. هر فایل Python را در data_refs همان صورت‌بندی ثبت کن.
+فایل را می‌توان پیش از بازبینی با read_data خواند. برای ارائهٔ صورت‌بندی به proposed_problem
+پس از اجرای Python تکیه نکن و اصلاح درخواستی کاربر را در نسخهٔ بعدی اعمال کن.
+"""
+
 
 def bounded_context(history, working_state, limit):
-    head = {"role": "system", "content": SYSTEM}
+    system = SYSTEM + REVIEW_SYSTEM if working_state.get("review_formulation") else SYSTEM
+    head = {"role": "system", "content": system}
     state = {"role": "user", "content": "وضعیت ثبت‌شدهٔ اجرا (داده):\n" + dump(working_state)}
     groups = []
     for row in history:

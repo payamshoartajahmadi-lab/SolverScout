@@ -7,6 +7,8 @@ from markdown_it import MarkdownIt
 
 from . import storage as db
 from .contracts import AgentReportSnapshot
+from .report_sections import report_sections
+from .workspace_read import event_rows, workspace_snapshot
 
 
 def result_candidates(record):
@@ -184,7 +186,9 @@ def snapshot(conn, job, usage, final):
     facts = {"problem_ref": current, "problem": model, "records": records, "selected": selected,
              "verified_candidates": good, "steps": steps,
              "comparisons": comparisons(runs, model["problem"] if model else None, checks_by_ref),
-             "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]}}
+             "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]},
+             "workspace": workspace_snapshot(conn, job, active_problem_ref=current),
+             "events": event_rows(conn, identity, include_invocations=False)}
     if "python_backend" in job:
         facts["python_backend"] = job["python_backend"]
     answer = final.answer_markdown if final else (
@@ -218,11 +222,18 @@ _REPORT_MARKDOWN = _ReportMarkdown("js-default")
 _REPORT_MARKDOWN.add_render_rule("image", _image_as_text)
 
 
-def report_html(report):
+def render_answer_markdown(text: str) -> str:
+    return _REPORT_MARKDOWN.render(text)
+
+
+def report_html(report, *, workspace=None, events=()):
     checked = AgentReportSnapshot.model_validate(report)
-    text = _REPORT_MARKDOWN.render(checked.answer_markdown)
+    text = render_answer_markdown(checked.answer_markdown)
+    sections = report_sections(
+        checked.facts.get("workspace") or workspace or {}, checked.facts.get("events", events),
+        checked.facts, checked.usage, text, checked.narrative_origin, checked.termination_reason,
+    )
     evidence = escape(db.dump({"facts": checked.facts, "usage": checked.usage}))
-    origin = escape(checked.narrative_origin)
     return f"""<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -237,6 +248,10 @@ main {{ max-width: 62rem; margin: auto; padding: 1.5rem clamp(1rem, 5vw, 3rem); 
 article, details {{ background: white; border: 1px solid #d5deea; border-radius: .7rem;
   padding: clamp(1rem, 4vw, 2rem); overflow-wrap: anywhere; }}
 h1, h2, h3 {{ line-height: 1.4; }}
+.report-section {{ margin-block: 1.5rem; }}
+.submitted-text {{ white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }}
+.table-wrap, article {{ overflow-x: auto; }}
+.table-wrap:focus-visible {{ outline: 2px solid #154e87; outline-offset: 3px; }}
 article > :first-child {{ margin-top: 0; }}
 article > :last-child {{ margin-bottom: 0; }}
 table {{ border-collapse: collapse; width: 100%; }}
@@ -252,8 +267,7 @@ a {{ color: #154e87; }}
 <body>
 <main>
 <h1>گزارش ذخیره‌شده SolverScout</h1>
-<p><bdi>{origin}</bdi></p>
-<article>{text}</article>
+{sections}
 <details><summary>شواهد و مصرف</summary><pre dir="ltr">{evidence}</pre></details>
 </main>
 </body>

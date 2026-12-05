@@ -179,6 +179,15 @@ def test_a4_aliases_with_duplicate_filenames_restore_and_solve(tmp_path, monkeyp
     assert AgentProblem.model_validate(problem).objective_expressions[0].affine() == (0, expected_coefficients)
     assert report["usage"]["known_objective_evaluations"] == 1
     assert report["usage"]["evaluation_coverage"] == "partial"
+    workspace = report["facts"]["workspace"]
+    assert workspace["review_formulation"] is False
+    recorded, = workspace["formulations"]
+    assert recorded["origin"] == "post_python" and recorded["registered_at"]
+    assert recorded["ref"] == selected["candidate"]["problem_ref"]
+    assert workspace["submitted"]["files"] == expected
+    html = client.get(f"/agent/jobs/{job}/report?format=html").text
+    assert "صورت‌بندی ثبت‌شده پس از اجرای Python" in html
+    assert "همین نسخه پیش از اجرا تأیید شد" not in html
 
     # Replay the stored solve batch from the same job. A fresh call would fail
     # immediately, even though its alias and generated code are still present.

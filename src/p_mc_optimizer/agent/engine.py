@@ -17,6 +17,7 @@ from .compute.settings import load_compute_settings, runner_for, runtime_health
 from .context import bounded_context
 from .contracts import AskUser, Budget, Final, tool_definitions
 from .graph import build_graph
+from .review import REVIEW_TOOLS, new_review, prepare_review
 from .tools import COMPUTE, ToolExecutor, rejection
 
 LOG = logging.getLogger(__name__)
@@ -70,6 +71,7 @@ class Engine:
         job = {"schema_version": "agent.job/1", "execution_engine": "agent_v1", "job_id": identity,
                "status": "queued", "termination_reason": None, "profile": profile, "source_policy": source_policy,
                "python_backend": load_compute_settings(self.repo.data_dir).backend,
+               "review_formulation": payload.review_formulation, "review": new_review(),
                "base_seed": payload.base_seed, "budget": budget.model_dump(), "created_at": utc_now(),
                "cancel_requested": False, "pending_batch": None, "active_seconds": 0.,
                "last_contract_error": None, "contract_repeats": 0, "transient_retries": 0,
@@ -109,13 +111,61 @@ class Engine:
             db.update_job(conn, job)
             db.event(conn, identity, "user_answered")
 
+    def review_formulation(self, identity, payload):
+        comment = self.sanitize(payload.comment.strip()) if payload.comment else None
+        binding = {key: getattr(payload, key) for key in ("review_id", "problem_ref", "problem_sha256")}
+        with self.repo.transaction() as conn:
+            job = db.get_job(conn, identity)
+            if not job.get("review_formulation") or job["cancel_requested"] or job["status"] == "cancelled":
+                raise db.invalid_state("این اجرا بازبینی قابل ثبت ندارد.")
+            review = job["review"]
+            previous = next((item for item in review["history"] if item["review_id"] == payload.review_id), None)
+            decision = {"decision": payload.decision, "comment": comment}
+            if previous and all(previous[key] == value for key, value in (binding | decision).items()):
+                return
+            pending = review["pending"]
+            if (job["status"] != "waiting_review" or not pending
+                    or not all(pending[key] == value for key, value in binding.items())
+                    or job["pending_batch"] != pending["assistant_message_id"]):
+                raise db.invalid_state("این تصمیم به بازبینی جاری تعلق ندارد.")
+
+            recorded = dict(pending, **decision, decided_at=utc_now())
+            review["history"].append(recorded)
+            review["pending"] = None
+            review["approved"] = recorded if payload.decision == "approve" else None
+            if payload.decision == "revise":
+                self.request_formulation_revision(conn, job, pending, comment)
+            job.update(status="queued", termination_reason=None)
+            db.update_job(conn, job)
+            kind = "formulation_review_approved" if payload.decision == "approve" else "formulation_revision_requested"
+            db.event(conn, identity, kind, review_id=payload.review_id,
+                     problem_ref=payload.problem_ref, revision=pending["revision"])
+
+    def request_formulation_revision(self, conn, job, pending, comment):
+        identity = job["job_id"]
+        batch_id = pending["assistant_message_id"]
+        batch = next(item for item in db.messages(conn, identity) if item["id"] == batch_id)
+        for item in batch["tool_calls"]:
+            call_id = item["id"]
+            if self.has_batch_reply(conn, identity, batch_id, call_id):
+                continue
+            result = rejection(item["function"]["name"], None, "FORMULATION_REVISION_REQUESTED",
+                               "کاربر خواسته است صورت‌بندی پیش از اجرای ابزار اصلاح شود.",
+                               {"problem_ref": pending["problem_ref"], "revision": pending["revision"]})
+            conn.execute("INSERT INTO agent_unadmitted VALUES(?,?,?,?)", (identity, batch_id, call_id, db.dump(result)))
+            self.tool_message(conn, identity, call_id, result)
+        db.message(conn, identity, db.new_id(), {"role": "user", "content": comment, "purpose": "formulation_revision"})
+        job["pending_batch"] = None
+
     def cancel(self, identity):
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
             if job["status"] in {"completed", "failed", "cancelled", "interrupted"}:
                 return
             job["cancel_requested"] = True
-            if job["status"] in {"queued", "waiting_user"}:
+            if job["status"] in {"queued", "waiting_user", "waiting_review"}:
+                if job.get("review_formulation"):
+                    job["review"]["pending"] = None
                 self.finish(conn, job, "cancelled", "user_cancelled")
             else:
                 db.update_job(conn, job)
@@ -253,9 +303,9 @@ class Engine:
     def finish(self, conn, job, status, reason, final=None):
         from .report import snapshot
         job.update(status=status, termination_reason=reason)
+        db.event(conn, job["job_id"], "stopped", status=status, reason=reason)
         job["report"] = snapshot(conn, job, self.usage(conn, job), final)
         db.update_job(conn, job)
-        db.event(conn, job["job_id"], "stopped", status=status, reason=reason)
 
     def stop_if_needed(self, conn, job):
         if job["cancel_requested"]:
@@ -317,6 +367,8 @@ class Engine:
                      "compute_seconds", "active_seconds")},
                     "source_ids": job["source_policy"].get("source_ids"),
                     "base_seed": job["base_seed"]}
+                if job.get("review_formulation"):
+                    state["review_formulation"] = True
         if outcome is None:
             backend = job.get("python_backend", "docker")
             if not hasattr(self, "_initial_capabilities"):
@@ -470,6 +522,18 @@ class Engine:
                     reason = "BUDGET_EXHAUSTED"
                 if tool == "run_python" and usage["python_invocations"] >= budget["python_invocations"]:
                     reason = "BUDGET_EXHAUSTED"
+                reviewed_args = raw_args
+                review_error = None
+                if reason is None and job.get("review_formulation") and tool in REVIEW_TOOLS:
+                    try:
+                        reviewed_args = prepare_review(conn, job, tool, call_id, batch["id"],
+                                                       raw_args, self.executor.artifact_path)
+                    except ValueError as exc:
+                        review_error = exc
+                        reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
+                    else:
+                        if reviewed_args is None:
+                            return "stop"
                 if tool == "run_python" and not runtime.get("available") and reason is None:
                     reason = "COMPUTE_RUNTIME_UNAVAILABLE"
                 ordinal = None
@@ -479,14 +543,21 @@ class Engine:
                 arguments = {"raw": raw_args, "runtime_binding": binding}
                 if tool == "run_python":
                     arguments["python_backend"] = backend
+                if job.get("review_formulation") and tool in REVIEW_TOOLS and reason is None:
+                    approved = job["review"]["approved"]
+                    arguments["formulation_review"] = {key: approved[key] for key in
+                                                       ("review_id", "problem_ref", "problem_sha256")}
                 conn.execute("INSERT INTO agent_invocations VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                              (invocation_id, identity, batch["id"], call_id, tool, db.dump(arguments),
                               "reserved", 0 if reason else reserve, ordinal, None, utc_now()))
                 db.update_job(conn, job)
                 if reason:
                     details = {"reason_code": runtime.get("reason_code")} if reason == "COMPUTE_RUNTIME_UNAVAILABLE" else {}
+                    if review_error is not None:
+                        details = getattr(review_error, "details", {})
                     result = rejection(tool, invocation_id, reason,
-                                       "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.", details)
+                                       getattr(review_error, "message_fa", "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست."),
+                                       details)
                     conn.execute("UPDATE agent_invocations SET status='rejected',result=? WHERE id=?",
                                  (db.dump(result), invocation_id))
                     self.tool_message(conn, identity, call_id, result)
@@ -495,7 +566,7 @@ class Engine:
                 db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
             if reason is None:
                 limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
-                call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": raw_args,
+                call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": reviewed_args,
                         "timeout": limit, "ordinal": ordinal, "runtime_binding": binding}
                 if budget["objective_evaluations"] is not None:
                     call["fe_remaining"] = budget["objective_evaluations"] - usage["known_objective_evaluations"]
@@ -583,8 +654,15 @@ class Engine:
             return True
 
     def public_job(self, identity):
+        from .workspace_read import workspace_snapshot
+
         with self.repo.connect() as conn:
+            conn.execute("BEGIN")
             job = db.get_job(conn, identity)
+            facts = (job.get("report") or {}).get("facts", {})
+            workspace = facts.get("workspace") or workspace_snapshot(
+                conn, job, active_problem_ref=facts.get("problem_ref"),
+            )
             visible = []
             for item in db.messages(conn, identity):
                 if item["role"] == "tool" or "tool_calls" in item:
@@ -596,6 +674,8 @@ class Engine:
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
                 "python_backend": job.get("python_backend", "docker"),
+                "workspace": workspace, "review_formulation": workspace["review_formulation"],
+                "review": workspace["review"],
                 "refs": [{"ref": x["ref"], "kind": x["kind"], "title": x.get("title", x.get("name"))}
                          for x in db.refs(conn, identity)]
             }

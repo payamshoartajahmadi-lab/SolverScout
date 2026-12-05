@@ -172,6 +172,23 @@ class CreateJob(Contract):
     allow_stale_sources: bool = False
     budget_overrides: dict[str, int | float] = Field(default_factory=dict, max_length=20)
     base_seed: Seed = 1405
+    review_formulation: bool = False
+
+
+class FormulationReview(Contract):
+    review_id: Ref
+    problem_ref: Ref
+    problem_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    decision: Literal["approve", "revise"]
+    comment: str | None = Field(None, max_length=6000)
+
+    @model_validator(mode="after")
+    def require_correction(self):
+        if self.decision == "revise" and not (self.comment or "").strip():
+            raise ValueError("Provide the requested correction")
+        if self.decision == "approve" and self.comment is not None:
+            raise ValueError("Approval does not accept a correction")
+        return self
 
 
 class UserMessage(Contract):

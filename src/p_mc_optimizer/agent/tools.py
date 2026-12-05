@@ -286,7 +286,7 @@ class ToolExecutor:
             supplied = value.pop("proposed_problem", None)
             if supplied is not None:
                 try:
-                    problem = resolve_problem(conn, job, {"problem": supplied}, provenance,
+                    problem = resolve_problem(conn, job, {"problem": supplied}, dict(provenance, stage="post_python"),
                                               expected_ref=problem["ref"] if problem else None)
                 except ValidationError as exc:
                     issues = exc.errors(include_input=False, include_url=False)[:8]

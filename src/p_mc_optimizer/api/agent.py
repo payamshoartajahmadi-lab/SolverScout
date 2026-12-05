@@ -2,16 +2,15 @@
 from hashlib import sha256
 from pathlib import Path
 from typing import Annotated, Literal
-import json
-
 from fastapi import APIRouter, File, Header, Query, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import ValidationError
 
 from p_mc_optimizer.agent import storage as db
 from p_mc_optimizer.agent.compute.settings import ComputeSettings, load_compute_settings, save_compute_settings
-from p_mc_optimizer.agent.contracts import CreateJob, UserMessage
+from p_mc_optimizer.agent.contracts import CreateJob, FormulationReview, UserMessage
 from p_mc_optimizer.agent.report import report_html, report_markdown
+from p_mc_optimizer.agent.workspace_read import event_page, event_rows, job_summaries, workspace_snapshot
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.persistence.repository import utc_now
 
@@ -64,9 +63,7 @@ def agent_router(engine):
     @router.get("/jobs")
     def jobs():
         with repo.connect() as conn:
-            return {"jobs": [{"job_id": row["id"], "status": row["status"],
-                              "created_at": json.loads(row["document"])["created_at"]}
-                             for row in conn.execute("SELECT * FROM agent_jobs ORDER BY rowid DESC LIMIT 100")]}
+            return {"jobs": job_summaries(conn)}
 
     @router.get("/jobs/{identity}")
     def get(identity: str):
@@ -75,6 +72,11 @@ def agent_router(engine):
     @router.post("/jobs/{identity}/messages", status_code=202)
     def answer(identity: str, payload: UserMessage):
         engine.respond(identity, payload)
+        return {"job_id": identity, "status": engine.get(identity)["status"]}
+
+    @router.post("/jobs/{identity}/review", status_code=202)
+    def review(identity: str, payload: FormulationReview):
+        engine.review_formulation(identity, payload)
         return {"job_id": identity, "status": engine.get(identity)["status"]}
 
     @router.post("/jobs/{identity}/cancel", status_code=202)
@@ -88,21 +90,26 @@ def agent_router(engine):
         return {"job_id": identity, "status": engine.get(identity)["status"]}
 
     @router.get("/jobs/{identity}/events")
-    def events(identity: str, after_seq: int = Query(0, ge=0)):
+    def events(identity: str, after_seq: int = Query(0, ge=0), limit: int = Query(500, ge=1, le=500)):
         with repo.connect() as conn:
             db.get_job(conn, identity)
-            rows = conn.execute("SELECT * FROM agent_events WHERE job=? AND seq>? ORDER BY seq LIMIT 500",
-                                (identity, after_seq)).fetchall()
-        return {"events": [{"sequence": row["seq"], "time": row["created"], **json.loads(row["payload"])}
-                           for row in rows]}
+            return event_page(conn, identity, after_seq, limit, sanitize=engine.sanitize)
 
     @router.get("/jobs/{identity}/report")
     def report(identity: str, format: Literal["json", "html", "markdown"] = "json"):
-        value = engine.get(identity)["report"]
-        if value is None:
-            raise db.invalid_state("هنوز گزارش ذخیره نشده است.")
-        if format == "html":
-            return HTMLResponse(report_html(value))
+        with repo.connect() as conn:
+            conn.execute("BEGIN")
+            job = db.get_job(conn, identity)
+            value = job["report"]
+            if value is None:
+                raise db.invalid_state("هنوز گزارش ذخیره نشده است.")
+            if format == "html":
+                facts = value["facts"]
+                if "workspace" not in facts:
+                    workspace = workspace_snapshot(conn, job, active_problem_ref=facts.get("problem_ref"))
+                    events = event_rows(conn, identity, include_invocations=False)
+                    return HTMLResponse(report_html(value, workspace=workspace, events=events))
+                return HTMLResponse(report_html(value))
         if format == "markdown":
             return PlainTextResponse(report_markdown(value), media_type="text/markdown")
         return value
