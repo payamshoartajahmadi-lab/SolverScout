@@ -7,6 +7,7 @@ from markdown_it import MarkdownIt
 
 from . import storage as db
 from .contracts import AgentReportSnapshot
+from .report_math import report_math
 from .report_sections import report_sections
 from .workspace_read import event_rows, workspace_snapshot
 
@@ -218,7 +219,7 @@ def _image_as_text(renderer, tokens, idx, options, env):
 
 
 # The JS preset disables raw HTML and enables tables. Images are rendered as text.
-_REPORT_MARKDOWN = _ReportMarkdown("js-default")
+_REPORT_MARKDOWN = _ReportMarkdown("js-default").use(report_math)
 _REPORT_MARKDOWN.add_render_rule("image", _image_as_text)
 
 
@@ -258,6 +259,8 @@ table {{ border-collapse: collapse; width: 100%; }}
 th, td {{ border: 1px solid #d5deea; padding: .5rem .75rem; text-align: start; }}
 th, code, pre {{ background: #eef2f8; }}
 code, pre {{ direction: ltr; unicode-bidi: isolate; }}
+math {{ direction: ltr; unicode-bidi: isolate; }}
+math[display="block"] {{ margin-block: .6em; }}
 pre {{ padding: .8rem; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }}
 details {{ margin-top: 1rem; }}
 summary {{ cursor: pointer; font-weight: 600; }}

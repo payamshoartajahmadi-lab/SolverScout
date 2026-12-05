@@ -94,3 +94,44 @@ def test_html_disables_active_content_and_keeps_safe_links():
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert any(attrs.get("http-equiv") == "Content-Security-Policy" and "default-src 'none'" in attrs["content"]
                for tag, attrs in tags if tag == "meta")
+
+
+def test_html_renders_report_latex_without_rewriting_markdown():
+    report = report_snapshot(r"""کمینه‌سازی
+\[
+f(x_1,x_2,x_3)=(x_1-3)^2+(x_2+2)^2+(x_3-5)^2
+\]
+به‌طوری‌که \(-10\le x_i\le10\).
+
+مثال کد: `\(x_1\)`
+
+```text
+\[x^2\]
+```
+""")
+    original = dump(report)
+    html = report_html(report)
+    assert dump(report) == original
+    math = [attrs for tag, attrs in Elements(html).tags if tag == "math"]
+    assert [(attrs["display"], attrs["dir"]) for attrs in math] == [("block", "ltr"), ("inline", "ltr")]
+    assert "<msub><mi>x</mi><mn>1</mn></msub>" in html
+    assert "<msup>" in html and "<mo>≤</mo>" in html
+    assert "<code>\\(x_1\\)</code>" in html
+    assert '<pre><code class="language-text">\\[x^2\\]' in html
+
+
+def test_html_math_escapes_text_disables_links_and_keeps_invalid_tex_readable():
+    html = report_html(report_snapshot(r"""\(\text{<img src=x onerror=alert(1)>}\)
+
+\(\href{https://example.test/}{x}\style{color:red}{y}\)
+
+\(\frac{1}\)
+
+\(\def\loop{\loop}\loop\)
+"""))
+    tags = Elements(html).tags
+    assert not ({"img", "script", "iframe", "a"} & {tag for tag, _ in tags})
+    assert not any(name in {"href", "style", "src"} or name.startswith("on") for _, attrs in tags for name in attrs)
+    assert "&lt;img" in html
+    assert '<code dir="ltr">\\(\\frac{1}\\)</code>' in html
+    assert '<code dir="ltr">\\(\\def\\loop{\\loop}\\loop\\)</code>' in html
