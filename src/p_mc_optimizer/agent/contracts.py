@@ -53,7 +53,7 @@ class SearchSources(Contract):
 
 
 class ReadData(Contract):
-    artifact_ref: Ref
+    artifact_ref: Ref = Field(description="Exact file alias from input_files (for example input_1) or its artifact_ref.")
     operation: Literal["inspect", "read"] = "inspect"
     sheet: str | None = Field(None, max_length=128)
     columns: list[str] | None = Field(None, max_length=2000)
@@ -88,7 +88,10 @@ class RunSolver(ProblemInput):
 
 class RunPython(ProblemInput):
     code: str = Field(min_length=1, max_length=262144)
-    input_artifact_refs: list[Ref] = Field(default_factory=list, max_length=20)
+    input_artifact_refs: list[Ref] = Field(
+        default_factory=list, max_length=20,
+        description="Only pass needed file aliases from input_files (or their exact artifact_refs).",
+    )
     purpose: Literal["prepare_data", "analyze", "solve", "plot"]
     time_limit_seconds: Positive = 30
 
@@ -103,7 +106,18 @@ TOOLS = {
     "search_sources": (SearchSources, "Search only the sources authorized for the current job."),
     "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
     "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem."),
-    "run_python": (RunPython, "Run research Python using the configured backend. See the system instructions for files and result.json."),
+    "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
+inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
+import os, runpy
+from pathlib import Path
+rt = runpy.run_path(str(Path(os.environ.get("SOLVERSCOUT_INPUTS", "/inputs")) / "solverscout_runtime.py"))
+csv_path = rt["input_files"]["input_1"]
+# Read csv_path, build problem with data_refs=["input_1"], and compute values and cost here.
+rt["emit_result"](summary="Solved from CSV", proposed_problem=problem,
+                  candidates=[{"values": values, "reported_objective_values": [float(cost)]}], artifacts=[])
+Pass the actual variable-value mapping and an array of objective values in model order. The helper
+writes and validates result.json and supplies claims by default. For output files, pass relative
+{path, media_type, title} records in artifacts. Use the returned run_ref and problem_ref for verify_solution."""),
     "verify_solution": (VerifySolution, "Independently check a candidate or run against its exact problem revision."),
 }
 

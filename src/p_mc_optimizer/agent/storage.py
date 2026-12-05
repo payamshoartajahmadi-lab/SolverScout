@@ -106,6 +106,28 @@ def get_ref(conn, job, identity, kinds):
     return {"ref": row["ref"], "kind": row["kind"], "sha256": row["digest"], **json.loads(row["payload"])}
 
 
+def file_refs(conn, job, *, records=None):
+    artifacts = refs(conn, job, "artifact") if records is None else (r for r in records if r["kind"] == "artifact")
+    # Older jobs have no stored alias. Their artifact records are append-only and ordered by insertion.
+    return [dict(artifact, alias=artifact.get("alias", f"input_{index}"))
+            for index, artifact in enumerate(artifacts, 1)]
+
+
+def file_metadata(artifact):
+    return {"alias": artifact["alias"], "filename": artifact["name"], "artifact_ref": artifact["ref"],
+            "snapshot_sha256": artifact["sha256"], "size_bytes": artifact["size"]}
+
+
+def resolve_file(conn, job, token, field_path):
+    artifacts = file_refs(conn, job)
+    for artifact in artifacts:
+        if token in (artifact["alias"], artifact["ref"]):
+            return artifact
+    raise RefError("INVALID_REFERENCE", "این alias یا شناسهٔ فایل به این کار تعلق ندارد.",
+                   {"field_path": field_path, "received": token, "expected": "an alias or artifact_ref for this job",
+                    "allowed_aliases": [artifact["alias"] for artifact in artifacts]})
+
+
 class RefError(ValueError):
     def __init__(self, code, message_fa, details=None):
         super().__init__(message_fa)
@@ -114,8 +136,11 @@ class RefError(ValueError):
         self.details = details or {}
 
 
-def add_ref(conn, job, kind, payload, *, content_digest=None):
-    identity = new_id()
+def add_ref(conn, job, kind, payload, *, content_digest=None, identity=None):
+    identity = identity or new_id()
+    if kind == "artifact":
+        count, = conn.execute("SELECT COUNT(*) FROM agent_refs WHERE job=? AND kind='artifact'", (job,)).fetchone()
+        payload = dict(payload, alias=f"input_{count + 1}")
     conn.execute("INSERT INTO agent_refs VALUES(?,?,?,?,?,?)",
                  (identity, job, kind, content_digest or digest(payload), dump(payload), utc_now()))
     return identity

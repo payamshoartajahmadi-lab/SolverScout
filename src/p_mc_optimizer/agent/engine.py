@@ -87,8 +87,7 @@ class Engine:
                     raise ApiError(422, "UPLOAD_TOTAL_LIMIT", "فایل‌های کار بیش از ۵۰ MiB هستند.")
                 upload = {k: row[k] for k in ("name", "size", "storage_name", "media_type")}
                 conn.execute("UPDATE agent_uploads SET job=? WHERE ref=?", (identity, ref))
-                conn.execute("INSERT INTO agent_refs VALUES(?,?,?,?,?,?)",
-                             (ref, identity, "artifact", row["digest"], db.dump(upload), utc_now()))
+                db.add_ref(conn, identity, "artifact", upload, content_digest=row["digest"], identity=ref)
             db.message(conn, identity, db.new_id(), {"role": "user", "content": payload.message})
             db.event(conn, identity, "queued")
         return identity
@@ -308,7 +307,9 @@ class Engine:
                 if latest:
                     latest_problem = {"ref": latest["ref"], "revision": latest["revision"],
                                       "problem": latest["problem"] if len(db.dump(latest["problem"])) <= 8000 else None}
-                state = {"job": identity, "refs": working, "latest_problem": latest_problem, "remaining": {
+                state = {"job": identity, "refs": working,
+                         "input_files": [db.file_metadata(r) for r in db.file_refs(conn, identity, records=refs)],
+                         "latest_problem": latest_problem, "remaining": {
                     key: max(0, job["budget"][key] - usage[key]) for key in
                     ("model_calls", "tool_invocations", "search_invocations", "fresh_documents", "python_invocations",
                      "compute_seconds", "active_seconds")},
@@ -546,19 +547,22 @@ class Engine:
             data = result.get("data") or {}
             primary = {k: data[k] for k in ("run_ref", "problem_ref", "verification_ref", "candidate_refs",
                                            "verification_status", "objective_values", "artifact_ref") if k in data}
+            file_info = {key: data[key] for key in ("artifact_alias", "filename", "snapshot_sha256") if key in data}
+            if file_info and "artifact_ref" in data:
+                file_info["source_artifact_ref"] = data["artifact_ref"]
             if "passages" in data:
                 primary["passages"] = [{k: x[k] for k in ("source_ref", "title", "url", "text") if k in x}
                                        for x in data["passages"][:4]]
                 for excerpt in primary["passages"]:
                     if "text" in excerpt:
                         excerpt["text"] = excerpt["text"][:500]
-            shortened = dict(result, data={**primary, "artifact_ref": reference, "truncated": True,
+            shortened = dict(result, data={**primary, **file_info, "artifact_ref": reference, "truncated": True,
                                            "full_size_bytes": len(content.encode())})
             content = db.dump(shortened)
             if len(content) > 12000:
                 content = db.dump({"schema_version": result["schema_version"], "tool": result["tool"],
                                    "status": result["status"], "invocation_id": result["invocation_id"],
-                                   "data": {"artifact_ref": reference, "truncated": True,
+                                   "data": {**file_info, "artifact_ref": reference, "truncated": True,
                                             "full_size_bytes": len(db.dump(result).encode())}})
         db.message(conn, job_id, db.new_id(), {"role": "tool", "tool_call_id": call_id, "content": content})
 

@@ -21,9 +21,10 @@ import psutil
 
 from p_mc_optimizer.domain.models import strict_json_loads
 
+from . import runtime_helper as helper
 from .docker_runner import (
     MAX_ARTIFACT, MAX_ARTIFACTS_BYTES, MAX_CODE, MAX_LOG, MAX_MESSAGE, MAX_RESULT,
-    MEDIA, READY_LIBRARIES, _decode_export, _stage_inputs,
+    MEDIA, READY_LIBRARIES, ExportContractError, _decode_export, _stage_inputs, missing_result_details,
 )
 from .local_worker import CLEANUP_SECONDS, POLL_SECONDS, write_marker
 
@@ -113,15 +114,28 @@ def _regular_file(root: Path, relative: str, cap: int) -> bytes:
     return data
 
 
-def _result_files(work: Path) -> tuple[dict | None, list, list]:
+def _result_files(work: Path, diagnostics=None) -> tuple[dict | None, list, list]:
     try:
         result = strict_json_loads(_regular_file(work, "result.json", MAX_RESULT), limit=MAX_RESULT)
-        if not isinstance(result, dict):
-            raise ValueError("Invalid result")
+    except (OSError, ValueError, UnicodeError, RecursionError) as exc:
+        if diagnostics is not None:
+            diagnostics.update(missing_result_details(definite=isinstance(exc, FileNotFoundError)))
+        return None, [], ["INVALID_RESULT_FILE"]
+    details = None
+    metadata = None
+    if not isinstance(result, dict):
+        details = helper.issue(("result.json",), "JSON object", helper.type_name(result))
+    elif "artifacts" not in result:
+        details = helper.issue(("artifacts",), "required field", "missing", "missing_field")
+    else:
         metadata = result.pop("artifacts")
-        if not isinstance(metadata, list) or len(metadata) > 8:
-            raise ValueError("Invalid artifacts list")
-    except (OSError, ValueError, UnicodeError, RecursionError, KeyError):
+        if not isinstance(metadata, list):
+            details = helper.issue(("artifacts",), "array", helper.type_name(metadata))
+        elif len(metadata) > 8:
+            details = helper.issue(("artifacts",), "size within contract limits", "array", "size_limit")
+    if details:
+        if diagnostics is not None:
+            diagnostics.update(details)
         return None, [], ["INVALID_RESULT_FILE"]
     exported = []
     errors = []
@@ -170,8 +184,11 @@ def _response(start, status, code=None, cleanup=0.0, launched=False, details=Non
             **extra}
 
 
-def _export(directory: Path, receipt: dict) -> dict:
-    result, artifacts, errors = _result_files(directory / "work")
+def _export(directory: Path, receipt: dict, allowed_aliases) -> dict:
+    diagnostics = {}
+    result, artifacts, errors = _result_files(directory / "work", diagnostics)
+    if diagnostics:
+        raise ExportContractError(diagnostics)
     logs = {}
     for name in ("stdout", "stderr"):
         try:
@@ -185,7 +202,7 @@ def _export(directory: Path, receipt: dict) -> dict:
     payload = json.dumps(export, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     if len(payload) > MAX_MESSAGE:
         raise ValueError("Python export exceeds limit")
-    return _decode_export(payload)
+    return _decode_export(payload, allowed_aliases)
 
 
 def _receipt(directory: Path, nonce: str) -> dict | None:
@@ -204,7 +221,7 @@ def _receipt(directory: Path, nonce: str) -> dict | None:
         return None
 
 
-def _finish(directory: Path, start: float, receipt: dict | None):
+def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases=()):
     if receipt is None or not receipt["settled"]:
         return _response(start, "outcome_unknown", "TOOL_OUTCOME_UNKNOWN",
                          receipt["cleanup_seconds"] if receipt else 0.0, launched=True)
@@ -218,20 +235,30 @@ def _finish(directory: Path, start: float, receipt: dict | None):
     if not launched:
         return _response(start, status, code, cleanup)
     try:
-        export = _export(directory, receipt)
-    except (OSError, ValueError, TypeError, RecursionError, UnicodeError):
-        return _response(start, status if code else "failed", code or "PYTHON_EXPORT_INVALID",
-                         cleanup, launched=True)
+        export = _export(directory, receipt, allowed_aliases)
+    except (OSError, ValueError, TypeError, RecursionError, UnicodeError) as exc:
+        details = exc.details if isinstance(exc, ExportContractError) else (
+            helper.issue(("result.json",), "valid result.json", "other", "invalid_result_file"))
+        if receipt["returncode"]:
+            details["child_exit_code"] = receipt["returncode"]
+        if code is None:
+            status = "failed"
+            code = ("PYTHON_CHILD_FAILED" if receipt["returncode"] and details["issue"] == "missing_result_file"
+                    else "PYTHON_EXPORT_INVALID")
+        return _response(start, status, code, cleanup, launched=True, details=details)
+    details = None
     if reason == "finished":
         if export["returncode"] != 0:
             code = "PYTHON_CHILD_FAILED"
+            details = {"child_exit_code": export["returncode"]}
+            export["stderr"] = ""
         elif export["result"] is None:
             code = "PYTHON_EXPORT_INVALID"
         elif export["export_errors"] or export["stdout_truncated"] or export["stderr_truncated"]:
             code = "PYTHON_PARTIAL"
         if code:
             status = "partial" if export["result"] is not None else "failed"
-    return _response(start, status, code, cleanup, launched=True, **export)
+    return _response(start, status, code, cleanup, launched=True, details=details, **export)
 
 
 def _cleanup_files(directory: Path) -> None:
@@ -266,7 +293,7 @@ def _cleanup_files(directory: Path) -> None:
 
 def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed: int,
             timeout: float, cancelled, job_id: str, invocation_id: str, data_dir: Path,
-            runtime_binding: str | None = None) -> dict:
+            runtime_binding: str | None = None, artifact_aliases: dict[str, str] | None = None) -> dict:
     start = monotonic()
     runtime = health(data_dir)
     if not runtime["available"] or runtime_binding not in {None, runtime["runtime_binding"]}:
@@ -288,7 +315,8 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
         return _response(start, "rejected", "PYTHON_INPUT_REJECTED")
     try:
         with FileLock(str(directory / "owner.lock"), timeout=0):
-            result = _dispatch(directory, start, min(timeout, 60), cancelled, encoded, artifacts, problem, seed)
+            result = _dispatch(directory, start, min(timeout, 60), cancelled, encoded, artifacts, problem, seed,
+                               artifact_aliases)
             if result["status"] != "outcome_unknown":
                 _cleanup_files(directory)
             return result
@@ -296,13 +324,14 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
         return _response(start, "outcome_unknown", "TOOL_OUTCOME_UNKNOWN")
 
 
-def _dispatch(directory, start, timeout, cancelled, code, artifacts, problem, seed):
+def _dispatch(directory, start, timeout, cancelled, code, artifacts, problem, seed, artifact_aliases):
     nonce = secrets.token_hex(16)
     deadline = start + timeout
     work = directory / "work"
     try:
         work.mkdir(mode=0o700)
-        _stage_inputs(directory / "inputs", code, artifacts, problem, seed, local_paths=True)
+        _stage_inputs(directory / "inputs", code, artifacts, problem, seed, local_paths=True,
+                      artifact_aliases=artifact_aliases)
         env = _environment(directory)
         request = {"nonce": nonce, "parent": {"pid": os.getpid(), "started": psutil.Process().create_time()},
                    "deadline": deadline}
@@ -338,7 +367,7 @@ def _dispatch(directory, start, timeout, cancelled, code, artifacts, problem, se
     receipt = _receipt(directory, nonce)
     if receipt is None and worker.poll() is not None and not (directory / "launching").exists():
         return _response(start, "failed", "PYTHON_LAUNCH_FAILED")
-    return _finish(directory, start, receipt)
+    return _finish(directory, start, receipt, artifact_aliases or ())
 
 
 def reconcile(*, job_id: str, invocation_id: str, data_dir: Path,

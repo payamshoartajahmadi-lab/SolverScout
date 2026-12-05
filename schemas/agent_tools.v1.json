@@ -131,6 +131,7 @@
           "additionalProperties": false,
           "properties": {
             "artifact_ref": {
+              "description": "Exact file alias from input_files (for example input_1) or its artifact_ref.",
               "maxLength": 160,
               "minLength": 1,
               "title": "Artifact Ref",
@@ -580,7 +581,7 @@
       "type": "function",
       "function": {
         "name": "run_python",
-        "description": "Run research Python using the configured backend. See the system instructions for files and result.json.",
+        "description": "Run Python in the configured backend. Use the same alias in input_artifact_refs,\ninside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=[\"input_1\"]:\nimport os, runpy\nfrom pathlib import Path\nrt = runpy.run_path(str(Path(os.environ.get(\"SOLVERSCOUT_INPUTS\", \"/inputs\")) / \"solverscout_runtime.py\"))\ncsv_path = rt[\"input_files\"][\"input_1\"]\n# Read csv_path, build problem with data_refs=[\"input_1\"], and compute values and cost here.\nrt[\"emit_result\"](summary=\"Solved from CSV\", proposed_problem=problem,\n                  candidates=[{\"values\": values, \"reported_objective_values\": [float(cost)]}], artifacts=[])\nPass the actual variable-value mapping and an array of objective values in model order. The helper\nwrites and validates result.json and supplies claims by default. For output files, pass relative\n{path, media_type, title} records in artifacts. Use the returned run_ref and problem_ref for verify_solution.",
         "parameters": {
           "$defs": {
             "AgentConstraint": {
@@ -884,6 +885,7 @@
               "type": "string"
             },
             "input_artifact_refs": {
+              "description": "Only pass needed file aliases from input_files (or their exact artifact_refs).",
               "items": {
                 "maxLength": 160,
                 "minLength": 1,

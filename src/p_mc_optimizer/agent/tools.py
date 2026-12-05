@@ -29,18 +29,21 @@ def resolve_problem(conn, job, args, provenance, *, expected_ref=None):
         return None
     default = Tolerances().model_dump(mode="json")
     if "tolerances" in inline and inline["tolerances"] != default:
-        raise db.RefError("TOLERANCE_POLICY_MISMATCH", "تلرانس صورت‌بندی باید مطابق سیاست کار باشد.")
+        raise db.RefError("TOLERANCE_POLICY_MISMATCH", "تلرانس صورت‌بندی باید مطابق سیاست کار باشد.",
+                          {"field_path": "problem.tolerances", "expected": default})
     inline = dict(inline, tolerances=default)
     if len(db.dump(inline).encode()) > 2 * 1024 * 1024:
         raise db.RefError("PROBLEM_TOO_LARGE", "صورت‌بندی بیش از دو MiB است.")
     model = AgentProblem.model_validate(inline).model_dump(mode="json")
-    for ref in model["data_refs"]:
-        db.get_ref(conn, job_id, ref, {"artifact"})
+    model["data_refs"] = [db.resolve_file(conn, job_id, token, f"problem.data_refs.{index}")["ref"]
+                          for index, token in enumerate(model["data_refs"])]
     checksum = db.digest(model)
     existing = db.refs(conn, job_id, "problem")
     same = next((row for row in existing if row["sha256"] == checksum), None)
     if expected_ref is not None and (same is None or same["ref"] != expected_ref):
-        raise db.RefError("PROBLEM_REVISION_MISMATCH", "Python صورت‌بندی دیگری پیشنهاد کرد.")
+        raise db.RefError("PROBLEM_REVISION_MISMATCH", "Python صورت‌بندی دیگری پیشنهاد کرد.",
+                          {"field_path": "proposed_problem", "expected": "null or the same problem revision",
+                           "expected_problem_ref": expected_ref})
     if same is not None:
         db.event(conn, job_id, "problem_referenced", problem_ref=same["ref"], provenance=provenance)
         return same
@@ -140,9 +143,10 @@ class ToolExecutor:
         elif tool == "read_data":
             from .data import read_data
             with self.repo.connect() as conn:
-                artifact = db.get_ref(conn, job_id, args["artifact_ref"], {"artifact"})
+                artifact = db.resolve_file(conn, job_id, args["artifact_ref"], "artifact_ref")
             data = read_data(self.artifact_path(artifact), artifact["name"], args, limit, cancelled)
-            data.update(artifact_ref=artifact["ref"], snapshot_sha256=artifact["sha256"])
+            metadata = db.file_metadata(artifact)
+            data.update(artifact_alias=metadata.pop("alias"), **metadata)
         elif tool == "search_sources":
             from .sources import search_sources
             data = search_sources(self.library, self.search_settings, job["source_policy"], args, limit,
@@ -203,13 +207,15 @@ class ToolExecutor:
                                        for row in candidates],
                         "backend_status": target.get("backend_status"), "trusted": target.get("trusted", False)}
             elif tool == "run_python":
-                paths = {ref: self.artifact_path(db.get_ref(conn, job_id, ref, {"artifact"}))
-                         for ref in args["input_artifact_refs"]}
+                files = {}
+                for index, token in enumerate(args["input_artifact_refs"]):
+                    artifact = db.resolve_file(conn, job_id, token, f"input_artifact_refs.{index}")
+                    files[artifact["ref"]] = artifact
         if tool != "verify_solution":
             seed = args.get("seed")
             args["seed"] = (job["base_seed"] + call["ordinal"]) % (2**32) if seed is None else seed
         if tool == "run_python":
-            return self.python(job, call, args, problem, paths, provenance, cancelled)
+            return self.python(job, call, args, problem, files, provenance, cancelled)
         if tool == "run_solver":
             hard_fe = call.get("fe_remaining")
             if hard_fe is not None:
@@ -250,11 +256,13 @@ class ToolExecutor:
         run_ref = db.add_ref(conn, job, "run", record)
         return dict(record, run_ref=run_ref)
 
-    def python(self, job, call, args, problem, paths, provenance, cancelled):
+    def python(self, job, call, args, problem, files, provenance, cancelled):
         backend = job.get("python_backend", "docker")
         location = {"data_dir": self.repo.data_dir} if backend == "local_process" else {}
         response = runner_for(backend).execute(
-            code=args["code"], artifacts=paths, problem=problem["problem"] if problem else None,
+            code=args["code"], artifacts={ref: self.artifact_path(artifact) for ref, artifact in files.items()},
+            artifact_aliases={artifact["alias"]: ref for ref, artifact in files.items()},
+            problem=problem["problem"] if problem else None,
             seed=args["seed"], timeout=call["timeout"], cancelled=cancelled, job_id=job["job_id"],
             invocation_id=call["id"], runtime_binding=call.get("runtime_binding"), **location,
         )
@@ -280,17 +288,34 @@ class ToolExecutor:
                 try:
                     problem = resolve_problem(conn, job, {"problem": supplied}, provenance,
                                               expected_ref=problem["ref"] if problem else None)
-                except (ValueError, ValidationError) as exc:
+                except ValidationError as exc:
+                    issues = exc.errors(include_input=False, include_url=False)[:8]
                     status = "failed" if problem else "partial"
+                    error = {"code": "INVALID_PROPOSED_PROBLEM",
+                             "message_fa": "صورت‌بندی Python معتبر نیست. فیلدهای مشخص‌شده را اصلاح کنید.",
+                             "details": {"fields": [
+                                 {"field_path": ".".join(map(str, ("proposed_problem", *issue["loc"]))),
+                                  "expected": issue["msg"], "type": issue["type"]} for issue in issues]}}
+                    value["candidates"] = []
+                except ValueError as exc:
+                    status = "failed" if problem else "partial"
+                    details = dict(getattr(exc, "details", {}))
+                    field_path = details.get("field_path", "proposed_problem")
+                    if field_path.startswith("problem."):
+                        field_path = "proposed_" + field_path
                     error = {"code": getattr(exc, "code", "INVALID_PROPOSED_PROBLEM"),
-                             "message_fa": "صورت‌بندی تولیدشده با قرارداد یا نسخهٔ موجود سازگار نیست."}
-                    if problem:
-                        value["candidates"] = []
+                             "message_fa": getattr(exc, "message_fa", "صورت‌بندی Python معتبر نیست."),
+                             "details": dict(details, field_path=field_path)}
+                    value["candidates"] = []
             value.pop("claims", None)
+            if artifacts:
+                value["output_files"] = [db.file_metadata(item) for item in db.file_refs(conn, job["job_id"])
+                                         if item["ref"] in artifacts]
             data = self.record_run(conn, job["job_id"], value, problem,
                                    {"invocation_id": call["id"], "trusted": False, "origin": "generated_code",
                                     "solver_id": "python.generated", "image_id": response.get("image_id"),
                                     "backend": backend,
                                     "status": status, "usage": usage, "suggested_seed": args["seed"],
+                                    "input_files": [db.file_metadata(artifact) for artifact in files.values()],
                                     "artifact_refs": artifacts})
         return status, data, error, usage, artifacts

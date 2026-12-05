@@ -24,6 +24,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from . import runtime_helper as helper
+
 MIB = 1024 * 1024
 MAX_CODE = MIB // 4
 MAX_LOG = MIB // 4
@@ -45,6 +47,7 @@ CONTAINER_ID = re.compile(r"[a-f0-9]{64}\Z")
 VERSION_LINE = re.compile(r"([a-zA-Z0-9_-]+)==([^\s]+)")
 MEDIA = {".json": "application/json", ".csv": "text/csv", ".tsv": "text/tab-separated-values",
          ".txt": "text/plain", ".md": "text/markdown", ".png": "image/png"}
+INPUT_ALIAS = re.compile(r"input_[1-9][0-9]*\Z")
 READY_LIBRARIES = ("numpy", "scipy", "mealpy", "pandas", "sympy", "pymoo", "ortools", "matplotlib", "openpyxl")
 ARCH = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}
 
@@ -89,13 +92,67 @@ class ExportArtifact(Strict):
 class Export(Strict):
     protocol: Literal["agent.python_export/1"]
     returncode: int
-    result: Result | None
+    result: dict | None
     artifacts: list[ExportArtifact] = Field(max_length=8)
     errors: list[Literal["INVALID_RESULT_FILE", "ARTIFACT_REJECTED", "EXPORT_LIMIT_OR_INVALID_JSON"]] = Field(max_length=8)
     stdout_b64: str = Field(max_length=4 * ((MAX_LOG + 2) // 3))
     stderr_b64: str = Field(max_length=4 * ((MAX_LOG + 2) // 3))
     stdout_truncated: bool
     stderr_truncated: bool
+
+
+class ExportContractError(ValueError):
+    def __init__(self, details: dict):
+        self.details = details
+        super().__init__("Python export violates the result contract")
+
+
+def _validation_details(exc: ValidationError) -> dict:
+    entry = exc.errors(include_url=False, include_context=False)[0]
+    kind = entry["type"]
+    path = entry["loc"]
+    actual = helper.type_name(entry.get("input"))
+    expected, reason = {
+        "missing": ("required field", "missing_field"),
+        "extra_forbidden": ("supported result field", "unexpected_field"),
+        "dict_type": ("object", "type_mismatch"),
+        "model_type": ("object", "type_mismatch"),
+        "list_type": ("array", "type_mismatch"),
+        "string_type": ("string", "type_mismatch"),
+        "float_type": ("finite number", "type_mismatch"),
+        "finite_number": ("finite number", "invalid_value"),
+        "bool_type": ("boolean", "type_mismatch"),
+        "int_type": ("integer", "type_mismatch"),
+        "too_long": ("size within contract limits", "size_limit"),
+        "too_short": ("size within contract limits", "size_limit"),
+        "string_too_long": ("size within contract limits", "size_limit"),
+        "string_too_short": ("size within contract limits", "size_limit"),
+        "json_invalid": ("valid export protocol", "invalid_export"),
+    }.get(kind, ("valid export protocol", "invalid_export"))
+    if kind == "missing":
+        actual = "missing"
+    return helper.issue(path or ("result.json",), expected, actual, reason)
+
+
+def _helper_details(raw, allowed_aliases) -> dict:
+    """Only fixed-vocabulary metadata may cross from a child error."""
+    if (type(raw) is dict and set(raw) == {"field_path", "expected", "actual_type", "issue"}
+            and all(type(raw[key]) is str for key in ("expected", "actual_type", "issue"))
+            and raw["expected"] in helper.EXPECTED and raw["actual_type"] in helper.VALID_TYPES
+            and raw["issue"] in helper.ISSUES and type(raw["field_path"]) is list):
+        details = helper.issue(raw["field_path"], raw["expected"], raw["actual_type"], raw["issue"])
+        if details["issue"] == "unknown_alias":
+            details["allowed_aliases"] = sorted(alias for alias in allowed_aliases if INPUT_ALIAS.fullmatch(alias))
+        return details
+    return helper.issue(("result.json",), "valid result.json", "other", "invalid_result_file")
+
+
+def missing_result_details(returncode=0, *, definite=False) -> dict:
+    details = helper.issue(("result.json",), "valid result.json", "missing" if definite else "other",
+                           "missing_result_file" if definite else "invalid_result_file")
+    if returncode:
+        details["child_exit_code"] = returncode
+    return details
 
 
 @dataclass
@@ -348,13 +405,22 @@ def _create_args(name: str, labels: dict[str, str], inputs: Path, image_id: str)
     return args + [image_id, "-I", "-B", "/opt/solverscout/supervisor.py"]
 
 
-def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], problem, seed, *, local_paths=False) -> None:
+def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], problem, seed, *,
+                  local_paths=False, artifact_aliases=None) -> None:
+    aliases = {} if artifact_aliases is None else artifact_aliases
+    if type(aliases) is not dict or any(type(alias) is not str or not INPUT_ALIAS.fullmatch(alias)
+                                      or type(ref) is not str or ref not in artifacts
+                                      for alias, ref in aliases.items()):
+        raise ValueError("Invalid input alias mapping")
     directory.mkdir(mode=0o755)
     data_dir = directory / "artifacts"
     data_dir.mkdir(mode=0o755)
     script = directory / "main.py"
     script.write_bytes(code)
     script.chmod(0o444)
+    staged_helper = directory / "solverscout_runtime.py"
+    shutil.copyfile(Path(helper.__file__), staged_helper)
+    staged_helper.chmod(0o444)
     paths = {}
     remaining = MAX_INPUTS_BYTES
     for ref, path in artifacts.items():
@@ -378,8 +444,9 @@ def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], prob
         target.chmod(0o444)
         paths[ref] = str(target.resolve()) if local_paths else "/inputs/artifacts/" + filename
     context = directory / "context.json"
-    context.write_text(json.dumps({"problem": problem, "artifacts": paths, "seed": seed},
-                                  ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    context.write_text(json.dumps({"problem": problem, "artifacts": paths, "seed": seed,
+                                  "input_files": {alias: paths[ref] for alias, ref in aliases.items()}},
+                                  ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
     context.chmod(0o444)
 
 
@@ -455,9 +522,25 @@ def _validate_png(data: bytes) -> None:
         raise ValueError("PNG dimensions exceed display limit")
 
 
-def _decode_export(data: bytes) -> dict:
-    export = Export.model_validate_json(data)
-    materialized = export.result.model_dump() if export.result is not None else None
+def _decode_export(data: bytes, allowed_aliases=()) -> dict:
+    try:
+        export = Export.model_validate_json(data)
+    except ValidationError as exc:
+        raise ExportContractError(_validation_details(exc)) from None
+    materialized = None
+    if export.result is not None:
+        if set(export.result) == {helper.ERROR_FIELD}:
+            details = _helper_details(export.result[helper.ERROR_FIELD], allowed_aliases)
+            if export.returncode:
+                details["child_exit_code"] = export.returncode
+            raise ExportContractError(details)
+        try:
+            materialized = Result.model_validate(export.result).model_dump()
+        except ValidationError as exc:
+            details = _validation_details(exc)
+            if export.returncode:
+                details["child_exit_code"] = export.returncode
+            raise ExportContractError(details) from None
     if materialized is not None:
         if len(json.dumps(materialized, allow_nan=False, ensure_ascii=False).encode("utf-8")) > MAX_RESULT:
             raise ValueError("result limit")
@@ -485,7 +568,7 @@ def _decode_export(data: bytes) -> dict:
 
 def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed: int,
             timeout: float, cancelled, job_id: str, invocation_id: str,
-            runtime_binding: str | None = None) -> dict:
+            runtime_binding: str | None = None, artifact_aliases: dict[str, str] | None = None) -> dict:
     started = monotonic()
     try:
         encoded = code.encode("utf-8")
@@ -506,7 +589,7 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
                 if runtime_binding is not None and runtime_binding != server["runtime_binding"]:
                     raise RuntimeUnavailable("DOCKER_DAEMON_CHANGED")
                 image = _image(driver, config, server, deadline, cancelled)
-                _stage_inputs(inputs, encoded, artifacts, problem, seed)
+                _stage_inputs(inputs, encoded, artifacts, problem, seed, artifact_aliases=artifact_aliases)
             except (ValueError, UnicodeError, OSError):
                 return _response(started, "rejected", _error("PYTHON_INPUT_REJECTED"))
             # Never attach to an existing container on the invocation's name.
@@ -531,7 +614,7 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
                 return _response(started, "outcome_unknown", _error("TOOL_OUTCOME_UNKNOWN", exc.reason),
                                  monotonic() - cleanup_started, **runtime_fields)
             cleanup = monotonic() - cleanup_started
-            return _finish(started, run, state, launch_status, cleanup, runtime_fields)
+            return _finish(started, run, state, launch_status, cleanup, runtime_fields, artifact_aliases or ())
     except RuntimeUnavailable as exc:
         if cancelled():
             return _response(started, "cancelled", _error("PYTHON_CANCELLED"))
@@ -543,7 +626,7 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
                                                     "DOCKER_LOCAL_STORAGE_UNAVAILABLE"))
 
 
-def _finish(started, run, state, launch_status, cleanup, runtime_fields):
+def _finish(started, run, state, launch_status, cleanup, runtime_fields, allowed_aliases=()):
     if run.stop in {"cancelled", "timed_out", "output_limit"}:
         code = {"cancelled": "PYTHON_CANCELLED", "timed_out": "PYTHON_TIMEOUT",
                 "output_limit": "PYTHON_OUTPUT_LIMIT"}[run.stop]
@@ -554,9 +637,12 @@ def _finish(started, run, state, launch_status, cleanup, runtime_fields):
     if launch_status == "PYTHON_LAUNCH_FAILED" or run.stop or run.returncode != 0:
         return _response(started, "failed", _error(launch_status), cleanup, **runtime_fields)
     try:
-        export = _decode_export(run.stdout)
-    except (ValueError, TypeError, UnicodeError, ValidationError, binascii.Error, RecursionError):
-        return _response(started, "failed", _error("PYTHON_EXPORT_INVALID"), cleanup, **runtime_fields)
+        export = _decode_export(run.stdout, allowed_aliases)
+    except (ValueError, TypeError, UnicodeError, binascii.Error, RecursionError) as exc:
+        error = _error("PYTHON_EXPORT_INVALID")
+        error["details"] = exc.details if isinstance(exc, ExportContractError) else (
+            helper.issue(("result.json",), "valid export protocol", "other", "invalid_export"))
+        return _response(started, "failed", error, cleanup, **runtime_fields)
     code = None
     if export["returncode"] != 0:
         code = "PYTHON_CHILD_FAILED"
@@ -565,7 +651,13 @@ def _finish(started, run, state, launch_status, cleanup, runtime_fields):
     elif export["export_errors"] or export["stdout_truncated"] or export["stderr_truncated"]:
         code = "PYTHON_PARTIAL"
     status = ("succeeded" if code is None else "partial" if export["result"] is not None else "failed")
-    return _response(started, status, _error(code) if code else None, cleanup, **runtime_fields, **export)
+    error = _error(code) if code else None
+    if code == "PYTHON_CHILD_FAILED":
+        error["details"] = {"child_exit_code": export["returncode"]}
+        export["stderr"] = ""
+    if code in {"PYTHON_EXPORT_INVALID", "PYTHON_CHILD_FAILED"} and export["result"] is None:
+        error["details"] = missing_result_details(export["returncode"])
+    return _response(started, status, error, cleanup, **runtime_fields, **export)
 
 
 def reconcile(*, job_id: str, invocation_id: str, runtime_binding: str | None = None) -> dict:
