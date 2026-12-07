@@ -10,7 +10,7 @@ from p_mc_optimizer.agent import storage as db
 from p_mc_optimizer.agent.compute.settings import ComputeSettings, load_compute_settings, save_compute_settings
 from p_mc_optimizer.agent.contracts import CreateJob, FormulationReview, UserMessage
 from p_mc_optimizer.agent.report import report_html, report_markdown
-from p_mc_optimizer.agent.workspace_read import event_page, event_rows, job_summaries, workspace_snapshot
+from p_mc_optimizer.agent.workspace_read import event_page, event_rows, job_summaries, report_view, workspace_snapshot
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.persistence.repository import utc_now
 
@@ -112,7 +112,7 @@ def agent_router(engine):
                 return HTMLResponse(report_html(value))
         if format == "markdown":
             return PlainTextResponse(report_markdown(value), media_type="text/markdown")
-        return value
+        return report_view(value)
 
     @router.get("/settings/compute", response_model=ComputeSettings)
     def compute_settings():

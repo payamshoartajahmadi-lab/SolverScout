@@ -6,7 +6,9 @@ import re
 
 import streamlit as st
 
-from p_mc_optimizer.agent.workspace_read import USAGE_LABELS, display_usage, presentation_from_report
+from p_mc_optimizer.agent.workspace_read import (
+    EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
+)
 
 
 JOB_STATUS = {
@@ -114,7 +116,7 @@ def technical(value):
 
 
 def label_value(label, value):
-    st.html(f'<span>{escape(label)}</span> {technical(value)}')
+    st.html(f'<div class="agent-labeled-value"><span>{escape(label)}</span>{technical(value)}</div>')
 
 
 def text_block(text):
@@ -132,7 +134,22 @@ def text_block(text):
 
 
 def _table(rows):
-    st.dataframe(rows, hide_index=True, width="stretch", on_select="ignore")
+    if not rows:
+        return
+    # Preserve virtualization for long records. Small read-only tables stay in
+    # the document flow so canvas sizing cannot obscure nearby text in RTL.
+    if len(rows) > 100:
+        st.dataframe(rows, hide_index=True, width="stretch", on_select="ignore")
+        return
+    headers = tuple(rows[0])
+    head = "".join(f'<th scope="col"><bdi>{escape(name)}</bdi></th>' for name in headers)
+    body = []
+    for row in rows:
+        cells = "".join(f'<td><bdi>{escape(str(row[name]))}</bdi></td>' for name in headers)
+        body.append(f"<tr>{cells}</tr>")
+    st.html('<div class="agent-record-table-scroll">'
+            f'<table class="agent-record-table"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>')
 
 
 def _report_text(markdown):
@@ -259,10 +276,14 @@ def _method_view(facts, report, presentation):
             and row.get("problem_ref") == facts.get("problem_ref")]
     st.subheader("چرا این روش؟")
     method_names = sorted({row["solver_id"] for row in runs if row.get("solver_id")})
-    if presentation["representation"] == "agent.executable_problem/1" and presentation["methods"]:
-        _table([{"روش گزارش‌شده": row["name"], "وضعیت": row["status"],
+    methods = presentation["methods"]
+    has_generated = any(row["execution_path"] == "python.generated" for row in methods)
+    if methods and (presentation["representation"] == "agent.executable_problem/1" or has_generated):
+        _table([{"روش": row["name"] or "ثبت نشده", "کتابخانه": row["library"] or "ثبت نشده",
+                 "منشأ نام و کتابخانه": METHOD_ORIGINS.get(row["method_origin"], "ثبت نشده"),
+                 "وضعیت": TOOL_STATUS.get(row["status"], ("", "—"))[1],
                  "هدف گزارش‌شده": str(row["objective_values"] or "—"),
-                 "زمان محاسبه": number(row["compute_seconds"])} for row in presentation["methods"]])
+                 "زمان محاسبه": number(row["compute_seconds"])} for row in methods])
     elif len(method_names) == 1:
         st.html(f'روش ثبت‌شده برای این صورت‌بندی {technical(method_names[0])}')
     elif len(method_names) > 1:
@@ -270,17 +291,28 @@ def _method_view(facts, report, presentation):
                  "مقدار گزارش‌شده": "، ".join(number(value) for value in (row.get("reported_objective_values") or []))
                  or "—", "ارزیابی معلوم": number((row.get("usage") or {}).get("objective_evaluations"))}
                 for row in runs])
-        comparisons = facts.get("comparisons") or []
-        if not comparisons:
-            st.caption("رکورد مقایسهٔ قابل رتبه‌بندی برای این روش‌ها ثبت نشده است.")
-        for group in comparisons:
-            if group.get("status") == "complete" and group.get("scores"):
-                st.caption("مقایسهٔ ثبت‌شده با میانهٔ مقدار تابع هدف")
-                _table([{"روش": name, "میانه": number(score),
-                         "انتخاب": "منتخب" if name == group.get("winner") else "—"}
-                        for name, score in group["scores"].items()])
-            elif group.get("reason"):
-                st.caption(group["reason"])
+    for row in methods:
+        generated = row["execution_path"] == "python.generated"
+        if not generated and not row["runtime_fingerprint"]:
+            continue
+        with st.expander(f'فرادادهٔ اجرا · {row["ref"]}'):
+            label_value("مسیر اجرا", row["execution_path"])
+            if row["backend"]:
+                label_value("محیط اجرا", row["backend"])
+            for key, label in SOLVE_PROVENANCE_LABELS.items():
+                if generated or row[key] is not None:
+                    label_value(label, row[key] if row[key] is not None else "ثبت نشده")
+    comparisons = facts.get("comparisons") or []
+    if len(method_names) > 1 and not comparisons:
+        st.caption("رکورد مقایسهٔ قابل رتبه‌بندی برای این روش‌ها ثبت نشده است.")
+    for group in comparisons:
+        if group.get("status") == "complete" and group.get("scores"):
+            st.caption("مقایسهٔ ثبت‌شده با میانهٔ مقدار تابع هدف")
+            _table([{"روش": name, "میانه": number(score),
+                     "انتخاب": "منتخب" if name == group.get("winner") else "—"}
+                    for name, score in group["scores"].items()])
+        elif group.get("reason"):
+            st.caption(group["reason"])
     if report["narrative_origin"] == "llm":
         explanation_view(report)
     sources = [row for row in facts.get("records", []) if row["kind"] == "source"]
@@ -305,13 +337,21 @@ def usage_view(usage):
         "compute_seconds": "زمان محاسبه (ثانیه)",
         "known_objective_evaluations": "ارزیابی‌های معلوم تابع هدف (همهٔ ابزارها)",
         "known_solver_objective_evaluations": "ارزیابی‌های معلوم تابع هدف (فقط حل‌گر)",
+        **EVALUATION_LABELS,
     }
-    no_evaluations = usage.get("evaluation_coverage") == "not_applicable"
-    _table([{"مصرف ثبت‌شده": title, "مقدار": number(usage.get(key)) if
-             not (no_evaluations and key.startswith("known_")) else "اندازه‌گیری نشده"}
-            for key, title in fields.items()])
-    if usage.get("evaluation_coverage") == "partial":
-        st.caption("پوشش شمارش ارزیابی‌ها جزئی است. مقادیر جدول فقط ارزیابی‌های معلوم را نشان می‌دهد.")
+    coverage = usage.get("evaluation_coverage")
+    rows = []
+    for key, title in fields.items():
+        if key == "total_objective_evaluations" and coverage == "partial":
+            value = "نامعلوم"
+        elif key.startswith("known_") and coverage == "not_applicable":
+            value = "اندازه‌گیری نشده"
+        else:
+            value = number(usage.get(key))
+        rows.append({"مصرف ثبت‌شده": title, "مقدار": value})
+    _table(rows)
+    if coverage == "partial":
+        st.caption("پوشش شمارش تابع هدف جزئی است. فراخوانی مشاهده‌شدهٔ ارزیاب فقط برای همان مرحله ثبت می‌شود.")
 
 
 def answer_view(report):
@@ -343,7 +383,7 @@ def answer_view(report):
                         for name, value in values.items()])
             if objectives := presentation["objective_values"]:
                 st.html(f'مقدار هدف بازحساب‌شده {technical(", ".join(number(value) for value in objectives))}')
-            if run.get("solver_id"):
+            if run.get("solver_id") and run["solver_id"] != "python.generated":
                 label_value("روش اجراشده", run["solver_id"])
             if candidate.get("origin"):
                 origin = {"generated_code": "کد Python تولیدشده", "registered_solver": "حل‌گر ثبت‌شده"}

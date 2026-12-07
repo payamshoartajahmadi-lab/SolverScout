@@ -2,7 +2,7 @@
 from html import escape
 from json import dumps
 
-from .workspace_read import USAGE_LABELS, presentation_from_report
+from .workspace_read import EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report
 
 
 ORIGIN_LABELS = {
@@ -191,10 +191,13 @@ def _methods(facts, narrative, narrative_origin, presentation):
     runs = [row for row in facts.get("records", []) if
             row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
     names = {row["solver_id"] for row in runs if row.get("solver_id")}
-    if presentation["representation"] == "agent.executable_problem/1" and presentation["methods"]:
-        content = _table(("روش گزارش‌شده", "وضعیت", "هدف گزارش‌شده", "زمان محاسبه"),
-                         ((_literal(row["name"]), _literal(row["status"]), _literal(row["objective_values"]),
-                           _literal(row["compute_seconds"])) for row in presentation["methods"]))
+    methods = presentation["methods"]
+    has_generated = any(row["execution_path"] == "python.generated" for row in methods)
+    if methods and (presentation["representation"] == "agent.executable_problem/1" or has_generated):
+        content = _table(("روش", "کتابخانه", "منشأ نام و کتابخانه", "وضعیت", "هدف گزارش‌شده", "زمان محاسبه"),
+                         ((_literal(row["name"]), _literal(row["library"]), _text(METHOD_ORIGINS.get(row["method_origin"])),
+                           _literal(row["status"]), _literal(row["objective_values"]), _literal(row["compute_seconds"]))
+                          for row in methods))
     elif len(names) == 1:
         content = f"<p>یک روش برای این صورت‌بندی ثبت شد · {_literal(next(iter(names)))}</p>"
     elif names:
@@ -203,6 +206,18 @@ def _methods(facts, narrative, narrative_origin, presentation):
                            _literal(run.get("reported_objective_values"))) for run in runs))
     else:
         content = "<p>روش محاسباتی برای این صورت‌بندی ثبت نشده است.</p>"
+    for row in methods:
+        generated = row["execution_path"] == "python.generated"
+        if not generated and not row["runtime_fingerprint"]:
+            continue
+        metadata = {"مسیر اجرا": row["execution_path"]}
+        if row["backend"] is not None:
+            metadata["محیط اجرا"] = row["backend"]
+        metadata.update({label: row[key] for key, label in SOLVE_PROVENANCE_LABELS.items()
+                         if generated or row[key] is not None})
+        content += (f'<details><summary>فرادادهٔ اجرا · {_literal(row["ref"])}</summary>'
+                    + _table(("ویژگی", "مقدار"), ((_text(key), _literal(value if value is not None else "ثبت نشده"))
+                                                    for key, value in metadata.items())) + "</details>")
     for comparison in facts.get("comparisons", []):
         if scores := comparison.get("scores"):
             content += "<h3>مقایسهٔ ثبت‌شده</h3>" + _table(
@@ -255,13 +270,15 @@ def _usage(usage, termination_reason):
         ("زمان فعال عامل (ثانیه)", "active_seconds"),
         ("زمان محاسبات ثبت‌شده (ثانیه)", "compute_seconds"),
         ("ارزیابی‌های معلوم تابع هدف", "known_objective_evaluations"),
+        *((label, key) for key, label in EVALUATION_LABELS.items()),
     )
     coverage = usage.get("evaluation_coverage")
-    number_rows = ((label, _literal(None if key == "known_objective_evaluations"
-                                     and coverage == "not_applicable" else usage.get(key))) for label, key in items)
+    number_rows = ((label, _literal("نامعلوم" if key == "total_objective_evaluations" and coverage == "partial"
+                                    else None if key == "known_objective_evaluations" and coverage == "not_applicable"
+                                    else usage.get(key))) for label, key in items)
     content = _table(("دامنهٔ مصرف", "مقدار ثبت‌شده"), number_rows)
     if coverage == "partial":
-        content += "<p>پوشش ارزیابی تابع هدف جزئی است. شمار کل ارزیابی‌ها مشخص نیست.</p>"
+        content += "<p>پوشش شمارش تابع هدف جزئی است. فراخوانی مشاهده‌شدهٔ ارزیاب فقط برای همان مرحله ثبت می‌شود.</p>"
     content += f"<p>علت توقف · {_literal(termination_reason)}</p>"
     return _section("مصرف و حدود نتیجه", content)
 

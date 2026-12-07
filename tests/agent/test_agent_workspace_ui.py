@@ -1,4 +1,5 @@
 """Offline Streamlit interactions through the workspace's API boundary."""
+import re
 import sys
 
 from streamlit.testing.v1 import AppTest
@@ -48,6 +49,8 @@ def _workspace():
                                          for name in variables],
                            "objectives": [{"name": "f", "sense": "minimize",
                                            "expression": "(x1-3)**2 + (x2+2)**2 + (x3-5)**2" if mine else "y1+y2"}]}}
+        if mine:
+            row["problem"]["title"] = "تابع سه‌متغیرهٔ استاد"
         pending = {"review_id": "review-id", "problem_ref": problem_ref, "problem_sha256": "digest"} if mine else None
         text = st.session_state["submitted"][0]["message"] if mine else "متن اجرای قدیمی"
         return {"job_id": identity, "status": "waiting_review" if mine else "waiting_user", "messages": [],
@@ -66,6 +69,12 @@ def _button(app, label):
     return next(button for button in app.button if button.label == label)
 
 
+def _rendered_variables(app):
+    table = next(element.proto.body for element in app.get("html")
+                 if '<table class="agent-record-table">' in element.proto.body)
+    return re.findall(r"<tr><td><bdi>(x[123]|y[12])</bdi>", table)
+
+
 def test_draft_submission_history_and_cursor_are_bound_to_the_run(monkeypatch):
     monkeypatch.setitem(sys.modules, "__main__", sys.modules["__main__"])
     app = AppTest.from_function(_workspace).run()
@@ -79,7 +88,8 @@ def test_draft_submission_history_and_cursor_are_bound_to_the_run(monkeypatch):
     assert len(app.session_state["submitted"]) == 1
     assert app.session_state["submitted"][0]["message"] == "متن دقیق مسئلهٔ تازه"
     assert app.session_state["submitted"][0]["review_formulation"] is True
-    assert app.dataframe[0].value["متغیر"].tolist() == ["x1", "x2", "x3"]
+    assert app.title[0].value == "تابع سه‌متغیرهٔ استاد"
+    assert _rendered_variables(app) == ["x1", "x2", "x3"]
     assert _button(app, "مدل درست است؛ اجرا کن")
     app.run()
     assert [row["sequence"] for row in app.session_state[f"agent-events-{FIRST}"][1]] == [2, 5]
@@ -90,7 +100,7 @@ def test_draft_submission_history_and_cursor_are_bound_to_the_run(monkeypatch):
     _button(app, "مشاهدهٔ اجرا").click().run()
     assert not app.exception and app.query_params["agent_job"] == SECOND
     assert app.title[0].value == "اجرای قبلی"
-    assert app.dataframe[0].value["متغیر"].tolist() == ["y1", "y2"]
+    assert _rendered_variables(app) == ["y1", "y2"]
     assert [row["sequence"] for row in app.session_state[f"agent-events-{SECOND}"][1]] == [9]
     assert len(app.session_state["submitted"]) == 1
 

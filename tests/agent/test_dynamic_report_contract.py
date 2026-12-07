@@ -4,7 +4,7 @@ from p_mc_optimizer.agent.report import check_final, snapshot
 
 import pytest
 
-from test_engine import setup, start
+from test_engine import checked, setup, start
 
 
 def _records(conn, job):
@@ -60,3 +60,58 @@ def test_final_requires_pass_for_explicit_candidate_and_stable_tie(tmp_path):
         final = Final(kind="final", answer_type="conceptual", answer_markdown="مشخصات روش")
         check_final(conn, job_id, final, require_verification=True)
         assert snapshot(conn, job, {}, final)["facts"]["presentation"]["presented_candidate_ref"] is None
+
+
+@pytest.mark.parametrize("generated", (False, True), ids=("saved_registered_solver", "saved_generated_program"))
+def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_path, generated):
+    engine, client = setup(tmp_path, lambda _: pytest.fail("opening an archive must not send a model request"))
+    identity = start(client, "آزمون دانلود گزارش")
+    archive = {
+        "job_id": identity, "status": "completed", "termination_reason": "final_answer",
+        "narrative_origin": "deterministic_fallback", "answer_markdown": "شاهد ذخیره‌شده",
+        "usage": {"evaluation_coverage": "partial", "known_objective_evaluations": 0},
+    }
+    run = {"ref": "run", "kind": "run", "candidate_refs": ["candidate"], "problem_ref": "model",
+           "status": "succeeded", "reported_objective_values": [17 if generated else 160]}
+    if generated:
+        run.update(solver_id="python.generated", solver_metadata={"name": "finite enumeration", "library": "stdlib"},
+                   backend="local_process", trusted=False)
+        steps = [{"tool": name, "status": "succeeded", "usage": {"observed_evaluator_calls": count}}
+                 for name, count in (("run_python", 9), ("verify_solution", 1))]
+    else:
+        run.update(solver_id="scipy.milp.highs", trusted=True, optimality_status="solver_reported_optimal")
+        steps = []
+    archive["facts"] = {
+        "problem_ref": "model", "records": [run], "steps": steps,
+        "presentation": {"representation": "agent.executable_problem/1" if generated else "agent.problem/1",
+                         "presented_candidate_ref": "candidate", "validation_label_fa": "بررسی شد",
+                         "optimality_evidence": "generated_program_report" if generated else "registered_solver_report",
+                         "candidate_statuses": [{"candidate_ref": "candidate", "optimality_evidence": "none"}],
+                         "methods": [{"ref": "run", "name": run["solver_id"]}]},
+    }
+    with engine.repo.transaction() as conn:
+        job = db.get_job(conn, identity)
+        db.update_job(conn, {**job, "status": "completed", "report": archive})
+        original = conn.execute("SELECT document FROM agent_jobs WHERE id=?", (identity,)).fetchone()[0]
+
+    route = f"/agent/jobs/{identity}/report"
+    report = checked(client.get(route))
+    html = client.get(route + "?format=html").text
+    assert report["facts"]["records"] == archive["facts"]["records"]
+    assert report["usage"] == archive["usage"]
+    presentation = report["facts"]["presentation"]
+    assert presentation["usage"]["total_objective_evaluations"] is None
+    method, = presentation["methods"]
+    assert method["solve_code_sha256"] is method["helper_version"] is method["runtime_fingerprint"] is None
+    if generated:
+        assert (method["name"], method["library"], method["method_origin"], method["execution_path"]) == (
+            "finite enumeration", "stdlib", "generated_program", "python.generated",
+        )
+        assert presentation["usage"]["observed_solve_callbacks"] == 9
+        assert presentation["usage"]["observed_verification_callbacks"] == 1
+        assert all(value in html for value in ("finite enumeration", "stdlib", "منشأ نام و کتابخانه", "نامعلوم"))
+    else:
+        assert presentation["optimality_evidence"] == presentation["candidate_statuses"][0]["optimality_evidence"]
+        assert presentation["optimality_evidence"] == "registered_solver_report"
+    with engine.repo.connect() as conn:
+        assert conn.execute("SELECT document FROM agent_jobs WHERE id=?", (identity,)).fetchone()[0] == original

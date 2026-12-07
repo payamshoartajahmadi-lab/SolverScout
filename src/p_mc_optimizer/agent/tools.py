@@ -1,4 +1,5 @@
 """Resolve job policy and references before invoking the agent tools."""
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
@@ -208,8 +209,6 @@ class ToolExecutor:
                           usage=ToolUsage.model_validate(usage), artifact_refs=artifacts).model_dump(mode="json")
 
     def artifact_path(self, artifact):
-        from hashlib import sha256
-
         path = db.file_path(self.repo, artifact["storage_name"])
         if path.stat().st_size != artifact["size"] or sha256(path.read_bytes()).hexdigest() != artifact["sha256"]:
             raise db.RefError("ARTIFACT_SNAPSHOT_CHANGED", "محتوای فایل با snapshot ثبت‌شده یکسان نیست.")
@@ -320,7 +319,8 @@ class ToolExecutor:
                     data = self.record_run(conn, job_id, data, problem,
                                            {"invocation_id": call["id"], "trusted": True,
                                             "origin": "registered_solver", "status": response["status"],
-                                            "usage": response.get("usage", {})})
+                                            "usage": response.get("usage", {}),
+                                            "runtime_fingerprint": (job.get("runtime_environment") or {}).get("fingerprint")})
         return response["status"], data, response.get("error"), response.get("usage", {}), []
 
     def record_run(self, conn, job, data, problem, metadata):
@@ -392,6 +392,12 @@ class ToolExecutor:
                     value["candidates"] = []
         if value is None and not response.get("artifacts"):
             return status, None, error, usage, artifacts
+        runtime = job.get("runtime_environment") or {}
+        solve_provenance = {
+            "solve_code_sha256": sha256(args["code"].encode("utf-8")).hexdigest(),
+            "helper_version": (runtime.get("helper") or {}).get("version"),
+            "runtime_fingerprint": runtime.get("fingerprint"),
+        }
         with self.repo.transaction() as conn:
             for item in response.get("artifacts", []):
                 safe_name = Path(item["path"]).name
@@ -440,5 +446,5 @@ class ToolExecutor:
                                     "backend": backend,
                                     "status": status, "usage": usage, "suggested_seed": args["seed"],
                                     "input_files": [db.file_metadata(artifact) for artifact in files.values()],
-                                    "artifact_refs": artifacts, **structured_metadata})
+                                    "artifact_refs": artifacts, **solve_provenance, **structured_metadata})
         return status, data, error, usage, artifacts

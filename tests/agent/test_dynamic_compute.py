@@ -1,4 +1,5 @@
 """Run real native solve and verification workers without a model API."""
+from hashlib import sha256
 import json
 from threading import Event, Thread
 
@@ -6,6 +7,7 @@ import pytest
 
 from p_mc_optimizer.agent import storage as db
 from p_mc_optimizer.agent.compute import local_runner
+from p_mc_optimizer.agent.report import report_html, snapshot
 
 from test_dynamic_formulation import formulation, register, unpack
 from test_engine import checked, setup, start
@@ -81,7 +83,7 @@ def evaluate(solution, ctx):
     hard_cap = solve(engine, job, problem, "raise AssertionError", fe_remaining=1)
     assert hard_cap["error"]["code"] == "BUDGET_POLICY_INCOMPATIBLE"
     assert hard_cap["usage"]["compute_seconds"] == 0
-    solved = solve(engine, job, problem, r"""
+    solve_code = r"""
 sol = {"quantity": 5}
 evaluation = runtime["evaluate"](sol)
 assert evaluation["metrics"]["calls_in_process"] == 1
@@ -94,10 +96,18 @@ runtime["emit_result"](summary="fixture", structured_candidates=[
     {"solution": {"quantity": 6}, "reported_objective_values": [999]},
     {"solution": {"quantity": 1}},
 ], solver_metadata={"status": "optimal", "parameters": {"pid": evaluation["metrics"]["worker_pid"]}})
-""")
+"""
+    solved = solve(engine, job, problem, solve_code)
     run = unpack(solved)
     assert run["input_files"] == problem["input_bindings"]
     assert run["suggested_seed"] == 1407 and run["evaluator_seed"] == 1405
+    environment = engine.get(job)["runtime_environment"]
+    assert run["solve_code_sha256"] == sha256((BOOTSTRAP + solve_code).encode()).hexdigest()
+    assert run["helper_version"] == environment["helper"]["version"]
+    assert run["runtime_fingerprint"] == environment["fingerprint"]
+    with engine.repo.connect() as conn:
+        stored_run = db.get_ref(conn, job, run["run_ref"], {"run"})
+    assert all(stored_run[field] == run[field] for field in ("solve_code_sha256", "helper_version", "runtime_fingerprint"))
     usage = solved["usage"]
     assert usage["evaluation_accounting"] == "partial" and usage["objective_evaluations"] is None
     assert usage["observed_evaluator_calls"] == 2
@@ -120,6 +130,13 @@ runtime["emit_result"](summary="fixture", structured_candidates=[
     assert bad_constraint["validation_status"] == "failed" and bad_constraint["feasible"] is False
     assert bad_constraint["checks"][0]["violation"] == 1
     assert unpack(verify(engine, job, problem, first["candidate_ref"]))["validation_status"] == "passed"
+    with engine.repo.connect() as conn:
+        job_doc = {**db.get_job(conn, job), "status": "completed", "termination_reason": "final_answer"}
+        report = snapshot(conn, job_doc, {}, None)
+    method, = report["facts"]["presentation"]["methods"]
+    html = report_html(report)
+    for field in ("solve_code_sha256", "helper_version", "runtime_fingerprint"):
+        assert method[field] == run[field] and str(method[field]) in html
 
 
 @pytest.mark.parametrize(("body", "code", "field"), [

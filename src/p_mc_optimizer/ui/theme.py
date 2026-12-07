@@ -303,6 +303,10 @@ button[kind="primaryFormSubmit"]:not(:disabled):hover {{ filter: brightness(1.08
     font-size: 1.13rem;
     padding-block: 0.16rem;
 }}
+/* Streamlit headings reserve a negative bottom margin for its larger default gap. */
+.st-key-agent-workspace [data-testid="stHeading"] [data-testid="stMarkdownContainer"]:has(h3) {{
+    margin-block-end: 0;
+}}
 .st-key-agent-workspace [role="tablist"] {{
     background: light-dark(#edf1f7, {SIDEBAR});
     border: 1px solid {OUTLINE};
@@ -323,6 +327,37 @@ button[kind="primaryFormSubmit"]:not(:disabled):hover {{ filter: brightness(1.08
 }}
 .st-key-agent-draft textarea {{ unicode-bidi: plaintext; }}
 .st-key-agent-header {{ overflow-wrap: anywhere; }}
+.agent-labeled-value {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .125rem .4rem;
+    min-width: 0;
+    line-height: 1.55;
+}}
+.agent-labeled-value > * {{ min-width: 0; max-width: 100%; overflow-wrap: anywhere; }}
+.agent-record-table-scroll {{
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid {OUTLINE};
+    border-radius: .55rem;
+}}
+.agent-record-table {{
+    width: 100%;
+    border-collapse: collapse;
+    font: 0.9rem/1.55 Vazirmatn, Tahoma, Arial, sans-serif;
+    color: {TEXT};
+}}
+.agent-record-table :is(th, td) {{
+    padding: .45rem clamp(.35rem, 1vw, .75rem);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border-block-end: 1px solid {OUTLINE};
+}}
+.agent-record-table :is(th, td) + :is(th, td) {{ border-inline-start: 1px solid {OUTLINE}; }}
+.agent-record-table th {{ background: light-dark(#edf1f7, {DARK_OUTLINE}); font-weight: 700; }}
+.agent-record-table tbody tr:last-child td {{ border-block-end: 0; }}
 .agent-recorded-meta {{ color: {MUTED}; }}
 .st-key-agent-timeline {{ min-width: 0; }}
 .st-key-agent-timeline details {{ overflow-wrap: anywhere; }}

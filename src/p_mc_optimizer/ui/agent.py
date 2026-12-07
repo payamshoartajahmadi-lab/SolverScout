@@ -345,6 +345,20 @@ def show_report(report, *, workspace, events):
                                on_click="ignore")
 
 
+def _run_title(workspace, job):
+    review = job.get("review") or workspace.get("review") or {}
+    pending = review.get("pending") if job["status"] == "waiting_review" else None
+    active = (pending or {}).get("problem_ref") or workspace.get("active_problem_ref")
+    formulations = workspace.get("formulations") or []
+    revision = next((row for row in formulations if row["ref"] == active), None) if active else (
+        formulations[-1] if formulations else None
+    )
+    title = ((revision or {}).get("problem") or {}).get("title")
+    if isinstance(title, str) and (short := " ".join(title.split())):
+        return short if len(short) <= 100 else short[:100].rstrip() + "…"
+    return workspace.get("title") or "جزئیات اجرا"
+
+
 def show_job(attempt, identity, current):
     @st.fragment(run_every=1.0 if current["status"] in POLL_STATES else None)
     def progress():
@@ -366,7 +380,7 @@ def show_job(attempt, identity, current):
         with st.container(key="agent-workspace"):
             main, activity = st.columns([2.4, 1], gap="medium")
             with main, st.container(key="agent-main"):
-                _header(workspace.get("title") or "جزئیات اجرا", status=status, model=model, usage=job["usage"])
+                _header(_run_title(workspace, job), status=status, model=model, usage=job["usage"])
                 if reason := TERMINATION.get(job.get("termination_reason")):
                     st.caption(reason)
                 with st.expander("شناسه و محیط اجرا"):

@@ -146,6 +146,20 @@ USAGE_LABELS = {
     "model_call_records": "رکوردهای تماس مدل",
     "responses_received": "پاسخ‌های دریافت‌شده از مدل",
 }
+EVALUATION_LABELS = {
+    "observed_solve_callbacks": "فراخوانی‌های مشاهده‌شدهٔ ارزیاب در حل",
+    "observed_verification_callbacks": "فراخوانی‌های مشاهده‌شدهٔ ارزیاب در بررسی",
+    "total_objective_evaluations": "شمار کل ارزیابی‌های تابع هدف (FE)",
+}
+METHOD_ORIGINS = {
+    "generated_program": "اعلام‌شده توسط برنامهٔ حل تولیدشده",
+    "registered_solver": "ثبت‌شده توسط حل‌گر برنامه",
+}
+SOLVE_PROVENANCE_LABELS = {
+    "solve_code_sha256": "SHA-256 کد حل",
+    "helper_version": "نسخهٔ helper",
+    "runtime_fingerprint": "اثر انگشت محیط اجرا",
+}
 
 
 def display_usage(usage):
@@ -153,6 +167,59 @@ def display_usage(usage):
         return usage
     return {**usage, "model_call_records": usage.get("model_calls"),
             "unknown_model_calls": usage.get("model_calls")}
+
+
+def evaluation_usage(usage, steps):
+    def observed(tool):
+        counts = [(step.get("usage") or {}).get("observed_evaluator_calls")
+                  for step in steps if step.get("tool") == tool]
+        measured = [count for count in counts if type(count) is int and count >= 0]
+        return sum(measured) if measured else None
+
+    return {
+        **display_usage(usage),
+        "observed_solve_callbacks": observed("run_python"),
+        "observed_verification_callbacks": observed("verify_solution"),
+        "total_objective_evaluations": (usage.get("known_objective_evaluations")
+                                        if usage.get("evaluation_coverage") == "complete" else None),
+    }
+
+
+def _registered_optimality(run):
+    if run.get("trusted") is True and run.get("optimality_status") == "solver_reported_optimal":
+        return "registered_solver_report"
+    return None
+
+
+def _candidate_runs(runs):
+    by_candidate = {}
+    for run in runs:
+        for ref in run.get("candidate_refs", []):
+            by_candidate.setdefault(ref, run)
+    return by_candidate
+
+
+def _method(run):
+    path = run.get("solver_id")
+    generated = path == "python.generated"
+    declared = (run.get("solver_metadata") or {}) if generated else {}
+    origin = None
+    if generated and (declared.get("name") or declared.get("library")):
+        origin = "generated_program"
+    elif run.get("trusted") is True:
+        origin = "registered_solver"
+    return {
+        "ref": run["ref"],
+        "name": declared.get("name") if generated else path,
+        "library": declared.get("library"),
+        "method_origin": origin,
+        "execution_path": path,
+        "backend": run.get("backend"),
+        "status": run.get("status"),
+        "objective_values": run.get("reported_objective_values"),
+        "compute_seconds": (run.get("usage") or {}).get("compute_seconds"),
+        **{key: run.get(key) for key in SOLVE_PROVENANCE_LABELS},
+    }
 
 
 def verification_summary(check, candidate=None, run=None):
@@ -170,9 +237,8 @@ def verification_summary(check, candidate=None, run=None):
         level = "registered_expression"
     else:
         validation, feasible, level = "unavailable", None, "none"
-    optimality = check.get("optimality_evidence") or run.get("optimality_evidence") or candidate.get("optimality_evidence")
-    if not optimality and run.get("optimality_status") == "solver_reported_optimal" and run.get("trusted"):
-        optimality = "registered_solver_report"
+    optimality = (_registered_optimality(run) or check.get("optimality_evidence")
+                  or run.get("optimality_evidence") or candidate.get("optimality_evidence"))
     label = ("جواب با ارزیاب تولیدشده کنترل شد" if level == "generated_evaluator"
              else "جواب با کنترل‌های ثبت‌شده بررسی شد") if validation == "passed" else VALIDATION_LABELS[validation]
     return {"validation_status": validation, "verification_level": level, "feasible": feasible,
@@ -180,14 +246,16 @@ def verification_summary(check, candidate=None, run=None):
             "verification_limit_fa": EVALUATOR_LIMIT if level == "generated_evaluator" and feasible else None}
 
 
-def answer_projection(model, selected, runs, candidates, checks, usage, termination_reason, answer_type=None):
+def answer_projection(model, selected, runs, candidates, checks, usage, termination_reason, answer_type=None, *, steps=()):
     model, selected = model or {}, selected or {}
     current = model.get("ref")
     candidate = selected.get("candidate")
     check = selected.get("check")
     related = [row for row in candidates if row.get("problem_ref") == current]
+    runs_by_candidate = _candidate_runs(runs)
     summaries = [
-        {"candidate_ref": row["ref"], **verification_summary(checks.get(row["ref"]), row)}
+        {"candidate_ref": row["ref"],
+         **verification_summary(checks.get(row["ref"]), row, runs_by_candidate.get(row["ref"]))}
         for row in related
     ]
     outcome = verification_summary(check, candidate, selected.get("run"))
@@ -205,20 +273,35 @@ def answer_projection(model, selected, runs, candidates, checks, usage, terminat
         "objective_values": check.get("objective_values", []) if check else [],
         "checks_summary": [*(check.get("domains") or []), *(check.get("constraints") or []),
                            *(check.get("checks") or [])] if check else [],
-        "candidate_statuses": summaries, "termination_reason": termination_reason, "usage": display_usage(usage),
-        "methods": [
-            {"ref": run["ref"], "name": run.get("solver_id") or (run.get("solver_metadata") or {}).get("name") or "Python",
-             "status": run.get("status"), "objective_values": run.get("reported_objective_values"),
-             "compute_seconds": (run.get("usage") or {}).get("compute_seconds")}
-            for run in runs
-        ],
+        "candidate_statuses": summaries, "termination_reason": termination_reason,
+        "usage": evaluation_usage(usage, steps), "methods": [_method(run) for run in runs],
     }
 
 
 def presentation_from_report(facts, usage, termination_reason):
-    if "presentation" in facts:
-        return facts["presentation"]
     records = facts.get("records") or []
     runs = [row for row in records if row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
+    steps = facts.get("steps") or ()
+    if "presentation" in facts:
+        presentation = facts["presentation"]
+        runs_by_candidate = _candidate_runs(runs)
+        candidates = [
+            dict(row, optimality_evidence=optimality) if (
+                optimality := _registered_optimality(runs_by_candidate.get(row["candidate_ref"], {}))) else row
+            for row in presentation["candidate_statuses"]
+        ]
+        selected_optimality = _registered_optimality(runs_by_candidate.get(presentation["presented_candidate_ref"], {}))
+        return {**presentation, "candidate_statuses": candidates,
+                "optimality_evidence": selected_optimality or presentation["optimality_evidence"],
+                "methods": [_method(run) for run in runs], "usage": evaluation_usage(usage, steps)}
     selected = facts.get("selected") or {}
-    return answer_projection(facts.get("problem"), selected, runs, (), {}, usage, termination_reason)
+    return answer_projection(facts.get("problem"), selected, runs, (), {}, usage, termination_reason, steps=steps)
+
+
+def report_view(report):
+    """Refresh the presentation on export without rewriting the stored evidence."""
+    facts = report["facts"]
+    if "presentation" not in facts:
+        return report
+    view = presentation_from_report(facts, report["usage"], report["termination_reason"])
+    return {**report, "facts": {**facts, "presentation": view}}

@@ -12,7 +12,7 @@ from . import storage as db
 from .contracts import AgentReportSnapshot
 from .report_math import report_math
 from .report_sections import report_sections
-from .workspace_read import event_rows, verification_summary, workspace_snapshot
+from .workspace_read import answer_projection, event_rows, report_view, verification_summary, workspace_snapshot
 
 
 def result_candidates(record):
@@ -238,15 +238,14 @@ def snapshot(conn, job, usage, final):
         selected = (min if sense == "minimize" else max)(good, key=lambda row: row["check"]["objective_values"][0])
         selected["run"] = next((row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
 
-    from .workspace_read import answer_projection
-    answer_view = answer_projection(model, selected, runs, by_kind["candidate"], checks_by_ref, usage,
-                                    job["termination_reason"], final.answer_type if final else None)
     invocation_rows = conn.execute("SELECT id,tool,status,result FROM agent_invocations WHERE job=? ORDER BY rowid",
                                    (identity,)).fetchall()
     steps = [{"invocation_id": row["id"], "tool": row["tool"], "status": row["status"],
               "usage": db.json.loads(row["result"])["usage"] if row["result"] else None,
               "error": db.json.loads(row["result"]).get("error") if row["result"] else None}
              for row in invocation_rows]
+    answer_view = answer_projection(model, selected, runs, by_kind["candidate"], checks_by_ref, usage,
+                                    job["termination_reason"], final.answer_type if final else None, steps=steps)
     from p_mc_optimizer import __version__
     from p_mc_optimizer.runtime_provenance import startup
 
@@ -274,7 +273,7 @@ def snapshot(conn, job, usage, final):
 
 
 def report_markdown(report):
-    checked = AgentReportSnapshot.model_validate(report)
+    checked = AgentReportSnapshot.model_validate(report_view(report))
     return ("# گزارش SolverScout\n\n" + checked.answer_markdown + "\n\n"
             + "منشأ متن: " + checked.narrative_origin + "\n\n"
             + "علت توقف: " + checked.termination_reason + "\n\n"
@@ -301,7 +300,7 @@ def render_answer_markdown(text: str, *, native_math: bool = True) -> str:
 
 
 def report_html(report, *, workspace=None, events=()):
-    checked = AgentReportSnapshot.model_validate(report)
+    checked = AgentReportSnapshot.model_validate(report_view(report))
     text = render_answer_markdown(checked.answer_markdown)
     sections = report_sections(
         checked.facts.get("workspace") or workspace or {}, checked.facts.get("events", events),
