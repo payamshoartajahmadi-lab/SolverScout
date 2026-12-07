@@ -78,9 +78,12 @@ def _mathml(tex: str, display: str) -> str | None:
         return None
 
 
-def _render_math(_renderer, tokens, idx, _options, _env):
+def _render_math(_renderer, tokens, idx, _options, env):
     token = tokens[idx]
-    return _mathml(token.content, token.meta["display"]) or f'<code dir="ltr">{escape(token.meta["raw"])}</code>'
+    if env.get("native_math", True):
+        if result := _mathml(token.content, token.meta["display"]):
+            return result
+    return f'<code dir="ltr">{escape(token.meta["raw"])}</code>'
 
 
 def report_math(markdown: MarkdownIt) -> None:

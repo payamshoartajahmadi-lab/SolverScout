@@ -3,7 +3,7 @@ from html import unescape
 from html.parser import HTMLParser
 import json
 
-from p_mc_optimizer.agent.report import report_html
+from p_mc_optimizer.agent.report import render_answer_markdown, report_html
 from p_mc_optimizer.agent.storage import dump
 
 
@@ -135,3 +135,12 @@ def test_html_math_escapes_text_disables_links_and_keeps_invalid_tex_readable():
     assert "&lt;img" in html
     assert '<code dir="ltr">\\(\\frac{1}\\)</code>' in html
     assert '<code dir="ltr">\\(\\def\\loop{\\loop}\\loop\\)</code>' in html
+
+
+def test_streamlit_fallback_keeps_formula_visible_when_mathml_is_stripped():
+    answer = r"تابع \((x_1-3)^2\) و \(\text{<img src=x>}\) بررسی شد."
+    rendered = render_answer_markdown(answer, native_math=False)
+    assert "<math" not in rendered and "<img" not in rendered
+    assert r'<code dir="ltr">\((x_1-3)^2\)</code>' in rendered
+    assert r'\text{&lt;img src=x&gt;}' in rendered
+    assert "<math" in render_answer_markdown(answer)

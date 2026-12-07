@@ -135,6 +135,13 @@ def _table(rows):
     st.dataframe(rows, hide_index=True, width="stretch", on_select="ignore")
 
 
+def _report_text(markdown):
+    from p_mc_optimizer.agent.report import render_answer_markdown
+
+    # Streamlit's HTML sanitizer removes native MathML. Keep its escaped source visible.
+    st.html(render_answer_markdown(markdown, native_math=False))
+
+
 def submitted_view(submitted):
     with st.container(border=True, key="agent-original", gap="xsmall"):
         st.subheader("ورودی اصلی شما")
@@ -172,9 +179,7 @@ def formulation_view(revision, *, active, submitted, review):
         if approved and revision.get("origin") != "post_python":
             st.badge("تأیید کاربر", icon=":material/check_circle:", color="green")
         if model.get("schema_version") == "agent.executable_problem/1":
-            from p_mc_optimizer.agent.report import render_answer_markdown
-
-            st.html(render_answer_markdown(model["statement_markdown"]))
+            _report_text(model["statement_markdown"])
             _table([{"هدف": row["name"], "عنوان": row["label_fa"],
                      "جهت": {"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}[row["sense"]],
                      "واحد": row.get("unit") or "—"} for row in model["objectives"]])
@@ -225,10 +230,8 @@ def formulation_view(revision, *, active, submitted, review):
 
 
 def explanation_view(report):
-    from p_mc_optimizer.agent.report import render_answer_markdown
-
     st.caption("توضیح ثبت‌شدهٔ مدل" if report["narrative_origin"] == "llm" else "گزارش خودکار برنامه")
-    st.html(render_answer_markdown(report["answer_markdown"]))
+    _report_text(report["answer_markdown"])
 
 
 def _verification_view(check):

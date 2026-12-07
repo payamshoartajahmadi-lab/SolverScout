@@ -200,12 +200,14 @@ def comparisons(runs, problem, checks_by_ref=None):
 
 
 def _code_sha(provenance):
-    if provenance.get("git_commit_observed_at_startup"):
-        return provenance["git_commit_observed_at_startup"]
     manifest = Path(__file__).resolve().parents[3] / "MANIFEST.json"
+    if not manifest.is_file():
+        return provenance.get("git_commit_observed_at_startup")
     try:
         contents = json.loads(manifest.read_text(encoding="utf-8"))
     except (ValueError, OSError):
+        return None
+    if not isinstance(contents, dict):
         return None
     commit = contents.get("commit")
     if (contents.get("source_manifest_sha256") == provenance.get("source_manifest_sha256")
@@ -294,8 +296,8 @@ _REPORT_MARKDOWN = _ReportMarkdown("js-default").use(report_math)
 _REPORT_MARKDOWN.add_render_rule("image", _image_as_text)
 
 
-def render_answer_markdown(text: str) -> str:
-    return _REPORT_MARKDOWN.render(text)
+def render_answer_markdown(text: str, *, native_math: bool = True) -> str:
+    return _REPORT_MARKDOWN.render(text, {"native_math": native_math})
 
 
 def report_html(report, *, workspace=None, events=()):

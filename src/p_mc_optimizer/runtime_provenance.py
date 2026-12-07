@@ -74,9 +74,6 @@ def source_manifest(root: Path | None = None) -> list[dict]:
 def _git_observation():
     try:
         options = {"cwd": PACKAGE_ROOT, "text": True, "stderr": subprocess.DEVNULL, "timeout": 5}
-        tree = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], **options).strip()
-        if Path(tree).resolve() != PACKAGE_ROOT.parents[1]:
-            return None, None
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], **options).strip()
         dirty = bool(subprocess.check_output(["git", "status", "--porcelain=v1"], **options))
         return commit, dirty
