@@ -72,7 +72,10 @@ def test_a1_same_agent_actual_solve_verify_and_saved_report(tmp_path):
     calls = []
     def model(body):
         calls.append(body)
-        assert len(body["tools"]) == 6
+        assert {entry["function"]["name"] for entry in body["tools"]} == {
+            "list_capabilities", "search_sources", "read_source", "read_data", "register_problem",
+            "run_solver", "run_python", "verify_solution",
+        }
         if len(calls) == 1:
             return reply(calls=[tool("s", "run_solver", {"problem": QUADRATIC, "solver_id": "scipy.minimize.slsqp"})])
         solved = result_of(body, "s")

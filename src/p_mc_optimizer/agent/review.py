@@ -6,15 +6,31 @@ from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
 from .contracts import TOOLS
+from .formulations import registered_files, require_active_problem, require_expression_solver
+from .problems.executable import executable_problem_sha256, is_executable
 from .tools import resolve_problem
 
 REVIEW_TOOLS = {"run_solver", "run_python"}
 REVIEW_HINT = ("صورت‌بندی معتبر را در problem یا problem_ref همین کار ارائه کن تا کاربر آن را بازبینی کند. "
-               "پیش از آن می‌توانی فایل را با read_data بخوانی.")
+               "برای مدل اجرایی از register_problem و ارجاع برگشتی استفاده کن. "
+               "پیش از آن می‌توانی داده و منبع را با read_data و read_source بخوانی.")
 
 
 def new_review():
     return {"pending": None, "approved": None, "history": []}
+
+
+def validate_executable_approval(conn, job, pending, verify_file):
+    record = db.get_ref(conn, job["job_id"], pending["problem_ref"], {"problem"})
+    if not is_executable(record):
+        return
+    require_active_problem(job, record)
+    if (record["revision"] != pending["revision"] or record["sha256"] != pending["problem_sha256"]
+            or executable_problem_sha256(record) != pending["problem_sha256"]):
+        raise db.RefError("PROBLEM_SNAPSHOT_CHANGED", "مدل اجرایی با صورت‌بندی بازبینی‌شده یکسان نیست.")
+    if record["input_bindings"] != pending["files"]:
+        raise db.RefError("ARTIFACT_SNAPSHOT_CHANGED", "فایل‌های مدل با دادهٔ بازبینی‌شده یکسان نیستند.")
+    registered_files(conn, job["job_id"], record, verify_file)
 
 
 def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file):
@@ -37,9 +53,13 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file)
                            "repair_hint": REVIEW_HINT}) from None
 
     identity = job["job_id"]
+    saved = None
     if request.problem_ref:
-        model = db.get_ref(conn, identity, request.problem_ref, {"problem"})["problem"]
-        refs = model["data_refs"]
+        saved = db.get_ref(conn, identity, request.problem_ref, {"problem"})
+        if tool == "run_solver":
+            require_expression_solver(saved)
+        require_active_problem(job, saved)
+        refs = saved["problem"]["data_refs"]
     else:
         refs = request.problem.data_refs
     declared = {db.resolve_file(conn, identity, ref, f"problem.data_refs.{index}")["ref"]
@@ -50,15 +70,21 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file)
             raise db.RefError("FORMULATION_INPUT_NOT_DECLARED", "فایل Python در داده‌های صورت‌بندی ثبت نشده است.",
                               {"field_path": f"input_artifact_refs.{index}", "artifact_alias": artifact["alias"],
                                "repair_hint": "این فایل را به data_refs صورت‌بندی اضافه کن."})
-    uploads = conn.execute("SELECT ref FROM agent_uploads WHERE job=?", (identity,))
-    inputs = declared | {row["ref"] for row in uploads}
-    files = [artifact for artifact in db.file_refs(conn, identity) if artifact["ref"] in inputs]
-    for artifact in files:
-        verify_file(artifact)
-    provenance = {"assistant_message_id": message_id, "tool_call_id": call_id, "origin": "model",
-                  "stage": "review_proposal", "tool": tool}
-    problem = resolve_problem(conn, job, data, provenance)
-    saved = db.get_ref(conn, identity, problem["ref"], {"problem"})
+    if is_executable(saved):
+        if executable_problem_sha256(saved) != saved["sha256"]:
+            raise db.RefError("PROBLEM_SNAPSHOT_CHANGED", "مدل اجرایی با شناسهٔ ثبت‌شده یکسان نیست.")
+        files = registered_files(conn, identity, saved, verify_file)
+    else:
+        uploads = conn.execute("SELECT ref FROM agent_uploads WHERE job=?", (identity,))
+        inputs = declared | {row["ref"] for row in uploads}
+        files = [artifact for artifact in db.file_refs(conn, identity) if artifact["ref"] in inputs]
+        for artifact in files:
+            verify_file(artifact)
+    if saved is None:
+        provenance = {"assistant_message_id": message_id, "tool_call_id": call_id, "origin": "model",
+                      "stage": "review_proposal", "tool": tool}
+        problem = resolve_problem(conn, job, data, provenance)
+        saved = db.get_ref(conn, identity, problem["ref"], {"problem"})
     binding = {"problem_ref": saved["ref"], "problem_sha256": saved["sha256"],
                "revision": saved["revision"], "files": [db.file_metadata(artifact) for artifact in files]}
     approved = job["review"]["approved"]

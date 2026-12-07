@@ -6,6 +6,8 @@ import re
 
 import streamlit as st
 
+from p_mc_optimizer.agent.workspace_read import USAGE_LABELS, display_usage, presentation_from_report
+
 
 JOB_STATUS = {
     "queued": ("schedule", "در صف"),
@@ -30,7 +32,9 @@ TOOL_STATUS = {
 TOOL_LABEL = {
     "list_capabilities": ("آمادگی ابزارها بررسی شد", "بررسی آمادگی ابزارها"),
     "read_data": ("فایل خوانده شد", "خواندن فایل"),
+    "read_source": ("متن منبع خوانده شد", "خواندن متن منبع"),
     "search_sources": ("منابع بررسی شدند", "بررسی منابع"),
+    "register_problem": ("ثبت صورت‌بندی بررسی شد", "ثبت صورت‌بندی"),
     "run_solver": ("حل‌گر اجرا شد", "اجرای حل‌گر"),
     "run_python": ("Python اجرا شد", "اجرای Python"),
     "verify_solution": ("بررسی مستقل انجام شد", "بررسی مستقل جواب"),
@@ -38,8 +42,11 @@ TOOL_LABEL = {
 EVENT_LABEL = {
     "queued": ("check_circle", "درخواست دریافت شد"),
     "running": ("pending", "اجرا آغاز شد"),
-    "model_sending": ("send", "درخواست به مدل ارسال شد"),
+    "model_reserved": ("schedule", "بودجهٔ درخواست مدل رزرو شد"),
+    "model_sending": ("send", "درخواست مدل به رابط اجرا واگذار شد"),
+    "model_response_received": ("check_circle", "پاسخ مدل دریافت شد"),
     "problem_saved": ("check_circle", "صورت‌بندی ثبت شد"),
+    "problem_registered": ("check_circle", "ارجاع صورت‌بندی آماده شد"),
     "problem_referenced": ("link", "صورت‌بندی موجود استفاده شد"),
     "waiting_user": ("chat", "برنامه منتظر پاسخ شماست"),
     "user_answered": ("reply", "پاسخ کاربر ثبت شد"),
@@ -61,6 +68,7 @@ TERMINATION = {
     "provider_error": "اجرای مدل با خطا متوقف شد",
 }
 ORIGIN = {
+    "registered_problem": "صورت‌بندی ثبت‌شده پیش از محاسبه",
     "post_python": "صورت‌بندی ثبت‌شده پس از اجرای Python",
     "review_proposal": "صورت‌بندی پیشنهادی برای بازبینی پیش از حل",
     "tool_input": "صورت‌بندی از ورودی ابزار",
@@ -163,25 +171,42 @@ def formulation_view(revision, *, active, submitted, review):
                        for item in review.get("history", []))
         if approved and revision.get("origin") != "post_python":
             st.badge("تأیید کاربر", icon=":material/check_circle:", color="green")
-        for objective in model.get("objectives", []):
-            direction = {"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}.get(objective["sense"], objective["sense"])
-            st.html(f'<strong>هدف · {direction}</strong> {technical(objective["name"])}')
-            st.html(f'<pre class="agent-formula" dir="ltr" tabindex="0">{escape(objective["expression"])}</pre>')
-        variables = model.get("variables", [])
-        st.markdown(f"**متغیرها ({len(variables)})**")
-        if variables:
-            _table([{"متغیر": row["name"], "نوع": VARIABLE_KIND.get(row["type"], row["type"]),
-                     "کران پایین": number(row["lower"]) if row.get("lower") is not None else "بدون کران",
-                     "کران بالا": number(row["upper"]) if row.get("upper") is not None else "بدون کران"}
-                    for row in variables])
-        constraints = model.get("constraints", [])
-        if constraints:
-            st.markdown("**قیود**")
-            _table([{"قید": item["name"],
-                     "عبارت": f'\u2066{item["lhs"]} {RELATION.get(item["relation"], item["relation"])} {item["rhs"]}\u2069'}
-                    for item in constraints])
+        if model.get("schema_version") == "agent.executable_problem/1":
+            from p_mc_optimizer.agent.report import render_answer_markdown
+
+            st.html(render_answer_markdown(model["statement_markdown"]))
+            _table([{"هدف": row["name"], "عنوان": row["label_fa"],
+                     "جهت": {"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}[row["sense"]],
+                     "واحد": row.get("unit") or "—"} for row in model["objectives"]])
+            if model["checks"]:
+                _table([{"کنترل": row["name"], "شرح": row["description_fa"],
+                         "نوع": RELATION.get(row.get("relation"), "شرط منطقی")} for row in model["checks"]])
+            with st.expander("ساختار جواب و ارزیاب تولیدشده"):
+                st.json(model["solution_schema"], expanded=False)
+                st.code(model["evaluator"]["code"], language="python")
+            if bindings := revision.get("source_bindings"):
+                with st.expander("منشأ منابع صورت‌بندی"):
+                    st.json(bindings, expanded=False)
         else:
-            st.caption("قیدی در مدل ثبت نشده است.")
+            for objective in model.get("objectives", []):
+                direction = {"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}.get(objective["sense"], objective["sense"])
+                st.html(f'<strong>هدف · {direction}</strong> {technical(objective["name"])}')
+                st.html(f'<pre class="agent-formula" dir="ltr" tabindex="0">{escape(objective["expression"])}</pre>')
+            variables = model.get("variables", [])
+            st.markdown(f"**متغیرها ({len(variables)})**")
+            if variables:
+                _table([{"متغیر": row["name"], "نوع": VARIABLE_KIND.get(row["type"], row["type"]),
+                         "کران پایین": number(row["lower"]) if row.get("lower") is not None else "بدون کران",
+                         "کران بالا": number(row["upper"]) if row.get("upper") is not None else "بدون کران"}
+                        for row in variables])
+            constraints = model.get("constraints", [])
+            if constraints:
+                st.markdown("**قیود**")
+                _table([{"قید": item["name"],
+                         "عبارت": f'\u2066{item["lhs"]} {RELATION.get(item["relation"], item["relation"])} {item["rhs"]}\u2069'}
+                        for item in constraints])
+            else:
+                st.caption("قیدی در مدل ثبت نشده است.")
         if parameters := model.get("parameters"):
             st.markdown("**پارامترها**")
             for name, value in parameters.items():
@@ -226,12 +251,16 @@ def _verification_view(check):
                 for row in constraints])
 
 
-def _method_view(facts, report):
+def _method_view(facts, report, presentation):
     runs = [row for row in facts.get("records", []) if row["kind"] == "run"
             and row.get("problem_ref") == facts.get("problem_ref")]
     st.subheader("چرا این روش؟")
     method_names = sorted({row["solver_id"] for row in runs if row.get("solver_id")})
-    if len(method_names) == 1:
+    if presentation["representation"] == "agent.executable_problem/1" and presentation["methods"]:
+        _table([{"روش گزارش‌شده": row["name"], "وضعیت": row["status"],
+                 "هدف گزارش‌شده": str(row["objective_values"] or "—"),
+                 "زمان محاسبه": number(row["compute_seconds"])} for row in presentation["methods"]])
+    elif len(method_names) == 1:
         st.html(f'روش ثبت‌شده برای این صورت‌بندی {technical(method_names[0])}')
     elif len(method_names) > 1:
         _table([{"روش": row.get("solver_id") or "—", "وضعیت اجرا": TOOL_STATUS.get(row.get("status"), ("", "—"))[1],
@@ -265,8 +294,9 @@ def _method_view(facts, report):
 
 def usage_view(usage):
     st.subheader("مصرف و زمان این اجرا")
+    usage = display_usage(usage)
     fields = {
-        "model_calls": "ارسال واقعی مدل",
+        **USAGE_LABELS,
         "tool_invocations": "ابزارهای ثبت‌شده",
         "active_seconds": "زمان فعال عامل (ثانیه)",
         "compute_seconds": "زمان محاسبه (ثانیه)",
@@ -284,29 +314,43 @@ def usage_view(usage):
 def answer_view(report):
     facts = report["facts"]
     selected = facts.get("selected")
+    presentation = presentation_from_report(facts, report["usage"], report["termination_reason"])
     with st.container(border=True, key="agent-answer", gap="xsmall"):
-        st.subheader("جواب و بررسی مستقل")
+        st.subheader("جواب و شواهد بررسی")
         if not selected or (selected.get("candidate") or {}).get("problem_ref") != facts.get("problem_ref"):
-            st.info("برای صورت‌بندی این گزارش، جواب بررسی‌شده ثبت نشده است.")
+            st.info(presentation["validation_label_fa"])
         else:
             candidate, check, run = selected["candidate"], selected["check"], selected.get("run") or {}
             model = facts.get("problem") or {}
             labels = {row["name"]: row.get("label_fa") for row in model.get("problem", {}).get("variables", [])}
-            if values := candidate.get("values"):
+            solution = presentation.get("solution") or {}
+            if presentation["representation"] == "agent.executable_problem/1":
+                if route := solution.get("route"):
+                    st.html(f'ترتیب مسیر {technical(" → ".join(map(str, route)))}')
+                elif tasks := solution.get("tasks"):
+                    _table([{"سفارش": row["job"], "عملیات": row["operation"], "ماشین": row["machine"],
+                             "شروع": row["start"], "پایان": row["end"]} for row in tasks])
+                else:
+                    st.json(solution)
+                if checks := check.get("checks"):
+                    _table([{"کنترل": row["name"], "وضعیت": "پذیرفته" if row["passed"] else "رد شده"}
+                            for row in checks])
+            elif values := solution:
                 _table([{"متغیر": name, "عنوان": labels.get(name) or "—", "مقدار": number(value)}
                         for name, value in values.items()])
-            if objectives := check.get("objective_values"):
-                st.html(f'مقدار هدف در بررسی مستقل {technical(", ".join(number(value) for value in objectives))}')
+            if objectives := presentation["objective_values"]:
+                st.html(f'مقدار هدف بازحساب‌شده {technical(", ".join(number(value) for value in objectives))}')
             if run.get("solver_id"):
                 label_value("روش اجراشده", run["solver_id"])
             if candidate.get("origin"):
                 origin = {"generated_code": "کد Python تولیدشده", "registered_solver": "حل‌گر ثبت‌شده"}
                 st.caption("منشأ جواب · " + origin.get(candidate["origin"], candidate["origin"]))
-            status = check.get("status")
-            if status in VERIFICATION:
-                st.badge(VERIFICATION[status], icon=":material/fact_check:", color="green" if
-                         status == "verified_feasible" else "orange")
-            st.caption(OPTIMALITY.get(run.get("optimality_status"), "اثبات بهینگی سراسری ثبت نشده است"))
+            st.badge(presentation["validation_label_fa"], icon=":material/fact_check:", color="green")
+            if limit := presentation.get("verification_limit_fa"):
+                st.caption(limit)
+            st.caption({"registered_solver_report": "بهینگی گزارش‌شده توسط حل‌گر ثبت‌شده",
+                        "generated_program_report": "بهینگی ادعایی برنامهٔ تولیدشده"}.get(
+                            presentation["optimality_evidence"], "اثبات بهینگی سراسری ثبت نشده است"))
             if model.get("revision") is not None:
                 label_value("نسخهٔ صورت‌بندی این جواب", model["revision"])
             with st.expander("پیوند جواب به صورت‌بندی و بررسی"):
@@ -315,8 +359,8 @@ def answer_view(report):
                     if ref:
                         label_value(label, ref)
             _verification_view(check)
-    _method_view(facts, report)
-    usage_view(report["usage"])
+    _method_view(facts, report, presentation)
+    usage_view(presentation["usage"])
 
 
 def event_rows(attempt, identity, state):

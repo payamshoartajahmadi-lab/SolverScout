@@ -10,9 +10,10 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from p_mc_optimizer import __version__
+from p_mc_optimizer.runtime_provenance import canonical_bytes, source_manifest
 
 ROOT_FILES = {
-    "pyproject.toml", "requirements.lock", "requirements-test.lock", "README.md", "README_FA.md",
+    "pyproject.toml", "requirements.lock", "requirements-test.lock", "requirements-agent-ortools.lock", "README.md", "README_FA.md",
     "IMPLEMENTATION_STATUS_V2.md", "TEST_RESULTS_V2.md", "TEST_RESULTS_V21.md",
     "QUICKSTART_FA.md", "IMPLEMENTATION_STATUS.md", "TEST_RESULTS.md", "RELEASE_NOTES.md", "run_server.py",
     "DELIVERY_GUIDE_FA.md",
@@ -20,10 +21,10 @@ ROOT_FILES = {
 TREE_FILES = {
     "src": {".py", ".txt", ".md", ".json", ".woff2"},
     "scripts": {".sh", ".bat", ".py"},
-    "examples": {".json", ".txt"},
+    "examples": {".json", ".txt", ".py"},
     "prompts": {".txt", ".md"},
     "schemas": {".json"},
-    "tests": {".py", ".json", ".txt", ".csv"},
+    "tests": {".py", ".json", ".txt", ".csv", ".md"},
     "ui": {".py", ".toml"},
     "docs": {".md"},
     "runtime/agent": {".py", ".in", ".lock", ".md", ".json"},
@@ -41,7 +42,7 @@ def build_zip(root: Path, output: Path) -> Path:
                  if p.is_file() and p.name in {"snapshot_manifest.json", "SHA256SUMS",
                      "SOURCE_ATTRIBUTION_FA.txt", "MEALPY_LICENSE_MIT.txt", "mealpy.evolutionary_based.txt",
                      "mealpy.swarm_based.txt", "mealpy.bio_based.txt", "introduction.txt"}} if snapshots.is_dir() else set()
-    files = sorted(ROOT_FILES | EXPLICIT_FILES | extra | public_a2 | {
+    files = sorted({name for name in ROOT_FILES if (root / name).is_file()} | EXPLICIT_FILES | extra | public_a2 | {
         path.relative_to(root).as_posix()
         for directory, suffixes in TREE_FILES.items()
         for path in (root / directory).rglob("*")
@@ -56,6 +57,9 @@ def build_zip(root: Path, output: Path) -> Path:
     except (OSError, subprocess.CalledProcessError):
         commit = None
     manifest = {"project": "p_mc_optimizer", "version": __version__, "commit": commit,
+                "requirements_sha256": hashlib.sha256((root / "requirements.lock").read_bytes()).hexdigest(),
+                "source_manifest_sha256": hashlib.sha256(canonical_bytes(
+                    source_manifest(root / "src/p_mc_optimizer"))).hexdigest(),
                 "built_at": datetime.now(timezone.utc).isoformat(), "files": []}
     temp = archive.with_suffix(".zip.part")
     with ZipFile(temp, "w", ZIP_DEFLATED) as bundle:

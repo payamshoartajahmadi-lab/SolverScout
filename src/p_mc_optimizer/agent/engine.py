@@ -13,11 +13,15 @@ from p_mc_optimizer.llm.agent_provider import assistant_message
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
+from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from .context import bounded_context
 from .contracts import AskUser, Budget, Final, tool_definitions
 from .graph import build_graph
-from .review import REVIEW_TOOLS, new_review, prepare_review
+from .model_usage import model_counts, update_provenance
+from .problems import Tolerances
+from .problems.executable import is_executable
+from .review import REVIEW_TOOLS, new_review, prepare_review, validate_executable_approval
 from .tools import COMPUTE, ToolExecutor, rejection
 
 LOG = logging.getLogger(__name__)
@@ -68,11 +72,15 @@ class Engine:
                                           ("از جست‌وجوی منابع استفاده نکن", "جست‌وجو نکن", "بدون پژوهش")),
                                       allow_web=payload.web_allowed, allow_stale=payload.allow_stale_sources, library=self.library)
         identity = db.new_id()
+        backend = load_compute_settings(self.repo.data_dir).backend
         job = {"schema_version": "agent.job/1", "execution_engine": "agent_v1", "job_id": identity,
                "status": "queued", "termination_reason": None, "profile": profile, "source_policy": source_policy,
-               "python_backend": load_compute_settings(self.repo.data_dir).backend,
+               "python_backend": backend, "runtime_environment": environment_snapshot(backend, self.repo.data_dir),
+               "model_execution_mode": self.gateway.agent_execution_mode,
                "review_formulation": payload.review_formulation, "review": new_review(),
+               "active_problem_ref": None, "executable_tolerances": Tolerances().model_dump(mode="json"),
                "base_seed": payload.base_seed, "budget": budget.model_dump(), "created_at": utc_now(),
+               "require_verification_for_computed_results": True,
                "cancel_requested": False, "pending_batch": None, "active_seconds": 0.,
                "last_contract_error": None, "contract_repeats": 0, "transient_retries": 0,
                "unknown_active_seconds_charged": 0., "unknown_compute_seconds_charged": 0.,
@@ -114,6 +122,8 @@ class Engine:
     def review_formulation(self, identity, payload):
         comment = self.sanitize(payload.comment.strip()) if payload.comment else None
         binding = {key: getattr(payload, key) for key in ("review_id", "problem_ref", "problem_sha256")}
+        if payload.revision is not None:
+            binding["revision"] = payload.revision
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
             if not job.get("review_formulation") or job["cancel_requested"] or job["status"] == "cancelled":
@@ -128,6 +138,12 @@ class Engine:
                     or not all(pending[key] == value for key, value in binding.items())
                     or job["pending_batch"] != pending["assistant_message_id"]):
                 raise db.invalid_state("این تصمیم به بازبینی جاری تعلق ندارد.")
+            if payload.decision == "approve":
+                try:
+                    validate_executable_approval(conn, job, pending, self.executor.artifact_path)
+                except db.RefError as error:
+                    raise ApiError(409, error.code, error.message_fa,
+                                   field_errors=[error.details] if error.details else None) from None
 
             recorded = dict(pending, **decision, decided_at=utc_now())
             review["history"].append(recorded)
@@ -207,6 +223,12 @@ class Engine:
                                                         runtime_binding=meta.get("runtime_binding"), **location)
                 if outcome["status"] == "outcome_unknown":
                     raise db.invalid_state("پایان اجرای قبلی Python هنوز تأیید نشده است.")
+            elif tool == "verify_solution" and meta.get("executable_verification"):
+                from .compute.local_runner import reconcile_verification
+
+                if not reconcile_verification(job_id=identity, invocation_id=row["id"], data_dir=self.repo.data_dir,
+                                              runtime_binding=meta.get("runtime_binding")):
+                    raise db.invalid_state("پایان پردازهٔ بررسی مدل اجرایی هنوز تأیید نشده است.")
             elif tool in COMPUTE:
                 from .problems import numeric
                 if not numeric.reconcile(self.repo.data_dir, row["id"]):
@@ -277,10 +299,15 @@ class Engine:
         recorded_tools = [(row["tool"], json.loads(row["result"])["usage"]) for row in invocations if row["result"]]
         tools = [usage for _, usage in recorded_tools]
         tokens = [json.loads(row["metadata"]).get("usage") or {} for row in calls]
-        unmetered = sum(x["evaluation_accounting"] == "unmetered" for x in tools)
+        unmetered = sum(x["evaluation_accounting"] in {"unmetered", "partial"} for x in tools)
         unresolved = sum(x["status"] in {"reserved", "outcome_unknown"} and x["tool"] in COMPUTE for x in invocations)
         fe = [x["objective_evaluations"] for x in tools if x["objective_evaluations"] is not None]
-        return {"model_calls": len(calls), "tool_invocations": len(invocations),
+        provenance = model_counts(calls)
+        provenance["replay_model_calls"] += conn.execute(
+            "SELECT count(*) FROM agent_events WHERE job=? AND json_extract(payload, '$.type')='model_replayed'",
+            (identity,),
+        ).fetchone()[0]
+        return {"model_calls": len(calls), **provenance, "tool_invocations": len(invocations),
                 "unadmitted_tool_calls": conn.execute("SELECT count(*) FROM agent_unadmitted WHERE job=?", (identity,)).fetchone()[0],
                 "search_invocations": sum(x["tool"] == "search_sources" for x in invocations),
                 "python_invocations": sum(x["tool"] == "run_python" for x in invocations),
@@ -350,14 +377,19 @@ class Engine:
                 return "stop"
             if not prior:
                 history = db.messages(conn, identity)
-                refs = db.refs(conn, identity)
+                refs = [r for r in db.refs(conn, identity) if r["kind"] != "source_document"]
                 working = [{"ref": r["ref"], "kind": r["kind"], **{k: r[k] for k in
                             ("name", "title", "revision", "problem_ref", "solver_id", "candidate_refs",
-                             "verification_status", "backend_status", "status") if k in r}} for r in refs]
-                latest = next((r for r in reversed(refs) if r["kind"] == "problem"), None)
+                             "verification_status", "backend_status", "status",
+                             "source_kind", "document_sha256") if k in r}} for r in refs]
+                active_ref = job.get("active_problem_ref")
+                latest = next((r for r in reversed(refs) if r["kind"] == "problem"
+                               and (active_ref is None or r["ref"] == active_ref)), None)
                 latest_problem = None
                 if latest:
                     latest_problem = {"ref": latest["ref"], "revision": latest["revision"],
+                                      "problem_sha256": latest["sha256"],
+                                      "representation": "executable" if is_executable(latest) else "expression",
                                       "problem": latest["problem"] if len(db.dump(latest["problem"])) <= 8000 else None}
                 state = {"job": identity, "refs": working,
                          "input_files": [db.file_metadata(r) for r in db.file_refs(conn, identity, records=refs)],
@@ -371,12 +403,11 @@ class Engine:
                     state["review_formulation"] = True
         if outcome is None:
             backend = job.get("python_backend", "docker")
-            if not hasattr(self, "_initial_capabilities"):
-                self._initial_capabilities = {}
-            if backend not in self._initial_capabilities:
-                self._initial_capabilities[backend] = self.executor.capabilities(backend=backend)
+            initial = self.executor.capabilities(backend=backend, environment=job.get("runtime_environment"))
             state["python_backend"] = backend
-            state["capabilities"] = [r for r in self._initial_capabilities[backend]["items"]
+            state["runtime_fingerprint"] = initial["runtime"]["fingerprint"]
+            state["capabilities"] = [{k: r[k] for k in ("id", "kind", "available", "reason_code", "installed_version")}
+                                     for r in initial["items"]
                                      if r.get("kind") in {"tool", "python_library"} or r["id"].startswith("scipy.")]
             try:
                 messages = bounded_context(history, state, job["budget"]["context_characters"])
@@ -394,13 +425,31 @@ class Engine:
                         self.campaign_guard(identity, call_id)
                     conn.execute("INSERT INTO agent_model_calls VALUES(?,?,?,?,?,?,?,?)",
                                  (call_id, identity, "agent_turn", "reserved", db.dump(request), None,
-                                  db.dump({"reserved_seconds": min(job["budget"]["model_timeout_seconds"], remaining)}), utc_now()))
+                                  db.dump({"reserved_seconds": min(job["budget"]["model_timeout_seconds"], remaining),
+                                           "execution_mode": self.gateway.agent_execution_mode, "dispatch_started": False,
+                                           "response_received": False}), utc_now()))
+                    db.event(conn, identity, "model_reserved", call_id=call_id)
+
+            def dispatch_started():
+                with self.repo.transaction() as conn:
+                    if db.get_job(conn, identity)["cancel_requested"] or self.stop.is_set():
+                        raise Deadline("Cancelled before model dispatch")
+                    update_provenance(conn, call_id, dispatch_started=True)
                     db.event(conn, identity, "model_sending", call_id=call_id)
+
+            def response_received():
+                with self.repo.transaction() as conn:
+                    update_provenance(conn, call_id, response_received=True)
+                    db.event(conn, identity, "model_response_received", call_id=call_id)
+
             try:
                 outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(),
-                    job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve)
+                    job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve,
+                    on_dispatch=dispatch_started, on_response=response_received)
             except (ApiError, Deadline) as exc:
                 with self.repo.transaction() as conn:
+                    conn.execute("UPDATE agent_model_calls SET status='not_dispatched' WHERE id=? AND status='reserved'",
+                                 (call_id,))
                     job = db.get_job(conn, identity)
                     if not self.stop_if_needed(conn, job):
                         db.event(conn, identity, "provider_error", code=getattr(exc, "error_code", "MODEL_SEND_BLOCKED"))
@@ -409,13 +458,17 @@ class Engine:
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
                 job["active_seconds"] += outcome["metadata"]["elapsed_seconds"]
-                conn.execute("UPDATE agent_model_calls SET status=?,response=?,metadata=? WHERE id=?",
-                             (outcome["status"], db.dump(outcome), db.dump(outcome["metadata"]), call_id))
+                update_provenance(conn, call_id, **outcome["metadata"])
+                conn.execute("UPDATE agent_model_calls SET status=?,response=? WHERE id=?",
+                             (outcome["status"], db.dump(outcome), call_id))
                 db.update_job(conn, job)
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
             if self.stop_if_needed(conn, job):
                 return "stop"
+            if prior:
+                db.event(conn, identity, "model_replayed", call_id=call_id, execution_mode="replay",
+                         dispatch_started=False, response_received=False)
             if outcome["status"] != "received":
                 error = outcome.get("error") or {}
                 db.event(conn, identity, "provider_error", code=error.get("error_code"))
@@ -444,7 +497,7 @@ class Engine:
                     db.event(conn, identity, "waiting_user")
                     return "stop"
                 final = Final.model_validate(raw)
-                check_final(conn, identity, final)
+                check_final(conn, identity, final, require_verification=job.get("require_verification_for_computed_results", False))
             except (ValueError, ValidationError) as exc:
                 code = getattr(exc, "code", None) or str(exc)
                 if not code.isascii() or not code.replace("_", "").isalnum() or len(code) > 100:
@@ -464,8 +517,8 @@ class Engine:
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
             raw_args = provider_call["function"]["arguments"]
-            runtime = (runtime_health(backend, self.repo.data_dir)
-                       if tool == "run_python" and not self.stop.is_set() else {})
+            uses_python_runtime = tool == "run_python" or (tool == "verify_solution" and backend == "local_process")
+            runtime = runtime_health(backend, self.repo.data_dir) if uses_python_runtime and not self.stop.is_set() else {}
             binding = runtime.get("runtime_binding")
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
@@ -498,6 +551,7 @@ class Engine:
                     continue
                 invocation_id = db.new_id()
                 reserve = 0.0
+                executable_verification = False
                 if tool in COMPUTE:
                     reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
                                - usage["unknown_compute_seconds_charged"])
@@ -505,16 +559,20 @@ class Engine:
                             "SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (identity,)).fetchone():
                         reserve -= budget["verification_reserve_seconds"]
                     try:
-                        requested = strict_json_loads(raw_args, limit=2 * 1024 * 1024).get("time_limit_seconds", 30)
+                        compute_args = strict_json_loads(raw_args, limit=2 * 1024 * 1024)
+                        requested = compute_args.get("time_limit_seconds", 30)
                         if type(requested) not in (int, float) or requested <= 0:
                             requested = 30
+                        if tool == "verify_solution" and type(compute_args.get("problem_ref")) is str:
+                            problem = db.get_ref(conn, identity, compute_args["problem_ref"], {"problem"})
+                            executable_verification = is_executable(problem)
                     except (ValueError, AttributeError):
                         requested = 30
                     reserve = max(0, min(reserve, active, requested, budget["per_tool_seconds"]))
                     if reserve <= 0:
                         reason = "BUDGET_EXHAUSTED"
                     if budget["objective_evaluations"] is not None:
-                        if tool == "run_python" or usage["evaluation_coverage"] == "partial":
+                        if tool == "run_python" or executable_verification or usage["evaluation_coverage"] == "partial":
                             reason = "BUDGET_POLICY_INCOMPATIBLE"
                         elif usage["known_objective_evaluations"] >= budget["objective_evaluations"]:
                             reason = "BUDGET_EXHAUSTED"
@@ -535,7 +593,9 @@ class Engine:
                         if reviewed_args is None:
                             return "stop"
                 if tool == "run_python" and not runtime.get("available") and reason is None:
-                    reason = "COMPUTE_RUNTIME_UNAVAILABLE"
+                    frozen = job.get("runtime_environment")
+                    reason = ("RUNTIME_ENVIRONMENT_CHANGED" if frozen and frozen["runtime"]["available"]
+                              else "COMPUTE_RUNTIME_UNAVAILABLE")
                 ordinal = None
                 if tool in {"run_solver", "run_python"} and reason is None:
                     ordinal = job["ordinal"]
@@ -543,6 +603,8 @@ class Engine:
                 arguments = {"raw": raw_args, "runtime_binding": binding}
                 if tool == "run_python":
                     arguments["python_backend"] = backend
+                if executable_verification:
+                    arguments["executable_verification"] = True
                 if job.get("review_formulation") and tool in REVIEW_TOOLS and reason is None:
                     approved = job["review"]["approved"]
                     arguments["formulation_review"] = {key: approved[key] for key in
@@ -615,15 +677,30 @@ class Engine:
 
     def tool_message(self, conn, job_id, call_id, result):
         content = db.dump(result)
-        if len(content) > 12000:
+        if len(content) > 12000 and result["tool"] != "read_source":
             reference = self.executor.save_artifact(conn, job_id, content.encode(),
                                                      "tool-result.json", "application/json")
             data = result.get("data") or {}
             primary = {k: data[k] for k in ("run_ref", "problem_ref", "verification_ref", "candidate_refs",
-                                           "verification_status", "objective_values", "artifact_ref") if k in data}
+                                           "verification_status", "validation_status", "verification_level", "preferred_index",
+                                           "objective_values", "artifact_ref", "revision",
+                                           "problem_sha256", "representation", "review_required",
+                                           "supported_execution_tools") if k in data}
             file_info = {key: data[key] for key in ("artifact_alias", "filename", "snapshot_sha256") if key in data}
             if file_info and "artifact_ref" in data:
                 file_info["source_artifact_ref"] = data["artifact_ref"]
+            if result["tool"] == "verify_solution" and data.get("candidates"):
+                candidates = data["candidates"]
+                indexes = list(range(min(8, len(candidates))))
+                preferred = data.get("preferred_index")
+                if type(preferred) is int and 0 <= preferred < len(candidates) and preferred not in indexes:
+                    indexes[-1] = preferred
+                primary["candidate_checks"] = [
+                    {key: candidates[i][key] for key in ("candidate_ref", "validation_status", "verification_level",
+                                                        "feasible", "objective_values") if key in candidates[i]}
+                    | {"error_codes": [row.get("code") for row in candidates[i].get("errors", [])[:4]]}
+                    for i in indexes
+                ]
             if "passages" in data:
                 primary["passages"] = [{k: x[k] for k in ("source_ref", "title", "url", "text") if k in x}
                                        for x in data["passages"][:4]]
@@ -639,8 +716,13 @@ class Engine:
                                "data": {**file_info, "artifact_ref": reference, "truncated": True,
                                         "full_size_bytes": len(db.dump(result).encode())}}
                 error = result.get("error")
-                if result["tool"] == "run_python" and error and "diagnostic" in error.get("details", {}):
-                    abbreviated["error"] = error
+                if error:
+                    details = error.get("details") or {}
+                    abbreviated["error"] = {
+                        **error, "details": {key: details[key] for key in ("field_path", "expected", "actual_type",
+                                                                         "repair_hint", "diagnostic")
+                                             if key in details and len(db.dump(details[key])) <= 4000},
+                    }
                 content = db.dump(abbreviated)
         db.message(conn, job_id, db.new_id(), {"role": "tool", "tool_call_id": call_id, "content": content})
 
@@ -674,10 +756,11 @@ class Engine:
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
                 "python_backend": job.get("python_backend", "docker"),
+                "model_execution_mode": job.get("model_execution_mode", "unknown_legacy"),
                 "workspace": workspace, "review_formulation": workspace["review_formulation"],
                 "review": workspace["review"],
                 "refs": [{"ref": x["ref"], "kind": x["kind"], "title": x.get("title", x.get("name"))}
-                         for x in db.refs(conn, identity)]
+                         for x in db.refs(conn, identity) if x["kind"] != "source_document"]
             }
 
     def test_connection(self):
@@ -690,10 +773,16 @@ class Engine:
             with self.repo.transaction() as conn:
                 conn.execute("INSERT INTO agent_model_calls VALUES(?,?,?,?,?,?,?,?)",
                              (identity, None, "agent_connection_test", "reserved", db.dump(request), None,
-                              db.dump({"profile": binding}), utc_now()))
+                              db.dump({"profile": binding, "execution_mode": self.gateway.agent_execution_mode,
+                                       "dispatch_started": False, "response_received": False}), utc_now()))
+
+        def record(**changes):
+            with self.repo.transaction() as conn:
+                update_provenance(conn, identity, **changes)
 
         outcome = self.gateway.agent_chat(binding, [{"role": "user", "content":
-            "Call local_noop with an empty JSON object. Use native tool calling."}], [probe], 256, 30, before_send)
+            "Call local_noop with an empty JSON object. Use native tool calling."}], [probe], 256, 30, before_send,
+            on_dispatch=lambda: record(dispatch_started=True), on_response=lambda: record(response_received=True))
         passed = False
         try:
             calls = assistant_message(outcome["raw"]).get("tool_calls", [])

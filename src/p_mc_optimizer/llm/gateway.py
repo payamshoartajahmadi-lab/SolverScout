@@ -353,7 +353,16 @@ class LLMGateway:
                     "model": snapshot.model, "credential_generation": credential["generation"],
                     "legacy_connection_test_status": self._test_status(test)[0]}
 
-    def agent_chat(self, binding, messages, tools, output_tokens, timeout, before_send):
+    @property
+    def agent_execution_mode(self):
+        if isinstance(self._transport, httpx.MockTransport):
+            return "offline_fixture"
+        if self._transport is None or type(self._transport) is httpx.HTTPTransport:
+            return "live_api"
+        return "unknown_legacy"
+
+    def agent_chat(self, binding, messages, tools, output_tokens, timeout, before_send, *,
+                   on_dispatch=None, on_response=None):
         from p_mc_optimizer.llm.agent_provider import send_once
 
         with self._profile_lock, self.repo.connect() as conn:
@@ -372,7 +381,8 @@ class LLMGateway:
                          min(timeout, snapshot.request_timeout_seconds),
                          transport=self._transport,
                          sanitize=lambda value: self._broker.sanitize(value, extra_key=key),
-                         before_send=before_send)
+                         before_send=before_send, execution_mode=self.agent_execution_mode,
+                         on_dispatch=on_dispatch, on_response=on_response)
 
     def _ready_key(self, conn, snapshot: ProviderSnapshot):
         credential = self._check_credential(conn, snapshot)

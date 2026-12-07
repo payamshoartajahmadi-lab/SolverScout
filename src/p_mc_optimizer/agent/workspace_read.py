@@ -45,10 +45,12 @@ def job_summaries(conn):
 
 def _formulation_origin(provenance, invocation):
     explicit = provenance.get("stage")
-    if explicit in {"review_proposal", "post_python"}:
+    if explicit in {"review_proposal", "post_python", "registered_problem"}:
         return explicit
     if invocation is None:
         return "unknown"
+    if invocation["tool"] == "register_problem":
+        return "registered_problem"
     if invocation["tool"] == "run_python":
         args = _arguments(invocation["arguments"])
         if not isinstance(args, dict):
@@ -85,7 +87,8 @@ def workspace_snapshot(conn, job, *, active_problem_ref=None):
     review = job.get("review") or {"pending": None, "approved": None, "history": []}
     pending = review.get("pending") or {}
     if active_problem_ref is None:
-        active_problem_ref = pending.get("problem_ref") or (formulations[-1]["ref"] if formulations else None)
+        active_problem_ref = (pending.get("problem_ref") or job.get("active_problem_ref")
+                              or (formulations[-1]["ref"] if formulations else None))
     return {"title": _title(text), "model": job["profile"]["model"],
             "submitted": {"text": text, "files": inputs, "time": first["created"] if first else None},
             "formulations": formulations, "active_problem_ref": active_problem_ref,
@@ -126,3 +129,96 @@ def event_page(conn, identity, after_seq, limit, *, sanitize):
     page = events[:limit]
     return {"events": page, "has_more": len(events) > limit,
             "next_after_seq": page[-1]["sequence"] if page else after_seq}
+
+
+VALIDATION_LABELS = {
+    "failed": "جواب پیشنهادی کنترل‌ها را نگذرانده است",
+    "unavailable": "جواب محاسبه شد؛ بررسی کافی ثبت نشده است",
+    "error": "بررسی جواب به دلیل خطای ارزیابی کامل نشد",
+}
+EVALUATOR_LIMIT = ("کنترل‌ها طبق ارزیاب تولیدشده برقرارند. اجرای جداگانهٔ این ارزیاب، "
+                   "درستی معنایی آن را ثابت نمی‌کند.")
+USAGE_LABELS = {
+    "live_api_attempts": "تلاش ارسال به API",
+    "offline_model_calls": "فراخوانی مدل آزمایشی آفلاین",
+    "replay_model_calls": "بازپخش فراخوانی مدل",
+    "unknown_model_calls": "رکورد مدل با منشأ نامعلوم",
+    "model_call_records": "رکوردهای تماس مدل",
+    "responses_received": "پاسخ‌های دریافت‌شده از مدل",
+}
+
+
+def display_usage(usage):
+    if "model_call_records" in usage:
+        return usage
+    return {**usage, "model_call_records": usage.get("model_calls"),
+            "unknown_model_calls": usage.get("model_calls")}
+
+
+def verification_summary(check, candidate=None, run=None):
+    check, candidate, run = check or {}, candidate or {}, run or {}
+    status = check.get("status", check.get("verification_status"))
+    validation = check.get("validation_status")
+    if validation is not None:
+        feasible = check.get("feasible")
+        level = check.get("verification_level") or "none"
+    elif status in {"verified_feasible", "invalid_candidate"}:
+        validation = "passed" if status == "verified_feasible" else "failed"
+        controls = [*(check.get("domains") or ()), *(check.get("constraints") or ())]
+        feasible = (None if any(row.get("error") for row in controls)
+                    or (validation == "failed" and "values" not in check) else all(row["passed"] for row in controls))
+        level = "registered_expression"
+    else:
+        validation, feasible, level = "unavailable", None, "none"
+    optimality = check.get("optimality_evidence") or run.get("optimality_evidence") or candidate.get("optimality_evidence")
+    if not optimality and run.get("optimality_status") == "solver_reported_optimal" and run.get("trusted"):
+        optimality = "registered_solver_report"
+    label = ("جواب با ارزیاب تولیدشده کنترل شد" if level == "generated_evaluator"
+             else "جواب با کنترل‌های ثبت‌شده بررسی شد") if validation == "passed" else VALIDATION_LABELS[validation]
+    return {"validation_status": validation, "verification_level": level, "feasible": feasible,
+            "optimality_evidence": optimality or "none", "validation_label_fa": label,
+            "verification_limit_fa": EVALUATOR_LIMIT if level == "generated_evaluator" and feasible else None}
+
+
+def answer_projection(model, selected, runs, candidates, checks, usage, termination_reason, answer_type=None):
+    model, selected = model or {}, selected or {}
+    current = model.get("ref")
+    candidate = selected.get("candidate")
+    check = selected.get("check")
+    related = [row for row in candidates if row.get("problem_ref") == current]
+    summaries = [
+        {"candidate_ref": row["ref"], **verification_summary(checks.get(row["ref"]), row)}
+        for row in related
+    ]
+    outcome = verification_summary(check, candidate, selected.get("run"))
+    if not candidate and summaries:
+        for state in ("failed", "error", "unavailable"):
+            if item := next((row for row in summaries if row["validation_status"] == state), None):
+                outcome = {key: value for key, value in item.items() if key != "candidate_ref"}
+                break
+    if not candidate and not related:
+        outcome["validation_label_fa"] = "جواب محاسبه‌شده‌ای برای این صورت‌بندی ثبت نشده است."
+    return {
+        **outcome, "problem_ref": current, "representation": model.get("problem", {}).get("schema_version"),
+        "presented_candidate_ref": candidate["ref"] if candidate else None, "answer_type": answer_type,
+        "solution": candidate.get("solution", candidate.get("values")) if candidate else None,
+        "objective_values": check.get("objective_values", []) if check else [],
+        "checks_summary": [*(check.get("domains") or []), *(check.get("constraints") or []),
+                           *(check.get("checks") or [])] if check else [],
+        "candidate_statuses": summaries, "termination_reason": termination_reason, "usage": display_usage(usage),
+        "methods": [
+            {"ref": run["ref"], "name": run.get("solver_id") or (run.get("solver_metadata") or {}).get("name") or "Python",
+             "status": run.get("status"), "objective_values": run.get("reported_objective_values"),
+             "compute_seconds": (run.get("usage") or {}).get("compute_seconds")}
+            for run in runs
+        ],
+    }
+
+
+def presentation_from_report(facts, usage, termination_reason):
+    if "presentation" in facts:
+        return facts["presentation"]
+    records = facts.get("records") or []
+    runs = [row for row in records if row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
+    selected = facts.get("selected") or {}
+    return answer_projection(facts.get("problem"), selected, runs, (), {}, usage, termination_reason)

@@ -24,7 +24,8 @@ from p_mc_optimizer.domain.models import strict_json_loads
 from . import runtime_helper as helper
 from .docker_runner import (
     MAX_ARTIFACT, MAX_ARTIFACTS_BYTES, MAX_CODE, MAX_LOG, MAX_MESSAGE, MAX_RESULT,
-    MEDIA, READY_LIBRARIES, ExportContractError, _decode_export, _stage_inputs, missing_result_details,
+    MEDIA, READY_LIBRARIES, ExportContractError, InputSnapshotChanged,
+    _decode_export, _stage_inputs, missing_result_details,
 )
 from .local_worker import CLEANUP_SECONDS, DIAGNOSTIC_FILE, DIAGNOSTIC_MESSAGES, POLL_SECONDS, write_marker
 
@@ -33,6 +34,12 @@ KEEP_ENV = frozenset({"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT
                       "LANG", "LC_ALL", "LC_CTYPE"})
 BUILD_BACKEND = "local_process"
 SAFE_DIAGNOSTICS = {kind.__name__: message for kind, message in DIAGNOSTIC_MESSAGES.items()}
+VERIFICATION_DRIVER = """import os
+from pathlib import Path
+import runpy
+runtime = Path(os.environ["SOLVERSCOUT_INPUTS"]) / "solverscout_runtime.py"
+runpy.run_path(str(runtime))["_emit_verification"]()
+"""
 
 
 def _binding(data_dir: Path | None) -> str:
@@ -64,6 +71,10 @@ def health(data_dir: Path | None = None) -> dict:
 def _location(data_dir: Path, job: str, invocation: str) -> Path:
     key = sha256(json.dumps([job, invocation], separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     return Path(data_dir).resolve() / "agent-runtime" / "local-python" / key
+
+
+def verification_invocation(invocation: str, index: int, stage: str) -> str:
+    return f"{invocation}/verification/{index}/{stage}"
 
 
 def _environment(directory: Path) -> dict:
@@ -172,8 +183,26 @@ def _error(code: str, details=None) -> dict:
         "PYTHON_PARTIAL": "بخشی از خروجی Python قابل ارائه است.",
         "PYTHON_CHILD_FAILED": "کد Python با خطا خاتمه یافت.",
         "TOOL_OUTCOME_UNKNOWN": "پایان قطعی پردازهٔ Python هنوز احراز نشده است.",
+        "ARTIFACT_SNAPSHOT_CHANGED": "محتوای فایل با snapshot ثبت‌شده یکسان نیست.",
+        "EXECUTABLE_MODEL_REPLACEMENT_FORBIDDEN": "کد حل نمی‌تواند مدل اجرایی ثبت‌شده را جایگزین کند.",
+        "INVALID_STRUCTURED_SOLUTION": "ساختار جواب با schema مدل اجرایی سازگار نیست.",
+        "INVALID_EVALUATION_OUTPUT": "خروجی ارزیاب با قرارداد مدل اجرایی سازگار نیست.",
+        "MISSING_REQUIRED_CHECK": "ارزیاب یکی از کنترل‌های ضروری مدل را برنگرداند.",
+        "EVALUATOR_EXECUTION_FAILED": "اجرای ارزیاب مدل اجرایی با خطا پایان یافت.",
+        "CHECKER_MODEL_INCOMPATIBLE": "بررسی‌کنندهٔ ثبت‌شده با مدل یا دادهٔ ورودی سازگار نیست.",
     }
-    return {"code": code, "message_fa": messages[code], "details": details or {}, "retryable": False}
+    hints = {
+        "EXECUTABLE_MODEL_REPLACEMENT_FORBIDDEN": "در صورت تغییر مدل، ابتدا revision تازه ثبت کنید.",
+        "INVALID_STRUCTURED_SOLUTION": "solution را مطابق solution_schema همین revision ارسال کنید.",
+        "INVALID_EVALUATION_OUTPUT": "خروجی objective_values و checks را طبق مدل ثبت‌شده اصلاح کنید.",
+        "MISSING_REQUIRED_CHECK": "کنترل مشخص‌شده را با مقدار و شکل تعریف‌شده در مدل برگردانید.",
+        "EVALUATOR_EXECUTION_FAILED": "اشکال کد evaluate را رفع کنید و نسخهٔ جدید مدل را ثبت کنید.",
+        "CHECKER_MODEL_INCOMPATIBLE": "ساختار مدل و snapshot داده را با قرارداد checker تطبیق دهید.",
+    }
+    details = dict(details or {})
+    if code in hints:
+        details["repair_hint"] = hints[code]
+    return {"code": code, "message_fa": messages[code], "details": details, "retryable": False}
 
 
 def _response(start, status, code=None, cleanup=0.0, launched=False, details=None, **extra):
@@ -185,7 +214,7 @@ def _response(start, status, code=None, cleanup=0.0, launched=False, details=Non
             **extra}
 
 
-def _export(directory: Path, receipt: dict, allowed_aliases) -> dict:
+def _export(directory: Path, receipt: dict, allowed_aliases, executable=None) -> dict:
     diagnostics = {}
     result, artifacts, errors = _result_files(directory / "work", diagnostics)
     if diagnostics:
@@ -203,7 +232,7 @@ def _export(directory: Path, receipt: dict, allowed_aliases) -> dict:
     payload = json.dumps(export, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     if len(payload) > MAX_MESSAGE:
         raise ValueError("Python export exceeds limit")
-    return _decode_export(payload, allowed_aliases)
+    return _decode_export(payload, allowed_aliases, executable=executable)
 
 
 def _receipt(directory: Path, nonce: str) -> dict | None:
@@ -225,7 +254,7 @@ def _receipt(directory: Path, nonce: str) -> dict | None:
 def _child_failure_details(directory: Path, details: dict) -> dict:
     try:
         item = json.loads(_regular_file(directory, DIAGNOSTIC_FILE, 256))
-        if not isinstance(item, dict) or set(item) != {"error_type", "line"}:
+        if not isinstance(item, dict) or item.keys() != {"error_type", "line", "source"}:
             return details
         error_type, line = item["error_type"], item["line"]
         if (not isinstance(error_type, str) or error_type not in SAFE_DIAGNOSTICS
@@ -233,11 +262,28 @@ def _child_failure_details(directory: Path, details: dict) -> dict:
             return details
     except (OSError, ValueError):
         return details
-    return dict(details, diagnostic={"error_type": error_type, "line": line,
-                                     "message": SAFE_DIAGNOSTICS[error_type]})
+    source = item["source"]
+    if type(source) is not str or source not in {"main.py", "evaluator.py"}:
+        return details
+    diagnostic = {"error_type": error_type, "line": line, "message": SAFE_DIAGNOSTICS[error_type]}
+    if source == "evaluator.py":
+        diagnostic["source"] = source
+    return dict(details, diagnostic=diagnostic)
 
 
-def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases=()):
+def _observations(directory: Path) -> dict:
+    try:
+        item = json.loads(_regular_file(directory / "work", helper.OBSERVATIONS_FILE, 256))
+        calls, seconds = item["observed_evaluator_calls"], item["evaluator_seconds"]
+        if (type(calls) is int and 0 <= calls <= (1 << 53) and type(seconds) in (int, float)
+                and math.isfinite(seconds) and seconds >= 0):
+            return {"observed_evaluator_calls": calls, "evaluator_seconds": seconds}
+    except (OSError, ValueError, TypeError, KeyError, OverflowError):
+        pass
+    return {}
+
+
+def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases=(), executable=None):
     if receipt is None or not receipt["settled"]:
         return _response(start, "outcome_unknown", "TOOL_OUTCOME_UNKNOWN",
                          receipt["cleanup_seconds"] if receipt else 0.0, launched=True)
@@ -250,8 +296,12 @@ def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases
     }[reason]
     if not launched:
         return _response(start, status, code, cleanup)
+    if executable is not None and code is not None:
+        return _response(start, status, code, cleanup, launched=True)
+    mode = executable["mode"] if executable is not None else None
+    observations = _observations(directory) if mode in {"solve", "evaluator"} else {}
     try:
-        export = _export(directory, receipt, allowed_aliases)
+        export = _export(directory, receipt, allowed_aliases, executable)
     except (OSError, ValueError, TypeError, RecursionError, UnicodeError) as exc:
         details = exc.details if isinstance(exc, ExportContractError) else (
             helper.issue(("result.json",), "valid result.json", "other", "invalid_result_file"))
@@ -261,9 +311,16 @@ def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases
             status = "failed"
             code = ("PYTHON_CHILD_FAILED" if receipt["returncode"] and details["issue"] == "missing_result_file"
                     else "PYTHON_EXPORT_INVALID")
+        if executable is not None and code == "PYTHON_EXPORT_INVALID":
+            code = details.pop("error_code", code if mode == "solve" else "INVALID_EVALUATION_OUTPUT")
+            if code == "PYTHON_EXPORT_INVALID":
+                details["repair_hint"] = "فیلد مشخص‌شده را اصلاح کنید و برای نوشتن خروجی از emit_result استفاده کنید."
         if code == "PYTHON_CHILD_FAILED":
             details = _child_failure_details(directory, details)
-        return _response(start, status, code, cleanup, launched=True, details=details)
+            if mode == "evaluator" or (details.get("diagnostic") or {}).get("source") == "evaluator.py":
+                code = "EVALUATOR_EXECUTION_FAILED"
+        return _response(start, status, code, cleanup, launched=True, details=details,
+                         evaluation_observations=observations)
     details = None
     if reason == "finished":
         if export["returncode"] != 0:
@@ -276,7 +333,10 @@ def _finish(directory: Path, start: float, receipt: dict | None, allowed_aliases
             code = "PYTHON_PARTIAL"
         if code:
             status = "partial" if export["result"] is not None else "failed"
-    return _response(start, status, code, cleanup, launched=True, details=details, **export)
+    if executable is not None and code == "PYTHON_CHILD_FAILED" and mode == "evaluator":
+        code = "EVALUATOR_EXECUTION_FAILED"
+    return _response(start, status, code, cleanup, launched=True, details=details,
+                     evaluation_observations=observations, **export)
 
 
 def _cleanup_files(directory: Path) -> None:
@@ -311,7 +371,9 @@ def _cleanup_files(directory: Path) -> None:
 
 def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed: int,
             timeout: float, cancelled, job_id: str, invocation_id: str, data_dir: Path,
-            runtime_binding: str | None = None, artifact_aliases: dict[str, str] | None = None) -> dict:
+            runtime_binding: str | None = None, artifact_aliases: dict[str, str] | None = None,
+            artifact_hashes=None, executable=None, evaluator_code=None, checker_code=None,
+            absolute_deadline=None) -> dict:
     start = monotonic()
     runtime = health(data_dir)
     if not runtime["available"] or runtime_binding not in {None, runtime["runtime_binding"]}:
@@ -333,8 +395,11 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
         return _response(start, "rejected", "PYTHON_INPUT_REJECTED")
     try:
         with FileLock(str(directory / "owner.lock"), timeout=0):
-            result = _dispatch(directory, start, min(timeout, 60), cancelled, encoded, artifacts, problem, seed,
-                               artifact_aliases)
+            deadline = start + min(timeout, 60)
+            if absolute_deadline is not None:
+                deadline = min(deadline, absolute_deadline)
+            result = _dispatch(directory, start, deadline, cancelled, encoded, artifacts, problem, seed,
+                               artifact_aliases, artifact_hashes, executable, evaluator_code, checker_code)
             if result["status"] != "outcome_unknown":
                 _cleanup_files(directory)
             return result
@@ -342,18 +407,21 @@ def execute(*, code: str, artifacts: dict[str, Path], problem: dict | None, seed
         return _response(start, "outcome_unknown", "TOOL_OUTCOME_UNKNOWN")
 
 
-def _dispatch(directory, start, timeout, cancelled, code, artifacts, problem, seed, artifact_aliases):
+def _dispatch(directory, start, deadline, cancelled, code, artifacts, problem, seed, artifact_aliases,
+              artifact_hashes, executable, evaluator_code, checker_code):
     nonce = secrets.token_hex(16)
-    deadline = start + timeout
     work = directory / "work"
     try:
         work.mkdir(mode=0o700)
         _stage_inputs(directory / "inputs", code, artifacts, problem, seed, local_paths=True,
-                      artifact_aliases=artifact_aliases)
+                      artifact_aliases=artifact_aliases, artifact_hashes=artifact_hashes,
+                      executable=executable, evaluator_code=evaluator_code, checker_code=checker_code)
         env = _environment(directory)
         request = {"nonce": nonce, "parent": {"pid": os.getpid(), "started": psutil.Process().create_time()},
                    "deadline": deadline}
         write_marker(directory / "request.json", request)
+    except InputSnapshotChanged:
+        return _response(start, "rejected", "ARTIFACT_SNAPSHOT_CHANGED")
     except (OSError, ValueError, TypeError, psutil.Error):
         return _response(start, "rejected", "PYTHON_INPUT_REJECTED")
     if cancelled():
@@ -385,7 +453,19 @@ def _dispatch(directory, start, timeout, cancelled, code, artifacts, problem, se
     receipt = _receipt(directory, nonce)
     if receipt is None and worker.poll() is not None and not (directory / "launching").exists():
         return _response(start, "failed", "PYTHON_LAUNCH_FAILED")
-    return _finish(directory, start, receipt, artifact_aliases or ())
+    return _finish(directory, start, receipt, artifact_aliases or (), executable)
+
+
+def reconcile_verification(*, job_id: str, invocation_id: str, data_dir: Path,
+                           runtime_binding: str | None = None) -> bool:
+    for index in range(100):
+        for stage in ("evaluator", "checker"):
+            internal = verification_invocation(invocation_id, index, stage)
+            outcome = reconcile(job_id=job_id, invocation_id=internal, data_dir=data_dir,
+                                runtime_binding=runtime_binding)
+            if outcome["status"] == "outcome_unknown":
+                return False
+    return True
 
 
 def reconcile(*, job_id: str, invocation_id: str, data_dir: Path,

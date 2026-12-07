@@ -1,0 +1,292 @@
+{
+  "$defs": {
+    "Evaluator": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "const": "python",
+          "title": "Language",
+          "type": "string"
+        },
+        "entrypoint": {
+          "const": "evaluate",
+          "title": "Entrypoint",
+          "type": "string"
+        },
+        "code": {
+          "maxLength": 65536,
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "entrypoint",
+        "code"
+      ],
+      "title": "Evaluator",
+      "type": "object"
+    },
+    "ExecutableObjective": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label_fa": {
+          "maxLength": 500,
+          "title": "Label Fa",
+          "type": "string"
+        },
+        "sense": {
+          "enum": [
+            "minimize",
+            "maximize"
+          ],
+          "title": "Sense",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "name",
+        "label_fa",
+        "sense"
+      ],
+      "title": "ExecutableObjective",
+      "type": "object"
+    },
+    "ExecutableVerification": {
+      "additionalProperties": false,
+      "properties": {
+        "checker_id": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checker Id"
+        },
+        "input_alias": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Alias"
+        }
+      },
+      "title": "ExecutableVerification",
+      "type": "object"
+    },
+    "NumericCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "description_fa": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Description Fa",
+          "type": "string"
+        },
+        "kind": {
+          "const": "numeric",
+          "title": "Kind",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "le",
+            "eq",
+            "ge"
+          ],
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "description_fa",
+        "kind",
+        "relation"
+      ],
+      "title": "NumericCheck",
+      "type": "object"
+    },
+    "PredicateCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "description_fa": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Description Fa",
+          "type": "string"
+        },
+        "kind": {
+          "const": "predicate",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "description_fa",
+        "kind"
+      ],
+      "title": "PredicateCheck",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "agent.executable_problem/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "statement_markdown": {
+      "maxLength": 12000,
+      "minLength": 1,
+      "title": "Statement Markdown",
+      "type": "string"
+    },
+    "solution_schema": {
+      "additionalProperties": true,
+      "title": "Solution Schema",
+      "type": "object"
+    },
+    "objectives": {
+      "items": {
+        "$ref": "#/$defs/ExecutableObjective"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "title": "Objectives",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "numeric": "#/$defs/NumericCheck",
+            "predicate": "#/$defs/PredicateCheck"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/NumericCheck"
+          },
+          {
+            "$ref": "#/$defs/PredicateCheck"
+          }
+        ]
+      },
+      "maxItems": 10000,
+      "title": "Checks",
+      "type": "array"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+    },
+    "data_refs": {
+      "items": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Data Refs",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "maxLength": 1000,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "deterministic": {
+      "const": true,
+      "title": "Deterministic",
+      "type": "boolean"
+    },
+    "evaluator": {
+      "$ref": "#/$defs/Evaluator"
+    },
+    "verification": {
+      "$ref": "#/$defs/ExecutableVerification"
+    },
+    "source_refs": {
+      "items": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Source Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "title",
+    "statement_markdown",
+    "solution_schema",
+    "objectives",
+    "checks",
+    "deterministic",
+    "evaluator"
+  ],
+  "title": "ExecutableProblem",
+  "type": "object"
+}

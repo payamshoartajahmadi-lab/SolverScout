@@ -1,6 +1,9 @@
 """Render stored records and optional narrative from one snapshot."""
 from collections import defaultdict
 from html import escape
+import json
+from pathlib import Path
+import re
 from statistics import median
 
 from markdown_it import MarkdownIt
@@ -9,7 +12,7 @@ from . import storage as db
 from .contracts import AgentReportSnapshot
 from .report_math import report_math
 from .report_sections import report_sections
-from .workspace_read import event_rows, workspace_snapshot
+from .workspace_read import event_rows, verification_summary, workspace_snapshot
 
 
 def result_candidates(record):
@@ -26,8 +29,7 @@ FINAL_REF_HINTS = {
     "problem_ref": "شناسهٔ صورت‌بندی همین کار را از خروجی ابزار کپی کن.",
     "result_refs": "شناسهٔ اجرا یا جواب همین صورت‌بندی را از خروجی ابزار محاسباتی کپی کن.",
     "verification_refs": "شناسهٔ بررسی همین صورت‌بندی و نتیجه را از خروجی verify_solution کپی کن.",
-    "source_refs": "فقط source_ref ثبت‌شدهٔ خروجی search_sources را وارد کن. فایل ورودی از data_refs "
-                   "صورت‌بندی و سوابق ابزار قابل پیگیری است.",
+    "source_refs": "source_ref ثبت‌شدهٔ خروجی search_sources یا read_source را وارد کن.",
 }
 FINAL_REF_SUGGESTION_LIMIT = 10
 
@@ -66,9 +68,8 @@ def _final_ref(conn, job, final, field, index=None, *, candidate_refs=()):
         }) from None
 
 
-def check_final(conn, job, final):
-    if final.problem_ref:
-        _final_ref(conn, job, final, "problem_ref")
+def check_final(conn, job, final, *, require_verification=False):
+    model = _final_ref(conn, job, final, "problem_ref") if final.problem_ref else None
     results = [_final_ref(conn, job, final, "result_refs", index) for index in range(len(final.result_refs))]
     candidates = set().union(*(result_candidates(record) for record in results))
     verifications = [_final_ref(conn, job, final, "verification_refs", index, candidate_refs=candidates)
@@ -91,6 +92,55 @@ def check_final(conn, job, final):
                 "expected": list(FINAL_REF_KINDS["verification_refs"]),
                 "repair_hint": FINAL_REF_HINTS["verification_refs"],
             })
+
+    if require_verification and final.answer_type == "computed_result":
+        _, eligible = _verified_candidates(model, db.refs(conn, job, "candidate"), verifications, final, results)
+        if not eligible:
+            raise db.RefError("VERIFICATION_REQUIRED", "جواب عددی موفق به بررسی پذیرفته‌شدهٔ همان نامزد نیاز دارد.", {
+                "field_path": "verification_refs",
+                "expected": "passed verification refs for the presented candidate and model revision",
+                "actual_type": "array",
+                "repair_hint": "verify_solution را برای همان candidate_ref یا run_ref اجرا کن و ارجاع بررسی موفق "
+                               "را وارد کن. اگر بررسی موفق قابل ثبت نیست، partial_result را با وضعیت واقعی بفرست.",
+            })
+
+
+def _verified_candidates(model, candidates, verifications, final=None, result_records=()):
+    if model is None:
+        return {}, []
+    model_ref = model["ref"]
+    model_hash = model["sha256"]
+    allowed = None
+    if final is not None:
+        explicit = {record["ref"] for record in result_records if record["kind"] == "candidate"}
+        allowed = explicit or set().union(*(result_candidates(record) for record in result_records))
+    owned = {row["ref"]: row for row in candidates if row.get("problem_ref") == model_ref}
+    checks, accepted = {}, {}
+    for verification in verifications:
+        if verification.get("problem_ref") != model_ref:
+            continue
+        if verification.get("problem_sha256", model_hash) != model_hash:
+            continue
+        for ref, check in zip(verification["candidate_refs"], verification.get("candidates", [])):
+            if ref not in owned or (allowed is not None and ref not in allowed):
+                continue
+            candidate = owned[ref]
+            if check.get("candidate_ref", ref) != ref or check.get("candidate_sha256", candidate["sha256"]) != candidate["sha256"]:
+                continue
+            if candidate.get("problem_sha256", model_hash) != model_hash:
+                continue
+            checks[ref] = check
+            if verification_summary(check, candidate)["validation_status"] == "passed" and check.get("objective_values"):
+                accepted[ref] = {"candidate": candidate, "check": check, "verification_ref": verification["ref"]}
+    # Durable candidate order decides ties, independently of verification order.
+    return checks, [accepted[ref] for ref in owned if ref in accepted]
+
+
+def _mode(usage):
+    active = [value for field, value in (("live_api_attempts", "live_api"), ("offline_model_calls", "offline_fixture"),
+                                         ("replay_model_calls", "replay"), ("unknown_model_calls", "unknown_legacy"))
+              if usage.get(field)]
+    return active[0] if len(active) == 1 else "mixed" if active else "unknown_legacy"
 
 
 def comparisons(runs, problem, checks_by_ref=None):
@@ -148,6 +198,21 @@ def comparisons(runs, problem, checks_by_ref=None):
     return result
 
 
+
+def _code_sha(provenance):
+    if provenance.get("git_commit_observed_at_startup"):
+        return provenance["git_commit_observed_at_startup"]
+    manifest = Path(__file__).resolve().parents[3] / "MANIFEST.json"
+    try:
+        contents = json.loads(manifest.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    commit = contents.get("commit")
+    if (contents.get("source_manifest_sha256") == provenance.get("source_manifest_sha256")
+            and isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)):
+        return commit
+    return None
+
 def snapshot(conn, job, usage, final):
     identity = job["job_id"]
     records = db.refs(conn, identity)
@@ -156,35 +221,41 @@ def snapshot(conn, job, usage, final):
     by_kind = defaultdict(list)
     for record in records:
         by_kind[record["kind"]].append(record)
-    current = (final.problem_ref if final and final.problem_ref else
-               by_kind["problem"][-1]["ref"] if by_kind["problem"] else None)
+    current = (final.problem_ref if final and final.problem_ref else job.get("active_problem_ref")
+               or (by_kind["problem"][-1]["ref"] if by_kind["problem"] else None))
     model = next((row for row in by_kind["problem"] if row["ref"] == current), None)
     runs = [row for row in by_kind["run"] if row["problem_ref"] == current]
-    candidate_map = {row["ref"]: row for row in by_kind["candidate"] if row["problem_ref"] == current}
-    verified, checks_by_ref = {}, {}
-    for row in by_kind["verification"]:
-        if row["problem_ref"] != current:
-            continue
-        for ref, check in zip(row["candidate_refs"], row.get("candidates", [])):
-            checks_by_ref[ref] = check
-            if ref in candidate_map and check.get("verification_status", check.get("status")) == "verified_feasible":
-                verified[ref] = {"candidate": candidate_map[ref], "check": check,
-                                 "verification_ref": row["ref"]}
-    good = list(verified.values())
+    policy_final = final if job.get("require_verification_for_computed_results") else None
+    result_records = [row for row in records if policy_final and row["ref"] in policy_final.result_refs]
+    verifications = [row for row in by_kind["verification"]
+                     if not policy_final or row["ref"] in policy_final.verification_refs]
+    checks_by_ref, good = _verified_candidates(model, by_kind["candidate"], verifications, policy_final, result_records)
     selected = None
     if model is not None and good and len(model["problem"]["objectives"]) == 1:
         sense = model["problem"]["objectives"][0]["sense"]
-        eligible = [x for x in good if x["check"].get("objective_values")]
-        if eligible:
-            selected = (min if sense == "minimize" else max)(eligible, key=lambda x: x["check"]["objective_values"][0])
-            selected["run"] = next((x for x in runs if selected["candidate"]["ref"] in x["candidate_refs"]), None)
+        selected = (min if sense == "minimize" else max)(good, key=lambda row: row["check"]["objective_values"][0])
+        selected["run"] = next((row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
+
+    from .workspace_read import answer_projection
+    answer_view = answer_projection(model, selected, runs, by_kind["candidate"], checks_by_ref, usage,
+                                    job["termination_reason"], final.answer_type if final else None)
     invocation_rows = conn.execute("SELECT id,tool,status,result FROM agent_invocations WHERE job=? ORDER BY rowid",
                                    (identity,)).fetchall()
     steps = [{"invocation_id": row["id"], "tool": row["tool"], "status": row["status"],
               "usage": db.json.loads(row["result"])["usage"] if row["result"] else None,
               "error": db.json.loads(row["result"]).get("error") if row["result"] else None}
              for row in invocation_rows]
-    facts = {"problem_ref": current, "problem": model, "records": records, "selected": selected,
+    from p_mc_optimizer import __version__
+    from p_mc_optimizer.runtime_provenance import startup
+
+    provenance = startup()
+    facts = {"presentation": answer_view,
+             "identity": {"job_id": identity, "package_version": __version__,
+                          "code_sha": _code_sha(provenance),
+                          "source_manifest_sha256": provenance.get("source_manifest_sha256"),
+                          "execution_mode": _mode(usage), "created_at": job.get("created_at"),
+                          "model": job["profile"]["model"], "representation": answer_view["representation"]},
+             "problem_ref": current, "problem": model, "records": records, "selected": selected,
              "verified_candidates": good, "steps": steps,
              "comparisons": comparisons(runs, model["problem"] if model else None, checks_by_ref),
              "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]},

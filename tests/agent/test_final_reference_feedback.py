@@ -32,9 +32,8 @@ def test_input_file_as_source_has_actionable_feedback_and_retry(tmp_path):
         assert feedback["details"] == {
             "field_path": "source_refs[0]",
             "expected": ["source"],
-            "repair_hint": "فقط source_ref ثبت‌شدهٔ خروجی search_sources را وارد کن. فایل ورودی از data_refs "
-                           "صورت‌بندی و سوابق ابزار قابل پیگیری است. در این کار منبع پژوهشی ثبت نشده است. "
-                           "source_refs را [] بگذار.",
+            "repair_hint": "source_ref ثبت‌شدهٔ خروجی search_sources یا read_source را وارد کن. "
+                           "در این کار منبع پژوهشی ثبت نشده است. source_refs را [] بگذار.",
             "allowed_refs": [],
             "allowed_refs_truncated": False,
         }

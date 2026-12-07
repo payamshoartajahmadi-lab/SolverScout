@@ -1,9 +1,10 @@
 """Public contracts for the native tool-calling engine."""
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag, model_validator
 
 from .problems import AgentProblem
+from .problems.executable import EXECUTABLE_SCHEMA_VERSION, ExecutableProblem
 
 
 class Contract(BaseModel):
@@ -52,6 +53,19 @@ class SearchSources(Contract):
     freshness: Literal["current", "allow_cached"] = "allow_cached"
 
 
+class ReadSource(Contract):
+    source_ref: Ref | None = None
+    artifact_ref: Ref | None = None
+    offset: int = Field(0, ge=0)
+    limit: int = Field(6000, ge=1, le=12000)
+
+    @model_validator(mode="after")
+    def require_one_reference(self):
+        if (self.source_ref is None) == (self.artifact_ref is None):
+            raise ValueError("Provide exactly one of source_ref or artifact_ref")
+        return self
+
+
 class ReadData(Contract):
     artifact_ref: Ref = Field(description="Exact file alias from input_files (for example input_1) or its artifact_ref.")
     operation: Literal["inspect", "read"] = "inspect"
@@ -70,6 +84,19 @@ class ProblemInput(Contract):
         if self.problem is not None and self.problem_ref is not None:
             raise ValueError("Use only one of problem and problem_ref")
         return self
+
+
+def problem_representation(value):
+    version = value.get("schema_version") if isinstance(value, dict) else getattr(value, "schema_version", None)
+    return "executable" if version == EXECUTABLE_SCHEMA_VERSION else "expression"
+
+
+class RegisterProblem(Contract):
+    problem: Annotated[
+        Annotated[AgentProblem, Tag("expression")] | Annotated[ExecutableProblem, Tag("executable")],
+        Discriminator(problem_representation),
+    ]
+    supersedes_ref: Ref | None = None
 
 
 class RunSolver(ProblemInput):
@@ -104,7 +131,15 @@ class VerifySolution(Contract):
 TOOLS = {
     "list_capabilities": (ListCapabilities, "List available adapters, libraries, and runtime support."),
     "search_sources": (SearchSources, "Search only the sources authorized for the current job."),
+    "read_source": (ReadSource, "Read an exact saved source_ref or a job-owned PDF, Markdown or text file alias. "
+                    "Use next_offset for pagination. Offsets count Unicode code points. No URLs or network access."),
     "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
+    "register_problem": (RegisterProblem, """Register an expression or executable formulation without evaluating it.
+Use schema_version agent.executable_problem/1 for structured decisions. Set deterministic=true, one objective,
+an object solution_schema with additionalProperties=false and required/properties, and a Python
+evaluate(solution, ctx). Set maxItems and items on arrays and maxLength on strings. Use exact job input
+aliases and source refs. Omit supersedes_ref at first registration and pass the active problem_ref for a revision.
+For executable models pass the returned problem_ref to run_python, followed by verify_solution."""),
     "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem."),
     "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
 inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
@@ -117,7 +152,15 @@ rt["emit_result"](summary="Solved from CSV", proposed_problem=problem,
                   candidates=[{"values": values, "reported_objective_values": [float(cost)]}], artifacts=[])
 Pass the actual variable-value mapping and an array of objective values in model order. The helper
 writes and validates result.json and supplies claims by default. For output files, pass relative
-{path, media_type, title} records in artifacts. Use the returned run_ref and problem_ref for verify_solution."""),
+{path, media_type, title} records in artifacts. For an executable model use its registered problem_ref,
+purpose="solve", and all model-bound file aliases are staged even with an empty input_artifact_refs list.
+Compute a solution that matches the registered solution_schema. Example using the same helper rt:
+evaluation = rt["evaluate"](solution)
+rt["emit_result"](summary="Solved", structured_candidates=[
+    {"solution": solution, "reported_objective_values": list(evaluation["objective_values"].values())}
+], solver_metadata={"name": "method used", "status": "feasible"}, artifacts=[])
+Use the returned run_ref and problem_ref for verify_solution. The callback aids search and does not
+replace verification. Do not supply proposed_problem, values, candidates, or claims with structured_candidates."""),
     "verify_solution": (VerifySolution, "Independently check a candidate or run against its exact problem revision."),
 }
 
@@ -179,6 +222,7 @@ class FormulationReview(Contract):
     review_id: Ref
     problem_ref: Ref
     problem_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    revision: int | None = Field(None, ge=1)
     decision: Literal["approve", "revise"]
     comment: str | None = Field(None, max_length=6000)
 
@@ -201,7 +245,11 @@ class ToolUsage(Contract):
     compute_seconds: float = Field(0, ge=0)
     cleanup_seconds: float = Field(0, ge=0)
     objective_evaluations: int | None = Field(None, ge=0)
-    evaluation_accounting: Literal["not_applicable", "metered", "unmetered"] = "not_applicable"
+    evaluation_accounting: Literal["not_applicable", "metered", "unmetered", "partial"] = "not_applicable"
+    solve_seconds: float | None = Field(None, ge=0, exclude_if=lambda value: value is None)
+    evaluator_seconds: float | None = Field(None, ge=0, exclude_if=lambda value: value is None)
+    checker_seconds: float | None = Field(None, ge=0, exclude_if=lambda value: value is None)
+    observed_evaluator_calls: int | None = Field(None, ge=0, exclude_if=lambda value: value is None)
 
 
 class ToolError(Contract):

@@ -3,13 +3,14 @@ from pathlib import Path
 import json
 
 from p_mc_optimizer.agent.contracts import (
-    AgentProblem, AgentReportSnapshot, AskUser, Budget, CreateJob, Final, ToolResult, tool_definitions,
+    AgentProblem, AgentReportSnapshot, AskUser, Budget, CreateJob, ExecutableProblem, Final, ToolResult, tool_definitions,
 )
 
 
 def main():
     directory = Path(__file__).resolve().parents[1] / "schemas"
-    models = {"problem": AgentProblem, "report": AgentReportSnapshot, "question": AskUser,
+    models = {"problem": AgentProblem, "executable_problem": ExecutableProblem,
+              "report": AgentReportSnapshot, "question": AskUser,
               "budget": Budget, "create_job": CreateJob, "final": Final, "tool_result": ToolResult}
     schemas = {name: model.model_json_schema() for name, model in models.items()}
     schemas["tools"] = {"schema_version": "agent.tools/1", "tools": tool_definitions()}

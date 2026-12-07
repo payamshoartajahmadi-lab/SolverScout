@@ -107,6 +107,10 @@ class ExportContractError(ValueError):
         super().__init__("Python export violates the result contract")
 
 
+class InputSnapshotChanged(ValueError):
+    """The file bytes copied to staging differ from the frozen snapshot."""
+
+
 def _validation_details(exc: ValidationError) -> dict:
     entry = exc.errors(include_url=False, include_context=False)[0]
     kind = entry["type"]
@@ -134,13 +138,21 @@ def _validation_details(exc: ValidationError) -> dict:
     return helper.issue(path or ("result.json",), expected, actual, reason)
 
 
-def _helper_details(raw, allowed_aliases) -> dict:
+def _helper_details(raw, allowed_aliases, executable=None) -> dict:
     """Only fixed-vocabulary metadata may cross from a child error."""
-    if (type(raw) is dict and set(raw) == {"field_path", "expected", "actual_type", "issue"}
+    required = {"field_path", "expected", "actual_type", "issue"}
+    if (type(raw) is dict and required <= raw.keys() <= required | {"error_code"}
             and all(type(raw[key]) is str for key in ("expected", "actual_type", "issue"))
             and raw["expected"] in helper.EXPECTED and raw["actual_type"] in helper.VALID_TYPES
             and raw["issue"] in helper.ISSUES and type(raw["field_path"]) is list):
         details = helper.issue(raw["field_path"], raw["expected"], raw["actual_type"], raw["issue"])
+        if executable:
+            names = (helper.schema_field_names(executable["solution_schema"])
+                     | set(executable["checks"]) | set(executable["objective_names"]))
+            details["field_path"] = helper.field_path(raw["field_path"], names)
+            code = raw.get("error_code")
+            if type(code) is str and code in helper.EXECUTABLE_ERRORS:
+                details["error_code"] = code
         if details["issue"] == "unknown_alias":
             details["allowed_aliases"] = sorted(alias for alias in allowed_aliases if INPUT_ALIAS.fullmatch(alias))
         return details
@@ -323,8 +335,11 @@ def _image(driver: Driver, config: Path, server: dict, deadline: float, cancelle
             or not isinstance(image_id, str) or not IMAGE_ID.fullmatch(image_id) or image_config.get("Volumes")
             or labels.get(RUNTIME_LABEL) != fingerprint or observed != libraries):
         raise RuntimeUnavailable("AGENT_IMAGE_MISMATCH")
+    python_version = next((item.partition("=")[2] for item in config.get("Env") or ()
+                           if item.startswith("PYTHON_VERSION=")), None)
     return {"image_id": image_id, "libraries": observed, "image_fingerprint": fingerprint,
-            "repository_digests": inspected.get("RepoDigests") or []}
+            "interpreter": "/usr/local/bin/python", "python_version": python_version,
+            "repository_digests": sorted(inspected.get("RepoDigests") or [])}
 
 
 def health() -> dict:
@@ -406,7 +421,8 @@ def _create_args(name: str, labels: dict[str, str], inputs: Path, image_id: str)
 
 
 def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], problem, seed, *,
-                  local_paths=False, artifact_aliases=None) -> None:
+                  local_paths=False, artifact_aliases=None, artifact_hashes=None,
+                  executable=None, evaluator_code=None, checker_code=None) -> None:
     aliases = {} if artifact_aliases is None else artifact_aliases
     if type(aliases) is not dict or any(type(alias) is not str or not INPUT_ALIAS.fullmatch(alias)
                                       or type(ref) is not str or ref not in artifacts
@@ -438,15 +454,24 @@ def _stage_inputs(directory: Path, code: bytes, artifacts: dict[str, Path], prob
             body = stream.read(min(MAX_INPUT, remaining) + 1)
         if len(body) > min(MAX_INPUT, remaining):
             raise ValueError("input limit exceeded")
+        if artifact_hashes is not None and sha256(body).hexdigest() != artifact_hashes[ref]:
+            raise InputSnapshotChanged()
         remaining -= len(body)
         target = data_dir / filename
         target.write_bytes(body)
         target.chmod(0o444)
         paths[ref] = str(target.resolve()) if local_paths else "/inputs/artifacts/" + filename
+    payload = {"problem": problem, "artifacts": paths, "seed": seed,
+               "input_files": {alias: paths[ref] for alias, ref in aliases.items()}}
+    if executable is not None:
+        payload["executable"] = executable
+    for name, source in (("evaluator.py", evaluator_code), ("registered_checker.py", checker_code)):
+        if source is not None:
+            target = directory / name
+            target.write_bytes(source)
+            target.chmod(0o444)
     context = directory / "context.json"
-    context.write_text(json.dumps({"problem": problem, "artifacts": paths, "seed": seed,
-                                  "input_files": {alias: paths[ref] for alias, ref in aliases.items()}},
-                                  ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+    context.write_bytes(helper.json_body(payload))
     context.chmod(0o444)
 
 
@@ -522,7 +547,7 @@ def _validate_png(data: bytes) -> None:
         raise ValueError("PNG dimensions exceed display limit")
 
 
-def _decode_export(data: bytes, allowed_aliases=()) -> dict:
+def _decode_export(data: bytes, allowed_aliases=(), *, executable=None) -> dict:
     try:
         export = Export.model_validate_json(data)
     except ValidationError as exc:
@@ -530,17 +555,30 @@ def _decode_export(data: bytes, allowed_aliases=()) -> dict:
     materialized = None
     if export.result is not None:
         if set(export.result) == {helper.ERROR_FIELD}:
-            details = _helper_details(export.result[helper.ERROR_FIELD], allowed_aliases)
+            details = _helper_details(export.result[helper.ERROR_FIELD], allowed_aliases, executable)
             if export.returncode:
                 details["child_exit_code"] = export.returncode
             raise ExportContractError(details)
-        try:
-            materialized = Result.model_validate(export.result).model_dump()
-        except ValidationError as exc:
-            details = _validation_details(exc)
-            if export.returncode:
-                details["child_exit_code"] = export.returncode
-            raise ExportContractError(details) from None
+        if executable is not None:
+            if executable["mode"] == "solve":
+                details = helper.structured_result_issue(export.result, executable, artifacts=False)
+            else:
+                fields = {"schema_version", "evaluation"}
+                if export.result.keys() != fields or export.result["schema_version"] != helper.VERIFICATION_RESULT:
+                    details = helper.issue(("schema_version",), helper.VERIFICATION_RESULT, "object")
+                else:
+                    details = helper.evaluation_issue(export.result["evaluation"], executable)
+            if details:
+                raise ExportContractError(details)
+            materialized = export.result
+        else:
+            try:
+                materialized = Result.model_validate(export.result).model_dump()
+            except ValidationError as exc:
+                details = _validation_details(exc)
+                if export.returncode:
+                    details["child_exit_code"] = export.returncode
+                raise ExportContractError(details) from None
     if materialized is not None:
         if len(json.dumps(materialized, allow_nan=False, ensure_ascii=False).encode("utf-8")) > MAX_RESULT:
             raise ValueError("result limit")

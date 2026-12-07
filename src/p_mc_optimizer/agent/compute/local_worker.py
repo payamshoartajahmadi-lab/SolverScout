@@ -221,17 +221,22 @@ def record_diagnostic(directory: Path, source: str, error: Exception) -> None:
     if type(error) not in DIAGNOSTIC_MESSAGES:
         return
     line = None
-    if isinstance(error, SyntaxError) and error.filename == source:
+    evaluator = str(directory / "inputs" / "evaluator.py")
+    if isinstance(error, SyntaxError) and error.filename in {source, evaluator}:
         line = error.lineno
+        source = error.filename
     else:
         frame = error.__traceback__
         while frame is not None:
-            if frame.tb_frame.f_code.co_filename == source:
+            filename = frame.tb_frame.f_code.co_filename
+            if filename in {source, evaluator}:
                 line = frame.tb_lineno
+                source = filename
             frame = frame.tb_next
     # Exception strings and source text can contain imported data or secrets.
     # Pass only the built-in type and generated-file line to the host.
-    write_marker(directory / DIAGNOSTIC_FILE, {"error_type": type(error).__name__, "line": line})
+    write_marker(directory / DIAGNOSTIC_FILE,
+                 {"error_type": type(error).__name__, "line": line, "source": Path(source).name})
 
 
 def bootstrap(directory: Path) -> None:

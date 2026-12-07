@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from hashlib import sha256
 import io
 import json
 import math
@@ -24,7 +25,9 @@ MAX_UPLOAD = 20 * 1024 * 1024
 MAX_XLSX_EXPANDED = 100 * 1024 * 1024
 MAX_PARSE_MEMORY = 512 * 1024 * 1024
 MAX_RESULT_BYTES = 8 * 1024 * 1024
+MAX_DOCUMENT_CHARACTERS = 500_000
 ALLOWED_SUFFIXES = {".csv", ".tsv", ".json", ".xlsx", ".txt", ".md", ".pdf"}
+DOCUMENT_SUFFIXES = {".txt", ".md", ".pdf"}
 
 
 class DataError(ValueError):
@@ -307,7 +310,7 @@ def _lines(value, options, **metadata):
     }
 
 
-def _pdf(raw, options):
+def _pdf_text(raw):
     from pypdf import PdfReader
     from pypdf.errors import PyPdfError
 
@@ -320,8 +323,7 @@ def _pdf(raw, options):
         raise DataError("DATA_FORMAT_INVALID", "ساختار PDF قابل خواندن نیست.") from None
     if not any(part.strip() for part in parts):
         raise DataError("OCR_REQUIRED", "این PDF متن قابل استخراج ندارد و به OCR نیاز دارد.")
-    return _lines("\n".join(parts), options, page_count=len(parts),
-                  pages_without_text=sum(not part.strip() for part in parts))
+    return "\n".join(parts), {"page_count": len(parts), "pages_without_text": sum(not part.strip() for part in parts)}
 
 
 def _parse(path, name, options):
@@ -336,6 +338,16 @@ def _parse(path, name, options):
         raw = stream.read(MAX_UPLOAD + 1)
     if len(raw) > MAX_UPLOAD:
         raise DataError("UPLOAD_TOO_LARGE", "اندازهٔ فایل بیشتر از ۲۰ MiB است.")
+    if "document_sha256" in options:
+        if suffix not in DOCUMENT_SUFFIXES:
+            raise DataError("SOURCE_TEXT_UNAVAILABLE", "فقط فایل PDF، Markdown یا متن قابل خواندن است.")
+        if sha256(raw).hexdigest() != options["document_sha256"]:
+            raise DataError("SOURCE_SNAPSHOT_CHANGED", "محتوای فایل با نسخهٔ ثبت‌شده یکسان نیست.")
+        value = _pdf_text(raw)[0] if suffix == ".pdf" else _text(raw)
+        if not value.strip():
+            raise DataError("SOURCE_TEXT_UNAVAILABLE", "متن قابل خواندنی در فایل وجود ندارد.")
+        return {"text": value[:MAX_DOCUMENT_CHARACTERS],
+                "document_truncated": len(value) > MAX_DOCUMENT_CHARACTERS}
     if suffix in (".csv", ".tsv"):
         return _delimited(raw, suffix, options)
     if suffix == ".json":
@@ -343,7 +355,8 @@ def _parse(path, name, options):
     if suffix == ".xlsx":
         return _xlsx(raw, options)
     if suffix == ".pdf":
-        return _pdf(raw, options)
+        value, metadata = _pdf_text(raw)
+        return _lines(value, options, **metadata)
     return _lines(_text(raw), options, encoding="utf-8-sig")
 
 

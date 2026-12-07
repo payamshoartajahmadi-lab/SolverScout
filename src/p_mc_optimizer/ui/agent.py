@@ -192,7 +192,10 @@ def _header(title, *, status=None, model=None, usage=None):
             if model:
                 label_value("مدل", model)
             if usage is not None:
-                label_value("ارسال واقعی مدل", number(usage.get("model_calls")))
+                if "live_api_attempts" in usage:
+                    label_value("تلاش ارسال به API", number(usage["live_api_attempts"]))
+                else:
+                    label_value("تماس با منشأ نامعلوم", number(usage.get("model_calls")))
 
 
 def agent_page(attempt, open_connections, open_library):
@@ -253,7 +256,8 @@ def agent_history_page(attempt, show_legacy=None):
 
 
 def _review_actions(attempt, identity, pending):
-    evidence = {key: pending[key] for key in ("review_id", "problem_ref", "problem_sha256")}
+    evidence = {key: pending[key] for key in ("review_id", "problem_ref", "problem_sha256", "revision")
+                if key in pending}
     route = f"/agent/jobs/{identity}/review"
     with st.container(border=True, key="agent-review-actions", gap="xsmall"):
         st.subheader("بازبینی مدل پیش از حل")

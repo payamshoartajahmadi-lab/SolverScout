@@ -150,6 +150,7 @@ def _passage(document, text, query):
     start, end, section = selected
     snippet = text[start:end]
     return {
+        "source_kind": "library_document",
         "source_id": document["source_id"], "title": document.get("title") or document["final_url"],
         "url": document["final_url"] + ("#" + section if section else ""),
         "document_url": document["final_url"], "text": snippet, "start": start, "end": end,

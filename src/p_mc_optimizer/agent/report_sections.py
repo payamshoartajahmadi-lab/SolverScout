@@ -1,8 +1,12 @@
 """Structured HTML sections for the saved agent workspace."""
 from html import escape
+from json import dumps
+
+from .workspace_read import USAGE_LABELS, presentation_from_report
 
 
 ORIGIN_LABELS = {
+    "registered_problem": "صورت‌بندی ثبت‌شده پیش از محاسبه",
     "post_python": "صورت‌بندی ثبت‌شده پس از اجرای Python",
     "review_proposal": "صورت‌بندی ثبت‌شده برای بازبینی پیش از اجرا",
     "tool_input": "صورت‌بندی ثبت‌شده از ورودی ابزار",
@@ -11,6 +15,8 @@ ORIGIN_LABELS = {
 TOOL_LABELS = {
     "list_capabilities": "قابلیت‌ها بررسی شدند",
     "search_sources": "منابع بررسی شدند",
+    "read_source": "خواندن متن منبع",
+    "register_problem": "ثبت مدل مسئله",
     "read_data": "خواندن فایل",
     "run_solver": "اجرای حل‌گر",
     "run_python": "اجرای Python",
@@ -89,21 +95,37 @@ def _formulation(workspace, facts):
     else:
         review = "بازبینی کاربر برای این کار فعال نبود." if workspace else "اطلاعات بازبینی کاربر در این گزارش موجود نیست."
     content += f"<p><strong>بازبینی کاربر</strong> · {review}</p>"
-    content += _table(("جهت", "تابع هدف"),
-                      ((_text({"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}.get(obj["sense"], obj["sense"])),
-                        _literal(f'{obj["name"]} = {obj["expression"]}')) for obj in model["objectives"]))
-    content += f'<h3>متغیرها ({len(model["variables"])})</h3>' + _table(
-        ("نام", "نوع", "کران پایین", "کران بالا"),
-        ((_literal(var["name"]), _text(VARIABLE_TYPES.get(var["type"], var["type"])),
-          _literal(var.get("lower")), _literal(var.get("upper"))) for var in model["variables"]),
-    )
-    if constraints := model.get("constraints"):
-        content += "<h3>قیود</h3>" + _table(("نام", "قید"),
-                  ((_literal(row["name"]), _literal(
-                      f'{row["lhs"]} {RELATIONS.get(row["relation"], row["relation"])} {row["rhs"]}'
-                  )) for row in constraints))
+    if model.get("schema_version") == "agent.executable_problem/1":
+        content += f'<p class="submitted-text">{_text(model["statement_markdown"])}</p>'
+        content += _table(("نام هدف", "جهت", "واحد"),
+                          ((_literal(row["name"]), _text(row["sense"]), _text(row.get("unit") or "—"))
+                           for row in model["objectives"]))
+        if model["checks"]:
+            content += "<h3>کنترل‌های مدل</h3>" + _table(
+                ("کنترل", "شرح", "نوع"),
+                ((_literal(row["name"]), _text(row["description_fa"]), _literal(row.get("relation", row["kind"])))
+                 for row in model["checks"]))
+        if bindings := record.get("source_bindings"):
+            content += f'<p>منابع صورت‌بندی · {_literal(dumps(bindings, ensure_ascii=False))}</p>'
+        content += ("<details><summary>ساختار جواب و کد ارزیاب تولیدشده</summary>"
+                    f'<pre dir="ltr">{_text(dumps(model["solution_schema"], ensure_ascii=False, indent=2))}</pre>'
+                    f'<pre dir="ltr">{_text(model["evaluator"]["code"])}</pre></details>')
     else:
-        content += "<p>قید عمومی ثبت نشده است.</p>"
+        content += _table(("جهت", "تابع هدف"),
+                          ((_text({"minimize": "کمینه‌سازی", "maximize": "بیشینه‌سازی"}.get(obj["sense"], obj["sense"])),
+                            _literal(f'{obj["name"]} = {obj["expression"]}')) for obj in model["objectives"]))
+        content += f'<h3>متغیرها ({len(model["variables"])})</h3>' + _table(
+            ("نام", "نوع", "کران پایین", "کران بالا"),
+            ((_literal(var["name"]), _text(VARIABLE_TYPES.get(var["type"], var["type"])),
+              _literal(var.get("lower")), _literal(var.get("upper"))) for var in model["variables"]),
+        )
+        if constraints := model.get("constraints"):
+            content += "<h3>قیود</h3>" + _table(("نام", "قید"),
+                      ((_literal(row["name"]), _literal(
+                          f'{row["lhs"]} {RELATIONS.get(row["relation"], row["relation"])} {row["rhs"]}'
+                      )) for row in constraints))
+        else:
+            content += "<p>قید عمومی ثبت نشده است.</p>"
     if params := model.get("parameters"):
         content += "<h3>پارامترها</h3>" + _table(("نام", "مقدار"),
                                                  ((_literal(name), _literal(value)) for name, value in params.items()))
@@ -116,18 +138,31 @@ def _formulation(workspace, facts):
     return _section("صورت‌بندی ریاضی", content)
 
 
-def _answer(facts):
+def _answer(facts, presentation):
+    label = f'<p><strong>{_text(presentation["validation_label_fa"])}</strong></p>'
+    if presentation.get("verification_limit_fa"):
+        label += f'<p>{_text(presentation["verification_limit_fa"])}</p>'
     selected = facts.get("selected") or {}
     if not (candidate := selected.get("candidate")):
-        return _section("جواب و بررسی مستقل", "<p>جواب منتخب با بررسی مستقل ثبت نشده است.</p>")
+        return _section("جواب و شواهد بررسی", label)
     check = selected.get("check", {})
     run = selected.get("run") or {}
-    content = (
+    content = label + (
         f'<p>منشأ جواب · {_literal(run.get("origin", candidate.get("origin")))}'
         f' · {_literal(candidate.get("ref"))}<br>ارجاع صورت‌بندی · {_literal(candidate.get("problem_ref"))}'
-        f'<br>بررسی مستقل · {_literal(check.get("status"))} · {_literal(selected.get("verification_ref"))}</p>'
+        f'<br>سطح بررسی · {_literal(presentation["verification_level"])} · {_literal(selected.get("verification_ref"))}</p>'
     )
-    content += _table(("متغیر", "مقدار جواب"), ((_literal(name), _literal(val)) for name, val in candidate["values"].items()))
+    values = presentation.get("solution") or {}
+    if presentation["representation"] != "agent.executable_problem/1":
+        content += _table(("متغیر", "مقدار جواب"), ((_literal(name), _literal(val)) for name, val in values.items()))
+    elif route := values.get("route"):
+        content += f'<p>ترتیب مسیر · {_literal(" → ".join(map(str, route)))}</p>'
+    elif tasks := values.get("tasks"):
+        content += _table(("سفارش", "عملیات", "ماشین", "شروع", "پایان"),
+                          (tuple(_literal(row[key]) for key in ("job", "operation", "machine", "start", "end"))
+                           for row in tasks))
+    else:
+        content += f'<pre dir="ltr">{_text(dumps(values, ensure_ascii=False, indent=2))}</pre>'
     if objectives := check.get("objectives"):
         content += "<h3>بازمحاسبهٔ تابع هدف</h3>" + _table(
             ("هدف", "مقدار بازحساب‌شده", "وضعیت"),
@@ -144,15 +179,23 @@ def _answer(facts):
                   _literal(item.get("violation")), "✓ موفق" if item["passed"] else "✕ ناموفق")
                  for item in checks),
             )
-    content += "<p>بررسی مستقل، جواب را در برابر صورت‌بندی ثبت‌شده ارزیابی می‌کند. گواهی بهینگی سراسری جداگانه است.</p>"
-    return _section("جواب و بررسی مستقل", content)
+    if checks := check.get("checks"):
+        content += "<h3>کنترل‌های مدل اجرایی</h3>" + _table(
+            ("نام", "وضعیت"), ((_literal(row.get("name")), "✓ موفق" if row.get("passed") else "✕ ناموفق")
+                              for row in checks))
+    content += f'<p>شاهد بهینگی · {_literal(presentation["optimality_evidence"])}</p>'
+    return _section("جواب و شواهد بررسی", content)
 
 
-def _methods(facts, narrative, narrative_origin):
+def _methods(facts, narrative, narrative_origin, presentation):
     runs = [row for row in facts.get("records", []) if
             row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
     names = {row["solver_id"] for row in runs if row.get("solver_id")}
-    if len(names) == 1:
+    if presentation["representation"] == "agent.executable_problem/1" and presentation["methods"]:
+        content = _table(("روش گزارش‌شده", "وضعیت", "هدف گزارش‌شده", "زمان محاسبه"),
+                         ((_literal(row["name"]), _literal(row["status"]), _literal(row["objective_values"]),
+                           _literal(row["compute_seconds"])) for row in presentation["methods"]))
+    elif len(names) == 1:
         content = f"<p>یک روش برای این صورت‌بندی ثبت شد · {_literal(next(iter(names)))}</p>"
     elif names:
         content = _table(("روش", "وضعیت", "مقادیر هدف اعلام‌شده"),
@@ -196,8 +239,10 @@ def _activities(events, facts):
     sources = [row for row in facts.get("records", []) if row["kind"] == "source"]
     if sources:
         content += "<h3>منابع ثبت‌شده</h3>" + _table(
-            ("منبع", "نشانی", "ارجاع"),
-            ((_text(row.get("title")), _literal(row.get("url")), _literal(row["ref"])) for row in sources),
+            ("منبع", "نوع/نشانی", "ارجاع", "هش سند و قطعه"),
+            ((_text(row.get("title")), _literal(row.get("url") or row.get("source_kind")), _literal(row["ref"]),
+              _literal(" / ".join(filter(None, (row.get("document_sha256"), row.get("passage_sha256"))))))
+             for row in sources),
         )
     else:
         content += "<p>منبع پژوهشی برای این کار ثبت نشده است.</p>"
@@ -206,7 +251,7 @@ def _activities(events, facts):
 
 def _usage(usage, termination_reason):
     items = (
-        ("ارسال‌های مدل این کار", "model_calls"),
+        *((label, key) for key, label in USAGE_LABELS.items()),
         ("زمان فعال عامل (ثانیه)", "active_seconds"),
         ("زمان محاسبات ثبت‌شده (ثانیه)", "compute_seconds"),
         ("ارزیابی‌های معلوم تابع هدف", "known_objective_evaluations"),
@@ -222,5 +267,10 @@ def _usage(usage, termination_reason):
 
 
 def report_sections(workspace, events, facts, usage, narrative, origin, termination_reason):
-    return (_submission(workspace) + _formulation(workspace, facts) + _answer(facts)
-            + _methods(facts, narrative, origin) + _activities(events, facts) + _usage(usage, termination_reason))
+    presentation = presentation_from_report(facts, usage, termination_reason)
+    identity = facts.get("identity") or {}
+    header = _table(("شناسهٔ کار", "نسخه", "SHA کد", "نوع اجرای مدل", "مدل", "نمایش مدل", "زمان ثبت"),
+                    (tuple(_literal(identity.get(key)) for key in ("job_id", "package_version", "code_sha",
+                           "execution_mode", "model", "representation", "created_at")),)) if identity else ""
+    return (header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
+            + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

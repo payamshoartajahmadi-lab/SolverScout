@@ -9,7 +9,8 @@ from p_mc_optimizer.llm.provider import _http_error, _safe_usage, error_detail
 MAX_RESPONSE = 2 * 1024 * 1024
 
 
-def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transport, sanitize, before_send):
+def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transport, sanitize, before_send,
+              execution_mode, on_dispatch=None, on_response=None):
     request = {
         "model": snapshot.model,
         "messages": messages,
@@ -24,13 +25,19 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
     error = None
     status = "failed"
     dispatched = False
+    responded = False
     try:
-        with httpx.Client(transport=transport or httpx.HTTPTransport(retries=0),
+        with httpx.Client(transport=transport if transport is not None else httpx.HTTPTransport(retries=0),
                           trust_env=False, follow_redirects=False, timeout=timeout) as client:
             before_send(request)
+            if on_dispatch is not None:
+                on_dispatch()
             dispatched = True
             with client.stream("POST", snapshot.base_url + "/chat/completions", json=request,
                                headers={"Authorization": f"Bearer {key}", "Accept": "application/json"}) as response:
+                responded = True
+                if on_response is not None:
+                    on_response()
                 for chunk in response.iter_bytes():
                     if monotonic() - start >= timeout:
                         raise httpx.ReadTimeout("agent provider deadline")
@@ -59,7 +66,9 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
             raise
         error = error_detail("UNEXPECTED_PROVIDER_RESPONSE")
     return {"status": status, "raw": raw, "error": error,
-            "metadata": {"elapsed_seconds": monotonic() - start, "usage": usage, "cost": None}}
+            "metadata": {"elapsed_seconds": monotonic() - start, "usage": usage, "cost": None,
+                         "execution_mode": execution_mode, "dispatch_started": dispatched,
+                         "response_received": responded}}
 
 
 def assistant_message(raw):

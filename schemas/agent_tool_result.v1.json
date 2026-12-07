@@ -68,10 +68,63 @@
           "enum": [
             "not_applicable",
             "metered",
-            "unmetered"
+            "unmetered",
+            "partial"
           ],
           "title": "Evaluation Accounting",
           "type": "string"
+        },
+        "solve_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solve Seconds"
+        },
+        "evaluator_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evaluator Seconds"
+        },
+        "checker_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checker Seconds"
+        },
+        "observed_evaluator_calls": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Evaluator Calls"
         }
       },
       "title": "ToolUsage",
