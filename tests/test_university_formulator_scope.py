@@ -18,7 +18,7 @@ from p_mc_optimizer.llm.provider import build_request, prepare_provider_request,
 from p_mc_optimizer.reporting.evidence_v3 import value_hash
 from test_narrative_closure_policy import snapshot
 
-FIXTURE = json.loads((Path(__file__).parent / 'fixtures/university_delivery/recovered_formulator_workflow_intent.json').read_text())
+FIXTURE = json.loads((Path(__file__).parent / 'fixtures/university_delivery/recovered_formulator_workflow_intent.json').read_text(encoding='utf-8'))
 PROMPTS = Path(__file__).parents[1] / 'src/p_mc_optimizer/llm/prompts'
 
 
@@ -89,11 +89,11 @@ def test_genuine_mathematical_restrictions_and_missing_bounds_are_preserved(case
     source = FIXTURE['cases'][0]; response = deepcopy(source['response']); response['unsupported_features'] = []
     sources = deepcopy(source['source_ref_to_text'])
     if case == 'integer':
-        sentence = 'x1 صحیح است.'; sources['input:text'] += '\n' + sentence
+        sentence = 'x1 صحیح است.'; sources['input:text'] += '\\n' + sentence
         response['extracted_fields']['variables'][0]['type'] = 'integer'
         next(e for e in response['source_map'] if e['field_path'] == '/variables/0/type')['quote'] = sentence
     elif case == 'general_constraint':
-        sentence = 'قید عمومی x1+x2 <= 1 برقرار است.'; sources['input:text'] += '\n' + sentence
+        sentence = 'قید عمومی x1+x2 <= 1 برقرار است.'; sources['input:text'] += '\\n' + sentence
         response['extracted_fields']['constraints'] = [{'source_text': sentence, 'expression': 'x1+x2 <= 1'}]
         response['source_map'].append({'field_path': '/constraints/0/source_text', 'source_ref': 'input:text', 'quote': sentence})
     else:

@@ -10,7 +10,7 @@ from p_mc_optimizer.reporting.evidence_v3 import build_evidence_v3,evidence_hash
 from p_mc_optimizer.reporting.narrative_validation import *
 
 FIXTURE=Path(__file__).parent/'fixtures/narrative_v3/F1.json'
-def evidence():return build_evidence_v3(json.loads(FIXTURE.read_text()))
+def evidence():return build_evidence_v3(json.loads(FIXTURE.read_text(encoding='utf-8')))
 def context():
  e=evidence();d={'schema_version':'3.0','mode':'draft','prompt_bundle_sha256':'1'*64,'evidence':e.model_dump(mode='json'),'context_hash':evidence_hash(e),'request_hash':'0'*64,'section_scope':list(SECTION_ORDER),'accepted_sections':[],'failed_sections':[],'previous_response_text':None,'previous_response_truncated':False,'repair_issues':[]};d['request_hash']=request_hash(d);return WriterContextV3.model_validate(d)
 def draft(c,variant=0):
@@ -122,7 +122,7 @@ def test_campaign_case_remainder_prevents_writer_without_a_reviewer_slot(tmp_pat
  from p_mc_optimizer.workflow.narrative_v3 import NarrativeOrchestrator
  qa=_qa_module();path=tmp_path/'campaign.json';path.write_text(json.dumps({'limit_role_calls':26,'attempts':[{'scenario_id':'L1','invocation_id':f'previous-{i}','status':'outcome_unknown'} for i in range(3)]}))
  assert qa.campaign_remaining(path,'L1')==1 and qa.campaign_remaining(path,'L2')==4
- calls=[];r=json.loads(FIXTURE.read_text())
+ calls=[];r=json.loads(FIXTURE.read_text(encoding='utf-8'))
  result=NarrativeOrchestrator(r,invoke=lambda *args:calls.append(args),persist=lambda _:None,budget=lambda:{'total_used':0,'by_role':{},'max_total':qa.campaign_remaining(path,'L1'),'max_per_role':2},prompt_bundle_sha256='a'*64).run()
  assert calls==[] and result['mode']=='deterministic'
 
@@ -150,7 +150,7 @@ def test_actual_report_only_harness_runs_and_restarts_without_solver_or_external
  assert second['counters']=={'objective_calls':0,'execution_calls':0}
  assert first['source_core_before']==second['source_core_after'] and second['numerical_core_unchanged']
  assert (tmp_path/'report.html').read_bytes()==(tmp_path/'reopened.html').read_bytes()
- generated=json.loads((tmp_path/'report.json').read_text());original=json.loads(FIXTURE.read_text())
+ generated=json.loads((tmp_path/'report.json').read_text(encoding='utf-8'));original=json.loads(FIXTURE.read_text(encoding='utf-8'))
  assert generated['source_run_llm_calls']==original['llm_calls']
  assert len(generated['llm_calls'])==2 and all(c['prompt_version']=='3.0' or c.get('provenance',{}).get('schema_id') in {'explainer.v3','narrative_review.v1'} for c in generated['llm_calls'])
  assert generated['qa_reporting']['ledger_scope']=='fresh_isolated_qa'

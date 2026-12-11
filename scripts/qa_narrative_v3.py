@@ -51,7 +51,7 @@ def safe(value):
 def dump(path,value,broker=None):
     value=safe(value)
     if broker is not None:value=broker.sanitize(value)
-    tmp=path.with_suffix(path.suffix+'.part');tmp.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2)+'\n');tmp.replace(path)
+    tmp=path.with_suffix(path.suffix+'.part');tmp.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2)+'\n', encoding='utf-8');tmp.replace(path)
 
 
 def reserve_campaign_call(path,scenario,invocation_id,request_hash,role,schema_id):
@@ -201,7 +201,7 @@ def run_report_only(fixture,output_dir,*,mode='offline',data_dir=None,campaign_l
         assert core_hash(generated)==before
         dump(out/'report.json',generated,gateway.broker)
         (out/'report.html').write_bytes(html_bytes(generated))
-        reopened=json.loads((out/'report.json').read_text());assert core_hash(reopened)==before
+        reopened=json.loads((out/'report.json').read_text(encoding='utf-8'));assert core_hash(reopened)==before
         (out/'reopened.html').write_bytes(html_bytes(reopened))
     with repo.connect() as conn:
         rows=[dict(row) for row in conn.execute('SELECT call_id,invocation_id,role,attempt_no,status,input,output,previous_output,error,metadata,started_at,finished_at FROM llm_calls WHERE job_id=? ORDER BY started_at,rowid',(job_id,))]

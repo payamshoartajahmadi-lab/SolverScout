@@ -117,6 +117,7 @@ def run_solver(evaluator: BudgetedEvaluator) -> None:
 def run_mealpy(evaluator: BudgetedEvaluator, solver_class, parameters: dict, *, seed: int) -> None:
     """Execute an approved installed class through the shared objective boundary."""
     from mealpy import FloatVar, Problem
+    from mealpy.utils.termination import Termination
 
     model = solver_class(**parameters)
     problem = Problem(
@@ -126,14 +127,48 @@ def run_mealpy(evaluator: BudgetedEvaluator, solver_class, parameters: dict, *, 
         log_to=None,
         save_population=False,
     )
-    # MEALPY's lazy objective-cardinality check invokes obj_func. Probe it with
-    # the trial's seed and account for the call using the same evaluator.
+
     problem.set_seed(seed)
     evaluator.evaluation_kind = "library_setup"
     try:
         if problem.n_objs != 1:
-            raise DomainError("SOLVER_CONFIGURATION_MISMATCH", "Adapter به تابع تک‌هدفه نیاز دارد.")
+            raise DomainError(
+                "SOLVER_CONFIGURATION_MISMATCH",
+                "Adapter به تابع تک‌هدفه نیاز دارد.",
+            )
     finally:
         evaluator.evaluation_kind = "objective"
 
-    model.solve(problem=problem, mode="single", seed=seed)
+    termination_options = {
+     "max_epoch": parameters["epoch"],
+    }
+
+    request = getattr(evaluator, "request", None)
+    trial = getattr(request, "trial", None)
+    numeric_execution = getattr(trial, "numeric_execution", None)
+    authorization = getattr(numeric_execution, "authorization", None)
+
+    is_qualification_run = (
+        getattr(authorization, "kind", None) in {"qualification_run", "job_certificate"}
+    )
+    is_legacy_trial = trial is not None and numeric_execution is None
+
+    if (
+        evaluator.request.phase == "main"
+        and not is_qualification_run
+        and not is_legacy_trial
+    ):
+        termination_options.update({
+            "max_early_stop": 20,
+            "epsilon": 1e-10,
+        })
+
+    termination = Termination(**termination_options)
+
+
+    model.solve(
+        problem=problem,
+        mode="single",
+        seed=seed,
+        termination=termination,
+    )

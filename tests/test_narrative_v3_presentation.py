@@ -19,7 +19,7 @@ FIXTURE = Path(__file__).parent / "fixtures/narrative_v3/F1.json"
 
 
 def report():
-    return json.loads(FIXTURE.read_text())
+    return json.loads(FIXTURE.read_text(encoding='utf-8'))
 
 
 def prepared(*, model_sections=False):
@@ -91,7 +91,7 @@ def test_fallback_contains_actual_numbers_and_preserves_every_numeric_field():
 
 @pytest.mark.parametrize('phase',['preflight','profile'])
 def test_origin_without_recorded_algorithm_keeps_phase_and_reports_missing_method(phase):
-    original=json.loads(FIXTURE.with_name('F4.json').read_text())
+    original=json.loads(FIXTURE.with_name('F4.json').read_text(encoding='utf-8'))
     original['solution_origin']['phase']=phase
     original['solution_origin']['algorithm_id']=None
     before=deepcopy(original);evidence=build_evidence_v3(original)
@@ -173,7 +173,7 @@ def test_model_and_source_markup_are_escaped_and_unregistered_urls_are_never_lin
 
 def test_maximization_presentation_keeps_objective_and_score_distinct():
     """N3-04/30: explicit independent display columns."""
-    value=json.loads(FIXTURE.with_name("F2.json").read_text())
+    value=json.loads(FIXTURE.with_name("F2.json").read_text(encoding='utf-8'))
     rows=comparison_rows(value)
     assert rows[0]['median_objective_raw']>999
     assert rows[0]['median_score']<0
@@ -207,14 +207,14 @@ def test_progress_chart_uses_recorded_fe_and_score_in_the_shared_presentation(mo
 
 def test_fixed_origin_and_identifier_tie_fixtures_have_honest_presentation():
     """N3-05/06: selected algorithm is independent of the record that made the best point."""
-    original=json.loads(FIXTURE.with_name("F3.json").read_text())
+    original=json.loads(FIXTURE.with_name("F3.json").read_text(encoding='utf-8'))
     evidence=build_evidence_v3(original)
     value=apply_narrative_v3(original,finalize_narrative(original,evidence,[]))
     vm=build_report_view_model(value)
     assert vm['selected_method']=='تکامل تفاضلی (DE)'
     assert vm['origin_method']=='بهینه‌سازی نهنگ (WOA)' and vm['origin_phase']=='پایلوت'
     assert vm['objective_raw']==0
-    tied=json.loads(FIXTURE.with_name("F4.json").read_text())
+    tied=json.loads(FIXTURE.with_name("F4.json").read_text(encoding='utf-8'))
     rows=comparison_rows(tied)
     assert all(row['median_score']==row['normalized_iqr']==0 for row in rows)
     assert [row['implementation_id'] for row in rows]==sorted(row['implementation_id'] for row in rows)

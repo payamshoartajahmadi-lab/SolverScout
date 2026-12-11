@@ -7,7 +7,7 @@ import pytest
 from p_mc_optimizer.reporting.evidence_v3 import build_evidence_v3,core_hash,evidence_hash,EvidenceBuildError
 
 FIXTURES=Path(__file__).parent/'fixtures/narrative_v3'
-def fixture(name='F4'):return json.loads((FIXTURES/(name+'.json')).read_text())
+def fixture(name='F4'):return json.loads((FIXTURES/(name+'.json')).read_text(encoding='utf-8'))
 def facts(e):return {f.fact_id:f for f in e.facts}
 def record(e,identifier):return json.loads(next(s.text for s in e.sources if s.evidence_id==identifier))
 def build(r):return build_evidence_v3(r,policy_version='1.1')

@@ -20,7 +20,7 @@ from p_mc_optimizer.workflow.narrative_v3 import build_reviewer_context
 from test_narrative_closure_workflow import ClosureDriver
 from test_narrative_v3_workflow import BUNDLE, correct_draft, fixture, review_response
 
-RECOVERED = json.loads((Path(__file__).parent / "fixtures/university_delivery/recovered_review_hashes.json").read_text())
+RECOVERED = json.loads((Path(__file__).parent / "fixtures/university_delivery/recovered_review_hashes.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(autouse=True)
@@ -187,7 +187,7 @@ def test_versioned_context_preserves_legacy_closed_input_and_legacy_policy():
     assert freeze_narrative_policy("1.2")["evidence_policy_version"] == "1.1"
     assert freeze_narrative_policy("1.2")["roles"]["narrative_review.v1"]["prompt_name"] == "narrative_review.v1.2"
     assert "reviewer_context_version" not in freeze_narrative_policy("1.1")
-    schema = json.loads((Path(__file__).parents[1] / "schemas/narrative_review_context.v1.1.json").read_text())
+    schema = json.loads((Path(__file__).parents[1] / "schemas/narrative_review_context.v1.1.json").read_text(encoding="utf-8"))
     assert schema == provider_schema(ReviewerContextV1_1)
 
 
@@ -225,8 +225,6 @@ def test_real_gateway_wire_uses_versioned_feedback_and_replays_without_resend(tm
         contracts = repo.get_job(job_id)['workflow']['execution_contracts']
         assert contracts['report_generation_policy_version'] == '1.3'
         if generation_policy == '1.2':
-            # Recreate an explicitly frozen historical contract. New jobs use
-            # the current policy, while old jobs retain the reviewer protocol.
             contracts = {**contracts, 'report_generation_policy_version': '1.2',
                          'report_generation_policy': freeze_narrative_policy('1.2')}
             repo.put_workflow(job_id, 'execution_contracts', contracts, worker_id=worker)

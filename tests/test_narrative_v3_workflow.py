@@ -14,7 +14,7 @@ BUNDLE = "a" * 64
 
 
 def fixture():
-    report = json.loads(FIXTURE.read_text())
+    report = json.loads(FIXTURE.read_text(encoding="utf-8"))
     report["policy"]["explain_via_llm"] = True
     return report
 

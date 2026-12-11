@@ -243,6 +243,12 @@ def qualify_configuration(
         path = history_directory / (name + ".jsonl")
         reserve(name, request.evaluation_quota)
         result = run_execution(request, history_path=path, cancelled=cancelled)
+        if result.error:
+    	    print(
+                f"\n[QUALIFICATION DEBUG] {name}: "
+     		f"{result.error.technical_type}: "
+	        f"{result.error.technical_message}\n"
+    	    )
         passed, trace = _qualified_history(result, path, expected_fault=kind == "fault")
         outcome = result.error.error_code if result.error else result.termination_reason
         if name == "sphere_2d":

@@ -4,6 +4,10 @@ Local, budgeted experiments for choosing and running numerical optimization algo
 
 **راهنمای فارسی:** [نصب، تنظیم API و اجرای برنامه](README_FA.md)
 
+## Product vision and development roadmap
+
+The project's strategic direction, scope, MVP priorities, and phased delivery plan are documented in the [SolverScout Product Vision and Development Roadmap (Persian)](docs/strategy/PRODUCT_VISION_AND_ROADMAP_FA.md). This is the living, version-controlled Markdown reference for the team.
+
 ## First university Windows delivery
 
 **SolverScout — First University Windows Delivery** is a pre-release tagged `v2.1.0-rc.3`; the application version remains `2.1.0rc3`. Clean Windows installation, service health, UI, stop and restart passed with a separate environment and data directory. Run **only one instance at a time**, including when ports or data directories differ. Clean Mac installation and its complete acceptance path (AC14) remain unaccepted; the overall acceptance matrix remains `NOT_READY`.
@@ -26,7 +30,7 @@ chmod +x scripts/*.sh
 ./scripts/start.sh
 ```
 
-Open http://127.0.0.1:8501 in your browser. For Windows, use the `.bat` scripts described in the [Persian guide](README_FA.md).
+Open http://127.0.0.1:8501 in your browser. For Windows, use the .bat scripts described in the [Persian guide](README_FA.md).
 
 ## Development plan
 

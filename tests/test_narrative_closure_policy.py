@@ -98,7 +98,7 @@ def test_real_gateway_frozen_policy_http_and_exact_replay(tmp_path,version,mode)
             contracts.update(evidence_builder_version='1.0',formatter_version='1.0')
             contracts.pop('report_generation_policy_version');contracts.pop('report_generation_policy')
             repo.put_workflow(job_id,'execution_contracts',contracts,worker_id=owner)
-        report=json.loads((Path(__file__).parent/'fixtures/narrative_v3/F1.json').read_text())
+        report=json.loads((Path(__file__).parent/'fixtures/narrative_v3/F1.json').read_text(encoding='utf-8'))
         report=json.loads(json.dumps(report).replace(report['job_id'],job_id))
         initial_core=core_hash(report)
         def invoke(role,schema,context,invocation):
@@ -178,7 +178,7 @@ def test_new_reporting_policy_cannot_bypass_existing_readiness(tmp_path,failure)
         with repo.transaction() as db:
             if failure=='connection_proof':db.execute("DELETE FROM llm_calls WHERE purpose='connection_test'")
             else:db.execute('UPDATE credential_refs SET generation=generation+1')
-        report=json.loads((Path(__file__).parent/'fixtures/narrative_v3/F1.json').read_text())
+        report=json.loads((Path(__file__).parent/'fixtures/narrative_v3/F1.json').read_text(encoding='utf-8'))
         report=json.loads(json.dumps(report).replace(report['job_id'],job_id))
         result=NarrativeOrchestrator(report,
             invoke=lambda role,schema,ctx,inv:invoke_role(address,token,job_id,role,ctx,invocation_id=inv,schema_id=schema),

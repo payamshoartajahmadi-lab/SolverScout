@@ -6,6 +6,10 @@ import math
 
 import numpy as np
 
+from p_mc_optimizer.profiling.landscape_interpreter import interpret_landscape
+
+from p_mc_optimizer.profiling.landscape import extract_landscape_features
+
 from p_mc_optimizer.domain.models import (
     EVALUATOR_VERSION,
     NUMERIC_ATOL,
@@ -60,13 +64,35 @@ def stable_median(values: list[float]) -> float:
     return lower + distance / 2 if math.isfinite(distance) else lower / 2 + upper / 2
 
 
+
 def profile_features(request: ExecutionRequest, records: list[EvaluationRecord]) -> ProblemProfile:
     lower = [variable.lower for variable in request.revision.spec.variables]
     upper = [variable.upper for variable in request.revision.spec.variables]
     values = [record.score_for_minimization for record in records]
+
     scale = max(1.0, max(map(abs, values)))
     normalized = np.array(values, dtype=np.float64) / scale
-    low_quartile, high_quartile = np.quantile(normalized, [0.25, 0.75], method="linear")
+    low_quartile, high_quartile = np.quantile(
+        normalized, [0.25, 0.75], method="linear"
+    )
+
+    # Reuse successful objective evaluations; do not call the objective again.
+    landscape_records = [
+        record
+        for record in records
+        if record.status == "successful"
+        and record.evaluation_kind != "library_setup"
+    ]
+
+    landscape_features = extract_landscape_features(
+        samples=[record.x for record in landscape_records],
+        scores=[record.score_for_minimization for record in landscape_records],
+        lower=lower,
+        upper=upper,
+    )
+
+    landscape_interpretation = interpret_landscape(landscape_features)
+
     return ProblemProfile(
         n_variables=len(lower),
         lower=lower,
@@ -80,7 +106,11 @@ def profile_features(request: ExecutionRequest, records: list[EvaluationRecord])
         score_max=max(values),
         normalized_iqr=float(high_quartile - low_quartile),
         normalized_std=float(np.std(normalized)),
-        mean_evaluation_seconds=math.fsum(record.evaluation_seconds for record in records) / len(records),
+        mean_evaluation_seconds=math.fsum(
+            record.evaluation_seconds for record in records
+        ) / len(records),
+        landscape_features=landscape_features,
+        landscape_interpretation=landscape_interpretation,
     )
 
 

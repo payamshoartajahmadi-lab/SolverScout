@@ -114,9 +114,28 @@ def test_six_card_advisor_context_keeps_three_mapped_nominees_without_numeric_ex
         passages.append({"schema_version":"2.1", "evidence_id":str(index), "document_id":str(index),
             "version_id":str(index), "observation_id":str(index), "source_id":"methods", "url":"https://example.org/docs",
             "selection_method":"implementation_evidence", "text":text, "start":0, "end":len(text)})
-    profile = {"n_variables":2,"lower":[-5.,-5.],"upper":[5.,5.],"widths":[10.,10.],"objective_sense":"minimize",
-               "sample_count":500,"objective_scale":1.,"score_min":0.,"score_median":1.,"score_max":2.,
-               "normalized_iqr":1.,"normalized_std":1.,"mean_evaluation_seconds":0.001}
+        profile = {
+        "n_variables": 2, "lower": [-5., -5.], "upper": [5., 5.],
+        "widths": [10., 10.], "objective_sense": "minimize",
+        "sample_count": 500, "objective_scale": 1.,
+        "score_min": 0., "score_median": 1., "score_max": 2.,
+        "normalized_iqr": 1., "normalized_std": 1.,
+        "mean_evaluation_seconds": 0.001,
+        "landscape_features": {
+            "interaction_strength": 0.25,
+            "quadratic_model_r2": 0.96,
+            "quadratic_r2_gain": 0.30,
+        },
+        "landscape_interpretation": {
+            "schema_version": "1.0",
+            "indicators": {
+                "variable_interaction": "moderate",
+                "quadratic_approximation": "strong",
+                "nonlinearity": "high",
+            },
+            "evidence": {},
+        },
+    }
     problem = json.loads((Path(__file__).parents[1]/"examples/quadratic_2d.json").read_text())
 
     class Driver(CatalogWorkflow):
@@ -147,6 +166,8 @@ def test_six_card_advisor_context_keeps_three_mapped_nominees_without_numeric_ex
 
     driver=Driver()
     driver.propose_candidates()
+    assert driver.seen["profile"]["landscape_features"]["interaction_strength"] == 0.25
+    assert driver.seen["profile"]["landscape_interpretation"]["indicators"]["nonlinearity"] == "high"
     assert {row["implementation_id"] for row in driver.seen["solver_cards"]} == set(TARGETS)
     assert len(driver.seen["solver_cards"])==6
     assert len(driver.data["candidate_plan"]["candidates"])==3

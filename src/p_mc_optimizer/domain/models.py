@@ -501,7 +501,8 @@ class ProblemProfile(ContractModel):
     normalized_std: FiniteReal
     mean_evaluation_seconds: FiniteReal
     sample_artifact_id: Uuid4String | None = None
-
+    landscape_features: dict | None = None
+    landscape_interpretation: dict | None = None
 
 class ValidationResult(ContractModel):
     validation_status: Literal["pending", "passed", "failed", "incomplete", "not_applicable"]

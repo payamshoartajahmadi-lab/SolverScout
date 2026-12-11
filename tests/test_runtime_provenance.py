@@ -26,10 +26,22 @@ def source_copy(tmp_path):
 
 def process(root, script, *args):
     env = {**os.environ, "PYTHONPATH": str(root)}
-    result = subprocess.run([sys.executable, "-c", script, *map(str,args)], cwd=root, env=env,
-                            capture_output=True, text=True, timeout=30, check=True)
+    result = subprocess.run(
+        [sys.executable, "-c", script, *map(str, args)],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise AssertionError(
+            f"Child process failed.\n"
+            f"STDOUT:\n{result.stdout}\n"
+            f"STDERR:\n{result.stderr}"
+        )
     return json.loads(result.stdout)
-
 
 def test_runtime_identity_is_stable_in_process_and_new_after_restart(source_copy, tmp_path):
     script = '''
@@ -62,7 +74,10 @@ from p_mc_optimizer.catalog.budget_policy import numeric_runtime_fingerprint_has
 first=startup("worker")
 fingerprint=numeric_runtime_fingerprint_hash()
 path=PACKAGE_ROOT/"execution/evaluator.py"
-path.write_text(path.read_text()+"\\n# TEST FIXTURE changed after startup\\n")
+path.write_text(
+    path.read_text(encoding="utf-8") + "\\n# TEST FIXTURE changed after startup\\n",
+    encoding="utf-8",
+)
 second=startup("worker")
 print(json.dumps({"first":first,"second":second,"status":runtime_status(),
                   "numeric_before":fingerprint,"numeric_after":numeric_runtime_fingerprint_hash(),
