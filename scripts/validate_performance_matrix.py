@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 import csv
 from hashlib import sha256
@@ -27,6 +27,7 @@ FAMILIES = ("sphere", "rosenbrock", "rastrigin", "ackley")
 DIMENSIONS = (5, 10, 20)
 TIME_CAP = 300
 SECTION_NAMES = ("coverage", "structure", "provenance", "accounting", "regret", "ela")
+ACCOUNTING_SECTIONS = ("budget", "timing")
 ISSUE_FIELDS = ("section", "code", "severity", "run_key", "line", "message")
 SHA256 = re.compile(r"[a-f0-9]{64}")
 GIT_SHA = re.compile(r"[a-f0-9]{40}")
@@ -229,6 +230,7 @@ def _group(key):
 def _cover(records, expected, pilot, issue):
     seen = {}
     checked, duplicates = [], set()
+    duplicate_rows = 0
     for line, row in records:
         key = row.get("run_key")
         if not isinstance(key, str) or not key:
@@ -236,6 +238,7 @@ def _cover(records, expected, pilot, issue):
             continue
         if key in seen:
             duplicates.add(key)
+            duplicate_rows += 1
             issue("coverage", "DUPLICATE_KEY", f"First occurrence at line {seen[key]}.", key, line)
         else:
             seen[key] = line
@@ -254,9 +257,12 @@ def _cover(records, expected, pilot, issue):
             issue("structure", "KEY_FIELD_MISMATCH", f"{name} must match {parts[name]!r}.", key, line)
         if not mismatches:
             checked.append((line, row))
+    counts = {"unique_input_keys": len(seen), "duplicate_keys": len(duplicates), "duplicate_rows": duplicate_rows}
     if expected is None:
-        return {"expected_keys": None, "seen_keys": len(seen), "expected_groups": None, "seen_groups": None,
-                "missing_keys": None, "extra_keys": None, "duplicate_keys": len(duplicates)}, checked
+        return {
+            **counts, "status": "NOT_RUN", "expected_keys": None, "seen_keys": len(seen),
+            "expected_groups": None, "seen_groups": None, "missing_keys": None, "extra_keys": None,
+        }, checked
     matched = expected.intersection(seen)
     missing, extra = expected.difference(seen), set(seen).difference(expected)
     for key in sorted(missing):
@@ -264,8 +270,7 @@ def _cover(records, expected, pilot, issue):
     return {
         "expected_keys": len(expected), "expected_groups": len({_group(key) for key in expected}),
         "seen_keys": len(matched), "seen_groups": len({_group(key) for key in matched}),
-        "unique_input_keys": len(seen), "missing_keys": len(missing), "extra_keys": len(extra),
-        "duplicate_keys": len(duplicates), "expected_pilot_keys": len(pilot),
+        **counts, "missing_keys": len(missing), "extra_keys": len(extra), "expected_pilot_keys": len(pilot),
         "seen_pilot_keys": len(pilot.intersection(seen)),
     }, checked
 
@@ -281,6 +286,31 @@ def _references_path(manifest, args, issue):
             return path
     issue("provenance", "INVALID_REFERENCE_PATH", "Manifest reference_file must resolve within its directory.")
     return None
+
+
+def _summarize_sections(details, issues):
+    counts = defaultdict(Counter)
+    for finding in issues:
+        counts[finding["section"]][finding["severity"]] += 1
+
+    def summarize(name):
+        stats = details.get(name, {})
+        errors, warnings = counts[name]["error"], counts[name]["warning"]
+        return {
+            **stats, "status": "FAIL" if errors else stats.get("status", "PASS"),
+            "errors": errors, "warnings": warnings,
+        }
+
+    checks = {name: summarize(name) for name in ACCOUNTING_SECTIONS}
+    states = {check["status"] for check in checks.values()}
+    sections = {name: summarize(name) for name in SECTION_NAMES}
+    sections["accounting"].update(
+        status="FAIL" if "FAIL" in states else "PASS" if states == {"PASS"} else "NOT_RUN",
+        errors=sum(check["errors"] for check in checks.values()),
+        warnings=sum(check["warnings"] for check in checks.values()),
+    )
+    split_status = {name: check["status"] for name, check in checks.items()}
+    return sections, split_status
 
 
 def _audit(args):
@@ -304,23 +334,29 @@ def _audit(args):
                      for _, row in records)
     details = validate_rows(checked, instances, references or {}, metadata or {}, TIME_CAP, args.ela_path, issue)
     details["coverage"] = coverage
-    sections = {}
-    for name in SECTION_NAMES:
-        stats = details.get(name, {})
-        findings = [item for item in issues if item["section"] == name]
-        errors = sum(item["severity"] == "error" for item in findings)
-        initial_status = stats.get("status", "PASS")
-        sections[name] = {**stats, "status": "FAIL" if errors else initial_status,
-                          "errors": errors, "warnings": len(findings) - errors}
-    failed = any(item["status"] == "FAIL" for item in sections.values())
+    sections, split_status = _summarize_sections(details, issues)
+    section_status = {name: result["status"] for name, result in sections.items()} | split_status
+    failed = any(value == "FAIL" for value in section_status.values())
+    # Keep the established CSV section name for both checks; expose their separate status in JSON.
+    for finding in issues:
+        if finding["section"] in ACCOUNTING_SECTIONS:
+            finding["section"] = "accounting"
+    issue_counts = Counter(finding["code"] for finding in issues)
+    severities = Counter(finding["severity"] for finding in issues)
     return {
         "schema_version": "solverscout.performance_matrix_validation/1",
-        "status": "FAIL" if failed else "PASS", "all_sections_validated": all(
-            item["status"] == "PASS" for item in sections.values()),
+        "status": "FAIL" if failed else "PASS",
+        "all_sections_validated": all(value == "PASS" for value in section_status.values()),
         "mode": args.mode, "seed_count": 1 if args.mode == "pilot" else args.seed_count,
         "research_result": "NOT_EVALUATED", "sections": sections,
         "parsed_rows": len(records), "run_status_counts": dict(sorted(counts.items())),
         "files": files,
+        "expected_keys": coverage["expected_keys"], "unique_keys": coverage["unique_input_keys"],
+        "missing_keys": coverage["missing_keys"], "unexpected_keys": coverage["extra_keys"],
+        "duplicate_rows": coverage["duplicate_rows"], "valid_regret_rows": sections["regret"]["valid_values"],
+        "ela_status": sections["ela"]["status"], "ela_path": sections["ela"]["path"],
+        "section_status": section_status, "issue_counts": dict(sorted(issue_counts.items())),
+        "errors": severities["error"], "warnings": severities["warning"],
     }, issues
 
 
@@ -368,7 +404,7 @@ def main(argv=None):
         print(f"cannot create validation evidence: {exc}", file=sys.stderr)
         return 2
     print(summary["status"])
-    return 4 if summary["status"] == "FAIL" else 0
+    return 1 if summary["status"] == "FAIL" else 0
 
 
 if __name__ == "__main__":
