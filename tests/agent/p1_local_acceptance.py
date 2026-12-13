@@ -9,8 +9,11 @@ from uuid import uuid4
 
 import pytest
 
+from p_mc_optimizer.agent.problems import mealpy_solver
 from p_mc_optimizer.catalog.adapter import resolve_configuration
 from p_mc_optimizer.domain.models import NUMERIC_ATOL, NUMERIC_RTOL
+from p_mc_optimizer.execution.supervisor import run_execution
+from p_mc_optimizer.workflow import graph
 from p_mc_optimizer.workflow.worker import run_claimed
 
 from test_engine import checked, reply, result_of, setup, start, tool
@@ -22,40 +25,19 @@ VARIABLES = [{"name": name, "type": "real", "lower": -5.0, "upper": 5.0} for nam
 LIMIT = 1002
 
 
-def _capture_constructor(tmp_path, monkeypatch):
-    """Watch the actual constructor inputs in spawned workers, without editing product files."""
-    site = tmp_path / "spy"
-    site.mkdir()
-    trace = tmp_path / "constructor.jsonl"
-    (site / "sitecustomize.py").write_text('''
-from functools import wraps
-import json
-import os
-from mealpy.evolutionary_based.DE import OriginalDE
-original = OriginalDE.__init__
+def _capture_dispatch(monkeypatch):
+    """Record the immutable request going to the real numeric supervisor."""
+    records = []
 
-@wraps(original)
-def capture(self, *args, **kwargs):
-    original(self, *args, **kwargs)
-    row = json.dumps({"pid": os.getpid(), "args": args, "parameters": kwargs}, allow_nan=False)
-    descriptor = os.open(os.environ["SOLVERSCOUT_P1_CONSTRUCTOR_TRACE"],
-                         os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    try:
-        os.write(descriptor, (row + "\\n").encode())
-    finally:
-        os.close(descriptor)
+    def observe(request, **kwargs):
+        result = run_execution(request, **kwargs)
+        if request.phase == "main" and request.trial is not None:
+            records.append({"request": request.trial.model_dump(mode="json"), "history_sha256": result.history_sha256})
+        return result
 
-OriginalDE.__init__ = capture
-''', encoding="utf-8")
-    monkeypatch.setenv("SOLVERSCOUT_P1_CONSTRUCTOR_TRACE", str(trace))
-    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(filter(None, (str(site), os.environ.get("PYTHONPATH")))))
-    return trace
-
-
-def _observed(trace):
-    if not trace.is_file():
-        return []
-    return [json.loads(line) for line in trace.read_text().splitlines()]
+    monkeypatch.setattr(graph, "run_execution", observe)
+    monkeypatch.setattr(mealpy_solver, "run_execution", observe)
+    return records
 
 
 def _independent_value(vec, actual):
@@ -145,7 +127,7 @@ def _agent_fixture(config):
 
 def test_m18_two_real_fixed_jobs_and_one_fixture_agent_job(tmp_path, monkeypatch):
     assert not (tmp_path / "data").exists()
-    trace = _capture_constructor(tmp_path, monkeypatch)
+    dispatches = _capture_dispatch(monkeypatch)
     configs = [resolve_configuration(DE, {"pop_size": size}) for size in (30, 40)]
     first, second = configs
     assert first.config_id != second.config_id
@@ -155,16 +137,19 @@ def test_m18_two_real_fixed_jobs_and_one_fixture_agent_job(tmp_path, monkeypatch
     snapshots = {}
 
     def run_fixed(config, catalog_hash):
-        before = len(_observed(trace))
+        before = len(dispatches)
         report, artifacts = _fixed(client, config, catalog_hash)
-        proof = {"report": report, "constructor": _observed(trace)[before:]}
+        proof = {"report": report, "dispatch": dispatches[before:]}
         evidence["fixed"].append(proof)
         main, = [item for item in report["trials"] if item["phase"] == "main"]
         assert report["job_status"] == "completed" and report["solution_status"] == "valid_best_found", report
         assert report["selected_config_id"] == main["config_id"] == config.config_id
         assert main["configuration_snapshot"] == main["effective_parameters"] == config.kwargs()
-        row, = proof["constructor"]
-        assert row["parameters"] == config.kwargs()
+        row, = proof["dispatch"]
+        assert row["request"]["configuration_snapshot"] == config.kwargs()
+        assert row["request"]["config_id"] == config.config_id
+        assert row["request"]["attempt_id"] == main["attempt_id"]
+        assert row["history_sha256"] and row["history_sha256"] == main["history_sha256"]
         budget = report["budget"]
         assert budget["known_started"] + budget["charged_unknown"] + budget["reserved_active"] <= LIMIT
         proof["independent"] = _independent_value(report["best_x"], report["objective_raw"])
@@ -176,19 +161,22 @@ def test_m18_two_real_fixed_jobs_and_one_fixture_agent_job(tmp_path, monkeypatch
         snapshots[report["job_id"]] = report
 
     def run_agent():
-        before = len(_observed(trace))
+        before = len(dispatches)
         job = start(client, "آزمون محلی DE40 با سقف ثبت‌شده", budget_overrides={"objective_evaluations": LIMIT})
         assert engine.run_one()
         report = checked(client.get(f"/agent/jobs/{job}/report"))
-        proof = {"report": report, "constructor": _observed(trace)[before:]}
+        proof = {"report": report, "dispatch": dispatches[before:]}
         evidence["agent"] = proof
         assert report["termination_reason"] == "final_answer", report
         data = report["facts"]["selected"]
         candidate, check = data["candidate"], data["check"]
         proof["independent"] = _independent_value(
             [candidate["values"]["x1"], candidate["values"]["x2"]], check["objective_values"][0])
-        row, = proof["constructor"]
-        assert row["parameters"] == second.kwargs()
+        row, = proof["dispatch"]
+        assert row["request"]["configuration_snapshot"] == second.kwargs()
+        assert row["request"]["config_id"] == second.config_id
+        assert row["request"]["trial_id"] == data["run"]["catalog_trial_id"]
+        assert row["history_sha256"] and row["history_sha256"] == data["run"]["history_sha256"]
         usage = report["usage"]
         assert usage["evaluation_coverage"] == "complete" and usage["unknown_compute_calls"] == 0
         assert usage["known_solver_objective_evaluations"] <= 500
