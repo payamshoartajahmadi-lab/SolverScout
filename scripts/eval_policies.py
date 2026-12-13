@@ -1,4 +1,4 @@
-"""Evaluate offline SBS and VBS baselines from a complete, currently validated matrix."""
+"""Evaluate SBS and VBS and optionally replay offline policies on an R1-validated matrix."""
 
 from __future__ import annotations
 
@@ -8,15 +8,18 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+from platform import python_version
 import shlex
 import subprocess
 import sys
 
 if __package__:
     from . import baseline_metrics as metrics
+    from . import offline_policies
     from . import validate_performance_matrix as r1
 else:
     import baseline_metrics as metrics
+    import offline_policies
     import validate_performance_matrix as r1
 
 
@@ -93,7 +96,7 @@ def _diagnostic(summary, reason, detail):
                       "reason": reason, "mean_gap": None}
         for budget in r1.BUDGETS
     }
-    return summary, [], [], []
+    return summary, [], [], [], None
 
 
 def _evaluate(args, validation, issues):
@@ -141,7 +144,7 @@ def _evaluate(args, validation, issues):
         summary["status"] = "PARTIAL" if completed else "NOT_EVALUABLE"
         summary["reason"] = "MISSING_NUMERIC_OUTCOME"
     summary["budgets"] = budgets
-    return summary, folds, baselines, aggregates
+    return summary, folds, baselines, aggregates, rows
 
 
 def _write_json(path, value):
@@ -163,12 +166,15 @@ def _analytic_value(value):
     return r1._csv_value(value)
 
 
-def _analytic_csv(path, fields, rows, kind):
+def _analytic_csv(path, fields, rows, kind, *, exact_fractions=False):
+    # Exact fraction fields are generated from Fraction, so even negative values contain no external text.
+    numeric_text = {key for key in fields if key.endswith("_exact")} if exact_fractions else set()
     _write_csv(path, ("data_kind", *fields),
-               ({"data_kind": kind, **{key: _analytic_value(row[key]) for key in fields}} for row in rows))
+               ({"data_kind": kind, **{key: row[key] if key in numeric_text else _analytic_value(row[key])
+                                       for key in fields}} for row in rows))
 
 
-def _command(args):
+def _command(args, *, with_policies=False):
     argv = ["python", "-B", "scripts/eval_policies.py", "--matrix", str(args.matrix),
             "--manifest", str(args.manifest), "--runner", str(args.runner),
             "--seed-count", str(args.seed_count), "--data-kind", args.data_kind]
@@ -176,7 +182,11 @@ def _command(args):
                         ("--ela-path", args.ela_path), ("--expected-commit", args.expected_commit)):
         if value is not None:
             argv.extend((flag, str(value)))
-    return shlex.join([*argv, "--output-dir", "<new-output-dir>"])
+    output = "<new-output-dir>"
+    if with_policies:
+        argv.append("--with-policies")
+        output = str(args.output_dir.with_name(f"{args.output_dir.name}-replay"))
+    return shlex.join([*argv, "--output-dir", output])
 
 
 def _run_statistics(budgets):
@@ -247,6 +257,100 @@ def _markdown(args, summary, has_analysis):
     return "\n".join(lines)
 
 
+def _policy_markdown(args, summary):
+    kind = "دادهٔ مصنوعی" if args.data_kind == "synthetic" else "دادهٔ اعلام‌شده به‌عنوان مشاهده‌شده"
+    lines = [
+        f"# مقایسهٔ سیاست‌های آفلاین — {kind}", "",
+        f'وضعیت تحلیل `{summary["status"]}` است. Gate 2 و نتیجهٔ پژوهش `NOT_EVALUATED` هستند.', "",
+        "| بودجه | میانگین فاصلهٔ R2 | Gate 1 | وضعیت R3 | علت |",
+        "|---:|---:|---|---|---|",
+    ]
+    for budget, report in summary["budgets"].items():
+        prior = summary["r2_budgets"].get(budget, {})
+        reason = report.get("reason") or prior.get("reason") or "—"
+        missing_nr = prior.get("missing_outcome_count", 0)
+        if missing_nr:
+            reason += f" ({missing_nr} مقدار NR مفقود)"
+        gap = prior.get("mean_gap")
+        lines.append(f'| {budget} | {gap if gap is not None else "—"} | `{prior.get("gate1", "NOT_EVALUATED")}` | '
+                     f'`{report["status"]}` | {reason} |')
+    for budget, report in summary["budgets"].items():
+        if report.get("detail"):
+            lines.extend(("", f'بودجهٔ {budget} — {report["detail"]}'))
+    if summary.get("reason_detail"):
+        lines.extend(("", summary["reason_detail"]))
+    overall = [group for group in summary["groups"] if group["group_type"] == "budget"]
+    if overall:
+        lines.extend((
+            "", "| بودجه | سیاست | وضعیت | زوج کامل | تصمیم مفقود | شکست | پایان مهلت | میانگین NR سیاست | نسبت مجموع‌ها | میانگین نسبت‌ها |",
+            "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        ))
+        for group in overall:
+            fields = (
+                group["budget"], group["policy"], group["status"], group["complete_pairs"],
+                group["missing_decisions"], group["status_counts"].get("failed", 0),
+                group["status_counts"].get("timed_out", 0), group["mean_policy_nr"],
+                group["ratio_of_sums"], group["mean_defined_ratios"],
+            )
+            lines.append("| " + " | ".join("—" if field is None else str(field) for field in fields) + " |")
+    lines.extend((
+        "", "نسبت مجموع‌ها (`ratio_of_sums`)، مجموع بهبود نسبت به SBS را بر مجموع فاصلهٔ SBS تا VBS تقسیم می‌کند. "
+        "صورت کسر شامل سهم مسئله‌های کامل با فاصلهٔ صفر هم می‌شود. میانگین نسبت‌ها (`mean_defined_ratios`) "
+        "فقط مسئله‌های با فاصلهٔ مثبت را در نظر می‌گیرد. "
+        "مخرج صفر یا گروه ناقص در دادهٔ ماشین‌خوان با مقدار null و علت ثبت می‌شود.", "",
+        "در هر بودجه ۳۶ مسئله از چهار خانواده داریم و مسئله‌های هم‌خانواده ممکن است هم‌بسته باشند. "
+        "هزینه و زمان از ردیف انتخاب‌شده خوانده می‌شوند. بازپخش آفلاین زمان استنتاج آنلاین یا اولین رسیدن به هدف را اندازه نمی‌گیرد.", "",
+        "تجمیع ده بذر، تفکیک بودجه‌ها، ترتیب تساوی، برخورد با فقدان نتیجه، شش ویژگی، k=3، "
+        "مقیاس‌بندی و دو تعریف کاهش فاصله برای تحلیل واقعی در انتظار تأیید استادند.", "",
+        "جزئیات بودجه‌ها در [policy_summary.json](policy_summary.json) و شواهد R2 در [summary.json](summary.json) آمده‌اند.",
+    ))
+    if overall:
+        lines.append("برای بازسازی تصمیم‌ها از [تقسیم‌ها](policy_folds.json)، [پیش‌بینی‌ها](predictions.csv)، "
+                     "[امتیازهای مسئله‌ای](policy_instances.csv) و [خلاصهٔ گروه‌ها](policy_summary.csv) استفاده کنید.")
+    lines.extend(("", "فرمان بازتولید با پوشهٔ خروجی تازه", "", "````sh", _command(args, with_policies=True), "````", ""))
+    return "\n".join(lines)
+
+
+def _write_policy_evidence(out, args, baseline, policies):
+    summary = {
+        "schema_version": "solverscout.offline_policy_evaluation/1",
+        "status": policies["status"], "reason": policies["reason"],
+        "reason_detail": policies.get("reason_detail") or baseline.get("reason_detail"),
+        "data_kind": baseline["data_kind"], "research_result": "NOT_EVALUATED", "gate2": "NOT_EVALUATED",
+        "producer_commit": baseline["producer_commit"], "analyzer_commit": baseline["analyzer_commit"],
+        "files": baseline["files"], "ela_path": baseline["settings"]["ela_path"],
+        "python_version": python_version(), "numpy_version": policies["numpy_version"],
+        "r1_status": baseline["r1_status"], "r2_status": baseline["status"],
+        "r2_reason": baseline["reason"], "r2_budgets": baseline["budgets"],
+        "settings": {
+            **baseline["settings"], "policy_order": list(offline_policies.POLICIES),
+            "features": list(offline_policies.FEATURES), "k": offline_policies.K,
+            "random": "SHA-256 loa-seed-v1 seed derivation and NumPy PCG64",
+            "rule": "de.original for dimensions <= 10; otherwise cma_es.mealpy",
+            "knn_scaling": "Training-only medians, imputation and population standard deviation (ddof=0)",
+        },
+        "review_status": "PENDING_PROFESSOR_REVIEW",
+        "limitations": [
+            "36 instances across four potentially dependent families per budget.",
+            "Saved charged FE and wall times do not establish online end-to-end timing.",
+            "Descriptive replay; no new solver work, objective evaluations, Gate 2 or statistical inference.",
+        ],
+        "budgets": policies["budgets"], "groups": policies["groups"],
+    }
+    _write_json(out / "policy_summary.json", summary)
+    with (out / "policy_summary.md").open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(_policy_markdown(args, summary))
+    if policies["folds"]:
+        _write_json(out / "policy_folds.json", {
+            "data_kind": args.data_kind, "r2_folds": "folds.csv", "folds": policies["folds"],
+        })
+    for key, filename in (("predictions", "predictions.csv"), ("instances", "policy_instances.csv"),
+                          ("groups", "policy_summary.csv")):
+        records = policies[key]
+        if records:
+            _analytic_csv(out / filename, tuple(records[0]), records, args.data_kind, exact_fractions=True)
+
+
 def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, required=True)
@@ -258,6 +362,7 @@ def _parser():
     parser.add_argument("--ela-path", help="Dotted row path for the R1 ELA field.")
     parser.add_argument("--expected-commit", help="Expected full Git SHA of the input data producer.")
     parser.add_argument("--data-kind", choices=("synthetic", "observed"), required=True)
+    parser.add_argument("--with-policies", action="store_true", help="Replay the offline policies after R2 Gate 1.")
     parser.add_argument("--output-dir", type=Path, required=True)
     return parser
 
@@ -276,7 +381,14 @@ def main(argv=None):
 
     args.mode = "full"
     validation, issues = r1._audit(args)
-    summary, folds, baselines, aggregates = _evaluate(args, validation, issues)
+    summary, folds, baselines, aggregates, rows = _evaluate(args, validation, issues)
+    policies = None
+    environment_error = None
+    if args.with_policies:
+        try:
+            policies = offline_policies.analyze(rows, summary["budgets"], folds, baselines, validation["ela_path"])
+        except offline_policies.NumpyUnavailable as exc:
+            environment_error = str(exc)
     try:
         out.mkdir(parents=True, exist_ok=False)
         _write_csv(out / "issues.csv", r1.ISSUE_FIELDS,
@@ -289,11 +401,17 @@ def main(argv=None):
             _analytic_csv(out / "folds.csv", FOLD_FIELDS, folds, args.data_kind)
             _analytic_csv(out / "baselines.csv", BASELINE_FIELDS, baselines, args.data_kind)
             _analytic_csv(out / "summary.csv", AGGREGATE_FIELDS, aggregates, args.data_kind)
+        if policies is not None:
+            _write_policy_evidence(out, args, summary, policies)
     except OSError as exc:
         print(f"cannot create analysis evidence: {exc}", file=sys.stderr)
         return 2
-    print(summary["status"])
-    return 0 if summary["status"] == "COMPLETE" else 1
+    if environment_error is not None:
+        print(environment_error, file=sys.stderr)
+        return 2
+    status = policies["status"] if policies is not None else summary["status"]
+    print(status)
+    return 0 if status in ("COMPLETE", "SKIPPED_GATE1") else 1
 
 
 if __name__ == "__main__":
