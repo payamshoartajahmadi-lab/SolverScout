@@ -13,6 +13,7 @@ from time import monotonic
 from uuid import uuid4
 
 import psutil
+from pydantic import ValidationError
 
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.catalog.adapter import current_library_version, discover, environment_id
@@ -24,6 +25,7 @@ from p_mc_optimizer.catalog.qualification import (
     QUALIFICATION_FE_PER_CONFIG, NUMERIC_POLICY_FE_PER_CONFIG, numeric_check_matrix,
     qualify_configuration, qualify_numeric_policy,
 )
+from p_mc_optimizer.catalog.registration import registered_configuration
 from p_mc_optimizer.domain.models import DomainError
 
 NUMERIC_POLICY_QUALIFICATION_SCHEMA = """
@@ -51,7 +53,9 @@ CREATE TABLE implementation_records (
 CREATE TABLE solver_configurations (
     config_id TEXT PRIMARY KEY,
     implementation_id TEXT NOT NULL REFERENCES implementation_records(implementation_id),
-    payload TEXT NOT NULL
+    payload TEXT NOT NULL,
+    registered INTEGER NOT NULL DEFAULT 0 CHECK (registered IN (0,1)),
+    disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0,1))
 );
 CREATE TABLE qualification_runs (
     qualification_id TEXT PRIMARY KEY,
@@ -67,7 +71,10 @@ CREATE TABLE qualification_runs (
     created_at TEXT NOT NULL,
     finished_at TEXT,
     scope TEXT NOT NULL DEFAULT 'base' CHECK(scope IN ('base','budget_horizon.v1')),
-    numeric_policy_snapshot TEXT
+    numeric_policy_snapshot TEXT,
+    base_environment TEXT,
+    binding_hash TEXT,
+    failure_code TEXT
 );
 CREATE TABLE qualification_checks (
     qualification_id TEXT NOT NULL REFERENCES qualification_runs(qualification_id),
@@ -129,39 +136,133 @@ class CatalogStore:
                    VALUES(?,?,1) ON CONFLICT(implementation_id) DO UPDATE SET payload=excluded.payload,present=1""",
                 ((record.implementation_id, record.model_dump_json()) for record in records),
             )
-            connection.executemany(
-                "INSERT OR IGNORE INTO solver_configurations(config_id,implementation_id,payload) VALUES(?,?,?)",
-                ((record.configuration.config_id, record.implementation_id, record.configuration.model_dump_json())
-                 for record in records if record.configuration is not None),
-            )
+            for record in records:
+                if record.configuration is not None:
+                    self._save_configuration(connection, record.configuration, explicit=False)
         result = self.list_implementations(limit=1)
         result.pop("items")
         result.update(discovered_count=len(records), library_version=records[0].library_version if records else None)
         return result
 
+    @staticmethod
+    def _configuration_error():
+        return ApiError(409, "CATALOG_CONFIGURATION_MISMATCH", "هویت پیکربندی ذخیره‌شده با محتوای آن یکسان نیست.")
+
+    @classmethod
+    def _decode_configuration(cls, row):
+        try:
+            configuration = SolverConfiguration.model_validate_json(row["payload"])
+        except ValidationError as exc:
+            raise cls._configuration_error() from exc
+        if configuration.config_id != row["config_id"] or configuration.implementation_id != row["implementation_id"]:
+            raise cls._configuration_error()
+        return configuration
+
+    @classmethod
+    def _save_configuration(cls, connection, configuration, *, explicit):
+        config_id = configuration.config_id
+        previous = connection.execute(
+            "SELECT * FROM solver_configurations WHERE config_id=?", (config_id,),
+        ).fetchone()
+        if previous is None:
+            connection.execute(
+                """INSERT INTO solver_configurations(config_id,implementation_id,payload,registered)
+                   VALUES(?,?,?,?)""",
+                (config_id, configuration.implementation_id, configuration.model_dump_json(), int(explicit)),
+            )
+        elif cls._decode_configuration(previous) != configuration:
+            raise cls._configuration_error()
+        elif explicit and not previous["registered"]:
+            connection.execute("UPDATE solver_configurations SET registered=1 WHERE config_id=?", (config_id,))
+
+    def register_configuration(self, implementation_id, overrides) -> dict:
+        with self._connect(write=True) as connection:
+            row = connection.execute(
+                "SELECT payload,disabled FROM implementation_records WHERE implementation_id=? AND present=1",
+                (implementation_id,),
+            ).fetchone()
+            if row is None:
+                raise ApiError(404, "IMPLEMENTATION_NOT_FOUND", "روش در کاتالوگ فعلی پیدا نشد.")
+            record = ImplementationRecord.model_validate_json(row["payload"])
+            try:
+                config = registered_configuration(implementation_id, overrides)
+            except DomainError as exc:
+                raise ApiError(422, exc.code, str(exc)) from exc
+            if record.implementation_id != implementation_id or record.library_version != config.library_version:
+                raise self._configuration_error()
+            self._save_configuration(connection, config, explicit=True)
+            _, reports = self._inventory(connection)
+            disabled = connection.execute(
+                "SELECT disabled FROM solver_configurations WHERE config_id=?", (config.config_id,),
+            ).fetchone()["disabled"]
+            return self._configuration_item(record, config, bool(row["disabled"]), bool(disabled), reports)
+
     def _inventory(self, connection):
         rows = connection.execute(
-            "SELECT payload,disabled FROM implementation_records WHERE present=1 ORDER BY implementation_id"
+            "SELECT implementation_id,payload,disabled FROM implementation_records WHERE present=1 ORDER BY implementation_id"
         ).fetchall()
         reports = {}
         for row in connection.execute(
-            """SELECT config_id,payload FROM qualification_reports
-               WHERE environment=? ORDER BY created_at,qualification_id""", (environment_id(),),
+            """SELECT p.config_id,p.payload,p.environment,r.config_ids,r.base_environment
+               FROM qualification_reports p JOIN qualification_runs r USING(qualification_id)
+               WHERE p.environment=? AND r.scope='base' AND r.status IN ('completed','timed_out')
+               AND r.cancel_requested=0 ORDER BY p.created_at,p.qualification_id""", (environment_id(),),
         ):
-            report = QualificationReport.model_validate_json(row["payload"])
-            if report.status != "cancelled":
+            try:
+                report = QualificationReport.model_validate_json(row["payload"])
+                reserved_ids = json.loads(row["config_ids"])
+            except (ValueError, TypeError):
+                continue
+            if (report.status != "cancelled" and report.config_id == row["config_id"]
+                    and isinstance(reserved_ids, list) and row["config_id"] in reserved_ids
+                    and report.environment == row["environment"]
+                    and row["base_environment"] in (None, report.environment)):
                 reports[row["config_id"]] = report
-        return [(ImplementationRecord.model_validate_json(row["payload"]), row["disabled"]) for row in rows], reports
+        inventory = []
+        for row in rows:
+            record = ImplementationRecord.model_validate_json(row["payload"])
+            if (record.implementation_id != row["implementation_id"]
+                    or record.configuration is not None and record.configuration.implementation_id != record.implementation_id):
+                raise self._configuration_error()
+            inventory.append((record, bool(row["disabled"])))
+        return inventory, reports
 
-    def _latest_cards(self, inventory, reports):
+    def _configured_inventory(self, connection, inventory):
+        present = {record.implementation_id: (record, disabled) for record, disabled in inventory}
+        defaults = {record.configuration.config_id: record.configuration for record, _ in inventory
+                    if record.configuration is not None}
+        seen = set()
+        configured = []
+        for row in connection.execute(
+            """SELECT c.* FROM solver_configurations c JOIN implementation_records i USING(implementation_id)
+               WHERE i.present=1 ORDER BY c.implementation_id,c.config_id""",
+        ):
+            config_id = row["config_id"]
+            if not row["registered"] and config_id not in defaults:
+                continue
+            config = self._decode_configuration(row)
+            if config_id in defaults and defaults[config_id] != config:
+                raise self._configuration_error()
+            record, disabled = present[config.implementation_id]
+            seen.add(config_id)
+            configured.append((record, config, disabled, bool(row["disabled"])))
+        if not defaults.keys() <= seen:
+            raise self._configuration_error()
+        return configured
+
+    @staticmethod
+    def _current_configuration(record, config, library_version):
+        return (record.library_version == config.library_version == library_version
+                and config.adapter_version == ADAPTER_VERSION)
+
+    def _latest_cards(self, configured, reports):
         cards = []
         library_version = current_library_version()
-        for row, disabled in inventory:
-            config = row.configuration
-            report = reports.get(config.config_id) if config is not None else None
+        for row, config, implementation_disabled, disabled in configured:
+            report = reports.get(config.config_id)
             if (
-                disabled or report is None or report.status != "qualified"
-                or config.library_version != library_version or config.adapter_version != ADAPTER_VERSION
+                implementation_disabled or disabled or report is None or report.status != "qualified"
+                or not self._current_configuration(row, config, library_version)
             ):
                 continue
             cards.append(SolverCardV2(
@@ -182,8 +283,28 @@ class CatalogStore:
         return snapshot
 
     def snapshot(self) -> CatalogSnapshot:
+        return self.snapshot_with_defaults()[0]
+
+    def _execution_catalog(self, connection):
+        inventory, reports = self._inventory(connection)
+        cards = self._latest_cards(self._configured_inventory(connection, inventory), reports)
+        library = current_library_version()
+        defaults = {row.implementation_id: row.configuration.config_id for row, _ in inventory
+                    if row.configuration is not None and self._current_configuration(row, row.configuration, library)}
+        return CatalogSnapshot(catalog_hash=cards_hash(cards), cards=cards), defaults
+
+    def read_execution_catalog(self, connection=None) -> tuple[CatalogSnapshot, dict[str, str]]:
+        """Read current eligible cards and defaults without persisting or nesting a write."""
+        if connection is not None:
+            return self._execution_catalog(connection)
+        with self._connect() as owned:
+            owned.execute("BEGIN")
+            return self._execution_catalog(owned)
+
+    def snapshot_with_defaults(self) -> tuple[CatalogSnapshot, dict[str, str]]:
         with self._connect(write=True) as connection:
-            return self._persist_snapshot(connection, self._latest_cards(*self._inventory(connection)))
+            snapshot, defaults = self._execution_catalog(connection)
+            return self._persist_snapshot(connection, snapshot.cards), defaults
 
     def get_snapshot(self, catalog_hash: str) -> CatalogSnapshot:
         with self._connect() as connection:
@@ -269,7 +390,9 @@ class CatalogStore:
     ) -> dict:
         with self._connect(write=True) as connection:
             inventory, reports = self._inventory(connection)
-            snapshot = self._persist_snapshot(connection, self._latest_cards(inventory, reports))
+            configured = self._configured_inventory(connection, inventory)
+            snapshot = self._persist_snapshot(connection, self._latest_cards(configured, reports))
+        disabled_configs = {config.config_id for _, config, _, disabled in configured if disabled}
         numeric = self.numeric_execution_snapshot(snapshot)
         numeric_exclusions = {row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]}
         items, suggested, counts = [], [], {
@@ -284,7 +407,7 @@ class CatalogStore:
             )
             if version_mismatch:
                 state = "needs_configuration"
-            elif disabled:
+            elif disabled or config_id in disabled_configs:
                 state = "disabled"
             elif report:
                 state = report.status
@@ -304,7 +427,7 @@ class CatalogStore:
                     row.reason if report is None or report.status == "qualified" else "QUALIFICATION_FAILED"
                 ),
             }
-            if row.suggested and config_id is not None and not disabled and not version_mismatch:
+            if row.suggested and config_id is not None and state not in ("disabled", "needs_configuration"):
                 suggested.append({key: data[key] for key in (
                     "implementation_id", "class_name", "config_id", "status", "budget_policy_status",
                 )})
@@ -319,12 +442,89 @@ class CatalogStore:
                 items.append(data)
         return {
             "schema_version": "2.0", "items": items[offset:offset + limit], "total": len(items),
-            "counts": counts, "discovered_count": len(inventory), "qualified_count": len(snapshot.cards),
+            "counts": counts, "discovered_count": len(inventory),
+            "qualified_count": len({card.implementation_id for card in snapshot.cards}),
+            "qualified_configuration_count": len(snapshot.cards),
             "family_ids": sorted({row.family_id for row, _ in inventory}), "catalog_hash": snapshot.catalog_hash,
             "suggested_configurations": suggested,
             "qualification_fe_per_config": QUALIFICATION_FE_PER_CONFIG,
             "budget_policy_fe_per_config": NUMERIC_POLICY_FE_PER_CONFIG,
         }
+
+    def _configuration_item(self, record, config, implementation_disabled, disabled, reports, *, library=None):
+        report = reports.get(config.config_id)
+        current = self._current_configuration(record, config, library or current_library_version())
+        if not current:
+            status, reason = "needs_configuration", "SOLVER_CONFIGURATION_MISMATCH"
+        elif disabled or implementation_disabled:
+            status, reason = "disabled", "CATALOG_CONFIGURATION_DISABLED"
+        elif report is None:
+            status, reason = "discovered", "CATALOG_QUALIFICATION_REQUIRED"
+        elif report.status == "rejected":
+            status, reason = "rejected", "QUALIFICATION_FAILED"
+        else:
+            status, reason = "qualified", None
+        return {
+            "schema_version": "2.0", "implementation_id": record.implementation_id, "config_id": config.config_id,
+            "class_name": record.class_name, "family_id": record.family_id, "seed_identity": record.seed_identity,
+            "configuration": config.model_dump(mode="json"), "disabled": disabled,
+            "implementation_disabled": implementation_disabled, "status": status, "reason": reason,
+            "is_default": bool(record.configuration and record.configuration.config_id == config.config_id),
+            "qualification": report.model_dump(mode="json") if report else None,
+            "pilot_500_compatible": report.pilot_500_compatible if report else None,
+        }
+
+    def list_configurations(self, *, limit=100, offset=0, implementation_id=None, status=None, query="") -> dict:
+        with self._connect() as connection:
+            connection.execute("BEGIN")
+            inventory, reports = self._inventory(connection)
+            configured = self._configured_inventory(connection, inventory)
+            cards = self._latest_cards(configured, reports)
+        snapshot = CatalogSnapshot(catalog_hash=cards_hash(cards), cards=cards)
+        numeric = self.numeric_execution_snapshot(snapshot)
+        exclusions = {item["base_config_id"]: item["error_code"] for item in numeric["exclusions"]}
+        library = current_library_version()
+        needle = query.casefold()
+        items = []
+        for record, config, implementation_disabled, disabled in configured:
+            if implementation_id is not None and implementation_id != record.implementation_id:
+                continue
+            if not any(needle in value.casefold() for value in (record.implementation_id, config.config_id)):
+                continue
+            item = self._configuration_item(record, config, implementation_disabled, disabled, reports, library=library)
+            if status is not None and item["status"] != status:
+                continue
+            certificate = numeric["certificates"].get(config.config_id)
+            item.update(budget_policy_qualification=certificate, budget_policy_status=(
+                "qualified" if certificate else exclusions.get(config.config_id, "not_applicable")
+            ))
+            items.append(item)
+        stop = None if limit is None else offset + limit
+        return {
+            "schema_version": "2.0", "items": items[offset:stop], "total": len(items),
+            "catalog_hash": snapshot.catalog_hash,
+            "qualified_count": len({card.implementation_id for card in cards}),
+            "qualified_configuration_count": len(cards),
+            "qualification_fe_per_config": QUALIFICATION_FE_PER_CONFIG,
+            "budget_policy_fe_per_config": NUMERIC_POLICY_FE_PER_CONFIG,
+        }
+
+    def set_configuration_availability(self, config_id, *, expected_disabled, disabled) -> dict:
+        with self._connect(write=True) as connection:
+            inventory, _ = self._inventory(connection)
+            match = next((item for item in self._configured_inventory(connection, inventory)
+                          if item[1].config_id == config_id), None)
+            if match is None:
+                raise ApiError(404, "CATALOG_CONFIGURATION_NOT_FOUND", "پیکربندی در کاتالوگ فعلی پیدا نشد.")
+            record, config, _, was_disabled = match
+            if was_disabled != disabled:
+                if was_disabled != expected_disabled:
+                    raise ApiError(409, "CATALOG_CONFIGURATION_CHANGED", "وضعیت پیکربندی تغییر کرده است.")
+                connection.execute("UPDATE solver_configurations SET disabled=? WHERE config_id=?", (int(disabled), config_id))
+            snapshot, _ = self._execution_catalog(connection)
+            self._persist_snapshot(connection, snapshot.cards)
+        return {"implementation_id": record.implementation_id, "config_id": config.config_id,
+                "disabled": disabled, "catalog_hash": snapshot.catalog_hash}
 
     def set_availability(
         self, implementation_id: str, *, config_id: str, expected_disabled: bool, disabled: bool,
@@ -346,7 +546,8 @@ class CatalogStore:
                     "UPDATE implementation_records SET disabled=? WHERE implementation_id=?",
                     (int(disabled), implementation_id),
                 )
-            snapshot = self._persist_snapshot(connection, self._latest_cards(*self._inventory(connection)))
+            snapshot, _ = self._execution_catalog(connection)
+            self._persist_snapshot(connection, snapshot.cards)
         return {"implementation_id": implementation_id, "disabled": disabled, "catalog_hash": snapshot.catalog_hash}
 
     @staticmethod
@@ -391,26 +592,29 @@ class CatalogStore:
             if connection.execute("SELECT 1 FROM qualification_runs WHERE status='running'").fetchone():
                 raise ApiError(409, "CATALOG_QUALIFICATION_RUNNING", "یک آزمون سازگاری در حال اجراست.")
             inventory, base_reports = self._inventory(connection)
+            configured = self._configured_inventory(connection, inventory)
             library_version = current_library_version()
             available = {
-                row.configuration.config_id for row, disabled in inventory
-                if row.configuration and not disabled and row.library_version == library_version
-                and row.configuration.adapter_version == ADAPTER_VERSION
+                config.config_id: config for row, config, implementation_disabled, disabled in configured
+                if not implementation_disabled and not disabled
+                and self._current_configuration(row, config, library_version)
             }
-            if not set(config_ids) <= available:
+            if not set(config_ids) <= available.keys():
                 raise ApiError(422, "CATALOG_QUALIFICATION_INVALID", "پیکربندی برای آزمون در کاتالوگ فعلی موجود نیست.")
-            configs = [row.configuration for row, _ in inventory if row.configuration and row.configuration.config_id in config_ids]
+            configs = [available[config_id] for config_id in config_ids]
             snapshot = self._numeric_batch_snapshot(configs, base_reports) if scope != "base" else None
+            base_environment = environment_id() if scope == "base" else None
             request_hash = self._qualification_request_hash(config_ids, max_seconds, scope, snapshot)
+            binding_hash = digest([request_hash, base_environment, snapshot])
             qualification_id = str(uuid4())
             connection.execute(
                 """INSERT INTO qualification_runs(qualification_id,idempotency_key,request_hash,config_ids,max_evaluations,
-                   max_seconds,status,owner_pid,owner_started,created_at,scope,numeric_policy_snapshot)
-                   VALUES(?,?,?,?,?,?,'running',?,?,?,?,?)""",
+                   max_seconds,status,owner_pid,owner_started,created_at,scope,numeric_policy_snapshot,base_environment,binding_hash)
+                   VALUES(?,?,?,?,?,?,'running',?,?,?,?,?,?,?)""",
                 (qualification_id, idempotency_key, request_hash, canonical_json(config_ids),
                  len(config_ids) * (QUALIFICATION_FE_PER_CONFIG if scope == "base" else NUMERIC_POLICY_FE_PER_CONFIG),
                  max_seconds, os.getpid(), psutil.Process().create_time(), _now(), scope,
-                 canonical_json(snapshot) if snapshot else None),
+                 canonical_json(snapshot) if snapshot else None, base_environment, binding_hash),
             )
             return qualification_id, True
 
@@ -449,6 +653,7 @@ class CatalogStore:
             **{key: row[key] for key in ("qualification_id", "status", "max_evaluations", "max_seconds", "created_at", "finished_at")},
             "config_ids": json.loads(row["config_ids"]), "cancel_requested": bool(row["cancel_requested"]),
             "checks_completed": len(results), "started_evaluations": sum(result["started_evaluations"] for result in results),
+            "failure_code": row["failure_code"],
             "charged_unknown": sum(result["charged_unknown"] for result in results) + (
                 sum(check["reserved_evaluations"] for check in checks if not check["result"])
                 if row["status"] in {"interrupted", "failed", "timed_out", "cancelled"} else 0
@@ -472,27 +677,129 @@ class CatalogStore:
             )
         return self.batch(qualification_id)
 
+    @staticmethod
+    def _bad_reservation():
+        return ApiError(409, "CATALOG_QUALIFICATION_RESERVATION_MISMATCH", "رزرو آزمون با پیکربندی یا مجوز ثبت‌شده مطابقت ندارد.")
+
+    def _reserved_configurations(self, connection, run):
+        config_ids = json.loads(run["config_ids"])
+        snapshot = json.loads(run["numeric_policy_snapshot"] or "null")
+        scope = run["scope"]
+        expected_per_config = QUALIFICATION_FE_PER_CONFIG if scope == "base" else NUMERIC_POLICY_FE_PER_CONFIG
+        if (scope not in {"base", "budget_horizon.v1"} or not isinstance(config_ids, list)
+                or not 1 <= len(config_ids) <= MAX_QUALIFICATION_CONFIGS
+                or any(not isinstance(config_id, str) for config_id in config_ids)
+                or config_ids != sorted(set(config_ids))
+                or run["max_evaluations"] != len(config_ids) * expected_per_config
+                or not 1 <= run["max_seconds"] <= MAX_QUALIFICATION_SECONDS
+                or (scope == "base") != (snapshot is None)):
+            raise self._bad_reservation()
+        request_hash = self._qualification_request_hash(config_ids, run["max_seconds"], scope, snapshot)
+        if (request_hash != run["request_hash"]
+                or digest([request_hash, run["base_environment"], snapshot]) != run["binding_hash"]):
+            raise self._bad_reservation()
+        configs = []
+        current_library = current_library_version()
+        for config_id in config_ids:
+            row = connection.execute(
+                "SELECT * FROM solver_configurations WHERE config_id=?", (config_id,),
+            ).fetchone()
+            if row is None:
+                raise self._bad_reservation()
+            config = self._decode_configuration(row)
+            if config.library_version != current_library or config.adapter_version != ADAPTER_VERSION:
+                raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط پیکربندی رزروشده تغییر کرده است.")
+            configs.append(config)
+        if snapshot is None:
+            if run["base_environment"] != environment_id():
+                raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط آزمون پایهٔ رزروشده تغییر کرده است.")
+            return configs, None
+        from p_mc_optimizer.catalog.budget_policy import (
+            ALLOWLIST, POLICY_DEFINITION, POLICY_HASH, numeric_runtime_fingerprint, numeric_runtime_fingerprint_hash,
+        )
+
+        base_configs = snapshot["base_configurations"]
+        reports = snapshot["base_qualification_reports"]
+        if (set(base_configs) != set(config_ids) or set(reports) != set(config_ids)
+                or snapshot["policy_hash"] != POLICY_HASH or snapshot["policy_definition"] != POLICY_DEFINITION
+                or snapshot["policy_id"] != scope or snapshot["qualification_profile_id"] != "budget_horizon_checks.v1"
+                or snapshot["check_matrix"] != numeric_check_matrix() or len(configs) > 2
+                or any(config.implementation_id not in ALLOWLIST for config in configs)):
+            raise self._bad_reservation()
+        if (snapshot["numeric_runtime_fingerprint"] != numeric_runtime_fingerprint()
+                or snapshot["numeric_runtime_fingerprint_sha256"] != numeric_runtime_fingerprint_hash()):
+            raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط آزمون با snapshot یکسان نیست.")
+        for config in configs:
+            config_id = config.config_id
+            evidence = reports[config_id]
+            report = QualificationReport.model_validate_json(canonical_json(evidence["report"]))
+            if (base_configs[config_id] != config.model_dump(mode="json") or report.config_id != config_id
+                    or report.status != "qualified" or report.environment != environment_id()
+                    or evidence["report_hash"] != digest(evidence["report"])):
+                raise self._bad_reservation()
+        return configs, snapshot
+
+    def _validate_qualification_report(self, connection, qualification_id, config, report, snapshot, base_environment):
+        saved = connection.execute("SELECT * FROM solver_configurations WHERE config_id=?", (config.config_id,)).fetchone()
+        if saved is None or self._decode_configuration(saved) != config:
+            raise self._configuration_error()
+        rows = connection.execute(
+            """SELECT result FROM qualification_checks
+               WHERE qualification_id=? AND config_id=? ORDER BY rowid""", (qualification_id, config.config_id),
+        ).fetchall()
+        if any(row["result"] is None for row in rows):
+            raise self._bad_reservation()
+        checks = [json.loads(row["result"]) for row in rows]
+        if snapshot is None:
+            if (not isinstance(report, QualificationReport) or report.environment != base_environment
+                    or report.config_id != config.config_id or environment_id() != base_environment):
+                raise self._bad_reservation()
+            status = report.status
+            payload_checks = [check.model_dump(mode="json") for check in report.checks]
+        else:
+            identity = {
+                "schema_version": "1.0", "qualification_id": qualification_id, "base_config_id": config.config_id,
+                "implementation_id": config.implementation_id, "policy_id": snapshot["policy_id"],
+                "policy_hash": snapshot["policy_hash"], "numeric_runtime_fingerprint": snapshot["numeric_runtime_fingerprint"],
+                "numeric_runtime_fingerprint_sha256": snapshot["numeric_runtime_fingerprint_sha256"],
+            }
+            if not isinstance(report, dict) or any(report.get(key) != val for key, val in identity.items()):
+                raise self._bad_reservation()
+            from p_mc_optimizer.catalog.budget_policy import numeric_runtime_fingerprint_hash
+
+            if numeric_runtime_fingerprint_hash() != snapshot["numeric_runtime_fingerprint_sha256"]:
+                raise self._bad_reservation()
+            status, payload_checks = report["status"], report["checks"]
+        if (status not in {"qualified", "rejected", "cancelled"} or payload_checks != checks
+                or status == "qualified" and any(check["status"] != "passed" for check in checks)):
+            raise self._bad_reservation()
+
     def run_batch(self, qualification_id: str) -> None:
         with self._connect() as connection:
             if self._batch_row(connection, qualification_id)["status"] != "running":
                 return
         status = "failed"
+        failure_code = None
 
         def cancelled():
             with self._connect() as connection:
                 return bool(self._batch_row(connection, qualification_id)["cancel_requested"])
 
+        def bound_run(connection):
+            current = self._batch_row(connection, qualification_id)
+            fields = ("request_hash", "config_ids", "scope", "numeric_policy_snapshot", "base_environment", "binding_hash")
+            if current["status"] != "running" or any(current[field] != row[field] for field in fields):
+                raise self._bad_reservation()
+            return current
+
         try:
             with self._connect() as connection:
+                connection.execute("BEGIN")
                 row = self._batch_row(connection, qualification_id)
-                snapshot = json.loads(row["numeric_policy_snapshot"] or "null")
-                if snapshot is not None:
-                    configs = [SolverConfiguration.model_validate_json(canonical_json(value))
-                               for _, value in sorted(snapshot["base_configurations"].items())]
-                else:
-                    configs = [SolverConfiguration.model_validate_json(connection.execute(
-                        "SELECT payload FROM solver_configurations WHERE config_id=?", (config_id,),
-                    ).fetchone()["payload"]) for config_id in json.loads(row["config_ids"])]
+                if row["cancel_requested"]:
+                    status = "cancelled"
+                    return
+                configs, snapshot = self._reserved_configurations(connection, row)
             deadline = monotonic() + row["max_seconds"]
             for config in configs:
                 if cancelled() or monotonic() >= deadline:
@@ -500,6 +807,11 @@ class CatalogStore:
 
                 def reserve(check_id: str, quota: int):
                     with self._connect(write=True) as connection:
+                        run = bound_run(connection)
+                        if run["cancel_requested"]:
+                            raise ApiError(409, "CATALOG_QUALIFICATION_CANCELLED", "آزمون لغو شد.")
+                        if environment_id() != row["base_environment"]:
+                            raise self._bad_reservation()
                         connection.execute(
                             """INSERT INTO qualification_checks(qualification_id,config_id,check_id,reserved_evaluations)
                                VALUES(?,?,?,?)""", (qualification_id, config.config_id, check_id, quota),
@@ -507,10 +819,14 @@ class CatalogStore:
 
                 def finish(check: QualificationCheck):
                     with self._connect(write=True) as connection:
-                        connection.execute(
-                            "UPDATE qualification_checks SET result=? WHERE qualification_id=? AND config_id=? AND check_id=?",
-                            (check.model_dump_json(), qualification_id, config.config_id, check.check),
+                        updated = connection.execute(
+                            """UPDATE qualification_checks SET result=? WHERE qualification_id=? AND config_id=?
+                               AND check_id=? AND result IS NULL AND reserved_evaluations >= ?""",
+                            (check.model_dump_json(), qualification_id, config.config_id, check.check,
+                             check.started_evaluations + check.charged_unknown),
                         )
+                        if updated.rowcount != 1:
+                            raise self._bad_reservation()
 
                 if snapshot is None:
                     report = qualify_configuration(
@@ -525,6 +841,10 @@ class CatalogStore:
                         reserve=lambda entry, request: self._reserve_numeric_check(qualification_id, config, snapshot, entry, request),
                     )
                 with self._connect(write=True) as connection:
+                    bound_run(connection)
+                    self._validate_qualification_report(
+                        connection, qualification_id, config, report, snapshot, row["base_environment"],
+                    )
                     if snapshot is None:
                         connection.execute(
                             """INSERT INTO qualification_reports(qualification_id,config_id,environment,payload,created_at)
@@ -540,11 +860,20 @@ class CatalogStore:
                              digest(report), canonical_json(report), report["created_at_utc"]),
                         )
             status = "cancelled" if cancelled() else ("timed_out" if monotonic() >= deadline else "completed")
+        except ApiError as exc:
+            if exc.error_code == "CATALOG_QUALIFICATION_CANCELLED":
+                status = "cancelled"
+            else:
+                failure_code = exc.error_code
+        except DomainError as exc:
+            failure_code = exc.code
+        except (KeyError, TypeError, ValueError):
+            failure_code = "CATALOG_QUALIFICATION_RESERVATION_MISMATCH"
         finally:
             with self._connect(write=True) as connection:
                 connection.execute(
-                    "UPDATE qualification_runs SET status=?,finished_at=? WHERE qualification_id=?",
-                    (status, _now(), qualification_id),
+                    "UPDATE qualification_runs SET status=?,finished_at=?,failure_code=? WHERE qualification_id=?",
+                    (status, _now(), failure_code, qualification_id),
                 )
 
     def _reserve_numeric_check(self, qualification_id, config, snapshot, entry, request):
@@ -558,6 +887,8 @@ class CatalogStore:
 
         with self._connect(write=True) as connection:
             run = self._batch_row(connection, qualification_id)
+            if run["cancel_requested"]:
+                raise ApiError(409, "CATALOG_QUALIFICATION_CANCELLED", "آزمون لغو شد.")
             frozen = json.loads(run["numeric_policy_snapshot"] or "null")
             if (snapshot["qualification_profile_id"] != "budget_horizon_checks.v1"
                     or snapshot["check_matrix"] != numeric_check_matrix()

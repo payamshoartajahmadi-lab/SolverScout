@@ -69,14 +69,15 @@ class ToolExecutor:
         self.search_settings = search_settings
         self.sanitize = sanitize
 
-    def capabilities(self, problem=None, *, backend=None, environment=None):
+    def capabilities(self, problem=None, *, backend=None, environment=None, include_catalog=True):
         from .problems import numeric
 
         backend = backend or load_compute_settings(self.repo.data_dir).backend
         environment = environment or environment_snapshot(backend, self.repo.data_dir)
         runtime = public_runtime(environment)
         executable = isinstance(problem, dict) and problem.get("schema_version") == "agent.executable_problem/1"
-        items = numeric.capabilities(None if executable else problem, data_dir=self.repo.data_dir)
+        items = numeric.capabilities(None if executable else problem, data_dir=self.repo.data_dir,
+                                     include_catalog=include_catalog)
         if executable:
             items = [dict(item, available=False, reason_code="UNSUPPORTED_PROBLEM_REPRESENTATION") for item in items]
         for name, (version, available) in self.library_versions(runtime).items():
@@ -145,14 +146,18 @@ class ToolExecutor:
                     problem = db.get_ref(conn, job_id, args["problem_ref"], {"problem"})["problem"]
             data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
                                      environment=job.get("runtime_environment"))
-            items = sorted(data["items"], key=lambda row: (not row["available"], row["id"]))
+            items = sorted(data["items"], key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
             if args["query"]:
                 q = args["query"].casefold()
                 items = [row for row in items if q in db.dump(row).casefold()]
             cursor = args["cursor"] or "0"
-            if not cursor.isascii() or not cursor.isdecimal():
+            index, _, fingerprint = cursor.partition(":")
+            has_catalog = any(item.get("config_id") is not None for item in items)
+            ordering = (db.digest([(row["id"], row.get("config_id"), row["available"], row.get("catalog_hash"))
+                                   for row in items]) if has_catalog or fingerprint else "")
+            if not index.isascii() or not index.isdecimal() or (fingerprint and fingerprint != ordering):
                 raise db.RefError("INVALID_CURSOR", "مکان صفحه معتبر نیست.")
-            offset = int(cursor)
+            offset = int(index)
             page = []
             # Keep enriched cards and their cursor in the native tool reply.
             # The generic large-result fallback cannot expose a capability page.
@@ -164,7 +169,8 @@ class ToolExecutor:
                 page.append(item)
                 remaining -= size
             end = offset + len(page)
-            data.update(items=page, next_cursor=str(end) if end < len(items) else None)
+            next_cursor = f"{end}:{ordering}" if has_catalog else str(end)
+            data.update(items=page, next_cursor=next_cursor if end < len(items) else None)
         elif tool == "read_source":
             from .source_read import read_source
 
@@ -305,7 +311,7 @@ class ToolExecutor:
         elif call.get("fe_remaining") is not None:
             args["evaluation_limit"] = call["fe_remaining"]
         response = numeric.execute(tool, model, args, call["timeout"], cancelled, data_dir=self.repo.data_dir,
-                                   invocation_id=call["id"])
+                                   invocation_id=call["id"], catalog_binding=call.get("catalog_configuration"))
         data = response.get("data")
         if data is not None:
             data = self.sanitize(data)

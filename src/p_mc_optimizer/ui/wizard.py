@@ -17,7 +17,7 @@ from p_mc_optimizer.domain.models import (
 )
 from p_mc_optimizer.research.contracts import CreateJobV2
 from p_mc_optimizer.research.contracts_v21 import CreateJobV21
-from p_mc_optimizer.ui.catalog import CATALOG_ROUTE
+from p_mc_optimizer.ui.catalog import CATALOG_ROUTE, CONFIGURATIONS_ROUTE, configuration_label
 from p_mc_optimizer.ui.library import (
     LIBRARY_SOURCES_ROUTE, RETRIEVAL_MODES, RETRIEVAL_ROUTE, STALE_POLICIES,
     sync_limit_caption, sync_limit_fields,
@@ -361,8 +361,9 @@ def _definition(attempt):
 
 
 def _catalog_route(policy):
-    params = "limit=250" if policy == CATALOG_FIXED else "pilot_500_compatible=true&limit=1"
-    return f"{CATALOG_ROUTE}?status=qualified&{params}"
+    if policy == CATALOG_FIXED:
+        return f"{CONFIGURATIONS_ROUTE}?status=qualified&limit=250"
+    return f"{CATALOG_ROUTE}?status=qualified&pilot_500_compatible=true&limit=1"
 
 
 def _catalog_configs(attempt, catalog):
@@ -567,7 +568,7 @@ def _selected_solver(attempt, policy, config, natural):
         if options:
             _clear_unavailable("fixed_config", options)
             chosen = _field(st.selectbox, "fixed_config", "روش تأییدشده", [None, *options], default=None,
-                            format_func=lambda key: options[key]["class_name"] if key else "یک روش انتخاب کنید")
+                            format_func=lambda key: configuration_label(options[key]) if key else "یک پیکربندی انتخاب کنید")
             return None, options.get(chosen)
     return None, None
 
@@ -664,7 +665,7 @@ def _method(attempt, open_connections, open_library):
         else:
             draft["review"] = {
                 "payload": payload, "binding": _binding(config), "config": config,
-                "solver_label": SOLVER_LABELS[solver] if solver else fixed["class_name"] if fixed else None,
+                "solver_label": SOLVER_LABELS[solver] if solver else configuration_label(fixed) if fixed else None,
             }
             _go(3)
 
@@ -696,6 +697,9 @@ def _request_summary(review):
     st.text(METHOD_LABELS[method])
     if review["solver_label"]:
         st.text(review["solver_label"])
+    if method == CATALOG_FIXED:
+        st.text(policy["fixed_implementation_id"])
+        st.text(policy["fixed_config_id"])
     if method == WEB:
         st.text(f"{WEB_MODES[policy['research_mode']]} · {WEB_FAILURES[policy['on_research_failure']]}")
         st.text("منابع مجاز · " + "، ".join(row["label"] for row in config["sources"]))

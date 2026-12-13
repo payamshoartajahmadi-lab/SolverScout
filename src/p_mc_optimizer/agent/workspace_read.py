@@ -161,6 +161,18 @@ SOLVE_PROVENANCE_LABELS = {
     "runtime_fingerprint": "اثر انگشت محیط اجرا",
 }
 
+CATALOG_CONFIGURATION_LABELS = {
+    "implementation_id": "شناسهٔ پیاده‌سازی",
+    "config_id": "شناسهٔ پیکربندی پایه",
+    "catalog_hash": "هش کاتالوگ",
+    "effective_config_id": "شناسهٔ پیکربندی مؤثر",
+    "configuration_origin": "منشأ پیکربندی",
+    "configuration_selection": "نحوهٔ انتخاب",
+    "phase": "مرحله",
+    "catalog_trial_id": "شناسهٔ Trial",
+    "parameters": "پارامترهای سازنده",
+}
+
 
 def display_usage(usage):
     if "model_call_records" in usage:
@@ -219,7 +231,14 @@ def _method(run):
         "objective_values": run.get("reported_objective_values"),
         "compute_seconds": (run.get("usage") or {}).get("compute_seconds"),
         **{key: run.get(key) for key in SOLVE_PROVENANCE_LABELS},
+        **catalog_configuration(run),
     }
+
+
+def catalog_configuration(run):
+    if not run or run.get("trusted") is not True or run.get("configuration_origin") != "base_catalog":
+        return {}
+    return {key: run[key] for key in CATALOG_CONFIGURATION_LABELS if key in run}
 
 
 def verification_summary(check, candidate=None, run=None):
@@ -266,6 +285,7 @@ def answer_projection(model, selected, runs, candidates, checks, usage, terminat
                 break
     if not candidate and not related:
         outcome["validation_label_fa"] = "جواب محاسبه‌شده‌ای برای این صورت‌بندی ثبت نشده است."
+    producing_run = selected.get("run") or runs_by_candidate.get(candidate["ref"] if candidate else None)
     return {
         **outcome, "problem_ref": current, "representation": model.get("problem", {}).get("schema_version"),
         "presented_candidate_ref": candidate["ref"] if candidate else None, "answer_type": answer_type,
@@ -275,6 +295,8 @@ def answer_projection(model, selected, runs, candidates, checks, usage, terminat
                            *(check.get("checks") or [])] if check else [],
         "candidate_statuses": summaries, "termination_reason": termination_reason,
         "usage": evaluation_usage(usage, steps), "methods": [_method(run) for run in runs],
+        "presented_run_ref": producing_run["ref"] if producing_run else None,
+        "presented_configuration": catalog_configuration(producing_run) or None,
     }
 
 
@@ -290,9 +312,12 @@ def presentation_from_report(facts, usage, termination_reason):
                 optimality := _registered_optimality(runs_by_candidate.get(row["candidate_ref"], {}))) else row
             for row in presentation["candidate_statuses"]
         ]
-        selected_optimality = _registered_optimality(runs_by_candidate.get(presentation["presented_candidate_ref"], {}))
+        producing_run = runs_by_candidate.get(presentation["presented_candidate_ref"], {})
+        selected_optimality = _registered_optimality(producing_run)
         return {**presentation, "candidate_statuses": candidates,
                 "optimality_evidence": selected_optimality or presentation["optimality_evidence"],
+                "presented_run_ref": producing_run.get("ref"),
+                "presented_configuration": catalog_configuration(producing_run) or None,
                 "methods": [_method(run) for run in runs], "usage": evaluation_usage(usage, steps)}
     selected = facts.get("selected") or {}
     return answer_projection(facts.get("problem"), selected, runs, (), {}, usage, termination_reason, steps=steps)

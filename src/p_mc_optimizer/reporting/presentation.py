@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html import escape
 import ipaddress
+import json
 import math
 import re
 from statistics import median
@@ -428,6 +429,9 @@ def build_report_view_model(report):
                                   'برای این اجرا متن تأییدشدهٔ مدل در دسترس نیست؛ گزارش خودکار از داده‌های ثبت‌شده نمایش داده می‌شود.'),
                 rationale_details=_proposal_details(evidence, report) if version == '1.1' else [],
                 show_proposal_details=version == '1.1' and any(s['evidence_id']=='report:proposal' for s in evidence.get('sources',[])))
+    if report.get("selected_configuration") or (report.get("solution_origin") or {}).get("catalog_hash"):
+        view["selected_configuration"] = report.get("selected_configuration")
+        view["solution_origin"] = report.get("solution_origin")
     if version == '1.1':
         view['origin_phase'] = facts.get('solution.origin_phase',{}).get('display_text','ثبت نشده')
     view['technical'].update(
@@ -452,6 +456,20 @@ def build_report_view_model(report):
     return view
 
 
+def catalog_configuration_html(selected, origin):
+    """Present only the saved configuration records for the choice and solution origin."""
+    sections = []
+    for label, record in (("پیکربندی منتخب", selected), ("پیکربندی مولد جواب", origin)):
+        if not isinstance(record, dict) or not record.get("config_id"):
+            continue
+        data = {key: record[key] for key in (
+            "implementation_id", "config_id", "catalog_hash", "phase", "execution_id", "trial_id",
+            "parameters", "effective_config_hash", "effective_parameters",
+        ) if record.get(key) is not None}
+        encoded = escape(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True), quote=True)
+        sections.append(f'<details><summary>{label}</summary><pre dir="ltr">{encoded}</pre></details>')
+    return "".join(sections)
+
 
 def render_view_model_html(vm):
     """Trusted layout plus escaped plain text; shared verbatim by Streamlit and export."""
@@ -467,7 +485,9 @@ def render_view_model_html(vm):
         out.append('<p>نقطهٔ تأییدشده: ' + ltr(vm['best_x_display']) + '</p><p>مقدار تابع: ' + ltr(vm['objective_display']) + '</p>')
     else:
         out.append('<p>جواب تأییدشده‌ای برای این اجرا ثبت نشده است.</p>')
-    out.append('<p>روش منتخب: ' + e(vm['selected_method']) + '</p><p>منشأ جواب: ' + e(vm['origin_phase']) + '، ' + e(vm['origin_method']) + '</p></section>')
+    out.append('<p>روش منتخب: ' + e(vm['selected_method']) + '</p><p>منشأ جواب: ' + e(vm['origin_phase']) + '، ' + e(vm['origin_method']) + '</p>')
+    out.append(catalog_configuration_html(vm.get("selected_configuration"), vm.get("solution_origin")))
+    out.append("</section>")
     out.append('<details data-block="problem"><summary>مدل مسئله و کران‌ها</summary><p>' + e(vm['problem']['sense']) + '</p><p class="math-line">' + ltr(vm['problem']['expression']) + '</p>')
     for v in vm['problem']['variables']:
         out.append('<p class="math-line">' + ltr(v['lower'] + ' ≤ ' + str(v['name']) + ' ≤ ' + v['upper']) + '</p>')

@@ -101,6 +101,9 @@ class RegisterProblem(Contract):
 
 class RunSolver(ProblemInput):
     solver_id: Ref
+    config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
+        None, description="Exact config_id returned with this Catalog solver by list_capabilities."
+    )
     parameters: dict[str, bool | int | float | str | list[float] | None] = Field(default_factory=dict, max_length=50)
     seed: Seed | None = None
     time_limit_seconds: Positive = 30
@@ -129,7 +132,8 @@ class VerifySolution(Contract):
 
 
 TOOLS = {
-    "list_capabilities": (ListCapabilities, "List available adapters, libraries, and runtime support."),
+    "list_capabilities": (ListCapabilities, "List available adapters, libraries, and runtime support. "
+                          "Search for a Catalog implementation and page through its exact configurations."),
     "search_sources": (SearchSources, "Search only the sources authorized for the current job."),
     "read_source": (ReadSource, "Read an exact saved source_ref or a job-owned PDF, Markdown or text file alias. "
                     "Use next_offset for pagination. Offsets count Unicode code points. No URLs or network access."),
@@ -140,7 +144,8 @@ an object solution_schema with additionalProperties=false and required/propertie
 evaluate(solution, ctx). Set maxItems and items on arrays and maxLength on strings. Use exact job input
 aliases and source refs. Omit supersedes_ref at first registration and pass the active problem_ref for a revision.
 For executable models pass the returned problem_ref to run_python, followed by verify_solution."""),
-    "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem."),
+    "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem. "
+                   "For a Catalog solver, copy solver_id and config_id from the same list_capabilities row."),
     "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
 inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
 import os, runpy

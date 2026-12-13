@@ -50,6 +50,24 @@ def as_json(value):
     return value.model_dump(mode="json") if hasattr(value, "model_dump") else value
 
 
+def execution_slot(executions, phase, algorithm_id=None, replicate_index=0):
+    """Find a logical slot before checking the configuration of its existing reservation."""
+    return next((row for row in executions if row["phase"] == phase and (
+        phase == "main" or algorithm_id is None or (
+            (row.get("request") or {}).get("algorithm_id") == algorithm_id
+            and (row.get("request") or {}).get("replicate_index") == replicate_index
+        )
+    )), None)
+
+
+def require_matching_replay(prior, quota, request):
+    transient = {"trial_id", "attempt_id", "idempotency_key", "deadline_seconds"}
+    previous = {key: value for key, value in (prior.get("request") or {}).items() if key not in transient}
+    current = {key: value for key, value in (request or {}).items() if key not in transient}
+    if prior["evaluation_quota"] != quota or json_text(previous) != json_text(current):
+        raise ApiError(409, "IDEMPOTENCY_CONFLICT", "مشخصات اجرای قبلی با درخواست یکسان نیست.")
+
+
 def uuid4_text(value: str | UUID | None = None) -> str:
     result = uuid4() if value is None else UUID(str(value))
     if result.version != 4:
@@ -492,6 +510,55 @@ class Repository:
             for item in self.list_executions(job_id) if item["trial_id"] is not None
         ]
 
+    def _validate_catalog_reservation(self, connection, job, request, policy):
+        from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
+        from p_mc_optimizer.catalog.adapter import seed_identity
+        from p_mc_optimizer.domain.models import DomainError, EVALUATOR_VERSION
+        from p_mc_optimizer.selection.policies import derive_seed
+
+        saved = connection.execute(
+            "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job["job_id"],),
+        ).fetchone()
+        frozen = json.loads(saved["payload"]) if saved is not None else {}
+        catalog = frozen.get("catalog", {})
+        validate_job_numeric_trial(request, frozen.get("numeric_execution"), catalog)
+        pair = (request["implementation_id"], request["config_id"])
+        card = next((card for card in catalog.get("cards", ())
+                     if (card["implementation_id"], card["config_id"]) == pair), None)
+        if card is None or request["catalog_hash"] != catalog.get("catalog_hash"):
+            raise DomainError("CATALOG_QUALIFICATION_REQUIRED", "زوج درخواست در snapshot تثبیت‌شدهٔ همین اجرا نیست.")
+        configuration = {entry["name"]: entry["value"] for entry in card["configuration"]["parameters"]}
+        if json_text(configuration) != json_text(request["configuration_snapshot"]):
+            raise DomainError("SOLVER_CONFIGURATION_MISMATCH", "پارامترهای درخواست با پیکربندی تثبیت‌شده یکسان نیست.")
+        revision = connection.execute(
+            "SELECT problem_math_hash,evaluation_contract_hash FROM problem_revisions WHERE problem_revision_id=?",
+            (job["problem_revision_id"],),
+        ).fetchone()
+        identity = seed_identity(pair[0])
+        if (revision is None
+                or tuple(revision) != (request["problem_math_hash"], request["evaluation_contract_hash"])
+                or request["evaluator_version"] != EVALUATOR_VERSION
+                or request["seed_identity"] != identity
+                or request["seed"] != derive_seed(policy["master_seed"], request["problem_math_hash"],
+                                                  request["phase"], identity, request["replicate_index"])):
+            raise DomainError("PLAN_VALIDATION_ERROR", "نسخهٔ مسئله، ارزیاب یا بذر Trial با اجرای تثبیت‌شده سازگار نیست.")
+        if policy["selection_policy"] == "catalog_fixed" and pair != (policy["fixed_implementation_id"],
+                                                                       policy["fixed_config_id"]):
+            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با انتخاب ثابت این کار یکسان نیست.")
+        plan = json.loads(job["workflow"]).get("candidate_plan")
+        if plan is not None and sum((row["algorithm_id"], row["config_id"]) == pair
+                                    for row in plan["candidates"]) != 1:
+            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با برنامهٔ نامزدهای ثبت‌شده سازگار نیست.")
+        if request["phase"] == "main":
+            row = connection.execute(
+                "SELECT payload FROM decisions WHERE job_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
+                (job["job_id"],),
+            ).fetchone()
+            if row is not None:
+                decision = json.loads(row["payload"])
+                if pair != (decision.get("selected_algorithm_id"), decision.get("selected_config_id")):
+                    raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی رزرو با تصمیم ثبت‌شده یکسان نیست.")
+
     def start_execution(
         self, job_id, phase, quota, deadline_seconds, *, trial_request=None,
         execution_id=None, worker_id=None,
@@ -520,37 +587,26 @@ class Repository:
                 expected_quota = policy[QUOTAS[phase]]
             if quota != expected_quota:
                 raise ValueError("Execution quota does not match frozen policy")
+            if request is not None and policy.get("policy_version") in {"2.0", "2.1"} and request.get(
+                    "schema_version") not in {"2.0", "2.1"}:
+                raise ApiError(409, "PLAN_VALIDATION_ERROR", "Trial ساده مجوز اجرای این کاتالوگ را ندارد.")
 
             executions = self.execution_rows(connection, job_id)
             if request is None:
-                prior = next((item for item in executions if item["phase"] == phase), None)
+                prior = execution_slot(executions, phase)
             else:
                 if (str(request["job_id"]) != job_id or request["phase"] != phase
                     or request["evaluation_quota"] != quota
                     or str(request["problem_revision_id"]) != job["problem_revision_id"]
                     or request["deadline_seconds"] != deadline_seconds):
                     raise ValueError("Trial request does not match its reservation")
-                prior = next((item for item in executions if item["phase"] == phase
-                    and (phase == "main" or (
-                        item["request"]["algorithm_id"] == request["algorithm_id"]
-                        and item["request"]["replicate_index"] == request["replicate_index"]
-                    ))), None)
-                if prior is not None:
-                    runtime_fields = {"trial_id", "attempt_id", "idempotency_key", "deadline_seconds"}
-                    previous_shape = {key: value for key, value in prior["request"].items() if key not in runtime_fields}
-                    current_shape = {key: value for key, value in request.items() if key not in runtime_fields}
-                    if previous_shape != current_shape:
-                        raise ApiError(409, "IDEMPOTENCY_CONFLICT", "مشخصات اجرای قبلی با درخواست یکسان نیست.")
+                prior = execution_slot(executions, phase, request["algorithm_id"], request["replicate_index"])
+            if prior is not None:
+                require_matching_replay(prior, quota, request)
+            if request is not None and request.get("schema_version") in {"2.0", "2.1"}:
+                self._validate_catalog_reservation(connection, job, request, policy)
             if prior is not None:
                 return {**prior, "created": False}
-            if request is not None and request.get("schema_version") in {"2.0", "2.1"}:
-                from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
-
-                frozen = connection.execute(
-                    "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
-                ).fetchone()
-                payload = json.loads(frozen["payload"]) if frozen is not None else {}
-                validate_job_numeric_trial(request, payload.get("numeric_execution"), payload.get("catalog", {}))
             if any(item["execution_status"] == "running" for item in executions):
                 raise ApiError(409, "EXECUTION_ALREADY_RUNNING", "یک فرایند عددی از قبل در حال اجرا است.")
             if phase == "pilot":
@@ -559,6 +615,9 @@ class Repository:
                 algorithms = {item["request"]["algorithm_id"] for item in executions if item["phase"] == "pilot"}
                 if len(algorithms | {request["algorithm_id"]}) > policy["pilot_candidate_count"]:
                     raise ValueError("Pilot candidate count exceeds frozen policy")
+                if any(item["phase"] == "pilot" and item["request"]["algorithm_id"] == request["algorithm_id"]
+                       and item["request"]["config_id"] != request["config_id"] for item in executions):
+                    raise ApiError(409, "IDEMPOTENCY_CONFLICT", "پیکربندی تکرارهای پایلوت یک روش باید ثابت بماند.")
             if sum(item["evaluation_quota"] for item in executions) + quota > policy["max_objective_evaluations"]:
                 raise ValueError("Frozen evaluation budget exceeded")
 
@@ -804,7 +863,8 @@ class Repository:
 
     def write_diagnostic_report(self, connection, job_id) -> None:
         """Publish bounded, known evidence when the worker cannot finish the pipeline."""
-        from p_mc_optimizer.reporting import CLAIM_FA, TRIAL_COLUMNS, csv_bytes, html_bytes, json_bytes
+        from p_mc_optimizer.reporting import CLAIM_FA, csv_bytes, html_bytes, json_bytes, trial_report_csv
+        from p_mc_optimizer.reporting.configuration import catalog_execution_configuration, selected_catalog_configuration
 
         job = self.job_snapshot(connection, self.job_row(connection, job_id))
         rows = self.execution_rows(connection, job_id)
@@ -829,7 +889,7 @@ class Repository:
             outcome = row["outcome"] or {}
             observed = outcome.get("best") or {}
             trials.append({
-                **row["request"], **outcome,
+                **row["request"], **outcome, **catalog_execution_configuration(row),
                 "execution_status": row["execution_status"], "started_evaluations": row["known_started"],
                 "charged_unknown": row["charged_unknown"], "objective_raw": observed.get("objective_raw"),
                 "score_for_minimization": observed.get("score_for_minimization"),
@@ -889,14 +949,17 @@ class Repository:
                 "research_error": workflow.get("research_error"),
                 "advisor_plan_v2": workflow.get("advisor_plan_v2"), "requested_selection_policy": policy,
                 "effective_selection_policy": workflow.get("effective_selection_policy", policy),
+                "selected_configuration": selected_catalog_configuration(decision, rows),
             })
+            if report["solution_origin"] is not None:
+                report["solution_origin"].update(catalog_execution_configuration(origin))
             research_exports = [("research_json", json_bytes(research), ".json"),
                                 ("sources_csv", csv_bytes(research.get("documents", []),
                                   ("source_id", "requested_url", "final_url", "fetch_status")), ".csv")]
         exports = [
             ("report_json", json_bytes(report), ".json"),
             ("report_html", html_bytes(report), ".html"),
-            ("trials_csv", csv_bytes(trials, TRIAL_COLUMNS), ".csv"),
+            ("trials_csv", trial_report_csv(report), ".csv"),
             *research_exports,
         ]
         artifacts = []

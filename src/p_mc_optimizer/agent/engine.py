@@ -16,11 +16,12 @@ from . import storage as db
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from .context import bounded_context
-from .contracts import AskUser, Budget, Final, tool_definitions
+from .contracts import AskUser, Budget, Final, RunSolver, tool_definitions
 from .graph import build_graph
 from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
 from .problems.executable import is_executable
+from .problems.mealpy_solver import bind_catalog_configuration, is_catalog_solver
 from .review import REVIEW_TOOLS, new_review, prepare_review, validate_executable_approval
 from .tools import COMPUTE, ToolExecutor, rejection
 
@@ -379,7 +380,7 @@ class Engine:
                 history = db.messages(conn, identity)
                 refs = [r for r in db.refs(conn, identity) if r["kind"] != "source_document"]
                 working = [{"ref": r["ref"], "kind": r["kind"], **{k: r[k] for k in
-                            ("name", "title", "revision", "problem_ref", "solver_id", "candidate_refs",
+                            ("name", "title", "revision", "problem_ref", "solver_id", "config_id", "candidate_refs",
                              "verification_status", "backend_status", "status",
                              "source_kind", "document_sha256") if k in r}} for r in refs]
                 active_ref = job.get("active_problem_ref")
@@ -403,7 +404,8 @@ class Engine:
                     state["review_formulation"] = True
         if outcome is None:
             backend = job.get("python_backend", "docker")
-            initial = self.executor.capabilities(backend=backend, environment=job.get("runtime_environment"))
+            initial = self.executor.capabilities(backend=backend, environment=job.get("runtime_environment"),
+                                                 include_catalog=False)
             state["python_backend"] = backend
             state["runtime_fingerprint"] = initial["runtime"]["fingerprint"]
             state["capabilities"] = [{k: r[k] for k in ("id", "kind", "available", "reason_code", "installed_version")}
@@ -552,6 +554,7 @@ class Engine:
                 invocation_id = db.new_id()
                 reserve = 0.0
                 executable_verification = False
+                compute_args = {}
                 if tool in COMPUTE:
                     reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
                                - usage["unknown_compute_seconds_charged"])
@@ -582,10 +585,25 @@ class Engine:
                     reason = "BUDGET_EXHAUSTED"
                 reviewed_args = raw_args
                 review_error = None
+                catalog_configuration = None
+                if (tool == "run_solver" and reason is None and isinstance(compute_args, dict)
+                        and (is_catalog_solver(compute_args.get("solver_id")) or compute_args.get("config_id") is not None)):
+                    approved = (job.get("review") or {}).get("approved") or {}
+                    approved_configuration = (approved.get("catalog_configuration")
+                                              if (approved.get("assistant_message_id"), approved.get("tool_call_id"))
+                                              == (batch["id"], call_id) else None)
+                    try:
+                        solver_args = RunSolver.model_validate(compute_args).model_dump(mode="json")
+                        catalog_configuration = bind_catalog_configuration(solver_args, self.repo.data_dir,
+                                                                           connection=conn, approved=approved_configuration)
+                    except ValueError as exc:
+                        review_error = exc
+                        reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
                 if reason is None and job.get("review_formulation") and tool in REVIEW_TOOLS:
                     try:
                         reviewed_args = prepare_review(conn, job, tool, call_id, batch["id"],
-                                                       raw_args, self.executor.artifact_path)
+                                                       raw_args, self.executor.artifact_path,
+                                                       catalog_configuration=catalog_configuration)
                     except ValueError as exc:
                         review_error = exc
                         reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
@@ -601,6 +619,8 @@ class Engine:
                     ordinal = job["ordinal"]
                     job["ordinal"] += 1
                 arguments = {"raw": raw_args, "runtime_binding": binding}
+                if catalog_configuration is not None:
+                    arguments["catalog_configuration"] = catalog_configuration
                 if tool == "run_python":
                     arguments["python_backend"] = backend
                 if executable_verification:
@@ -617,9 +637,11 @@ class Engine:
                     details = {"reason_code": runtime.get("reason_code")} if reason == "COMPUTE_RUNTIME_UNAVAILABLE" else {}
                     if review_error is not None:
                         details = getattr(review_error, "details", {})
+                    message = getattr(review_error, "message_fa", None)
+                    if message is None and getattr(review_error, "code", None) is not None:
+                        message = str(review_error)
                     result = rejection(tool, invocation_id, reason,
-                                       getattr(review_error, "message_fa", "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست."),
-                                       details)
+                                       message or "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.", details)
                     conn.execute("UPDATE agent_invocations SET status='rejected',result=? WHERE id=?",
                                  (db.dump(result), invocation_id))
                     self.tool_message(conn, identity, call_id, result)
@@ -629,7 +651,8 @@ class Engine:
             if reason is None:
                 limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
                 call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": reviewed_args,
-                        "timeout": limit, "ordinal": ordinal, "runtime_binding": binding}
+                        "timeout": limit, "ordinal": ordinal, "runtime_binding": binding,
+                        "catalog_configuration": catalog_configuration}
                 if budget["objective_evaluations"] is not None:
                     call["fe_remaining"] = budget["objective_evaluations"] - usage["known_objective_evaluations"]
                 try:
@@ -685,7 +708,8 @@ class Engine:
                                            "verification_status", "validation_status", "verification_level", "preferred_index",
                                            "objective_values", "artifact_ref", "revision",
                                            "problem_sha256", "representation", "review_required",
-                                           "supported_execution_tools") if k in data}
+                                           "supported_execution_tools", "solver_id", "config_id", "catalog_hash")
+                       if k in data}
             file_info = {key: data[key] for key in ("artifact_alias", "filename", "snapshot_sha256") if key in data}
             if file_info and "artifact_ref" in data:
                 file_info["source_artifact_ref"] = data["artifact_ref"]

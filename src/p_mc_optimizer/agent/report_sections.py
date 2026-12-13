@@ -2,7 +2,8 @@
 from html import escape
 from json import dumps
 
-from .workspace_read import EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report
+from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, METHOD_ORIGINS,
+                             SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report)
 
 
 ORIGIN_LABELS = {
@@ -152,6 +153,9 @@ def _answer(facts, presentation):
         f' · {_literal(candidate.get("ref"))}<br>ارجاع صورت‌بندی · {_literal(candidate.get("problem_ref"))}'
         f'<br>سطح بررسی · {_literal(presentation["verification_level"])} · {_literal(selected.get("verification_ref"))}</p>'
     )
+    if producing := presentation.get("presented_configuration"):
+        content += (f'<p>اجرای مولد این جواب · {_literal(presentation.get("presented_run_ref"))}'
+                    f'<br>تنظیم مؤثر همین اجرا · {_literal(producing.get("effective_config_id"))}</p>')
     values = presentation.get("solution") or {}
     if presentation["representation"] != "agent.executable_problem/1":
         content += _table(("متغیر", "مقدار جواب"), ((_literal(name), _literal(val)) for name, val in values.items()))
@@ -190,7 +194,7 @@ def _answer(facts, presentation):
 def _methods(facts, narrative, narrative_origin, presentation):
     runs = [row for row in facts.get("records", []) if
             row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
-    names = {row["solver_id"] for row in runs if row.get("solver_id")}
+    names = {(row["solver_id"], row.get("config_id")) for row in runs if row.get("solver_id")}
     methods = presentation["methods"]
     has_generated = any(row["execution_path"] == "python.generated" for row in methods)
     if methods and (presentation["representation"] == "agent.executable_problem/1" or has_generated):
@@ -199,22 +203,28 @@ def _methods(facts, narrative, narrative_origin, presentation):
                            _literal(row["status"]), _literal(row["objective_values"]), _literal(row["compute_seconds"]))
                           for row in methods))
     elif len(names) == 1:
-        content = f"<p>یک روش برای این صورت‌بندی ثبت شد · {_literal(next(iter(names)))}</p>"
+        solver_name, config_id = next(iter(names))
+        content = f"<p>یک روش برای این صورت‌بندی ثبت شد · {_literal(solver_name)}"
+        if config_id is not None:
+            content += f" · {_literal(config_id)}"
+        content += "</p>"
     elif names:
-        content = _table(("روش", "وضعیت", "مقادیر هدف اعلام‌شده"),
-                         ((_literal(run.get("solver_id")), _text(STATUS_LABELS.get(run["status"], run["status"])),
+        content = _table(("روش", "تنظیم اجرا", "وضعیت", "مقادیر هدف اعلام‌شده"),
+                         ((_literal(run.get("solver_id")), _literal(run.get("config_id")),
+                           _text(STATUS_LABELS.get(run["status"], run["status"])),
                            _literal(run.get("reported_objective_values"))) for run in runs))
     else:
         content = "<p>روش محاسباتی برای این صورت‌بندی ثبت نشده است.</p>"
     for row in methods:
         generated = row["execution_path"] == "python.generated"
-        if not generated and not row["runtime_fingerprint"]:
+        if not generated and not row["runtime_fingerprint"] and "config_id" not in row:
             continue
         metadata = {"مسیر اجرا": row["execution_path"]}
         if row["backend"] is not None:
             metadata["محیط اجرا"] = row["backend"]
         metadata.update({label: row[key] for key, label in SOLVE_PROVENANCE_LABELS.items()
                          if generated or row[key] is not None})
+        metadata.update({label: row[key] for key, label in CATALOG_CONFIGURATION_LABELS.items() if key in row})
         content += (f'<details><summary>فرادادهٔ اجرا · {_literal(row["ref"])}</summary>'
                     + _table(("ویژگی", "مقدار"), ((_text(key), _literal(value if value is not None else "ثبت نشده"))
                                                     for key, value in metadata.items())) + "</details>")

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from p_mc_optimizer.domain.models import ContractModel, DomainError, ProblemInput, ProblemProfile
 from p_mc_optimizer.llm.formulation import RoleOutputError
@@ -22,6 +22,21 @@ class PlannerContext(ContractModel):
     repair: Repair | None = None
 
 
+def require_distinct_implementations(cards):
+    implementations = [card.get("implementation_id") for card in cards]
+    if any(not isinstance(name, str) or not name for name in implementations):
+        raise ValueError("Each card must identify its implementation.")
+    if len(implementations) != len(set(implementations)):
+        raise ValueError("A shortlist may provide only one configuration per implementation.")
+
+
+def advisor_card_pairs(cards):
+    require_distinct_implementations(cards)
+    if any(not isinstance(card.get("config_id"), str) or not card["config_id"] for card in cards):
+        raise ValueError("Advisor cards must identify both the implementation and its configuration.")
+    return {card["implementation_id"]: (card["implementation_id"], card["config_id"]) for card in cards}
+
+
 class AdvisorContextV2(ContractModel):
     problem: ProblemInput
     profile: ProblemProfile
@@ -30,6 +45,12 @@ class AdvisorContextV2(ContractModel):
     candidate_count: Literal[3]
     require_web: bool
     repair: Repair | None = None
+
+    @field_validator("solver_cards")
+    @classmethod
+    def unique_representatives(cls, cards):
+        advisor_card_pairs(cards)
+        return cards
 
 
 class PlannerCard(ContractModel):
@@ -40,6 +61,7 @@ class PlannerCard(ContractModel):
 
 
 def planner_cards(cards):
+    require_distinct_implementations(cards)
     result = []
     for card in cards:
         name = card["implementation_id"].rsplit(":", 1)[-1]
@@ -67,6 +89,12 @@ class AdvisorContextV21(ContractModel):
     library_snapshot_id: str | None
     repair: Repair | None = None
 
+    @field_validator("solver_cards")
+    @classmethod
+    def unique_representatives(cls, cards):
+        advisor_card_pairs(cards)
+        return cards
+
 
 SCHEMAS = {
     "research_planner.v2": ("research_planner", PlannerContext, ResearchQueryPlan),
@@ -92,8 +120,7 @@ def validate_output(schema_id, output, context):
                 raise ValueError("Implementation-evidence queries must together cover every supplied qualified card; "
                                  "missing implementation_ids: " + ", ".join(sorted(missing)))
         return
-    cards = {row["implementation_id"]: (row["implementation_id"], row["config_id"])
-             for row in context.solver_cards}
+    cards = advisor_card_pairs(context.solver_cards)
     passages = {row.evidence_id: row.text for row in context.evidence}
     is_library = isinstance(context, AdvisorContextV21)
     require_evidence = context.require_evidence if is_library else context.require_web

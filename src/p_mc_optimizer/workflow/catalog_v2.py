@@ -5,7 +5,8 @@ from uuid import uuid4
 
 import httpx
 
-from p_mc_optimizer.domain.models import CandidatePlan, ExecutionResult, SelectionDecisionV2, parse_catalog_trial
+from p_mc_optimizer.catalog.models import digest
+from p_mc_optimizer.domain.models import CandidatePlan, DomainError, ExecutionResult, SelectionDecisionV2, parse_catalog_trial
 from p_mc_optimizer.llm.research_v2 import AdvisorContextV2, AdvisorContextV21, PlannerContext, validate_output
 from p_mc_optimizer.research.contracts import (
     AdvisorPlanV2, ExecutionPolicyV2, ResearchLimits, ResearchQueryPlan, ResearchSnapshot, SearchProblemProfile,
@@ -35,6 +36,21 @@ class CatalogWorkflow(Workflow):
     @property
     def numeric_execution(self):
         return self.repo.get_v2_snapshot(self.job_id).get("numeric_execution")
+
+    def advisor_defaults(self, catalog):
+        frozen = self.repo.get_v2_snapshot(self.job_id).get("catalog_advisor_selection")
+        if frozen is None:
+            # Historical jobs did not have a representative map and only had one card per implementation.
+            return None
+        defaults = frozen.get("defaults") if isinstance(frozen, dict) else None
+        valid_pairs = {(card.implementation_id, card.config_id) for card in catalog.cards}
+        if (not isinstance(defaults, dict)
+                or any(not isinstance(config_id, str) for config_id in defaults.values())
+                or not defaults.items() <= valid_pairs
+                or frozen.get("catalog_hash") != catalog.catalog_hash
+                or frozen.get("sha256") != digest({"catalog_hash": catalog.catalog_hash, "defaults": defaults})):
+            raise DomainError("PLAN_VALIDATION_ERROR", "نماینده‌های مشاور با snapshot همین کار سازگار نیستند.")
+        return defaults
 
     def pipeline(self):
         pipeline = super().pipeline()
@@ -77,7 +93,8 @@ class CatalogWorkflow(Workflow):
         eligible.update(row["implementation_id"] for row in selection.excluded if row["reason"] == "SHORTLIST_LIMIT")
         self.keep("catalog_selection_summary", {
             "catalog_hash": self.catalog.catalog_hash, "discovered_count": frozen.get("discovered_count"),
-            "qualified_count": len(self.catalog.cards), "eligible_count": len(eligible),
+            "qualified_count": len({card.implementation_id for card in self.catalog.cards}),
+            "qualified_configuration_count": len(self.catalog.cards), "eligible_count": len(eligible),
             "shortlist_count": len(selection.cards), "source": "frozen_job_snapshot",
         })
 
@@ -87,8 +104,6 @@ class CatalogWorkflow(Workflow):
         numeric = self.numeric_execution
         if numeric is not None:
             from p_mc_optimizer.catalog.budget_policy import POLICY_HASH, numeric_runtime_fingerprint_hash
-            from p_mc_optimizer.catalog.models import digest
-
             if numeric["numeric_runtime_fingerprint_sha256"] != numeric_runtime_fingerprint_hash():
                 return self.stop("NUMERIC_POLICY_ENVIRONMENT_MISMATCH",
                                  "محیط عددی این فرایند با قرارداد ثبت‌شدهٔ اجرا سازگار نیست.")
@@ -103,14 +118,19 @@ class CatalogWorkflow(Workflow):
                 return self.stop("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی ثابت در کاتالوگ تأیید نشده است.")
             if not card:
                 return self.stop("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی ثابت در کاتالوگ تأیید نشده است.")
+            dimension = len(self.revision.spec.variables)
+            if (not card.min_dimension <= dimension <= card.max_dimension
+                    or (numeric and any(row["base_config_id"] == card.config_id for row in numeric["exclusions"]))):
+                return self.stop("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی ثابت برای این اجرا مجاز نیست.")
             self.keep("solver_cards", [_model(card)])
             return
         dimension = len(self.revision.spec.variables)
         search = self.research.search_profile
         numeric = self.numeric_execution
         exclusions = {row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]} if numeric else None
-        selection = shortlist(self.catalog, dimension=dimension,
-                              limit=search.limits.max_solver_cards if search else 20, numeric_exclusions=exclusions)
+        catalog = self.catalog
+        selection = shortlist(catalog, dimension=dimension, limit=search.limits.max_solver_cards if search else 20,
+                              numeric_exclusions=exclusions, default_config_ids=self.advisor_defaults(catalog))
         self.keep("solver_cards", [_model(card) for card in selection.cards])
         self.keep("catalog_exclusions", [_model(reason) for reason in selection.excluded])
         self._remember_catalog_selection(selection)
@@ -201,11 +221,13 @@ class CatalogWorkflow(Workflow):
 
         settings = self.research.search_profile
         numeric = self.numeric_execution
+        catalog = self.catalog
         selection = shortlist(
-            self.catalog, dimension=len(self.revision.spec.variables),
+            catalog, dimension=len(self.revision.spec.variables),
             query=" ".join(query["text"] for query in plan["queries"]),
             limit=settings.limits.max_solver_cards if settings else 20,
             numeric_exclusions={row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]} if numeric else None,
+            default_config_ids=self.advisor_defaults(catalog),
         )
         self.keep("solver_cards", [_model(card) for card in selection.cards])
         self.keep("catalog_exclusions", [_model(reason) for reason in selection.excluded])
@@ -285,54 +307,87 @@ class CatalogWorkflow(Workflow):
             source = "library_research" if library else "web_research"
             self.keep("proposal_source", source if require_web else "catalog_advisor")
 
-    def validate_plan(self):
-        plan = self.workflow["candidate_plan"]
+    def _validated_candidates(self):
+        try:
+            plan = CandidatePlan.model_validate(self.workflow.get("candidate_plan"))
+        except ValueError as exc:
+            raise DomainError("PLAN_VALIDATION_ERROR", "برنامهٔ نامزدهای ثبت‌شده معتبر نیست.") from exc
         expected = self.policy.pilot_candidate_count or 1
-        rows = plan["candidates"]
-        if len(rows) != expected or len({r["algorithm_id"] for r in rows}) != expected:
-            raise ValueError("Candidate count differs from frozen policy")
-        for row in rows:
-            self.catalog.get(row["algorithm_id"], row["config_id"])
-            if row["config_id"] not in {card["config_id"] for card in self.workflow["solver_cards"]}:
-                raise ValueError("Candidate is outside the frozen numeric shortlist")
+        pairs = [(row.algorithm_id, row.config_id) for row in plan.candidates]
+        if len(pairs) != expected or len({algorithm for algorithm, _ in pairs}) != expected:
+            raise DomainError("PLAN_VALIDATION_ERROR", "تعداد و یکتایی نامزدها با سیاست ثبت‌شده سازگار نیست.")
+        if self.selection_policy == "catalog_fixed":
+            policy = self.policy
+            if pairs != [(policy.fixed_implementation_id, policy.fixed_config_id)]:
+                raise DomainError("PLAN_VALIDATION_ERROR", "نامزد ثبت‌شده با تنظیم ثابت این کار یکسان نیست.")
+        catalog = self.catalog
+        admitted = {(row["implementation_id"], row["config_id"]) for row in self.workflow["solver_cards"]}
+        cards = {}
+        numeric = self.numeric_execution
+        excluded = {row["base_config_id"] for row in numeric["exclusions"]} if numeric else set()
+        defaults = None if self.selection_policy == "catalog_fixed" else self.advisor_defaults(catalog)
+        for algorithm, config_id in pairs:
+            if ((algorithm, config_id) not in admitted or config_id in excluded
+                    or (defaults is not None and defaults.get(algorithm) != config_id)):
+                raise DomainError("PLAN_VALIDATION_ERROR", "نامزد ثبت‌شده خارج از فهرست مجاز همین کار است.")
+            cards[algorithm] = catalog.get(algorithm, config_id)
+        return catalog, cards
 
-    def _config(self, implementation_id):
-        return next(row["config_id"] for row in self.workflow["candidate_plan"]["candidates"]
-                    if row["algorithm_id"] == implementation_id)
+    def validate_plan(self):
+        self._validated_candidates()
 
     def seed_identity(self, algorithm_id):
         if algorithm_id is None:
             return "none"
-        return self.catalog.get(algorithm_id, self._config(algorithm_id)).seed_identity
+        from p_mc_optimizer.catalog.adapter import seed_identity
 
-    def build_trial(self, revision, **fields):
+        return seed_identity(algorithm_id)
+
+    def build_trial(self, revision, *, config_id=None, **fields):
         from p_mc_optimizer.catalog import catalog_trial_request
 
         implementation_id = fields.pop("algorithm_id")
+        catalog, candidates = self._validated_candidates()
+        card = candidates.get(implementation_id)
+        if card is None or (config_id is not None and config_id != card.config_id):
+            raise DomainError("PLAN_VALIDATION_ERROR", "روش و پیکربندی درخواست با نامزد ثبت‌شده یکسان نیست.")
+        if fields["phase"] == "main":
+            decision = self.repo.get_decision(self.job_id)
+            if decision is None and self.selection_policy != "catalog_fixed":
+                raise DomainError("PLAN_VALIDATION_ERROR", "تصمیم اجرای اصلی ثبت نشده است.")
+            if decision is not None and (decision.get("selected_algorithm_id"), decision.get("selected_config_id")) != (
+                    implementation_id, card.config_id):
+                raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی اجرای اصلی با تصمیم ثبت‌شده یکسان نیست.")
         trial = catalog_trial_request(
-            revision, snapshot=self.catalog, implementation_id=implementation_id,
-            config_id=self._config(implementation_id), **fields,
+            revision, snapshot=catalog, implementation_id=implementation_id,
+            config_id=card.config_id, **fields,
         )
         snapshot = self.numeric_execution
         if snapshot is None:
             return trial
+        from p_mc_optimizer.catalog.budget_policy import numeric_runtime_fingerprint_hash
         from p_mc_optimizer.catalog.budget_models import BaseCatalogAuthorization, JobCertificateAuthorization
         from p_mc_optimizer.catalog.trials import apply_budget_configuration
 
+        if snapshot["numeric_runtime_fingerprint_sha256"] != numeric_runtime_fingerprint_hash():
+            raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط عددی با snapshot ثبت‌شده سازگار نیست.")
         base_id = trial.config_id
         certified = snapshot["certificates"].get(base_id)
         if certified:
             authorization = JobCertificateAuthorization(kind="job_certificate",
                 qualification_id=certified["certificate"]["qualification_id"], **certified)
         else:
-            base_report = snapshot["base_qualification_reports"][base_id]
+            base_report = snapshot["base_qualification_reports"].get(base_id)
+            if base_report is None:
+                raise DomainError("NUMERIC_POLICY_AUTHORIZATION_INVALID", "گزارش صلاحیت همین پیکربندی ثبت نشده است.")
             authorization = BaseCatalogAuthorization(kind="base_catalog", base_config_id=base_id,
-                catalog_hash=self.catalog.catalog_hash, qualified_report=base_report["report"],
+                catalog_hash=catalog.catalog_hash, qualified_report=base_report["report"],
                 qualified_report_hash=base_report["report_hash"])
         return apply_budget_configuration(trial, snapshot, authorization)
 
     def select_solver(self):
         self.phase("selecting")
+        self._validated_candidates()
         if self.repo.get_decision(self.job_id):
             return
         wf = self.workflow

@@ -5,7 +5,7 @@
       "type": "function",
       "function": {
         "name": "list_capabilities",
-        "description": "List available adapters, libraries, and runtime support.",
+        "description": "List available adapters, libraries, and runtime support. Search for a Catalog implementation and page through its exact configurations.",
         "parameters": {
           "additionalProperties": false,
           "properties": {
@@ -856,7 +856,7 @@
       "type": "function",
       "function": {
         "name": "run_solver",
-        "description": "Run a registered numerical solver against an immutable problem.",
+        "description": "Run a registered numerical solver against an immutable problem. For a Catalog solver, copy solver_id and config_id from the same list_capabilities row.",
         "parameters": {
           "$defs": {
             "AgentConstraint": {
@@ -1158,6 +1158,20 @@
               "minLength": 1,
               "title": "Solver Id",
               "type": "string"
+            },
+            "config_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact config_id returned with this Catalog solver by list_capabilities.",
+              "title": "Config Id"
             },
             "parameters": {
               "additionalProperties": {

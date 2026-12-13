@@ -65,8 +65,15 @@ class DemoPreparation:
         temporary.replace(self.path)
 
     def _inventory(self):
-        result = self.catalog.list_implementations(limit=250)
-        return {row["implementation_id"]: row for row in result["items"] if row["implementation_id"] in TARGETS}
+        size = 250
+        result = self.catalog.list_implementations(limit=size)
+        rows = list(result["items"])
+        for offset in range(size, result.get("total", len(rows)), size):
+            page = self.catalog.list_implementations(limit=size, offset=offset)
+            if page.get("catalog_hash") != result.get("catalog_hash"):
+                raise ApiError(409, "STALE_CATALOG", "کاتالوگ هنگام آماده‌سازی تغییر کرد. دوباره تلاش کنید.")
+            rows.extend(page["items"])
+        return {row["implementation_id"]: row for row in rows if row["implementation_id"] in TARGETS}
 
     def _usage(self, state):
         charged = reserved = 0

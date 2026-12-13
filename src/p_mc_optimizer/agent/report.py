@@ -176,7 +176,10 @@ def comparisons(runs, problem, checks_by_ref=None):
     for (_, quota), group in groups.items():
         by_solver = defaultdict(list)
         for run in group:
-            by_solver[run["solver_id"]].append(run)
+            identity = run["solver_id"]
+            if run.get("configuration_origin") == "base_catalog" and run.get("config_id"):
+                identity = f'{identity} [{run["config_id"]}]'
+            by_solver[identity].append(run)
         if len(by_solver) < 2:
             continue
         seeds = {tuple(sorted(row["seed"] for row in rows)) for rows in by_solver.values()}
@@ -238,12 +241,19 @@ def snapshot(conn, job, usage, final):
         selected = (min if sense == "minimize" else max)(good, key=lambda row: row["check"]["objective_values"][0])
         selected["run"] = next((row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
 
-    invocation_rows = conn.execute("SELECT id,tool,status,result FROM agent_invocations WHERE job=? ORDER BY rowid",
+    invocation_rows = conn.execute("SELECT id,tool,status,arguments,result FROM agent_invocations WHERE job=? ORDER BY rowid",
                                    (identity,)).fetchall()
-    steps = [{"invocation_id": row["id"], "tool": row["tool"], "status": row["status"],
-              "usage": db.json.loads(row["result"])["usage"] if row["result"] else None,
-              "error": db.json.loads(row["result"]).get("error") if row["result"] else None}
-             for row in invocation_rows]
+    steps = []
+    for row in invocation_rows:
+        result = db.json.loads(row["result"]) if row["result"] else {}
+        step = {"invocation_id": row["id"], "tool": row["tool"], "status": row["status"],
+                "usage": result.get("usage"), "error": result.get("error")}
+        binding = db.json.loads(row["arguments"]).get("catalog_configuration")
+        if binding:
+            step["catalog_configuration"] = {key: binding[key] for key in (
+                "implementation_id", "config_id", "catalog_hash", "selection_origin",
+            )}
+        steps.append(step)
     answer_view = answer_projection(model, selected, runs, by_kind["candidate"], checks_by_ref, usage,
                                     job["termination_reason"], final.answer_type if final else None, steps=steps)
     from p_mc_optimizer import __version__
@@ -274,9 +284,16 @@ def snapshot(conn, job, usage, final):
 
 def report_markdown(report):
     checked = AgentReportSnapshot.model_validate(report_view(report))
+    presentation = checked.facts.get("presentation") or {}
+    configuration = presentation.get("presented_configuration") or {}
+    producing = ""
+    if configuration:
+        producing = ("تنظیم اجرای مولد جواب: `" + configuration["config_id"] + "` · اجرای `"
+                     + presentation["presented_run_ref"] + "`\n\n")
     return ("# گزارش SolverScout\n\n" + checked.answer_markdown + "\n\n"
             + "منشأ متن: " + checked.narrative_origin + "\n\n"
             + "علت توقف: " + checked.termination_reason + "\n\n"
+            + producing
             + "## شواهد اجرا\n\n````text\n"
             + db.dump({"facts": checked.facts, "usage": checked.usage}) + "\n````\n")
 

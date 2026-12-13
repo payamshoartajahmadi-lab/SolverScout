@@ -10,6 +10,8 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
+from p_mc_optimizer.application.errors import ApiError
+from p_mc_optimizer.catalog.configuration import canonical_json, digest
 from p_mc_optimizer.domain.models import DomainError, ExecutionRequest, ProblemInput
 from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.problems.registry import freeze_problem
@@ -80,7 +82,7 @@ def _compatibility(problem):
     return None
 
 
-def capabilities(problem, data_dir):
+def capabilities(problem, data_dir, *, include_catalog=True):
     installed = _installed_version()
     reason = "SOLVER_VERSION_MISMATCH" if installed != MEALPY_VERSION else _compatibility(problem)
     support = {"variables": ["real"], "objectives": 1, "constraints": [],
@@ -91,24 +93,88 @@ def capabilities(problem, data_dir):
         "reason_code": reason, "supports": support, "version": installed,
         "parameter_schema": _parameter_schema(card["configuration_snapshot"]),
     } for solver, card in sorted(_LEGACY_CARDS.items())]
-    if data_dir is None or installed != MEALPY_VERSION or not (Path(data_dir) / "state.sqlite3").is_file():
+    if not include_catalog or data_dir is None or installed != MEALPY_VERSION or not (Path(data_dir) / "state.sqlite3").is_file():
         return rows
     store = _catalog_store(data_dir)
-    for item in store.list_implementations(limit=10_000)["items"]:
-        item_reason = reason
-        if item["status"] != "qualified":
-            item_reason = item.get("reason") or "CATALOG_QUALIFICATION_REQUIRED"
-        config = item.get("configuration") or {}
-        arguments = {row["name"]: row["value"] for row in config.get("parameters", [])}
+    inventory = store.list_configurations(limit=None)
+    for item in inventory["items"]:
+        parameters = {row["name"]: row["value"] for row in item["configuration"]["parameters"]}
+        item_reason = reason if item["status"] == "qualified" else item["reason"]
         rows.append({
             "id": item["implementation_id"], "kind": "registered_solver", "available": item_reason is None,
             "reason_code": item_reason, "supports": support, "version": installed,
-            "parameter_schema": _parameter_schema(arguments) if config else None,
+            "config_id": item["config_id"], "configuration_status": item["status"],
+            "is_default": item["is_default"], "parameters": parameters, "catalog_hash": inventory["catalog_hash"],
+            "parameter_schema": _parameter_schema(parameters),
         })
     return rows
 
 
-def _trial(revision, args, quota, timeout, data_dir, seed):
+def is_catalog_solver(solver):
+    return isinstance(solver, str) and solver.startswith("mealpy:")
+
+
+def _configuration_error(code, message, solver, config_id):
+    return NumericError(code, message, field_path="config_id", solver_id=solver, config_id=config_id,
+                        repair_hint="list_capabilities را برای همین روش بخوان و config_id یک ردیف مجاز را کپی کن.")
+
+
+def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None):
+    """Authorize the exact card from the current inventory, preserving an approved binding."""
+    solver = args["solver_id"]
+    requested = args.get("config_id")
+    if not is_catalog_solver(solver):
+        if requested is not None:
+            raise NumericError("UNEXPECTED_CONFIG_ID", "config_id فقط برای حل‌گر Catalog مجاز است.",
+                               field_path="config_id", repair_hint="config_id را از این درخواست حذف کن.")
+        return None
+    if data_dir is None:
+        raise _configuration_error("CATALOG_QUALIFICATION_REQUIRED",
+                                   "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.", solver, requested)
+    try:
+        snapshot, defaults = _catalog_store(data_dir).read_execution_catalog(connection)
+    except ApiError as exc:
+        raise _configuration_error(exc.error_code, exc.message_fa, solver, requested) from None
+    if approved is not None:
+        _check_binding_digest(approved)
+    config_id = (approved["config_id"] if approved else
+                 requested if requested is not None else defaults.get(solver))
+    if config_id is None:
+        raise _configuration_error("CATALOG_DEFAULT_UNAVAILABLE",
+                                   "پیش‌فرض تأییدشدهٔ این روش موجود نیست.", solver, requested)
+    if approved and (approved["implementation_id"] != solver or requested not in (None, config_id)):
+        raise _configuration_error("CATALOG_CONFIGURATION_CHANGED",
+                                   "پیکربندی درخواست با بازبینی ذخیره‌شده تطبیق ندارد.", solver, requested)
+    try:
+        card = snapshot.get(solver, config_id)
+    except DomainError as exc:
+        code = "CATALOG_CONFIGURATION_CHANGED" if approved else (
+            "CATALOG_DEFAULT_UNAVAILABLE" if requested is None else "CATALOG_QUALIFICATION_REQUIRED")
+        raise _configuration_error(code, str(exc), solver, config_id) from None
+    configuration = card.model_dump(mode="json")
+    if approved and configuration != approved["card"]:
+        raise _configuration_error("CATALOG_CONFIGURATION_CHANGED",
+                                   "مجوز پیکربندی بازبینی‌شده تغییر کرده است.", solver, config_id)
+    if not _parameters_match(args.get("parameters", {}), card.configuration.kwargs()):
+        raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی تأییدشدهٔ روش برابر باشند.",
+                           field_path="parameters", config_id=config_id,
+                           repair_hint="parameters را خالی بگذار یا فقط مقدارهای همان تنظیم را وارد کن.")
+    if approved is not None:
+        return approved
+    binding = {
+        "implementation_id": solver, "config_id": config_id, "catalog_hash": snapshot.catalog_hash,
+        "selection_origin": "explicit" if requested is not None else "catalog_default", "card": configuration,
+    }
+    return {**binding, "binding_sha256": digest(binding)}
+
+
+def _check_binding_digest(binding):
+    fields = {key: value for key, value in binding.items() if key != "binding_sha256"}
+    if binding.get("binding_sha256") != digest(fields):
+        raise NumericError("CATALOG_CONFIGURATION_CHANGED", "هش مجوز پیکربندی ذخیره‌شده تطبیق ندارد.")
+
+
+def _trial(revision, args, quota, timeout, data_dir, seed, *, catalog_binding=None):
     solver_id = args["solver_id"]
     supplied = args.get("parameters", {})
     trial_args = {
@@ -117,32 +183,40 @@ def _trial(revision, args, quota, timeout, data_dir, seed):
         "evaluation_quota": quota, "deadline_seconds": timeout,
     }
     if solver_id in _LEGACY_CARDS:
+        bind_catalog_configuration(args, data_dir)
         configuration = _LEGACY_CARDS[solver_id]["configuration_snapshot"]
         if not _parameters_match(supplied, configuration):
             raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی ثبت‌شدهٔ روش برابر باشند.")
         return trial_request(revision, algorithm_id=solver_id, **trial_args)
 
-    if not solver_id.startswith("mealpy:"):
+    if not is_catalog_solver(solver_id):
         raise NumericError("SOLVER_NOT_REGISTERED", "روش در رجیستری ثبت نشده است.")
-    if data_dir is None:
-        raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.")
-    from p_mc_optimizer.catalog import catalog_trial_request
-    store = _catalog_store(data_dir)
-    snapshot = store.snapshot()
-    card = next((card for card in snapshot.cards if card.implementation_id == solver_id), None)
-    if card is None:
-        raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.")
+    from p_mc_optimizer.catalog.adapter import environment_id
+    from p_mc_optimizer.catalog.models import ADAPTER_VERSION, SolverCardV2
+    from p_mc_optimizer.catalog.trials import _request_for_configuration
+
+    binding = catalog_binding or bind_catalog_configuration(args, data_dir)
+    _check_binding_digest(binding)
+    card = SolverCardV2.model_validate_json(canonical_json(binding["card"]))
+    if (card.implementation_id != solver_id or binding["implementation_id"] != solver_id
+            or card.config_id != binding["config_id"] or args.get("config_id") not in (None, card.config_id)):
+        raise NumericError("CATALOG_CONFIGURATION_CHANGED", "پیکربندی فراخوانی با کارت ذخیره‌شده تطبیق ندارد.")
+    if (card.library_version != _installed_version() or card.adapter_version != ADAPTER_VERSION
+            or card.qualified_report.environment != environment_id()):
+        raise NumericError("SOLVER_CONFIGURATION_MISMATCH", "محیط عددی با پیکربندی تأییدشده سازگار نیست.")
+    if not card.min_dimension <= len(revision.spec.variables) <= card.max_dimension:
+        raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی برای بُعد این مسئله تأیید نشده است.")
     if not _parameters_match(supplied, card.configuration.kwargs()):
         raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی تأییدشدهٔ روش برابر باشند.")
-    return catalog_trial_request(revision, snapshot=snapshot, implementation_id=solver_id,
-                                 config_id=card.config_id, **trial_args)
+    return _request_for_configuration(revision, configuration=card.configuration,
+                                      catalog_hash=binding["catalog_hash"], **trial_args)
 
 
 def recognizes(solver):
-    return solver in _LEGACY_CARDS or isinstance(solver, str) and solver.startswith("mealpy:")
+    return isinstance(solver, str) and (solver in _LEGACY_CARDS or is_catalog_solver(solver))
 
 
-def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None, ownership=None):
+def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None, ownership=None, catalog_binding=None):
     start = monotonic()
     if _installed_version() != MEALPY_VERSION:
         raise NumericError("SOLVER_VERSION_MISMATCH", "نسخهٔ لازم MEALPY در محیط محلی وجود ندارد.")
@@ -159,8 +233,10 @@ def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None
     remaining = timeout - (monotonic() - start)
     if remaining <= 0:
         raise NumericError("COMPUTE_TIMEOUT", "مهلت اجرای عددی پیش از راه‌اندازی پایان یافت.")
+    if is_catalog_solver(args["solver_id"]) and catalog_binding is None:
+        catalog_binding = bind_catalog_configuration(args, data_dir)
     try:
-        trial = _trial(revision, args, quota, remaining, data_dir, seed)
+        trial = _trial(revision, args, quota, remaining, data_dir, seed, catalog_binding=catalog_binding)
     except DomainError as error:
         raise NumericError(error.code, str(error)) from None
     request = ExecutionRequest(
@@ -201,6 +277,17 @@ def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None
         }
     else:
         error = None
+    configuration_evidence = {}
+    if catalog_binding is not None:
+        configuration_evidence = {
+            "implementation_id": trial.implementation_id, "config_id": trial.config_id,
+            "config_hash": trial.config_hash, "catalog_hash": trial.catalog_hash,
+            "base_config_id": trial.config_id, "effective_config_id": trial.config_id,
+            "effective_config_hash": trial.config_hash,
+            "configuration_origin": "base_catalog", "configuration_selection": catalog_binding["selection_origin"],
+            "phase": trial.phase, "catalog_trial_id": trial.trial_id, "qualification_environment":
+                catalog_binding["card"]["qualified_report"]["environment"],
+        }
     return {
         "status": status,
         "data": {
@@ -212,6 +299,7 @@ def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None
             "history_complete": result.history_complete, "history_sha256": result.history_sha256,
             "successful_evaluations": result.successful_evaluations,
             "mip_gap": None, "objective_bound": None, "iterations": None, "nodes": None,
+            **configuration_evidence,
         },
         "error": error,
         "usage": {"objective_evaluations": result.started_evaluations, "evaluation_accounting": "metered",

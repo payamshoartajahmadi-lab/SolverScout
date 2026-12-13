@@ -16,14 +16,16 @@ from uuid import uuid4
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
-from p_mc_optimizer.domain.models import ExecutionPolicy, JobPhase, ProblemInput, ProblemRevision
+from p_mc_optimizer.domain.models import DomainError, ExecutionPolicy, JobPhase, ProblemInput, ProblemRevision
 from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.llm.client import REPAIRABLE_ERROR_CODES, invoke_role
 from p_mc_optimizer.llm.storage import job_call_metadata
+from p_mc_optimizer.persistence.repository import execution_slot, require_matching_replay
 from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.reporting import (
-    TRIAL_COLUMNS, add_progress, csv_bytes, evaluation_records, html_bytes, json_bytes, template_explanation,
+    add_progress, evaluation_records, html_bytes, json_bytes, template_explanation, trial_report_csv,
 )
+from p_mc_optimizer.reporting.configuration import catalog_execution_configuration, selected_catalog_configuration
 from p_mc_optimizer.selection.policies import (
     SelectionContext, SelectionPolicy, derive_seed, validate_plan,
 )
@@ -295,23 +297,19 @@ class Workflow:
     def seed_identity(self, algorithm_id):
         return algorithm_id or "none"
 
-    def build_trial(self, revision, **fields):
-        return trial_request(revision, **fields)
+    def build_trial(self, revision, *, config_id=None, **fields):
+        trial = trial_request(revision, **fields)
+        if config_id is not None and config_id != trial.config_id:
+            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی با روش ثبت‌شده سازگار نیست.")
+        return trial
 
-    def _execute(self, phase, quota, *, algorithm_id=None, replicate_index=0, reference=None):
+    def _execute(self, phase, quota, *, algorithm_id=None, config_id=None, replicate_index=0, reference=None):
         from p_mc_optimizer.domain.models import ExecutionRequest, ExecutionResult
 
         revision = self.revision
-        rows = self.repo.list_executions(self.job_id)
-        for row in rows:
-            trial = row.get("request") or {}
-            if (row["phase"] == phase and trial.get("algorithm_id") == algorithm_id and
-                    trial.get("replicate_index", 0) == replicate_index):
-                if row["outcome"]:
-                    return ExecutionResult.model_validate(row["outcome"])
-                return None
-        deadline = self._time_left(phase)
-        if deadline <= 0 or self.cancelled(immediate=True) or self.shutdown():
+        prior = execution_slot(self.repo.list_executions(self.job_id), phase, algorithm_id, replicate_index)
+        deadline = prior["deadline_seconds"] if prior is not None else self._time_left(phase)
+        if prior is None and (deadline <= 0 or self.cancelled(immediate=True) or self.shutdown()):
             return None
         seed = derive_seed(self.policy.master_seed, revision.problem_math_hash,
                            phase, self.seed_identity(algorithm_id), replicate_index)
@@ -320,9 +318,12 @@ class Workflow:
         if algorithm_id is not None:
             trial = self.build_trial(
                 revision, job_id=self.job_id, trial_id=str(uuid4()), attempt_id=execution_id,
-                idempotency_key=str(uuid4()), algorithm_id=algorithm_id, seed=seed, phase=phase,
+                idempotency_key=str(uuid4()), algorithm_id=algorithm_id, config_id=config_id, seed=seed, phase=phase,
                 replicate_index=replicate_index, evaluation_quota=quota, deadline_seconds=deadline,
             )
+        if prior is not None:
+            require_matching_replay(prior, quota, _model(trial))
+            return ExecutionResult.model_validate(prior["outcome"]) if prior["outcome"] else None
         row = self.repo.start_execution(self.job_id, phase, quota, deadline, trial_request=_model(trial),
                                         execution_id=execution_id, worker_id=self.worker_id)
         if not row["created"]:
@@ -449,7 +450,8 @@ class Workflow:
         for row in sorted(self.workflow["candidate_plan"]["candidates"], key=lambda row: row["algorithm_id"]):
             for replicate in range(self.policy.pilot_repeats):
                 result = self._execute("pilot", self.policy.pilot_evaluations,
-                                       algorithm_id=row["algorithm_id"], replicate_index=replicate)
+                                       algorithm_id=row["algorithm_id"], config_id=row["config_id"],
+                                       replicate_index=replicate)
                 failure = self._search_error(result)
                 if failure:
                     return failure
@@ -472,12 +474,17 @@ class Workflow:
     def run_main_trial(self):
         self.phase("solving")
         decision = self.repo.get_decision(self.job_id)
+        if decision is None:
+            raise DomainError("PLAN_VALIDATION_ERROR", "تصمیم اجرای اصلی ثبت نشده است.")
         algorithm = decision.get("selected_algorithm_id")
+        config_id = decision.get("selected_config_id")
+        if self.policy.policy_version in {"2.0", "2.1"} and (algorithm is None) != (config_id is None):
+            raise DomainError("PLAN_VALIDATION_ERROR", "روش و پیکربندی تصمیم اجرای اصلی باید با هم ثبت شده باشند.")
         if algorithm is None:
             self.keep("stop", {"status": "completed", "reason": "insufficient_evidence", "error": None})
             self.event("stage_skipped", stage="main", reason="insufficient_evidence")
             return
-        result = self._execute("main", self.policy.main_evaluations, algorithm_id=algorithm)
+        result = self._execute("main", self.policy.main_evaluations, algorithm_id=algorithm, config_id=config_id)
         failure = self._search_error(result)
         if failure:
             return failure
@@ -562,6 +569,10 @@ class Workflow:
             "trial_id": origin_row["trial_id"], "algorithm_id": (origin_row.get("request") or {}).get("algorithm_id"),
             "evaluation_id": best["evaluation_id"],
         }
+        catalog_policy = self.policy.policy_version in {"2.0", "2.1"}
+        selected_configuration = selected_catalog_configuration(decision, rows) if catalog_policy else None
+        if origins is not None and catalog_policy:
+            origins.update(catalog_execution_configuration(origin_row))
         trials = []
         histories = []
         for row in rows:
@@ -570,7 +581,8 @@ class Workflow:
                 numeric = (row["request"] or {}).get("numeric_execution")
                 effective = dict((parameter["name"], parameter["value"]) for parameter in
                                  numeric["effective_configuration"]["parameters"]) if numeric else {}
-                trials.append({**row["request"], **outcome,
+                provenance = catalog_execution_configuration(row)
+                trials.append({**row["request"], **outcome, **provenance,
                                **({"policy_id": numeric["policy_id"],
                                    "effective_config_hash": numeric["effective_config_hash"],
                                    "effective_epoch": effective.get("epoch"),
@@ -601,6 +613,7 @@ class Workflow:
             "selection_status": decision.get("selection_status", "not_reached"),
             "selected_algorithm_id": decision.get("selected_algorithm_id"),
             "selected_config_id": decision.get("selected_config_id"),
+            **({"selected_configuration": selected_configuration} if catalog_policy else {}),
             "solution_origin": origins, "best_evaluation_id": confirmed["evaluation_id"] if confirmed else None,
             "best_x": confirmed["x"] if confirmed else None,
             "objective_raw": confirmed["objective_raw"] if confirmed else None,
@@ -801,7 +814,7 @@ class Workflow:
         artifacts = [
             self.repo.save_artifact(self.job_id, "report_json", json_bytes(report), suffix=".json", worker_id=self.worker_id),
             self.repo.save_artifact(self.job_id, "report_html", html_bytes(report), suffix=".html", worker_id=self.worker_id),
-            self.repo.save_artifact(self.job_id, "trials_csv", csv_bytes(report["trials"], TRIAL_COLUMNS),
+            self.repo.save_artifact(self.job_id, "trials_csv", trial_report_csv(report),
                                     suffix=".csv", worker_id=self.worker_id),
         ]
         artifacts.extend(self.additional_artifacts(report))

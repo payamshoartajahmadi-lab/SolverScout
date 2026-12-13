@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import APIRouter
 
 from p_mc_optimizer.application.errors import ApiError
+from p_mc_optimizer.catalog.models import digest
 from p_mc_optimizer.domain.models import ContractModel, Uuid4String
 from p_mc_optimizer.research.contracts import (
     ResearchLimits, ResearchOutcome, ResearchQueryPlan, ResearchSnapshot, SourceSnapshot,
@@ -40,10 +41,11 @@ class ResearchJobs:
         if metadata["catalog_hash"] != snapshot.catalog_hash:
             raise ApiError(409, "STALE_CATALOG", "کاتالوگ تغییر کرده است. آن را بازخوانی کنید.")
         return {"catalog_hash": snapshot.catalog_hash, "discovered_count": metadata["discovered_count"],
-                "qualified_count": len(snapshot.cards), "source": "admission_snapshot"}
+                "qualified_count": len({card.implementation_id for card in snapshot.cards}),
+                "qualified_configuration_count": len(snapshot.cards), "source": "admission_snapshot"}
 
-    def freeze(self, request):
-        snapshot = self.catalog.snapshot()
+    def freeze_catalog(self, request):
+        snapshot, defaults = self.catalog.snapshot_with_defaults()
         if snapshot.catalog_hash != request.catalog_hash:
             raise ApiError(409, "STALE_CATALOG", "کاتالوگ تغییر کرده است. آن را بازخوانی کنید.")
         policy = request.policy
@@ -55,10 +57,29 @@ class ResearchJobs:
                 card = None
             if card is None:
                 raise ApiError(422, "CATALOG_QUALIFICATION_REQUIRED", "پیکربندی انتخابی تأیید نشده است.")
+            dimension = len(request.input.problem.variables)
+            if not card.min_dimension <= dimension <= card.max_dimension:
+                raise ApiError(422, "CATALOG_QUALIFICATION_REQUIRED", "پیکربندی برای بُعد این مسئله مجاز نیست.")
             excluded = next((row for row in numeric["exclusions"] if row["base_config_id"] == card.config_id), None)
             if excluded:
                 raise ApiError(409 if excluded["error_code"].endswith("ENVIRONMENT_MISMATCH") else 422,
                                excluded["error_code"], "پیکربندی انتخابی مجوز تنظیم اجرا با بودجه را ندارد.")
+        # A known default that is currently unavailable never promotes an alternate.
+        eligible_defaults = {
+            card.implementation_id: card.config_id for card in snapshot.cards
+            if defaults.get(card.implementation_id) == card.config_id
+        }
+        selection = {"catalog_hash": snapshot.catalog_hash, "defaults": eligible_defaults}
+        return snapshot, {
+            "catalog": snapshot.model_dump(mode="json"),
+            "numeric_execution": numeric,
+            "catalog_readiness": self.catalog_readiness(snapshot),
+            "catalog_advisor_selection": {**selection, "sha256": digest(selection)},
+        }
+
+    def freeze(self, request):
+        snapshot, catalog_data = self.freeze_catalog(request)
+        policy = request.policy
         source_snapshot = SourceSnapshot(revision=1, sources=())
         search_profile = None
         if policy.selection_policy == "web_research_then_pilot":
@@ -77,11 +98,9 @@ class ResearchJobs:
         ref = request.llm_profile
         profile = self.llm.profile_snapshot(ref.profile_id, ref.revision, require_ready=False) if ref else None
         return {
-            "catalog": snapshot.model_dump(mode="json"),
+            **catalog_data,
             "research": frozen.model_dump(mode="json"),
             "llm_profile": profile,
-            "numeric_execution": numeric,
-            "catalog_readiness": self.catalog_readiness(snapshot),
         }
 
     def _search_ready(self, snapshot):

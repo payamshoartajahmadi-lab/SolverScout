@@ -24,10 +24,10 @@ from .ownership import NumericOwnership, reconcile
 from .worker import MAX_RESULT_BYTES
 
 
-def capabilities(problem=None, *, data_dir=None):
+def capabilities(problem=None, *, data_dir=None, include_catalog=True):
     if problem is not None and not isinstance(problem, AgentProblem):
         problem = AgentProblem.model_validate(problem)
-    results = mealpy_solver.capabilities(problem, data_dir)
+    results = mealpy_solver.capabilities(problem, data_dir, include_catalog=include_catalog)
     try:
         scipy_version = version("scipy")
     except PackageNotFoundError:
@@ -157,7 +157,7 @@ def _execute_child(operation, model, args, start, timeout, cancelled, ownership)
 
 
 def execute(operation, problem, args, timeout, cancelled=lambda: False, *,
-            data_dir=None, history_path=None, invocation_id=None):
+            data_dir=None, history_path=None, invocation_id=None, catalog_binding=None):
     start = monotonic()
     ownership = None
     try:
@@ -175,13 +175,15 @@ def execute(operation, problem, args, timeout, cancelled=lambda: False, *,
             ownership = NumericOwnership(data_dir, invocation_id)
         if operation == "run_solver":
             solver = args.get("solver_id")
+            if args.get("config_id") is not None and not mealpy_solver.is_catalog_solver(solver):
+                mealpy_solver.bind_catalog_configuration(args, data_dir)
             quota = args.get("evaluation_limit")
             if quota is not None and (type(quota) is not int or quota <= 0):
                 raise NumericError("INVALID_EVALUATION_LIMIT", "سقف ارزیابی باید عدد صحیح مثبت باشد.")
             if mealpy_solver.recognizes(solver):
                 result = mealpy_solver.solve(
                     model, args, timeout - (monotonic() - start), cancelled,
-                    data_dir=data_dir, history_path=history_path, ownership=ownership,
+                    data_dir=data_dir, history_path=history_path, ownership=ownership, catalog_binding=catalog_binding,
                 )
                 result["usage"]["compute_seconds"] = monotonic() - start
                 return result

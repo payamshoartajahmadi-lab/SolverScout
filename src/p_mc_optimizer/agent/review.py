@@ -33,7 +33,7 @@ def validate_executable_approval(conn, job, pending, verify_file):
     registered_files(conn, job["job_id"], record, verify_file)
 
 
-def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file):
+def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file, *, catalog_configuration=None):
     """Return bounded tool arguments, or pause before any invocation is admitted."""
     try:
         data = strict_json_loads(arguments, limit=2 * 1024 * 1024)
@@ -95,6 +95,8 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file)
 
     pending = dict(binding, review_id=db.new_id(), requested_at=utc_now(), tool=tool,
                    assistant_message_id=message_id, tool_call_id=call_id)
+    if catalog_configuration is not None:
+        pending["catalog_configuration"] = catalog_configuration
     job["review"].update(pending=pending, approved=None)
     job["status"] = "waiting_review"
     db.update_job(conn, job)

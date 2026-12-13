@@ -302,6 +302,13 @@ def _method_view(facts, report, presentation):
             for key, label in SOLVE_PROVENANCE_LABELS.items():
                 if generated or row[key] is not None:
                     label_value(label, row[key] if row[key] is not None else "ثبت نشده")
+    for run in runs:
+        if run.get("config_id") and run.get("catalog_hash"):
+            with st.expander(f'پیکربندی ثبت‌شده · {run["ref"]}'):
+                label_value("روش", run["solver_id"])
+                label_value("شناسهٔ پیکربندی", run["config_id"])
+                label_value("هش کاتالوگ", run["catalog_hash"])
+                st.json(run.get("parameters") or {}, expanded=False)
     comparisons = facts.get("comparisons") or []
     if len(method_names) > 1 and not comparisons:
         st.caption("رکورد مقایسهٔ قابل رتبه‌بندی برای این روش‌ها ثبت نشده است.")
