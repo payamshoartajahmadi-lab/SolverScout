@@ -610,6 +610,7 @@ def _pilot_evaluations(policy):
 
 def _payload(problem, policy, numeric, web, config, solver, fixed):
     llm_profile = profile_reference(config["model_profile"]) if policy in LLM_POLICIES else None
+    adaptive = {"configuration_policy": "ela_de_v1"} if config.get("adaptive_configuration") else {}
     if policy == EVIDENCE:
         request = CreateJobV21.model_validate({
             "input": problem, "llm_profile": llm_profile,
@@ -621,7 +622,7 @@ def _payload(problem, policy, numeric, web, config, solver, fixed):
             ],
             "policy": {
                 "policy_version": "2.1", "portfolio_id": "continuous_catalog_v2", "selection_policy": policy,
-                **numeric, **web,
+                **numeric, **web, **adaptive,
             },
         })
     elif policy in V2_POLICIES:
@@ -633,7 +634,7 @@ def _payload(problem, policy, numeric, web, config, solver, fixed):
                 "policy_version": "2.0", "portfolio_id": "continuous_catalog_v2", "selection_policy": policy,
                 "fixed_implementation_id": fixed["implementation_id"] if fixed else None,
                 "fixed_config_id": fixed["config_id"] if fixed else None,
-                **numeric, **web,
+                **numeric, **web, **(adaptive if policy != CATALOG_FIXED else {}),
             },
         })
     else:
@@ -671,6 +672,8 @@ def _method(attempt, open_connections, open_library):
     dimension = None if natural else len(problem["problem"]["variables"])
     config = _configuration(attempt, policy, mode, retrieval, dimension=dimension)
     with details:
+        if policy in V2_POLICIES:
+            config["adaptive_configuration"] = _adaptive_configuration(policy)
         if mode == "direct_refresh":
             config["direct_source_ids"] = _direct_sources(config, web["sync_limits"])
         solver, fixed = _selected_solver(attempt, policy, config, natural)
@@ -701,6 +704,16 @@ def _method(attempt, open_connections, open_library):
             _go(3)
 
 
+def _adaptive_configuration(policy):
+    label = "پیشنهاد تنظیم الگوریتم با تحلیل نمونه‌های مسئله"
+    if policy == CATALOG_FIXED:
+        st.checkbox(label, value=False, disabled=True, key=f"{WIDGET_PREFIX}configuration-fixed")
+        st.caption("در اجرای ثابت، همان پیکربندی انتخاب‌شدهٔ شما اجرا می‌شود.")
+        return False
+    return _field(st.checkbox, "configuration-policy", label, default=False,
+                  help="از نمونه‌های پروفایل همین کار استفاده می‌شود و ارزیابی تازهٔ تابع هدف لازم نیست.")
+
+
 def _problem_summary(problem):
     if problem["kind"] == "natural_language":
         with st.container(height=150, border=False):
@@ -726,6 +739,8 @@ def _request_summary(review):
     st.divider()
     st.subheader("روش و منابع")
     st.text(METHOD_LABELS[method])
+    if policy.get("configuration_policy") == "ela_de_v1":
+        st.caption("پیشنهاد پیکربندی با نمونه‌های پروفایل همین کار فعال است.")
     if review["solver_label"]:
         st.text(review["solver_label"])
     if method == CATALOG_FIXED:

@@ -219,8 +219,10 @@ def _code_sha(provenance):
     return None
 
 def snapshot(conn, job, usage, final):
+    from .configuration_profile import current_record
+
     identity = job["job_id"]
-    records = db.refs(conn, identity)
+    records = [record for record in db.refs(conn, identity) if record["kind"] != "configuration_profile"]
     for record in records:
         record.pop("storage_name", None)
     by_kind = defaultdict(list)
@@ -253,6 +255,11 @@ def snapshot(conn, job, usage, final):
             step["catalog_configuration"] = {key: binding[key] for key in (
                 "implementation_id", "config_id", "catalog_hash", "selection_origin",
             )}
+        association = db.json.loads(row["arguments"]).get("profile_association")
+        if association:
+            step["profile_association"] = association
+        if row["tool"] == "profile_problem" and result.get("data"):
+            step["configuration_profile"] = result["data"]
         steps.append(step)
     answer_view = answer_projection(model, selected, runs, by_kind["candidate"], checks_by_ref, usage,
                                     job["termination_reason"], final.answer_type if final else None, steps=steps)
@@ -274,6 +281,17 @@ def snapshot(conn, job, usage, final):
              "events": event_rows(conn, identity, include_invocations=False)}
     if "python_backend" in job:
         facts["python_backend"] = job["python_backend"]
+    if "configuration_policy" in job:
+        facts["configuration_policy"] = job["configuration_policy"]
+        try:
+            profile = current_record(conn, job, current)
+        except db.RefError as error:
+            profile = None
+            facts["configuration_profile_error"] = error.code
+        if profile is not None:
+            facts["configuration_profile"] = profile["configuration_profile"]
+            facts["configuration_decision"] = profile["configuration_decision"]
+            facts["configuration_profile_stages"] = profile["sample_stages"]
     answer = final.answer_markdown if final else (
         "اجرا پایان یافت. نتیجه‌ها و مصرف ثبت‌شده در گزارش آمده‌اند." if good else
         "اجرا پایان یافت. جواب عددی بررسی‌شده برای این نسخهٔ مسئله ثبت نشده است.")

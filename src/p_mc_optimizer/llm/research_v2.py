@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_serializer
 
 from p_mc_optimizer.domain.models import ContractModel, DomainError, ProblemInput, ProblemProfile
 from p_mc_optimizer.llm.formulation import RoleOutputError
@@ -37,7 +37,25 @@ def advisor_card_pairs(cards):
     return {card["implementation_id"]: (card["implementation_id"], card["config_id"]) for card in cards}
 
 
-class AdvisorContextV2(ContractModel):
+class ConfigurationAdvisorProfile(ContractModel):
+    schema_version: Literal["configuration_profile.v1"]
+    sample_count: Annotated[int, Field(ge=0, le=492)]
+    landscape_features: dict[str, Any]
+    landscape_interpretation: dict[str, Any]
+
+
+class _ConfigurationAdvisorContext(ContractModel):
+    configuration_profile: ConfigurationAdvisorProfile | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_missing_configuration_profile(self, serialize):
+        body = serialize(self)
+        if self.configuration_profile is None:
+            body.pop("configuration_profile", None)
+        return body
+
+
+class AdvisorContextV2(_ConfigurationAdvisorContext):
     problem: ProblemInput
     profile: ProblemProfile
     solver_cards: Annotated[list[dict[str, Any]], Field(min_length=3, max_length=20)]
@@ -79,7 +97,7 @@ class PlannerContextV21(PlannerContext):
     solver_cards: Annotated[list[PlannerCard], Field(min_length=3, max_length=20)]
 
 
-class AdvisorContextV21(ContractModel):
+class AdvisorContextV21(_ConfigurationAdvisorContext):
     problem: ProblemInput
     profile: ProblemProfile
     solver_cards: Annotated[list[dict[str, Any]], Field(min_length=3, max_length=20)]

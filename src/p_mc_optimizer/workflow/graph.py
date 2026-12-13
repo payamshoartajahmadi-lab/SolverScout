@@ -287,11 +287,14 @@ class Workflow:
             return self.stop(code, "تابع یا قرارداد ارزیابی مسئله معتبر نیست.", reason="validation_error")
         self.repo.freeze_problem(self.job_id, _model(revision), worker_id=self.worker_id)
 
-    def _time_left(self, phase):
-        elapsed = sum(
+    def _elapsed_compute_seconds(self, rows):
+        return sum(
             (row.get("outcome") or {}).get("elapsed_compute_seconds", 0)
-            for row in self.repo.list_executions(self.job_id)
+            for row in rows
         )
+
+    def _time_left(self, phase):
+        elapsed = self._elapsed_compute_seconds(self.repo.list_executions(self.job_id))
         policy = self.policy
         if phase == "verification":
             return min(policy.verification_time_reserve_seconds, policy.max_compute_seconds - elapsed)
@@ -654,8 +657,7 @@ class Workflow:
             "llm_profile": {key: value for key, value in (job.get("llm_profile") or {}).items()
                             if key not in {"credential_ref", "credential_generation"}} or None,
             "llm_calls": calls, "cost_estimate": None,
-            "timing": {"elapsed_compute_seconds": sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0)
-                                                       for row in rows),
+            "timing": {"elapsed_compute_seconds": self._elapsed_compute_seconds(rows),
                        "elapsed_wall_seconds": _seconds_since(job.get("created_at")),
                        "elapsed_user_wait_seconds": self.user_wait_seconds(),
                        "elapsed_llm_seconds": sum(call.get("elapsed_seconds", 0) or 0 for call in calls)},

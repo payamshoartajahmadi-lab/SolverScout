@@ -314,6 +314,13 @@ def _monitor(attempt, job, model_repair):
         st.caption(POLICY_LABELS.get(job.get("policy", {}).get("selection_policy"), "اجرای بهینه‌سازی"))
     _stage_tracker(job, stage)
     with st.container(key="run-status"):
+        analysis = job.get("configuration_analysis_status")
+        if analysis == "running":
+            st.caption("ویژگی‌های مسئله از نمونه‌های همین اجرا استخراج می‌شوند.")
+        elif analysis == "completed":
+            st.caption("پیشنهاد پیکربندی برای همین اجرا ثبت شد.")
+        elif analysis == "failed":
+            st.caption("تحلیل پیکربندی متوقف شد. جزئیات در رویدادهای همین اجرا ثبت شده‌اند.")
         if job.get("cancel_requested"):
             st.warning("درخواست لغو ثبت شد. وضعیت پس از توقف عددی به‌روزرسانی می‌شود.")
         elif state == "running" and stage == "research":

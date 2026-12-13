@@ -166,6 +166,8 @@ def build_request(snapshot: ProviderSnapshot, schema_id: str, context: dict, *,
                                          max_output_tokens_override=max_output_tokens_override)
     schema = provider_schema(_schema_model(schema_id))
     system = _prompt(effective.prompt_name)
+    if schema_id in {"advisor.v2", "advisor.v2.1"} and context.get("configuration_profile"):
+        system += "\n\n" + _prompt("advisor.ela.v1")
     repair = context.get("repair")
     if repair is not None:
         system += "\n\n" + _prompt("repair.v1")

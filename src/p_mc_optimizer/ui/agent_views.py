@@ -6,6 +6,8 @@ import re
 
 import streamlit as st
 
+from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
+
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
 )
@@ -37,6 +39,7 @@ TOOL_LABEL = {
     "read_source": ("متن منبع خوانده شد", "خواندن متن منبع"),
     "search_sources": ("منابع بررسی شدند", "بررسی منابع"),
     "register_problem": ("ثبت صورت‌بندی بررسی شد", "ثبت صورت‌بندی"),
+    "profile_problem": ("نمونه‌های مسئله تحلیل شدند", "تحلیل نمونه‌های مسئله"),
     "run_solver": ("حل‌گر اجرا شد", "اجرای حل‌گر"),
     "run_python": ("Python اجرا شد", "اجرای Python"),
     "verify_solution": ("بررسی مستقل انجام شد", "بررسی مستقل جواب"),
@@ -344,6 +347,9 @@ def usage_view(usage):
         "compute_seconds": "زمان محاسبه (ثانیه)",
         "known_objective_evaluations": "ارزیابی‌های معلوم تابع هدف (همهٔ ابزارها)",
         "known_solver_objective_evaluations": "ارزیابی‌های معلوم تابع هدف (فقط حل‌گر)",
+        **({"known_profile_objective_evaluations": "ارزیابی‌های معلوم نمونه‌گیری",
+            "known_verification_objective_evaluations": "ارزیابی‌های معلوم بررسی مستقل"}
+           if "known_profile_objective_evaluations" in usage else {}),
         **EVALUATION_LABELS,
     }
     coverage = usage.get("evaluation_coverage")
@@ -409,6 +415,8 @@ def answer_view(report):
                     if ref:
                         label_value(label, ref)
             _verification_view(check)
+    if analysis := render_configuration_analysis(configuration_analysis_view(facts)):
+        st.html(analysis)
     _method_view(facts, report, presentation)
     usage_view(presentation["usage"])
 

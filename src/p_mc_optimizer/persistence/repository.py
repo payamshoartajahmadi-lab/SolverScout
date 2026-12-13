@@ -372,6 +372,123 @@ class Repository:
             workflow[key] = as_json(value)
             connection.execute("UPDATE jobs SET workflow=? WHERE job_id=?", (json_text(workflow), str(job_id)))
 
+    def store_configuration_analysis(self, job_id, value, *, worker_id):
+        """Publish the start marker and immutable result before any adaptive dispatch."""
+        from p_mc_optimizer.domain.models import DomainError
+
+        with self.transaction() as connection:
+            row = self.job_row(connection, job_id)
+            self.check_worker(row, worker_id)
+            workflow = json.loads(row["workflow"])
+            previous = workflow.get("configuration_analysis") or {}
+            status = value["status"]
+            if status == "running":
+                allowed = not previous and not self._configuration_analysis_started(connection, job_id)
+            else:
+                allowed = status in {"completed", "failed"} and previous.get("status") == "running"
+            if not allowed:
+                raise DomainError("CONFIGURATION_DECISION_INVALID", "وضعیت ثبت تصمیم تطبیقی این کار سازگار نیست.")
+            if status == "completed" and row["cancel_requested"]:
+                status = "failed"
+                value = {"status": status, "reason": "cancelled", "elapsed_seconds": value["elapsed_seconds"]}
+            workflow["configuration_analysis"] = value
+            connection.execute("UPDATE jobs SET workflow=? WHERE job_id=?", (json_text(workflow), str(job_id)))
+            evidence = {key: value[key] for key in ("elapsed_seconds", "reason") if key in value}
+            if status == "completed":
+                evidence.update(profile_sha256=value["profile"]["sha256"], decision_sha256=value["decision"]["sha256"])
+            self.write_event(connection, job_id, {
+                "running": "configuration_analysis_started",
+                "completed": "configuration_decision_frozen",
+                "failed": "configuration_analysis_stopped",
+            }[status], evidence)
+            return status
+
+    @staticmethod
+    def _configuration_analysis_started(connection, job_id):
+        return connection.execute(
+            "SELECT 1 FROM events WHERE job_id=? AND event_type='configuration_analysis_started' LIMIT 1",
+            (job_id,),
+        ).fetchone() is not None
+
+    @staticmethod
+    def _require_configuration_record(connection, job_id, analysis):
+        from p_mc_optimizer.domain.models import DomainError
+
+        row = connection.execute(
+            "SELECT payload FROM events WHERE job_id=? AND event_type='configuration_decision_frozen' LIMIT 1",
+            (job_id,),
+        ).fetchone()
+        try:
+            if not row or analysis["status"] != "completed" or json.loads(row["payload"]) != {
+                "elapsed_seconds": analysis["elapsed_seconds"],
+                "profile_sha256": analysis["profile"]["sha256"], "decision_sha256": analysis["decision"]["sha256"],
+            }:
+                raise ValueError("configuration analysis is incomplete")
+        except (KeyError, TypeError, ValueError) as error:
+            raise DomainError("CONFIGURATION_DECISION_INVALID", "رکورد تثبیت تصمیم تطبیقی این کار سازگار نیست.") from error
+
+    def _configuration_sample(self, connection, job, revision, policy):
+        from p_mc_optimizer.domain.models import DomainError
+
+        rows = self.execution_rows(connection, job["job_id"])
+        profile = execution_slot(rows, "profile")
+        preflight = execution_slot(rows, "preflight")
+        if (revision is None or not profile or not preflight
+                or profile["execution_status"] != "completed" or preflight["execution_status"] != "completed"
+                or profile["known_started"] != policy["profile_evaluations"]
+                or preflight["known_started"] != policy["preflight_evaluations"]):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "سابقهٔ نمونه‌برداری این کار کامل نیست.")
+        self._validate_stored_outcome(connection, profile, revision["problem_math_hash"])
+        artifact = self._execution_history(connection, profile, profile["history_artifact_id"])
+        if not artifact or artifact["sha256"] != profile["outcome"].get("history_sha256"):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "فایل سابقهٔ نمونه‌برداری با این اجرا مطابقت ندارد.")
+        path = (self.data_dir / artifact["relative_path"]).resolve()
+        if (not path.is_relative_to(self.data_dir / "artifacts" / job["job_id"])
+                or not path.is_file() or not 0 < artifact["size"] <= 2 * 1024 * 1024):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "مسیر یا اندازهٔ فایل نمونه‌برداری معتبر نیست.")
+        try:
+            with path.open("rb") as history:
+                content = history.read(artifact["size"] + 1)
+        except OSError as error:
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "خواندن فایل نمونه‌برداری این کار ممکن نیست.") from error
+        if len(content) != artifact["size"] or hashlib.sha256(content).hexdigest() != artifact["sha256"]:
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "اندازه یا هش نمونه‌های همین اجرا یکسان نیست.")
+        return profile, content
+
+    def configuration_sample(self, job_id):
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            job = self.job_row(connection, job_id)
+            return self._configuration_sample(
+                connection, job, self._execution_revision(connection, job), json.loads(job["policy"]),
+            )
+
+    def catalog_configuration(self, job_id, *, allow_pending=False):
+        """Read a frozen recommendation and qualify its references in one snapshot."""
+        from p_mc_optimizer.catalog.selection_binding import configuration_policy, effective_defaults
+        from p_mc_optimizer.domain.models import DomainError
+
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            job = self.job_row(connection, job_id)
+            policy = json.loads(job["policy"])
+            frozen = json.loads(connection.execute(
+                "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
+            ).fetchone()["payload"])
+            mode = configuration_policy(policy, frozen)
+            if mode == "off":
+                return None
+            workflow = json.loads(job["workflow"])
+            analysis = workflow.get("configuration_analysis")
+            if allow_pending and analysis is None and not self._configuration_analysis_started(connection, job_id):
+                return None
+            self._require_configuration_record(connection, job_id, analysis)
+            revision = self._execution_revision(connection, job)
+            profile, _ = self._configuration_sample(connection, job, revision, policy)
+            mapping = effective_defaults(frozen, frozen["catalog"], workflow, policy,
+                                         profile_stage=profile, revision=json.loads(revision["payload"]))
+            return analysis | {"mapping": mapping}
+
     def claim_job(self, worker_id, lease_seconds=30, *, job_id=None) -> dict | None:
         with self.transaction() as connection:
             if connection.execute("SELECT 1 FROM jobs WHERE job_status='running' LIMIT 1").fetchone():
@@ -711,7 +828,7 @@ class Repository:
         from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
         from p_mc_optimizer.catalog.adapter import seed_identity
         from p_mc_optimizer.catalog.models import digest
-        from p_mc_optimizer.catalog.selection_binding import candidate_pairs, require_selected_pair
+        from p_mc_optimizer.catalog.selection_binding import candidate_pairs, configuration_policy, require_selected_pair
         from p_mc_optimizer.domain.models import DomainError, EVALUATOR_VERSION
         from p_mc_optimizer.selection.policies import derive_seed
 
@@ -721,6 +838,7 @@ class Repository:
         frozen = json.loads(saved["payload"]) if saved is not None else {}
         catalog = frozen.get("catalog", {})
         validate_job_numeric_trial(request, frozen.get("numeric_execution"), catalog)
+        adaptive = configuration_policy(policy, frozen) != "off"
         pair = (request["implementation_id"], request["config_id"])
         card = next((card for card in catalog.get("cards", ())
                      if (card["implementation_id"], card["config_id"]) == pair), None)
@@ -746,8 +864,14 @@ class Repository:
             raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با انتخاب ثابت این کار یکسان نیست.")
         workflow = json.loads(job["workflow"])
         if not fixed or workflow.get("candidate_plan") is not None:
-            dimension = len(json.loads(revision["payload"])["spec"]["variables"])
-            if pair not in candidate_pairs(workflow, policy, frozen, dimension=dimension):
+            revision_payload = json.loads(revision["payload"])
+            dimension = len(revision_payload["spec"]["variables"])
+            sample = None
+            if adaptive:
+                self._require_configuration_record(connection, job["job_id"], workflow.get("configuration_analysis"))
+                sample, _ = self._configuration_sample(connection, job, revision, policy)
+            if pair not in candidate_pairs(workflow, policy, frozen, dimension=dimension,
+                                            profile_stage=sample, revision=revision_payload):
                 raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با برنامهٔ نامزدهای ثبت‌شده سازگار نیست.")
         if request["phase"] == "main":
             row = connection.execute(

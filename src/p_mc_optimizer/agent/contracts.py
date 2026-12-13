@@ -104,6 +104,9 @@ class RunSolver(ProblemInput):
     config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
         None, description="Exact config_id returned with this Catalog solver by list_capabilities."
     )
+    profile_ref: Ref | None = Field(
+        None, description="Optional explicit attribution to the same problem revision's profile recommendation. Also pass its exact solver_id and config_id."
+    )
     parameters: dict[str, bool | int | float | str | list[float] | None] = Field(default_factory=dict, max_length=50)
     seed: Seed | None = None
     time_limit_seconds: Positive = 30
@@ -114,6 +117,11 @@ class RunSolver(ProblemInput):
         if self.problem is None and self.problem_ref is None:
             raise ValueError("Supply a problem or a problem_ref")
         return self
+
+
+class ProfileProblem(Contract):
+    problem_ref: Ref
+    time_limit_seconds: Annotated[float, Field(gt=0, le=60)] = 30
 
 
 class RunPython(ProblemInput):
@@ -146,6 +154,9 @@ aliases and source refs. Omit supersedes_ref at first registration and pass the 
 For executable models pass the returned problem_ref to run_python, followed by verify_solution."""),
     "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem. "
                    "For a Catalog solver, copy solver_id and config_id from the same list_capabilities row."),
+    "profile_problem": (ProfileProblem, "Optionally profile the active registered expression problem before solving. "
+                        "A new analysis can use 500 objective evaluations. Reuse its profile_ref and explicit solver_id "
+                        "and config_id if you choose its recommended adjustment. Direct or exact solves may skip this tool."),
     "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
 inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
 import os, runpy
@@ -170,10 +181,18 @@ replace verification. Do not supply proposed_problem, values, candidates, or cla
 }
 
 
-def tool_definitions():
-    return [{"type": "function", "function": {
-        "name": name, "description": description, "parameters": contract.model_json_schema(),
-    }} for name, (contract, description) in TOOLS.items()]
+def tool_definitions(*, configuration_policy="off"):
+    definitions = []
+    for name, (contract, description) in TOOLS.items():
+        if name == "profile_problem" and configuration_policy == "off":
+            continue
+        schema = contract.model_json_schema()
+        if name == "run_solver" and configuration_policy == "off":
+            schema["properties"].pop("profile_ref", None)
+        definitions.append({"type": "function", "function": {
+            "name": name, "description": description, "parameters": schema,
+        }})
+    return definitions
 
 
 class Question(Contract):
@@ -221,6 +240,7 @@ class CreateJob(Contract):
     budget_overrides: dict[str, int | float] = Field(default_factory=dict, max_length=20)
     base_seed: Seed = 1405
     review_formulation: bool = False
+    configuration_policy: Literal["off", "ela_de_v1"] = "off"
 
 
 class FormulationReview(Contract):

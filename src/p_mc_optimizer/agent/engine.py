@@ -15,8 +15,9 @@ from p_mc_optimizer.persistence.repository import utc_now
 from . import storage as db
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
+from . import configuration_profile as ela
 from .context import bounded_context
-from .contracts import AskUser, Budget, Final, RunSolver, tool_definitions
+from .contracts import AskUser, Budget, Final, ProfileProblem, RunSolver, ToolResult, ToolUsage, tool_definitions
 from .graph import build_graph
 from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
@@ -31,9 +32,10 @@ LOG = logging.getLogger(__name__)
 
 
 def unresolved_compute(conn):
-    return conn.execute("""SELECT 1 FROM agent_invocations
-        WHERE status IN ('reserved','outcome_unknown') AND tool IN ('run_solver','run_python','verify_solution')
-        LIMIT 1""").fetchone() is not None
+    placeholders = ",".join("?" for _ in COMPUTE)
+    return conn.execute(f"""SELECT 1 FROM agent_invocations
+        WHERE status IN ('reserved','outcome_unknown') AND tool IN ({placeholders})
+        LIMIT 1""", tuple(COMPUTE)).fetchone() is not None
 
 
 def computation_lock(repo):
@@ -88,6 +90,8 @@ class Engine:
                "last_contract_error": None, "contract_repeats": 0, "transient_retries": 0,
                "unknown_active_seconds_charged": 0., "unknown_compute_seconds_charged": 0.,
                "fresh_documents": 0, "report": None, "question": None, "ordinal": 0}
+        if payload.configuration_policy != "off":
+            job["configuration_policy"] = payload.configuration_policy
         with self.repo.transaction() as conn:
             conn.execute("INSERT INTO agent_jobs VALUES(?,?,?)", (identity, job["status"], db.dump(job)))
             total = 0
@@ -241,11 +245,31 @@ class Engine:
             if job["status"] != "interrupted":
                 raise db.invalid_state()
             for row in rows:
+                if row["tool"] == ela.TOOL:
+                    recovered = ela.recovered_profile(conn, job, row["id"], self.executor.artifact_path)
+                    if recovered is not None:
+                        data, elapsed = recovered
+                        result = ToolResult(
+                            invocation_id=row["id"], tool=ela.TOOL, status="succeeded", data=data,
+                            artifact_refs=[data["history_artifact_ref"]],
+                            usage=ToolUsage(elapsed_seconds=elapsed, compute_seconds=elapsed,
+                                            objective_evaluations=ela.PROFILE_FE, evaluation_accounting="metered"),
+                        ).model_dump(mode="json")
+                        conn.execute("UPDATE agent_invocations SET status='succeeded', result=?, reserved=0 WHERE id=?",
+                                     (db.dump(result), row["id"]))
+                        if row["result"] is None:
+                            job["active_seconds"] += elapsed
+                        continue
                 result = rejection(row["tool"], row["id"], "EXECUTION_INTERRUPTED",
                                    "پایان فعالیت قبلی تأیید شد، خروجی کامل در دسترس نیست.", status="failed")
                 if row["tool"] in COMPUTE:
                     result["usage"]["evaluation_accounting"] = "unmetered"
                     job["unknown_compute_seconds_charged"] = job.get("unknown_compute_seconds_charged", 0.) + row["reserved"]
+                if row["tool"] == ela.TOOL:
+                    ticket = job["profile_sampling"]
+                    result["usage"].update(evaluation_accounting="partial",
+                                           objective_evaluations=ticket["known_started"])
+                    ticket["unknown_charged"] = ela.PROFILE_FE - ticket["known_started"]
                 conn.execute("UPDATE agent_invocations SET status='failed', result=?, reserved=0 WHERE id=?",
                              (db.dump(result), row["id"]))
                 job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + row["reserved"]
@@ -298,13 +322,30 @@ class Engine:
         calls = [dict(row) for row in conn.execute(
             "SELECT status,metadata FROM agent_model_calls WHERE job=?", (identity,))]
         invocations = [dict(row) for row in conn.execute(
-            "SELECT tool,status,reserved,result FROM agent_invocations WHERE job=?", (identity,))]
+            "SELECT id,tool,status,reserved,result FROM agent_invocations WHERE job=?", (identity,))]
         recorded_tools = [(row["tool"], json.loads(row["result"])["usage"]) for row in invocations if row["result"]]
         tools = [usage for _, usage in recorded_tools]
         tokens = [json.loads(row["metadata"]).get("usage") or {} for row in calls]
         unmetered = sum(x["evaluation_accounting"] in {"unmetered", "partial"} for x in tools)
         unresolved = sum(x["status"] in {"reserved", "outcome_unknown"} and x["tool"] in COMPUTE for x in invocations)
         fe = [x["objective_evaluations"] for x in tools if x["objective_evaluations"] is not None]
+        profile_usage = {}
+        if job.get("configuration_policy") == ela.POLICY:
+            ticket = job.get("profile_sampling") or {}
+            reserved = next((x for x in invocations if x["id"] == ticket.get("invocation_id")
+                             and x["status"] in {"reserved", "outcome_unknown"}), None)
+            known_open = ticket.get("known_started", 0) if reserved and not reserved["result"] else 0
+            fe.append(known_open)
+            profile_usage = {
+                "known_profile_objective_evaluations": known_open + sum(x["objective_evaluations"] or 0
+                    for name, x in recorded_tools if name == ela.TOOL),
+                "known_verification_objective_evaluations": sum(x["objective_evaluations"] or 0
+                    for name, x in recorded_tools if name == "verify_solution"),
+                "unknown_profile_objective_evaluations": (
+                    ela.PROFILE_FE - ticket.get("known_started", 0)
+                    if reserved and reserved["status"] == "outcome_unknown" else ticket.get("unknown_charged", 0)
+                ),
+            }
         provenance = model_counts(calls)
         provenance["replay_model_calls"] += conn.execute(
             "SELECT count(*) FROM agent_events WHERE job=? AND json_extract(payload, '$.type')='model_replayed'",
@@ -328,7 +369,7 @@ class Engine:
                 "known_input_tokens": sum(x.get("prompt_tokens") or 0 for x in tokens),
                 "known_output_tokens": sum(x.get("completion_tokens") or 0 for x in tokens),
                 "unknown_token_calls": sum(x.get("prompt_tokens") is None or x.get("completion_tokens") is None for x in tokens),
-                "cost": None}
+                "cost": None, **profile_usage}
 
     def finish(self, conn, job, status, reason, final=None):
         from .report import snapshot
@@ -384,7 +425,8 @@ class Engine:
                 working = [{"ref": r["ref"], "kind": r["kind"], **{k: r[k] for k in
                             ("name", "title", "revision", "problem_ref", "solver_id", "config_id", "candidate_refs",
                              "verification_status", "backend_status", "status",
-                             "source_kind", "document_sha256") if k in r}} for r in refs]
+                             "source_kind", "document_sha256") if k in r}}
+                           for r in refs if r["kind"] != "configuration_profile"]
                 active_ref = job.get("active_problem_ref")
                 latest = next((r for r in reversed(refs) if r["kind"] == "problem"
                                and (active_ref is None or r["ref"] == active_ref)), None)
@@ -404,6 +446,27 @@ class Engine:
                     "base_seed": job["base_seed"]}
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
+                configuration_policy = job.get("configuration_policy", "off")
+                if configuration_policy == ela.POLICY:
+                    state["configuration_policy"] = configuration_policy
+                    fe_limit = job["budget"]["objective_evaluations"]
+                    state["remaining"]["objective_evaluations"] = (
+                        max(0, fe_limit - usage["known_objective_evaluations"]
+                            - usage["unknown_profile_objective_evaluations"]) if fe_limit is not None else None
+                    )
+                    state["remaining"]["compute_seconds"] = max(
+                        0, state["remaining"]["compute_seconds"] - usage["reserved_compute_seconds"]
+                        - usage["unknown_compute_seconds_charged"],
+                    )
+                    state["remaining"]["active_seconds"] = max(
+                        0, state["remaining"]["active_seconds"] - usage["unknown_active_seconds_charged"],
+                    )
+                    try:
+                        recommendation = ela.current_summary(conn, job)
+                    except db.RefError:
+                        recommendation = None
+                    if recommendation is not None:
+                        state["configuration_profile"] = recommendation
         if outcome is None:
             backend = job.get("python_backend", "docker")
             initial = self.executor.capabilities(backend=backend, environment=job.get("runtime_environment"),
@@ -447,7 +510,8 @@ class Engine:
                     db.event(conn, identity, "model_response_received", call_id=call_id)
 
             try:
-                outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(),
+                outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(
+                    configuration_policy=configuration_policy),
                     job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve,
                     on_dispatch=dispatch_started, on_response=response_received)
             except (ApiError, Deadline) as exc:
@@ -566,7 +630,22 @@ class Engine:
                 reserve = 0.0
                 executable_verification = False
                 compute_args = {}
-                if tool in COMPUTE and reason is None:
+                profile_binding, profile_reuse = None, None
+                if tool == ela.TOOL and reason is None:
+                    try:
+                        profile_args = ProfileProblem.model_validate(
+                            strict_json_loads(raw_args, limit=2 * 1024 * 1024),
+                        ).model_dump(mode="json")
+                        profile_binding, profile_reuse = ela.prepare_sampling(
+                            conn, job, profile_args, self.executor.artifact_path,
+                        )
+                    except ValidationError as exc:
+                        review_error = argument_error(tool, exc)
+                        reason = review_error.code
+                    except ValueError as exc:
+                        review_error = exc
+                        reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
+                if tool in COMPUTE and profile_reuse is None and reason is None:
                     reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
                                - usage["unknown_compute_seconds_charged"])
                     if tool != "verify_solution" and not conn.execute(
@@ -590,20 +669,34 @@ class Engine:
                             reason = "BUDGET_POLICY_INCOMPATIBLE"
                         elif usage["known_objective_evaluations"] >= budget["objective_evaluations"]:
                             reason = "BUDGET_EXHAUSTED"
+                        elif tool == ela.TOOL and (
+                            budget["objective_evaluations"] - usage["known_objective_evaluations"] < ela.MIN_FE_WITH_SOLVE
+                        ):
+                            review_error = db.RefError(
+                                "PROFILE_EVALUATION_BUDGET_REQUIRED",
+                                "برای تحلیل، یک حل و بررسی مستقل دست‌کم ۱۰۰۱ ارزیابی باقی‌مانده لازم است.",
+                                {"minimum_remaining": ela.MIN_FE_WITH_SOLVE},
+                            )
+                            reason = review_error.code
                 if reason is None and tool == "search_sources" and usage["search_invocations"] >= budget["search_invocations"]:
                     reason = "BUDGET_EXHAUSTED"
                 if reason is None and tool == "run_python" and usage["python_invocations"] >= budget["python_invocations"]:
                     reason = "BUDGET_EXHAUSTED"
                 reviewed_args = raw_args
                 catalog_configuration = None
+                profile_association = None
                 if (tool == "run_solver" and reason is None and isinstance(compute_args, dict)
                         and (approval and approval.get("catalog_configuration") is not None
-                             or is_catalog_solver(compute_args.get("solver_id")) or compute_args.get("config_id") is not None)):
+                             or is_catalog_solver(compute_args.get("solver_id"))
+                             or compute_args.get("config_id") is not None or compute_args.get("profile_ref") is not None)):
                     try:
                         solver_args = RunSolver.model_validate(compute_args).model_dump(mode="json")
                         catalog_configuration = bind_catalog_configuration(
                             solver_args, self.repo.data_dir, connection=conn,
                             approved=approval.get("catalog_configuration") if approval else None,
+                        )
+                        profile_association = ela.bind_recommendation(
+                            conn, job, solver_args, catalog_configuration, self.executor.artifact_path,
                         )
                     except ValidationError as exc:
                         review_error = argument_error(tool, exc)
@@ -633,6 +726,10 @@ class Engine:
                 arguments = {"raw": raw_args, "runtime_binding": binding}
                 if catalog_configuration is not None:
                     arguments["catalog_configuration"] = catalog_configuration
+                if profile_association is not None:
+                    arguments["profile_association"] = profile_association
+                if tool == ela.TOOL and reason is None and profile_reuse is None:
+                    job["profile_sampling"] = {**profile_binding, "invocation_id": invocation_id}
                 if tool == "run_python":
                     arguments["python_backend"] = backend
                 if executable_verification:
@@ -665,12 +762,25 @@ class Engine:
                     self.tool_message(conn, identity, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
                     continue
+                if profile_reuse is not None:
+                    result = self.sanitize(ToolResult(
+                        invocation_id=invocation_id, tool=tool, status="succeeded", data=profile_reuse,
+                        artifact_refs=[profile_reuse["history_artifact_ref"]],
+                        usage=ToolUsage(objective_evaluations=0),
+                    ).model_dump(mode="json"))
+                    conn.execute("UPDATE agent_invocations SET status='succeeded',result=? WHERE id=?",
+                                 (db.dump(result), invocation_id))
+                    self.tool_message(conn, identity, call_id, result)
+                    db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="succeeded")
+                    continue
                 db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
             if reason is None:
                 limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
                 call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": reviewed_args,
                         "timeout": limit, "ordinal": ordinal, "runtime_binding": binding,
                         "catalog_configuration": catalog_configuration}
+                if profile_association is not None:
+                    call["profile_association"] = profile_association
                 if budget["objective_evaluations"] is not None:
                     call["fe_remaining"] = budget["objective_evaluations"] - usage["known_objective_evaluations"]
                 try:
@@ -688,6 +798,10 @@ class Engine:
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
                 job["active_seconds"] += result["usage"]["elapsed_seconds"]
+                if tool == ela.TOOL and result["status"] == "rejected":
+                    ticket = job.get("profile_sampling") or {}
+                    if ticket.get("invocation_id") == invocation_id and not ticket["known_started"]:
+                        job.pop("profile_sampling")
                 conn.execute("UPDATE agent_invocations SET status=?,result=?,reserved=? WHERE id=? AND status='reserved'",
                              (result["status"], db.dump(result),
                               reserve if result["status"] == "outcome_unknown" else 0, invocation_id))
@@ -799,6 +913,7 @@ class Engine:
             return {k: job[k] for k in ("job_id", "execution_engine", "status", "termination_reason",
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
+                **({"configuration_policy": job["configuration_policy"]} if "configuration_policy" in job else {}),
                 "python_backend": job.get("python_backend", "docker"),
                 "model_execution_mode": job.get("model_execution_mode", "unknown_legacy"),
                 "workspace": workspace, "review_formulation": workspace["review_formulation"],

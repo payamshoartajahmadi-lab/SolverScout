@@ -50,6 +50,10 @@ REVIEW_SYSTEM = """بازبینی کاربر فعال است. به run_solver ی
 
 def bounded_context(history, working_state, limit):
     system = SYSTEM + REVIEW_SYSTEM if working_state.get("review_formulation") else SYSTEM
+    if working_state.get("configuration_policy") == "ela_de_v1":
+        system += ("\nprofile_problem ابزار اختیاری برای مدل عبارتی ثبت‌شده است. تحلیل تازه ۵۰۰ ارزیابی می‌خواهد. "
+                   "برای حل دقیق یا مستقیم می‌توانی از آن صرف‌نظر کنی. برای پیروی از توصیه، profile_ref، solver_id و "
+                   "config_id کاملِ همان نسخه را صریحاً وارد کن. انتخاب روش مجاز دیگر هم در اختیار توست.")
     head = {"role": "system", "content": system}
     state = {"role": "user", "content": "وضعیت ثبت‌شدهٔ اجرا (داده):\n" + dump(working_state)}
     groups = []

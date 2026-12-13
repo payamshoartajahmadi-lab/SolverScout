@@ -1,12 +1,14 @@
 """Version 2 catalog and research stages over the shared numeric workflow."""
 from __future__ import annotations
 
+from math import isfinite
+from time import monotonic
 from uuid import uuid4
 
 import httpx
 
 from p_mc_optimizer.catalog.models import digest
-from p_mc_optimizer.catalog.selection_binding import advisor_defaults, candidate_pairs, require_selected_pair
+from p_mc_optimizer.catalog.selection_binding import advisor_defaults, candidate_pairs, configuration_policy, require_selected_pair
 from p_mc_optimizer.domain.models import CandidatePlan, DomainError, SelectionDecisionV2, parse_catalog_trial
 from p_mc_optimizer.llm.research_v2 import AdvisorContextV2, AdvisorContextV21, PlannerContext, validate_output
 from p_mc_optimizer.research.contracts import (
@@ -15,7 +17,7 @@ from p_mc_optimizer.research.contracts import (
 from p_mc_optimizer.research.search import SEARCH_ERROR_MESSAGES
 from p_mc_optimizer.research.contracts_v21 import AdvisorPlanV21
 from p_mc_optimizer.reporting import csv_bytes, json_bytes
-from p_mc_optimizer.selection.policies import rank_pilots
+from p_mc_optimizer.selection.policies import derive_seed, rank_pilots
 from p_mc_optimizer.workflow.graph import Workflow, _code, _error, _model
 
 
@@ -38,8 +40,95 @@ class CatalogWorkflow(Workflow):
     def numeric_execution(self):
         return self.repo.get_v2_snapshot(self.job_id).get("numeric_execution")
 
-    def advisor_defaults(self, catalog):
-        return advisor_defaults(self.repo.get_v2_snapshot(self.job_id), _model(catalog))
+    def advisor_defaults(self, catalog, *, allow_pending=False):
+        job = self.job
+        frozen = self.repo.get_v2_snapshot(self.job_id)
+        if configuration_policy(job["policy"], frozen) != "off":
+            analysis = self.repo.catalog_configuration(self.job_id, allow_pending=allow_pending)
+            if analysis is not None:
+                return analysis["mapping"]
+        return advisor_defaults(frozen, _model(catalog))
+
+    def _configuration_seconds(self):
+        analysis = self.workflow.get("configuration_analysis") or {}
+        seconds = analysis.get("elapsed_seconds", 0.0) if isinstance(analysis, dict) else 0.0
+        return seconds if type(seconds) in {int, float} and isfinite(seconds) and seconds >= 0 else 0.0
+
+    def _elapsed_compute_seconds(self, rows):
+        return super()._elapsed_compute_seconds(rows) + self._configuration_seconds()
+
+    def _analyse_configuration(self):
+        from p_mc_optimizer.profiling.configuration import ProfileSource, build_configuration_profile, propose_configurations
+
+        stage, history = self.repo.configuration_sample(self.job_id)
+        revision = self.revision
+        catalog = self.catalog
+        policy = self.policy
+        frozen = self.repo.get_v2_snapshot(self.job_id)
+        profile = build_configuration_profile(
+            revision, history, ProfileSource(
+                job_id=self.job_id, execution_id=stage["execution_id"],
+                history_artifact_id=stage["history_artifact_id"], history_sha256=stage["outcome"]["history_sha256"],
+                sampling_seed=derive_seed(policy.master_seed, revision.problem_math_hash, "profile", "none", 0),
+                expected_count=policy.profile_evaluations, preflight_evaluations=policy.preflight_evaluations,
+            ), profile_ref=stage["history_artifact_id"],
+        )
+        defaults = advisor_defaults(frozen, _model(catalog))
+        exclusions = {row["base_config_id"]: row["error_code"]
+                      for row in (frozen.get("numeric_execution") or {}).get("exclusions", ())}
+        decision = propose_configurations(profile, catalog, defaults, route="catalog",
+                                          exclusions=exclusions, available_fe=policy.pilot_evaluations)
+        return profile, decision
+
+    def profile_problem(self):
+        if self.policy.configuration_policy == "off":
+            return super().profile_problem()
+        if self.repo.catalog_configuration(self.job_id, allow_pending=True) is not None:
+            return self._shortlist_catalog()
+        # Complete the regular profile stage before starting the separately timed analysis.
+        result = super().profile_problem()
+        if result:
+            return result
+        budget = self._time_left("profile")
+        if self.cancelled(immediate=True):
+            return self.route_cancel()
+        if self.shutdown():
+            return {"route": "halt"}
+        if budget <= 0:
+            self.keep("stop", {"status": "completed", "reason": "time_budget", "error": None})
+            return {"route": "report"}
+        self.repo.store_configuration_analysis(self.job_id, {"status": "running"}, worker_id=self.worker_id)
+        started = monotonic()
+        try:
+            profile, decision = self._analyse_configuration()
+        except Exception as error:
+            self.repo.store_configuration_analysis(self.job_id, {
+                "status": "failed", "reason": getattr(error, "code", "CONFIGURATION_PROFILE_INVALID"),
+                "elapsed_seconds": monotonic() - started,
+            }, worker_id=self.worker_id)
+            raise
+
+        elapsed = monotonic() - started
+        reason = "cancelled" if self.cancelled(immediate=True) else (
+            "interrupted" if self.shutdown() else "time_budget" if elapsed >= budget else None
+        )
+        if reason:
+            self.repo.store_configuration_analysis(self.job_id, {
+                "status": "failed", "reason": reason, "elapsed_seconds": elapsed,
+            }, worker_id=self.worker_id)
+            if reason == "cancelled":
+                return self.route_cancel()
+            if reason == "interrupted":
+                return {"route": "halt"}
+            self.keep("stop", {"status": "completed", "reason": "time_budget", "error": None})
+            return {"route": "report"}
+        status = self.repo.store_configuration_analysis(self.job_id, {
+            "status": "completed", "elapsed_seconds": elapsed,
+            "profile": _model(profile), "decision": _model(decision),
+        }, worker_id=self.worker_id)
+        if status != "completed":
+            return self.route_cancel()
+        return self._shortlist_catalog()
 
     def pipeline(self):
         pipeline = super().pipeline()
@@ -88,8 +177,6 @@ class CatalogWorkflow(Workflow):
         })
 
     def prepare_candidates(self):
-        from p_mc_optimizer.catalog.shortlist import shortlist
-
         numeric = self.numeric_execution
         if numeric is not None:
             from p_mc_optimizer.catalog.budget_policy import POLICY_HASH, numeric_runtime_fingerprint_hash
@@ -113,13 +200,20 @@ class CatalogWorkflow(Workflow):
                 return self.stop("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی ثابت برای این اجرا مجاز نیست.")
             self.keep("solver_cards", [_model(card)])
             return
-        dimension = len(self.revision.spec.variables)
-        search = self.research.search_profile
+        return self._shortlist_catalog(allow_pending=True)
+
+    def _shortlist_catalog(self, *, query="", allow_pending=False):
+        from p_mc_optimizer.catalog.shortlist import shortlist
+
+        settings = self.research.search_profile
         numeric = self.numeric_execution
-        exclusions = {row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]} if numeric else None
         catalog = self.catalog
-        selection = shortlist(catalog, dimension=dimension, limit=search.limits.max_solver_cards if search else 20,
-                              numeric_exclusions=exclusions, default_config_ids=self.advisor_defaults(catalog))
+        selection = shortlist(
+            catalog, dimension=len(self.revision.spec.variables), query=query,
+            limit=settings.limits.max_solver_cards if settings else 20,
+            numeric_exclusions={row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]} if numeric else None,
+            default_config_ids=self.advisor_defaults(catalog, allow_pending=allow_pending),
+        )
         self.keep("solver_cards", [_model(card) for card in selection.cards])
         self.keep("catalog_exclusions", [_model(reason) for reason in selection.excluded])
         self._remember_catalog_selection(selection)
@@ -159,6 +253,7 @@ class CatalogWorkflow(Workflow):
             return
         if self.workflow.get("effective_selection_policy"):
             return
+        self._advisor_configuration_context()
         snapshot = self.research
         source_snapshot = snapshot.source_snapshot
         if not self.workflow.get("query_plan"):
@@ -206,25 +301,25 @@ class CatalogWorkflow(Workflow):
         plan = self.workflow.get("query_plan")
         if not plan or not self.workflow.get("research_outcome"):
             return
-        from p_mc_optimizer.catalog.shortlist import shortlist
+        return self._shortlist_catalog(query=" ".join(query["text"] for query in plan["queries"]))
 
-        settings = self.research.search_profile
-        numeric = self.numeric_execution
-        catalog = self.catalog
-        selection = shortlist(
-            catalog, dimension=len(self.revision.spec.variables),
-            query=" ".join(query["text"] for query in plan["queries"]),
-            limit=settings.limits.max_solver_cards if settings else 20,
-            numeric_exclusions={row["base_config_id"]: row["error_code"] for row in numeric["exclusions"]} if numeric else None,
-            default_config_ids=self.advisor_defaults(catalog),
-        )
-        self.keep("solver_cards", [_model(card) for card in selection.cards])
-        self.keep("catalog_exclusions", [_model(reason) for reason in selection.excluded])
-        self._remember_catalog_selection(selection)
-        if len({card.implementation_id for card in selection.cards}) < 3:
-            return self.stop("CATALOG_CANDIDATES_INSUFFICIENT", "دست‌کم سه پیاده‌سازی سازگار را تأیید کنید.")
+    def _advisor_configuration_context(self):
+        if self.policy.configuration_policy == "off":
+            return None
+        analysis = self.repo.catalog_configuration(self.job_id)
+        if any(analysis["mapping"].get(card["implementation_id"]) != card["config_id"]
+               for card in self.workflow["solver_cards"]):
+            raise DomainError("CONFIGURATION_DECISION_INVALID", "کارت‌های مشاور با تصمیم تطبیقی همین کار همخوان نیستند.")
+        profile = analysis["profile"]
+        return {
+            "schema_version": profile["schema_version"],
+            "sample_count": profile["sample_evaluations"],
+            "landscape_features": profile["landscape_features"],
+            "landscape_interpretation": profile["landscape_interpretation"],
+        }
 
     def propose_candidates(self):
+        configuration = self._advisor_configuration_context()
         if self.workflow.get("candidate_plan"):
             return
         cards = self.workflow["solver_cards"]
@@ -254,6 +349,8 @@ class CatalogWorkflow(Workflow):
             "problem": spec, "profile": profile, "solver_cards": cards,
             "evidence": evidence, "candidate_count": 3,
         }
+        if configuration is not None:
+            context_values["configuration_profile"] = configuration
         if library:
             schema = "advisor.v2.1"
             plan_type = AdvisorPlanV21
@@ -299,8 +396,11 @@ class CatalogWorkflow(Workflow):
     def _validated_candidates(self):
         job = self.job
         catalog = self.catalog
-        pairs = candidate_pairs(job["workflow"], job["policy"], self.repo.get_v2_snapshot(self.job_id),
-                                dimension=len(self.revision.spec.variables))
+        frozen = self.repo.get_v2_snapshot(self.job_id)
+        sample = self.repo.configuration_sample(self.job_id)[0] if configuration_policy(job["policy"], frozen) != "off" else None
+        revision = self.revision
+        pairs = candidate_pairs(job["workflow"], job["policy"], frozen, dimension=len(revision.spec.variables),
+                                profile_stage=sample, revision=_model(revision))
         return catalog, {implementation: catalog.get(implementation, config) for implementation, config in pairs}
 
     def validate_plan(self):
@@ -422,6 +522,21 @@ class CatalogWorkflow(Workflow):
             self.report["selection_status"] = "insufficient_evidence"
         self.report["timing"]["elapsed_research_seconds"] = research.get("active_seconds")
         self.report["environment"]["catalog_hash"] = self.catalog.catalog_hash
+        if self.policy.configuration_policy != "off":
+            self.report["timing"]["elapsed_configuration_seconds"] = self._configuration_seconds()
+            analysis = wf.get("configuration_analysis") or {}
+            if isinstance(analysis, dict):
+                self.report["configuration_status"] = analysis.get("status", "not_computed")
+                if analysis.get("reason"):
+                    self.report["configuration_reason"] = analysis["reason"]
+                if analysis.get("status") == "completed":
+                    try:
+                        approved = self.repo.catalog_configuration(self.job_id)
+                    except (DomainError, ValueError, OSError):
+                        self.report["configuration_status"] = "invalid"
+                    else:
+                        self.report["configuration_profile"] = approved["profile"]
+                        self.report["configuration_decision"] = approved["decision"]
 
     def additional_artifacts(self, report):
         research = report["research"]

@@ -1,5 +1,5 @@
 """Job-local checks shared by selection and the durable reservation boundary."""
-from p_mc_optimizer.catalog.models import digest
+from p_mc_optimizer.catalog.models import canonical_json, digest
 from p_mc_optimizer.domain.models import CandidatePlan, DomainError
 
 
@@ -27,7 +27,59 @@ def advisor_defaults(frozen, catalog):
     return defaults
 
 
-def candidate_pairs(workflow, policy, frozen, *, dimension):
+def configuration_policy(policy, frozen):
+    value = policy.get("configuration_policy", "off")
+    if value not in {"off", "ela_de_v1"} or frozen.get("configuration_policy", "off") != value:
+        raise DomainError("CONFIGURATION_DECISION_INVALID", "سیاست پیکربندی با snapshot همین کار سازگار نیست.")
+    return value
+
+
+def effective_defaults(frozen, catalog, workflow, policy, *, profile_stage=None, revision=None):
+    defaults = advisor_defaults(frozen, catalog)
+    if configuration_policy(policy, frozen) == "off":
+        return defaults
+
+    from p_mc_optimizer.catalog.models import CatalogSnapshot
+    from p_mc_optimizer.domain.models import EVALUATOR_VERSION
+    from p_mc_optimizer.profiling.configuration import ConfigurationProfile, validate_configuration_binding
+    from p_mc_optimizer.selection.policies import derive_seed
+
+    try:
+        analysis = workflow["configuration_analysis"]
+        if analysis["status"] != "completed" or defaults is None or profile_stage is None:
+            raise ValueError("configuration analysis is incomplete")
+        # Both the typed evidence and the owning profile ledger must agree.
+        profile = ConfigurationProfile.model_validate_json(canonical_json(analysis["profile"]))
+        source = profile.source
+        outcome = profile_stage["outcome"]
+        if (profile.problem_revision_id != revision["problem_revision_id"]
+                or profile.problem_math_hash != revision["problem_math_hash"]
+                or profile.evaluation_contract_hash != revision["evaluation_contract_hash"]
+                or profile.evaluator_version != EVALUATOR_VERSION
+                or profile.profile_ref != profile_stage["history_artifact_id"]
+                or source.job_id != profile_stage["job_id"]
+                or source.execution_id != profile_stage["execution_id"]
+                or source.history_artifact_id != profile_stage["history_artifact_id"]
+                or source.history_sha256 != outcome["history_sha256"]
+                or source.expected_count != profile_stage["known_started"]
+                or source.expected_count != policy["profile_evaluations"]
+                or source.preflight_evaluations != policy["preflight_evaluations"]
+                or source.sampling_seed != derive_seed(policy["master_seed"], profile.problem_math_hash,
+                                                       "profile", "none", 0)):
+            raise ValueError("configuration profile does not match the durable sample stage")
+        snapshot = CatalogSnapshot.model_validate_json(canonical_json(catalog))
+        exclusions = {row["base_config_id"]: row["error_code"]
+                      for row in (frozen.get("numeric_execution") or {}).get("exclusions", ())}
+        decision = validate_configuration_binding(
+            profile, analysis["decision"], snapshot, defaults, route="catalog",
+            exclusions=exclusions, available_fe=policy["pilot_evaluations"],
+        )
+        return decision.mapping
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise DomainError("CONFIGURATION_DECISION_INVALID", "شواهد یا تصمیم تطبیقی ثبت‌شدهٔ همین کار معتبر نیست.") from exc
+
+
+def candidate_pairs(workflow, policy, frozen, *, dimension, profile_stage=None, revision=None):
     try:
         plan = CandidatePlan.model_validate(workflow.get("candidate_plan"))
     except ValueError as exc:
@@ -41,7 +93,9 @@ def candidate_pairs(workflow, policy, frozen, *, dimension):
     fixed = policy["selection_policy"] == "catalog_fixed"
     if fixed and pairs != [(policy["fixed_implementation_id"], policy["fixed_config_id"])]:
         raise DomainError("PLAN_VALIDATION_ERROR", "نامزد ثبت‌شده با تنظیم ثابت این کار یکسان نیست.")
-    defaults = None if fixed else advisor_defaults(frozen, catalog)
+    defaults = None if fixed else effective_defaults(
+        frozen, catalog, workflow, policy, profile_stage=profile_stage, revision=revision,
+    )
     admitted = {
         (row.get("implementation_id"), row.get("config_id"))
         for row in (workflow.get("solver_cards") or ()) if isinstance(row, dict)

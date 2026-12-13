@@ -39,6 +39,7 @@ class LibraryWorkflow(CatalogWorkflow):
     def run_research(self):
         if self.workflow.get("effective_selection_policy"):
             return
+        self._advisor_configuration_context()
         snapshot = self.research
         if not self.workflow.get("query_plan"):
             self.phase("research_planning")

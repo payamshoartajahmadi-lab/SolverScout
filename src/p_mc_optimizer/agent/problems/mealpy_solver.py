@@ -30,7 +30,7 @@ def _installed_version():
         return None
 
 
-def _legacy_problem(problem):
+def compatible_problem_input(problem):
     if (
         not problem.deterministic or problem.constraints or len(problem.objectives) != 1
         or not 2 <= len(problem.variables) <= 30
@@ -76,7 +76,7 @@ def _compatibility(problem):
     if problem is None:
         return None
     try:
-        _legacy_problem(problem)
+        compatible_problem_input(problem)
     except NumericError as error:
         return error.code
     return None
@@ -220,7 +220,7 @@ def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None
     start = monotonic()
     if _installed_version() != MEALPY_VERSION:
         raise NumericError("SOLVER_VERSION_MISMATCH", "نسخهٔ لازم MEALPY در محیط محلی وجود ندارد.")
-    legacy = _legacy_problem(problem)
+    legacy = compatible_problem_input(problem)
     revision = freeze_problem(legacy)
     quota = args.get("evaluation_limit")
     seed = args.get("seed")

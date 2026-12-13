@@ -12,11 +12,12 @@ from .capabilities import LIBRARIES, capability_card, environment_snapshot, publ
 from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
+from . import configuration_profile as ela
 from .formulations import register_problem, require_active_problem, require_expression_solver
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 
-COMPUTE = {"run_solver", "run_python", "verify_solution"}
+COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
 OUTPUT_SUFFIXES = {".json", ".csv", ".tsv", ".txt", ".md", ".png"}
 
@@ -127,7 +128,7 @@ class ToolExecutor:
                       "reason_code": runtime.get("reason_code") if name == "run_python" else None,
                       "supports": {"executable_problem": backend == "local_process" and
                                    bool(runtime["libraries"].get("jsonschema"))} if name == "run_python" else {}}
-                     for name in TOOLS)
+                     for name in TOOLS if name != ela.TOOL)
         return {"items": [capability_card(row) for row in items], "runtime": runtime, "problem_limits": {
             "variables": 2000, "constraints": 10000, "objectives": 8, "json_bytes": 2 * 1024 * 1024,
         }}
@@ -209,18 +210,39 @@ class ToolExecutor:
                     raise db.RefError("RUNTIME_ENVIRONMENT_CHANGED", "محیط محاسبات از آغاز کار تغییر کرده است.",
                                       {"expected_fingerprint": frozen["fingerprint"],
                                        "actual_fingerprint": observed["fingerprint"]})
-            status, data, error, usage, artifacts = self.compute(job, invocation, args, cancelled)
+            if tool == ela.TOOL:
+                status, data, error, usage, artifacts = ela.execute(self, job, invocation, args, cancelled)
+            else:
+                status, data, error, usage, artifacts = self.compute(job, invocation, args, cancelled)
         usage = {"elapsed_seconds": monotonic() - start, **usage}
         return ToolResult(invocation_id=identity, tool=tool, status=status, data=data, error=error,
                           usage=ToolUsage.model_validate(usage), artifact_refs=artifacts).model_dump(mode="json")
 
     def capabilities_page(self, job, args, identity, started):
         problem = None
+        configuration_profile = None
         if args["problem_ref"]:
             with self.repo.connect() as conn:
                 problem = db.get_ref(conn, job["job_id"], args["problem_ref"], {"problem"})["problem"]
+                configuration_profile = ela.current_summary(conn, job, args["problem_ref"])
         data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
                                  environment=job.get("runtime_environment"))
+        if configuration_profile is not None:
+            data["configuration_profile"] = configuration_profile
+        if job.get("configuration_policy") == ela.POLICY:
+            supported = True
+            if problem is not None:
+                from .problems.mealpy_solver import _compatibility
+                try:
+                    supported = (not is_executable({"problem": problem})
+                                 and _compatibility(AgentProblem.model_validate(problem)) is None)
+                except ValidationError:
+                    supported = False
+            data["items"].append(capability_card({
+                "id": ela.TOOL, "kind": "tool", "version": "1", "available": supported,
+                "reason_code": None if supported else "UNSUPPORTED_PROBLEM_CAPABILITY",
+                "supports": {"evaluation_accounting": "metered"},
+            }))
         items = sorted(data.pop("items"), key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
         if args["query"]:
             query = args["query"].casefold()
@@ -362,6 +384,8 @@ class ToolExecutor:
                     data["verification_ref"] = db.add_ref(conn, job_id, "verification", data)
                 else:
                     data.setdefault("seed", args["seed"])
+                    if call.get("profile_association") is not None:
+                        data.update(call["profile_association"])
                     data = self.record_run(conn, job_id, data, problem,
                                            {"invocation_id": call["id"], "trusted": True,
                                             "origin": "registered_solver", "status": response["status"],

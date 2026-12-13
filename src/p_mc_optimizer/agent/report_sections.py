@@ -2,6 +2,8 @@
 from html import escape
 from json import dumps
 
+from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
+
 from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, METHOD_ORIGINS,
                              SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report)
 
@@ -18,6 +20,7 @@ TOOL_LABELS = {
     "search_sources": "منابع بررسی شدند",
     "read_source": "خواندن متن منبع",
     "register_problem": "ثبت مدل مسئله",
+    "profile_problem": "تحلیل نمونه‌های مسئله",
     "read_data": "خواندن فایل",
     "run_solver": "اجرای حل‌گر",
     "run_python": "اجرای Python",
@@ -280,6 +283,10 @@ def _usage(usage, termination_reason):
         ("زمان فعال عامل (ثانیه)", "active_seconds"),
         ("زمان محاسبات ثبت‌شده (ثانیه)", "compute_seconds"),
         ("ارزیابی‌های معلوم تابع هدف", "known_objective_evaluations"),
+        *((("ارزیابی‌های معلوم نمونه‌گیری", "known_profile_objective_evaluations"),
+           ("ارزیابی‌های معلوم حل‌گر", "known_solver_objective_evaluations"),
+           ("ارزیابی‌های معلوم بررسی مستقل", "known_verification_objective_evaluations"))
+          if "known_profile_objective_evaluations" in usage else ()),
         *((label, key) for key, label in EVALUATION_LABELS.items()),
     )
     coverage = usage.get("evaluation_coverage")
@@ -300,4 +307,5 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
                     (tuple(_literal(identity.get(key)) for key in ("job_id", "package_version", "code_sha",
                            "execution_mode", "model", "representation", "created_at")),)) if identity else ""
     return (header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
+            + render_configuration_analysis(configuration_analysis_view(facts))
             + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

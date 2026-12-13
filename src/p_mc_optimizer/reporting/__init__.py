@@ -143,6 +143,7 @@ def progress_figure(points: list[dict], *, number_formatter=None, axis_scale="li
 
 
 def html_bytes(report: dict) -> bytes:
+    from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
     from p_mc_optimizer.reporting.presentation import catalog_configuration_html
 
     if report.get("explanation_contract_version") == "3.0" and report.get("narrative_v3"):
@@ -232,6 +233,7 @@ svg {{width:100%;max-height:320px;direction:ltr}} .table {{overflow:auto}} summa
 <div>بردار جواب تأییدشده <code>{escaped(report.get("best_x"))}</code></div>
 <div>مقدار اصلی تابع هدف <code>{escaped(report.get("objective_raw"))}</code></div>{catalog_configuration_html(report.get("selected_configuration"), report.get("solution_origin"))}
 </section>
+{render_configuration_analysis(configuration_analysis_view(report))}
 {progress_figure(report.get("progress", []))}
 <section class="table"><h2>اجرای الگوریتم‌ها</h2><table><thead><tr>
 {"".join(f"<th>{heading}</th>" for heading in headings)}</tr></thead>

@@ -10,7 +10,7 @@ from .formulations import registered_files, require_active_problem, require_expr
 from .problems.executable import executable_problem_sha256, is_executable
 from .tools import argument_error, resolve_problem
 
-REVIEW_TOOLS = {"run_solver", "run_python"}
+REVIEW_TOOLS = {"run_solver", "run_python", "profile_problem"}
 REVIEW_HINT = ("صورت‌بندی معتبر را در problem یا problem_ref همین کار ارائه کن تا کاربر آن را بازبینی کند. "
                "برای مدل اجرایی از register_problem و ارجاع برگشتی استفاده کن. "
                "پیش از آن می‌توانی داده و منبع را با read_data و read_source بخوانی.")
@@ -84,7 +84,7 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
     saved = None
     if request.problem_ref:
         saved = db.get_ref(conn, identity, request.problem_ref, {"problem"})
-        if tool == "run_solver":
+        if tool in {"run_solver", "profile_problem"}:
             require_expression_solver(saved)
         require_active_problem(job, saved)
         refs = saved["problem"]["data_refs"]

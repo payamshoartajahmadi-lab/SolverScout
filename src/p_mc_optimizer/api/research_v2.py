@@ -75,6 +75,7 @@ class ResearchJobs:
             "numeric_execution": numeric,
             "catalog_readiness": self.catalog_readiness(snapshot),
             "catalog_advisor_selection": {**selection, "sha256": digest(selection)},
+            **({"configuration_policy": policy.configuration_policy} if policy.configuration_policy != "off" else {}),
         }
 
     def freeze(self, request):

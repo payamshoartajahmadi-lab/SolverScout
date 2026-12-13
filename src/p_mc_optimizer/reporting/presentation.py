@@ -432,6 +432,9 @@ def build_report_view_model(report):
     if report.get("selected_configuration") or (report.get("solution_origin") or {}).get("catalog_hash"):
         view["selected_configuration"] = report.get("selected_configuration")
         view["solution_origin"] = report.get("solution_origin")
+    from p_mc_optimizer.reporting.landscape import configuration_analysis_view
+    if configuration_view := configuration_analysis_view(report):
+        view["configuration_analysis"] = configuration_view
     if version == '1.1':
         view['origin_phase'] = facts.get('solution.origin_phase',{}).get('display_text','ثبت نشده')
     view['technical'].update(
@@ -473,6 +476,7 @@ def catalog_configuration_html(selected, origin):
 
 def render_view_model_html(vm):
     """Trusted layout plus escaped plain text; shared verbatim by Streamlit and export."""
+    from p_mc_optimizer.reporting.landscape import render_configuration_analysis
     e = lambda value: escape(str(value if value is not None else "ثبت نشده"), quote=True)
     ltr = lambda value: '<bdi dir="ltr">' + e(value) + '</bdi>'
     out = ['<div class="narrative-v3" dir="rtl">', '<style>.narrative-v3{font-size:16px;line-height:1.8;overflow-wrap:anywhere;max-width:100%;min-width:0}.narrative-v3 p{white-space:pre-wrap}.narrative-v3 section{margin:1rem 0;padding:1rem;border:1px solid #8893a955;border-radius:12px;min-width:0}.narrative-v3 .table-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}.narrative-v3 table{border-collapse:collapse;min-width:680px;width:100%}.narrative-v3 th,.narrative-v3 td{padding:.6rem;text-align:start;border-bottom:1px solid #8893a955}.narrative-v3 td bdi{white-space:nowrap}.narrative-v3 bdi[dir=ltr],.narrative-v3 code{direction:ltr;unicode-bidi:isolate;overflow-wrap:normal;word-break:normal}.narrative-v3 a{overflow-wrap:anywhere}.narrative-v3 details{max-width:100%;padding:.75rem;margin-block:.75rem;border-radius:10px}.narrative-v3 summary{cursor:pointer;font-weight:650}.narrative-v3 pre{white-space:pre-wrap;overflow-wrap:anywhere}.narrative-v3 h2{font-size:1.3rem;line-height:1.55;margin:.3rem 0 .8rem}.narrative-v3 h3{font-size:1.1rem;line-height:1.6;margin:.2rem 0 .6rem}.narrative-v3 .math-line{overflow-x:auto;direction:ltr;text-align:left;white-space:nowrap}.narrative-v3 [data-block=progress]{overflow-x:auto;max-width:100%}.narrative-v3 [data-block=progress] figure{min-width:620px}.narrative-v3 svg{font-size:16px}.narrative-v3 svg text{fill:#C7CDDA}.narrative-v3 svg polyline{stroke:#FDA481}.narrative-v3 .source-summary{font-size:.93em}.narrative-v3 .count-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.25rem 1rem}</style>']
@@ -488,6 +492,7 @@ def render_view_model_html(vm):
     out.append('<p>روش منتخب: ' + e(vm['selected_method']) + '</p><p>منشأ جواب: ' + e(vm['origin_phase']) + '، ' + e(vm['origin_method']) + '</p>')
     out.append(catalog_configuration_html(vm.get("selected_configuration"), vm.get("solution_origin")))
     out.append("</section>")
+    out.append(render_configuration_analysis(vm.get("configuration_analysis")))
     out.append('<details data-block="problem"><summary>مدل مسئله و کران‌ها</summary><p>' + e(vm['problem']['sense']) + '</p><p class="math-line">' + ltr(vm['problem']['expression']) + '</p>')
     for v in vm['problem']['variables']:
         out.append('<p class="math-line">' + ltr(v['lower'] + ' ≤ ' + str(v['name']) + ' ≤ ' + v['upper']) + '</p>')

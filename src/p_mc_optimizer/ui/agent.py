@@ -170,12 +170,19 @@ def _draft(attempt):
             review = st.checkbox("بازبینی صورت‌بندی پیش از حل", value=False,
                                  help="حل‌گر و Python تا تأیید شما روی همان نسخهٔ مدل اجرا نمی‌شوند.")
             with st.expander("تنظیمات پیشرفته"):
+                adaptive = st.checkbox(
+                    "پیشنهاد تنظیم الگوریتم با تحلیل نمونه‌های مسئله",
+                    help="عامل در صورت نیاز برای تحلیل یک مسئلهٔ عبارتی سازگار تا ۵۰۰ ارزیابی تابع هدف مصرف می‌کند.",
+                )
+                if adaptive:
+                    st.caption("سقف هزینهٔ نمونه‌گیری اختیاری عامل ۵۰۰ ارزیابی تابع هدف است.")
                 search = st.checkbox("پژوهش از منابع مجاز در صورت نیاز", value=True)
                 web = st.checkbox("دریافت تازه از وب در محدودهٔ منابع مجاز")
                 stale = st.checkbox("استفاده از نسخهٔ ذخیره‌شدهٔ قدیمی با ذکر تاریخ")
             if st.form_submit_button("شروع حل", type="primary", icon=":material/play_arrow:", width="stretch"):
                 _submit(attempt, problem, files, {"search_allowed": search, "web_allowed": web,
-                        "allow_stale_sources": stale, "review_formulation": review})
+                        "allow_stale_sources": stale, "review_formulation": review,
+                        **({"configuration_policy": "ela_de_v1"} if adaptive else {})})
 
 
 def _header(title, *, status=None, model=None, usage=None):

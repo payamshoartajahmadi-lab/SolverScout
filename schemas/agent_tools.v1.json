@@ -1620,5 +1620,448 @@
         }
       }
     }
-  ]
+  ],
+  "policy_overrides": {
+    "ela_de_v1": [
+      {
+        "type": "function",
+        "function": {
+          "name": "run_solver",
+          "description": "Run a registered numerical solver against an immutable problem. For a Catalog solver, copy solver_id and config_id from the same list_capabilities row.",
+          "parameters": {
+            "$defs": {
+              "AgentConstraint": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "lhs": {
+                    "maxLength": 65536,
+                    "minLength": 1,
+                    "title": "Lhs",
+                    "type": "string"
+                  },
+                  "relation": {
+                    "enum": [
+                      "le",
+                      "eq",
+                      "ge"
+                    ],
+                    "title": "Relation",
+                    "type": "string"
+                  },
+                  "rhs": {
+                    "maxLength": 65536,
+                    "minLength": 1,
+                    "title": "Rhs",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "lhs",
+                  "relation",
+                  "rhs"
+                ],
+                "title": "AgentConstraint",
+                "type": "object"
+              },
+              "AgentObjective": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "sense": {
+                    "enum": [
+                      "minimize",
+                      "maximize"
+                    ],
+                    "title": "Sense",
+                    "type": "string"
+                  },
+                  "expression": {
+                    "maxLength": 65536,
+                    "minLength": 1,
+                    "title": "Expression",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "sense",
+                  "expression"
+                ],
+                "title": "AgentObjective",
+                "type": "object"
+              },
+              "AgentProblem": {
+                "additionalProperties": false,
+                "properties": {
+                  "schema_version": {
+                    "const": "agent.problem/1",
+                    "default": "agent.problem/1",
+                    "title": "Schema Version",
+                    "type": "string"
+                  },
+                  "title": {
+                    "default": "",
+                    "title": "Title",
+                    "type": "string"
+                  },
+                  "variables": {
+                    "items": {
+                      "$ref": "#/$defs/AgentVariable"
+                    },
+                    "maxItems": 2000,
+                    "minItems": 1,
+                    "title": "Variables",
+                    "type": "array"
+                  },
+                  "parameters": {
+                    "patternProperties": {
+                      "^[A-Za-z_][A-Za-z0-9_]*$": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "items": {
+                              "type": "number"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "items": {
+                              "items": {
+                                "type": "number"
+                              },
+                              "type": "array"
+                            },
+                            "type": "array"
+                          }
+                        ]
+                      }
+                    },
+                    "title": "Parameters",
+                    "type": "object"
+                  },
+                  "objectives": {
+                    "items": {
+                      "$ref": "#/$defs/AgentObjective"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Objectives",
+                    "type": "array"
+                  },
+                  "constraints": {
+                    "items": {
+                      "$ref": "#/$defs/AgentConstraint"
+                    },
+                    "maxItems": 10000,
+                    "title": "Constraints",
+                    "type": "array"
+                  },
+                  "data_refs": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Data Refs",
+                    "type": "array"
+                  },
+                  "assumptions": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Assumptions",
+                    "type": "array"
+                  },
+                  "deterministic": {
+                    "default": true,
+                    "title": "Deterministic",
+                    "type": "boolean"
+                  },
+                  "tolerances": {
+                    "$ref": "#/$defs/Tolerances"
+                  }
+                },
+                "required": [
+                  "variables",
+                  "objectives"
+                ],
+                "title": "AgentProblem",
+                "type": "object"
+              },
+              "AgentVariable": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "label_fa": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Label Fa"
+                  },
+                  "type": {
+                    "enum": [
+                      "real",
+                      "integer",
+                      "binary"
+                    ],
+                    "title": "Type",
+                    "type": "string"
+                  },
+                  "lower": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Lower"
+                  },
+                  "upper": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Upper"
+                  }
+                },
+                "required": [
+                  "name",
+                  "type"
+                ],
+                "title": "AgentVariable",
+                "type": "object"
+              },
+              "Tolerances": {
+                "additionalProperties": false,
+                "properties": {
+                  "objective_atol": {
+                    "default": 1e-08,
+                    "ge": 0,
+                    "title": "Objective Atol",
+                    "type": "number"
+                  },
+                  "objective_rtol": {
+                    "default": 1e-08,
+                    "ge": 0,
+                    "title": "Objective Rtol",
+                    "type": "number"
+                  },
+                  "constraint_atol": {
+                    "default": 1e-08,
+                    "ge": 0,
+                    "title": "Constraint Atol",
+                    "type": "number"
+                  },
+                  "constraint_rtol": {
+                    "default": 1e-08,
+                    "ge": 0,
+                    "title": "Constraint Rtol",
+                    "type": "number"
+                  },
+                  "integrality_atol": {
+                    "default": 1e-08,
+                    "ge": 0,
+                    "title": "Integrality Atol",
+                    "type": "number"
+                  }
+                },
+                "title": "Tolerances",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "problem_ref": {
+                "anyOf": [
+                  {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Problem Ref"
+              },
+              "problem": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/AgentProblem"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "solver_id": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Solver Id",
+                "type": "string"
+              },
+              "config_id": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Exact config_id returned with this Catalog solver by list_capabilities.",
+                "title": "Config Id"
+              },
+              "profile_ref": {
+                "anyOf": [
+                  {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Optional explicit attribution to the same problem revision's profile recommendation. Also pass its exact solver_id and config_id.",
+                "title": "Profile Ref"
+              },
+              "parameters": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "items": {
+                        "type": "number"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxProperties": 50,
+                "title": "Parameters",
+                "type": "object"
+              },
+              "seed": {
+                "anyOf": [
+                  {
+                    "maximum": 4294967295,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Seed"
+              },
+              "time_limit_seconds": {
+                "default": 30,
+                "exclusiveMinimum": 0,
+                "title": "Time Limit Seconds",
+                "type": "number"
+              },
+              "evaluation_limit": {
+                "anyOf": [
+                  {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Evaluation Limit"
+              }
+            },
+            "required": [
+              "solver_id"
+            ],
+            "title": "RunSolver",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "profile_problem",
+          "description": "Optionally profile the active registered expression problem before solving. A new analysis can use 500 objective evaluations. Reuse its profile_ref and explicit solver_id and config_id if you choose its recommended adjustment. Direct or exact solves may skip this tool.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "problem_ref": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Problem Ref",
+                "type": "string"
+              },
+              "time_limit_seconds": {
+                "default": 30,
+                "exclusiveMinimum": 0,
+                "maximum": 60,
+                "title": "Time Limit Seconds",
+                "type": "number"
+              }
+            },
+            "required": [
+              "problem_ref"
+            ],
+            "title": "ProfileProblem",
+            "type": "object"
+          }
+        }
+      }
+    ]
+  }
 }

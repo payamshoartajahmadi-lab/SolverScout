@@ -465,6 +465,14 @@ class ExecutionPolicyInputV2(ContractModel):
     research_mode: ResearchMode = "live"
     on_research_failure: ResearchFailurePolicy = "stop"
     max_cache_age_hours: CacheAgeHours = 24
+    configuration_policy: Literal["off", "ela_de_v1"] = "off"
+
+    @field_validator("configuration_policy")
+    @classmethod
+    def compatible_configuration_policy(cls, value, info):
+        if value != "off" and info.data.get("selection_policy") == "catalog_fixed":
+            raise ValueError("An adaptive configuration policy cannot replace an explicit fixed configuration.")
+        return value
 
     @model_validator(mode="after")
     def check_policy(self):

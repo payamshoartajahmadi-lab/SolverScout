@@ -13,7 +13,12 @@ def main():
               "report": AgentReportSnapshot, "question": AskUser,
               "budget": Budget, "create_job": CreateJob, "final": Final, "tool_result": ToolResult}
     schemas = {name: model.model_json_schema() for name, model in models.items()}
-    schemas["tools"] = {"schema_version": "agent.tools/1", "tools": tool_definitions()}
+    defaults = tool_definitions()
+    by_name = {item["function"]["name"]: item for item in defaults}
+    adaptive = [item for item in tool_definitions(configuration_policy="ela_de_v1")
+                if by_name.get(item["function"]["name"]) != item]
+    schemas["tools"] = {"schema_version": "agent.tools/1", "tools": defaults,
+                        "policy_overrides": {"ela_de_v1": adaptive}}
     for name, payload in schemas.items():
         (directory / f"agent_{name}.v1.json").write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
