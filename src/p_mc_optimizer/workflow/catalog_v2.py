@@ -304,7 +304,7 @@ class CatalogWorkflow(Workflow):
         return self._shortlist_catalog(query=" ".join(query["text"] for query in plan["queries"]))
 
     def _advisor_configuration_context(self):
-        if self.policy.configuration_policy == "off":
+        if getattr(self.policy, "configuration_policy", "off") == "off":
             return None
         analysis = self.repo.catalog_configuration(self.job_id)
         if any(analysis["mapping"].get(card["implementation_id"]) != card["config_id"]
