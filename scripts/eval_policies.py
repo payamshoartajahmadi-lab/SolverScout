@@ -174,7 +174,7 @@ def _analytic_csv(path, fields, rows, kind, *, exact_fractions=False):
                                        for key in fields}} for row in rows))
 
 
-def _command(args, *, with_policies=False):
+def _command(args, *, with_policies=False, with_statistics=False):
     argv = ["python", "-B", "scripts/eval_policies.py", "--matrix", str(args.matrix),
             "--manifest", str(args.manifest), "--runner", str(args.runner),
             "--seed-count", str(args.seed_count), "--data-kind", args.data_kind]
@@ -186,6 +186,8 @@ def _command(args, *, with_policies=False):
     if with_policies:
         argv.append("--with-policies")
         output = str(args.output_dir.with_name(f"{args.output_dir.name}-replay"))
+    if with_statistics:
+        argv.append("--with-statistics")
     return shlex.join([*argv, "--output-dir", output])
 
 
@@ -351,6 +353,150 @@ def _write_policy_evidence(out, args, baseline, policies):
             _analytic_csv(out / filename, tuple(records[0]), records, args.data_kind, exact_fractions=True)
 
 
+def _stats_rows(fields):
+    return "| " + " | ".join("—" if field is None else str(field) for field in fields) + " |"
+
+
+def _statistics_markdown(args, summary):
+    label = ("**آزمون نرم‌افزار با دادهٔ مصنوعی**" if args.data_kind == "synthetic"
+             else "**ورودی با برچسب مشاهده‌شده (`observed`)**. شبیه‌سازی Gate 2 برای این ورودی غیرفعال است.")
+    lines = [
+        "# مقایسهٔ آماری زوجی سیاست‌ها با SBS", "", label, "",
+        f'سلامت اجرا `{summary["status"]}` است. Gate 2 رسمی و نتیجهٔ پژوهش `NOT_EVALUATED` هستند.', "",
+        "| بودجه | Gate 1 | وضعیت تحلیل | Gate 2 شبیه‌سازی خام | شبیه‌سازی Holm | علت |",
+        "|---:|---|---|---|---|---|",
+    ]
+    for budget, report in summary["budgets"].items():
+        lines.append(_stats_rows((budget, report["gate1"], report["status"],
+                                  report["gate2_simulated_raw"], report["gate2_simulated_holm"],
+                                  report["reason"])))
+    for budget, report in summary["budgets"].items():
+        if report.get("detail"):
+            lines.extend(("", f'بودجهٔ {budget} — {report["detail"]}'))
+    if summary.get("reason_detail"):
+        lines.extend(("", summary["reason_detail"]))
+    holm = summary["holm"]
+    lines.extend((
+        "", f'Holm روی خانوادهٔ ثابت {holm["planned"]} مقایسه گزارش می‌شود. '
+        f'مقدار p برای {holm["available"]} مقایسه در دسترس بود و {holm["missing"]} مقایسه مقدار p ندارد.',
+    ))
+    for budget, report in summary["budgets"].items():
+        comparisons = [row for row in summary["comparisons"] if str(row["budget"]) == budget]
+        if not comparisons:
+            continue
+        lines.extend((
+            "", f"## بودجهٔ {budget}", "",
+            "| سیاست | وضعیت | زوج کامل | برد / باخت / تساوی | میانگین d | نسبت مجموع‌ها | W مثبت | W منفی | p خام | p Holm |",
+            "|---|---|---:|---|---:|---:|---:|---:|---:|---:|",
+        ))
+        for row in comparisons:
+            lines.append(_stats_rows((row["policy"], row["status"], f'{row["n_complete"]}/{row["n_total"]}',
+                                     f'{row["wins"]}/{row["losses"]}/{row["ties"]}', row["delta_nr_exact"],
+                                     row["ratio_of_sums_exact"], row["w_plus"], row["w_minus"],
+                                     row["p_raw_exact"], row["p_holm_exact"])))
+        for row in comparisons:
+            raw_reasons = "، ".join(row["gate_raw_reasons"]) or "—"
+            holm_reasons = "، ".join(row["gate_holm_reasons"]) or "—"
+            lines.extend(("", f'- `{row["policy"]}` · خام `{row["gate2_simulated_raw"]}` ({raw_reasons}) · '
+                          f'Holm `{row["gate2_simulated_holm"]}` ({holm_reasons})'))
+            if row.get("detail"):
+                lines[-1] += f' · {row["detail"]}'
+        if report["qualified_raw"] or report["qualified_holm"]:
+            raw = "، ".join(report["qualified_raw"]) or "—"
+            adjusted = "، ".join(report["qualified_holm"]) or "—"
+            lines.extend(("", f"سیاست‌های عبوری در شبیه‌سازی خام {raw} و در تحلیل حساسیت Holm {adjusted} هستند."))
+        intervals = [(row["policy"], metric, interval) for row in comparisons
+                     for metric, interval in (row["bootstrap"] or {}).items()]
+        if intervals:
+            lines.extend((
+                "", "| سیاست | شاخص | بازهٔ صدکی ۹۵٪ | تکرار معتبر | وضعیت |",
+                "|---|---|---|---:|---|",
+            ))
+            for policy, metric, interval in intervals:
+                limits = ("—" if interval["lower"] is None else
+                          f'{interval["lower"]:.12g} تا {interval["upper"]:.12g}')
+                status = "، ".join(interval["flags"]) or interval["status"]
+                if interval.get("reason"):
+                    status += f' ({interval["reason"]})'
+                lines.append(_stats_rows((policy, metric, limits, f'{interval["valid"]}/{interval["requested"]}', status)))
+        families = [row for row in summary["families"] if str(row["budget"]) == budget]
+        if families:
+            lines.extend((
+                "", "| خانواده | سیاست | زوج کامل | برد / باخت / تساوی | میانگین d | میانهٔ d | نسبت مجموع‌ها | میانگین نسبت‌ها |",
+                "|---|---|---:|---|---:|---:|---:|---:|",
+            ))
+            for row in families:
+                lines.append(_stats_rows((row["family"], row["policy"], f'{row["n_complete"]}/{row["n_total"]}',
+                                         f'{row["wins"]}/{row["losses"]}/{row["ties"]}', row["delta_nr_exact"],
+                                         row["median_delta_nr_exact"], row["ratio_of_sums_exact"],
+                                         row["mean_defined_ratios_exact"])))
+    lines.extend((
+        "", "اختلاف هر زوج `d = S − P` و فاصلهٔ `g = S − V` است. "
+        "`ratio_of_sums` برابر `sum(d)/sum(g)` و `mean_defined_ratios` میانگین `d/g` در زوج‌های دارای g مثبت است. "
+        "صفرهای d در پوشش می‌مانند و فقط از رتبه‌بندی Wilcoxon حذف می‌شوند. "
+        "اگر همهٔ اختلاف‌ها صفر باشند p برابر یک گزارش می‌شود.", "",
+        "شبیه‌سازی Gate 2 به حداقل ۳۰ زوج کامل، نسبت مجموع‌های دست‌کم ۰٫۳۰، میانگین اختلاف و "
+        "تفاضل رتبهٔ مثبت و منفی هر دو مثبت و `p < 0.05` نیاز دارد.", "",
+        "۳۶ مسئله در چهار خانواده قرار دارند. هم‌بستگی درون خانواده و هم‌پوشانی دادهٔ آموزش LOFO "
+        "تفسیر آزمون شرطی علامت‌ها را محدود می‌کنند. bootstrap درون سلول خانواده و بُعد و با پیش‌بینی‌های ثابت انجام می‌شود. "
+        "این بازه‌ها عدم‌قطعیت آموزش دوباره یا تعمیم به خانواده‌های تازه را اندازه نمی‌گیرند.", "",
+        "تعریف اثر اصلی، آزمون دوطرفه و برخورد با تساوی و صفر، جهت بهبود، شمار زوج‌ها، "
+        "خانوادهٔ شش‌تایی Holm و نقش توقف Gate 1، و طراحی bootstrap برای تحلیل واقعی در انتظار تأیید استادند.", "",
+        "شواهد بالادست در [validation.json](validation.json)، [summary.json](summary.json) و "
+        "[policy_summary.json](policy_summary.json) آمده‌اند. جزئیات دقیق در [statistics.json](statistics.json) ثبت شده‌اند.",
+    ))
+    if summary["comparisons"]:
+        lines.append("جدول‌های [سیاست‌ها](statistics.csv)، [زوج‌ها](statistical_pairs.csv) و "
+                     "[خانواده‌ها](family_statistics.csv) برای بازبینی در دسترس‌اند.")
+    lines.extend(("", "فرمان بازتولید با مسیر خروجی تازه", "", "````sh",
+                  _command(args, with_policies=True, with_statistics=True), "````", ""))
+    return "\n".join(lines)
+
+
+def _write_statistics(out, args, baseline, policies, analysis):
+    holm = analysis["holm"]
+    evidence = {
+        "r1": "validation.json", "r2": "summary.json", "r3": "policy_summary.json",
+        **({"r3_predictions": "predictions.csv", "r3_instances": "policy_instances.csv",
+            "r3_folds": "policy_folds.json", "r3_groups": "policy_summary.csv"} if policies["folds"] else {}),
+    }
+    summary = {
+        **{key: value for key, value in analysis.items() if key != "pairs"},
+        "schema_version": "solverscout.paired_statistics/1",
+        "data_kind": baseline["data_kind"], "gate2": "NOT_EVALUATED", "research_result": "NOT_EVALUATED",
+        "r1_status": baseline["r1_status"], "r2_status": baseline["status"], "r3_status": policies["status"],
+        "reason_detail": analysis.get("reason_detail") or baseline.get("reason_detail"),
+        "producer_commit": baseline["producer_commit"], "analyzer_commit": baseline["analyzer_commit"],
+        "files": baseline["files"], "evidence": evidence, "python_version": python_version(),
+        "r3_numpy_version": policies["numpy_version"],
+        "holm": {**holm, "available": holm["observed"], "missing": holm["planned"] - holm["observed"]},
+        "settings": {
+            "budgets": list(r1.BUDGETS), "policy_order": list(offline_policies.POLICIES),
+            "family_order": list(r1.FAMILIES), "dimensions": list(r1.DIMENSIONS), "seeds": list(metrics.SEEDS),
+            "wilcoxon": "Two-sided exact conditional signed-rank; average ties; drop exact zeros from ranks only.",
+            "primary_effect": "ratio_of_sums", "secondary_effect": "mean_defined_ratios",
+            "gate2_thresholds": {"minimum_complete_pairs": 30, "ratio_at_least_exact": "3/10", "p_below_exact": "1/20"},
+            "bootstrap": {"seed": 1405, "replicates": 10000, "generator": "PCG64",
+                          "strata": "family x dimension", "confidence": 0.95, "quantile_method": "linear"},
+            "review_status": "PENDING_PROFESSOR_REVIEW",
+        },
+        "limitations": [
+            "36 held-out instances in four families with possible within-family and shared-training dependence.",
+            "Bootstrap is conditional on fixed strata and fixed predictions; it does not refit or measure generalization.",
+            "Holm is a sensitivity analysis using six planned comparisons, including unobserved tests in the family size.",
+            "Gate 2 simulations are restricted to synthetic inputs. Real policy deployability and online costs are unevaluated.",
+        ],
+    }
+    _write_json(out / "statistics.json", summary)
+    with (out / "statistics.md").open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(_statistics_markdown(args, summary))
+    for key, filename in (("comparisons", "statistics.csv"), ("pairs", "statistical_pairs.csv"),
+                          ("families", "family_statistics.csv")):
+        records = analysis[key]
+        if records:
+            _analytic_csv(out / filename, tuple(records[0]), records, args.data_kind, exact_fractions=True)
+
+
 def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, required=True)
@@ -363,6 +509,8 @@ def _parser():
     parser.add_argument("--expected-commit", help="Expected full Git SHA of the input data producer.")
     parser.add_argument("--data-kind", choices=("synthetic", "observed"), required=True)
     parser.add_argument("--with-policies", action="store_true", help="Replay the offline policies after R2 Gate 1.")
+    parser.add_argument("--with-statistics", action="store_true",
+                        help="Analyze paired policy outcomes. Requires --with-policies.")
     parser.add_argument("--output-dir", type=Path, required=True)
     return parser
 
@@ -370,6 +518,8 @@ def _parser():
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.with_statistics and not args.with_policies:
+        parser.error("--with-statistics requires --with-policies")
     if args.expected_commit is not None and not r1.GIT_SHA.fullmatch(args.expected_commit):
         parser.error("--expected-commit must be a lowercase 40-digit Git SHA")
     if args.ela_path is not None and any(not part.strip() for part in args.ela_path.split(".")):
@@ -383,11 +533,23 @@ def main(argv=None):
     validation, issues = r1._audit(args)
     summary, folds, baselines, aggregates, rows = _evaluate(args, validation, issues)
     policies = None
+    statistical_analysis = None
     environment_error = None
     if args.with_policies:
         try:
             policies = offline_policies.analyze(rows, summary["budgets"], folds, baselines, validation["ela_path"])
         except offline_policies.NumpyUnavailable as exc:
+            environment_error = str(exc)
+    if args.with_statistics and policies is not None:
+        if __package__:
+            from . import paired_statistics
+        else:
+            import paired_statistics
+        try:
+            statistical_analysis = paired_statistics.analyze(
+                policies, summary["budgets"], folds, baselines, args.data_kind,
+            )
+        except paired_statistics.BootstrapEnvironmentError as exc:
             environment_error = str(exc)
     try:
         out.mkdir(parents=True, exist_ok=False)
@@ -403,15 +565,18 @@ def main(argv=None):
             _analytic_csv(out / "summary.csv", AGGREGATE_FIELDS, aggregates, args.data_kind)
         if policies is not None:
             _write_policy_evidence(out, args, summary, policies)
+        if statistical_analysis is not None:
+            _write_statistics(out, args, summary, policies, statistical_analysis)
     except OSError as exc:
         print(f"cannot create analysis evidence: {exc}", file=sys.stderr)
         return 2
     if environment_error is not None:
         print(environment_error, file=sys.stderr)
         return 2
-    status = policies["status"] if policies is not None else summary["status"]
-    print(status)
-    return 0 if status in ("COMPLETE", "SKIPPED_GATE1") else 1
+    upstream = policies if policies is not None else summary
+    reports = ((summary, upstream, statistical_analysis) if statistical_analysis is not None else (upstream,))
+    print(reports[-1]["status"])
+    return 0 if all(report["status"] in ("COMPLETE", "SKIPPED_GATE1") for report in reports) else 1
 
 
 if __name__ == "__main__":
