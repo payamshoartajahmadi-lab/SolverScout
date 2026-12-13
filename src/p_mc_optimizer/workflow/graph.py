@@ -21,7 +21,8 @@ from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.llm.client import REPAIRABLE_ERROR_CODES, invoke_role
 from p_mc_optimizer.llm.storage import job_call_metadata
 from p_mc_optimizer.persistence.repository import (
-    OUTCOME_IDENTITY_ERROR, OutcomeIdentityError, execution_slot, require_matching_replay, require_outcome_identity,
+    OUTCOME_IDENTITY_ERROR, OutcomeIdentityError, best_observation, execution_slot,
+    require_matching_replay, require_outcome_identity,
 )
 from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.reporting import (
@@ -506,9 +507,7 @@ class Workflow:
                            "error": _model(result.error)})
 
     def _best(self, rows):
-        observations = [(row["outcome"]["best"], row) for row in rows
-                        if row["phase"] != "verification" and (row.get("outcome") or {}).get("best")]
-        return min(observations, key=lambda pair: pair[0]["score_for_minimization"], default=(None, None))
+        return best_observation(rows)
 
     def can_verify(self, stop):
         return stop.get("status") not in {"failed", "cancelled"}
@@ -563,9 +562,15 @@ class Workflow:
         rows = self.repo.list_executions(self.job_id, for_report=True)
         best, origin_row = self._best(rows)
         decision = self.repo.get_decision(self.job_id) or {}
-        verification = wf.get("verification")
+        stage = execution_slot(rows, "verification")
+        verification = ((stage or {}).get("outcome") or {}).get("validation")
         stop = wf.get("stop") or {}
-        if any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows):
+        cached = wf.get("verification")
+        unbacked = (isinstance(cached, dict)
+                    and (cached.get("validation_status") or cached.get("status")) == "passed"
+                    and verification is None)
+        binding_failed = unbacked or any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows)
+        if binding_failed:
             verification = None
             stop = {"status": "failed", "reason": "execution_error", "error": OUTCOME_IDENTITY_ERROR}
         verification_status = (verification or {}).get("validation_status") or (verification or {}).get("status")
@@ -584,7 +589,7 @@ class Workflow:
         else:
             solution_status = "validation_incomplete"
         confirmed = best if solution_status == "valid_best_found" else None
-        origins = None if best is None else {
+        origins = None if best is None or binding_failed else {
             "phase": origin_row["phase"], "execution_id": origin_row["execution_id"],
             "trial_id": origin_row["trial_id"], "algorithm_id": (origin_row.get("request") or {}).get("algorithm_id"),
             "evaluation_id": best["evaluation_id"],
@@ -830,6 +835,7 @@ class Workflow:
         report = self.report
         from p_mc_optimizer.runtime_provenance import report_runtime_provenance
 
+        self.repo.check_report_verification(self.job_id, report, worker_id=self.worker_id)
         report["runtime_provenance"] = report_runtime_provenance(self.repo, self.job_id)
         artifacts = [
             self.repo.save_artifact(self.job_id, "report_json", json_bytes(report), suffix=".json", worker_id=self.worker_id),

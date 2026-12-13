@@ -100,7 +100,12 @@ def run_verification(evaluator: BudgetedEvaluator) -> None:
 
 
 def validation_result(request: ExecutionRequest, records: list[EvaluationRecord], execution_status: str) -> ValidationResult:
-    reference = request.verification_reference
+    return validation_for_reference(request.verification_reference, records, execution_status)
+
+
+def validation_for_reference(
+    reference: EvaluationRecord, records: list[EvaluationRecord], execution_status: str,
+) -> ValidationResult:
     original = reference.objective_raw
     values = [record.objective_raw for record in records if record.status == "successful"]
     pairs = [(original, value) for value in values]

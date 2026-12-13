@@ -20,6 +20,7 @@ from .migrations import migrate
 
 TERMINAL_JOB = frozenset({"completed", "failed", "cancelled"})
 TERMINAL_EXECUTION = frozenset({"completed", "failed", "timed_out", "cancelled", "unknown_outcome"})
+MAX_VERIFICATION_HISTORY_BYTES = 64 * 1024
 UNKNOWN_EXECUTION = {
     "error_code": "UNKNOWN_EXECUTION_OUTCOME",
     "message_fa": "فرایند عددی پیش از ثبت نتیجه متوقف شد. سهم نامعلوم محفوظ است.",
@@ -129,6 +130,13 @@ def require_outcome_identity(item, outcome, problem_math_hash):
     if (any(getattr(observation, key) != value for key, value in origin.items())
             or observation.status != "successful" or observation.sequence > item["known_started"]):
         raise OutcomeIdentityError(item)
+
+
+def best_observation(rows):
+    """Use the same order and tie handling for dispatch, persistence and reports."""
+    observations = [(row["outcome"]["best"], row) for row in rows
+                    if row["phase"] != "verification" and (row.get("outcome") or {}).get("best")]
+    return min(observations, key=lambda pair: pair[0]["score_for_minimization"], default=(None, None))
 
 
 class Repository:
@@ -610,9 +618,63 @@ class Repository:
         require_outcome_identity(item, outcome, problem_math_hash)
         if outcome.get("history_artifact_id") != item["history_artifact_id"]:
             raise OutcomeIdentityError(item)
+        self._check_verification(connection, item, outcome, problem_math_hash)
         if outcome.get("best") is not None:
             artifact = self._execution_history(connection, item, item["history_artifact_id"])
             self._validate_best_history(item, outcome, artifact)
+
+    def _check_verification(self, connection, item, outcome, problem_math_hash):
+        if item["phase"] != "verification" or outcome.get("validation") is None:
+            return
+        from p_mc_optimizer.domain.models import EvaluationRecord, ValidationResult, VERIFICATION_EVALUATIONS
+        from p_mc_optimizer.profiling.stages import validation_for_reference
+
+        try:
+            claim = ValidationResult.model_validate(outcome["validation"])
+            if claim.validation_status != "passed":
+                return
+            n = VERIFICATION_EVALUATIONS
+            if (outcome.get("execution_status") != "completed" or not outcome.get("history_complete")
+                    or item["evaluation_quota"] != n or item["known_started"] != n
+                    or any(item[key] != 0 for key in ("reserved_active", "charged_unknown", "unused"))
+                    or outcome.get("started_evaluations") != n or outcome.get("successful_evaluations") != n
+                    or outcome.get("failed_evaluations") != 0 or outcome.get("best") is not None):
+                raise OutcomeIdentityError(item)
+            sources = [r for r in self.execution_rows(connection, item["job_id"]) if r["phase"] != "verification"]
+            for source in sources:
+                self._validate_stored_outcome(connection, source, problem_math_hash)
+            best, _ = best_observation(sources)
+            reference = EvaluationRecord.model_validate(best)
+            artifact = self._execution_history(connection, item, outcome.get("history_artifact_id"))
+            if (not artifact or artifact["sha256"] != outcome.get("history_sha256")
+                    or type(artifact["size"]) is not int
+                    or not 0 < artifact["size"] <= MAX_VERIFICATION_HISTORY_BYTES):
+                raise OutcomeIdentityError(item)
+            path = (self.data_dir / artifact["relative_path"]).resolve()
+            if not path.is_relative_to(self.data_dir / "artifacts" / item["job_id"]) or not path.is_file():
+                raise OutcomeIdentityError(item)
+            # Read only the size recorded for these two evaluations and a possible trailing byte.
+            with path.open("rb") as history:
+                data = history.read(artifact["size"] + 1)
+            if len(data) != artifact["size"] or hashlib.sha256(data).hexdigest() != artifact["sha256"]:
+                raise OutcomeIdentityError(item)
+            lines = data.splitlines()
+            if len(lines) != n:
+                raise OutcomeIdentityError(item)
+            records = [EvaluationRecord.model_validate_json(line) for line in lines]
+            seen = {reference.evaluation_id}
+            for index, record in enumerate(records, 1):
+                if (record.sequence != index or record.evaluation_id in seen
+                        or record.status != "successful" or record.evaluation_kind != "objective"
+                        or record.job_id != item["job_id"] or record.phase != "verification"
+                        or record.execution_id != item["execution_id"] or record.problem_math_hash != problem_math_hash
+                        or record.evaluator_version != reference.evaluator_version or record.x != reference.x):
+                    raise OutcomeIdentityError(item)
+                seen.add(record.evaluation_id)
+            if claim != validation_for_reference(reference, records, "completed"):
+                raise OutcomeIdentityError(item)
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError) as exc:
+            raise OutcomeIdentityError(item) from exc
 
     @staticmethod
     def _execution_history(connection, item, artifact_id):
@@ -858,6 +920,7 @@ class Repository:
         job = self.job_row(connection, item["job_id"])
         revision = self._execution_revision(connection, job)
         require_outcome_identity(item, outcome, revision["problem_math_hash"] if revision else None)
+        self._check_verification(connection, item, outcome, revision["problem_math_hash"] if revision else None)
         status = outcome["execution_status"]
         if status not in TERMINAL_EXECUTION:
             raise ValueError("Invalid terminal execution status")
@@ -967,6 +1030,28 @@ class Repository:
             raise ApiError(409, "ARTIFACT_NOT_READY", "فایل گزارش در دسترس نیست.")
         return path
 
+    def check_report_verification(self, job_id, report, *, worker_id=None):
+        """Check the durable verification again before exporting a confirmed draft."""
+        if report["solution_status"] != "valid_best_found":
+            return
+        with self.execution_transaction() as connection:
+            job = self.job_row(connection, job_id)
+            self.check_worker(job, worker_id)
+            rows = self._report_execution_rows(connection, job)
+            best, origin = best_observation(rows)
+            stage = execution_slot(rows, "verification")
+            validation = ((stage or {}).get("outcome") or {}).get("validation")
+            reported_origin = report.get("solution_origin") or {}
+            if (best is None or not validation or validation["validation_status"] != "passed"
+                    or report.get("verification") != validation
+                    or report.get("best_evaluation_id") != best["evaluation_id"]
+                    or report.get("best_x") != best["x"] or report.get("objective_raw") != best["objective_raw"]
+                    or reported_origin.get("evaluation_id") != best["evaluation_id"]
+                    or reported_origin.get("execution_id") != origin["execution_id"]):
+                raise OutcomeIdentityError(stage or origin or {
+                    "job_id": job["job_id"], "phase": "verification", "execution_id": None,
+                })
+
     def publish_report(self, job_id, report, artifact_ids, *, worker_id=None, **job_status_fields) -> dict:
         job_id = str(job_id)
         report = as_json(report)
@@ -1021,11 +1106,10 @@ class Repository:
             (job_id,),
         ).fetchone()
         decision = json.loads(decision_row["payload"]) if decision_row else None
-        prior_best = [
-            (row["outcome"]["best"], row) for row in rows
-            if row["phase"] != "verification" and (row["outcome"] or {}).get("best") is not None
-        ]
-        best, origin = min(prior_best, key=lambda item: item[0]["score_for_minimization"]) if prior_best else (None, None)
+        best, origin = best_observation(rows)
+        identity_failure = (job["error"] or {}).get("error_code") == OUTCOME_IDENTITY_ERROR["error_code"]
+        if identity_failure:
+            origin = None
         trials = []
         for row in rows:
             if row["request"] is None:
@@ -1049,6 +1133,8 @@ class Repository:
             if job["job_status"] == "cancelled" else
             "اجرای عددی قطع شد. سهم نامعلوم در حساب بودجه حفظ شده است."
         )
+        if identity_failure:
+            summary = OUTCOME_IDENTITY_ERROR["message_fa"]
         known_elapsed = sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0) for row in rows)
         has_unknown = any(row["execution_status"] == "unknown_outcome" for row in rows)
         wall_elapsed = (datetime.fromisoformat(job["updated_at"]) - datetime.fromisoformat(job["created_at"])).total_seconds()
