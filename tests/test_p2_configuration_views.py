@@ -53,6 +53,8 @@ def test_p2_saved_configuration_view_uses_shortlist_and_verified_status_separate
     assert "validation_failed" in html and "algo-other" in html
     assert report == original
     report["trials"] = [{"phase": "pilot", "implementation_id": DE, "config_id": "b" * 64}]
-    assert "این تنظیم در مقایسهٔ روش‌ها اجرا شد" in html_bytes(report).decode()
+    view = dict(configuration_analysis_view(report))
+    assert view["پایلوت‌های شروع‌شده"] == view["تکرارهای معتبر پایلوت"] == 0
+    assert "این تنظیم در رتبه‌بندی معتبر پایلوت شرکت کرد" not in html_bytes(report).decode()
     assert configuration_analysis_view({"schema_version": "2.0"}) is None
     assert "پیشنهاد پیکربندی" not in html_bytes({"schema_version": "2.0"}).decode()

@@ -465,29 +465,112 @@ class Repository:
 
     def catalog_configuration(self, job_id, *, allow_pending=False):
         """Read a frozen recommendation and qualify its references in one snapshot."""
-        from p_mc_optimizer.catalog.selection_binding import configuration_policy, effective_defaults
-        from p_mc_optimizer.domain.models import DomainError
-
         with self.connect() as connection:
             connection.execute("BEGIN")
             job = self.job_row(connection, job_id)
-            policy = json.loads(job["policy"])
-            frozen = json.loads(connection.execute(
-                "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
-            ).fetchone()["payload"])
-            mode = configuration_policy(policy, frozen)
-            if mode == "off":
-                return None
-            workflow = json.loads(job["workflow"])
-            analysis = workflow.get("configuration_analysis")
-            if allow_pending and analysis is None and not self._configuration_analysis_started(connection, job_id):
-                return None
-            self._require_configuration_record(connection, job_id, analysis)
-            revision = self._execution_revision(connection, job)
-            profile, _ = self._configuration_sample(connection, job, revision, policy)
-            mapping = effective_defaults(frozen, frozen["catalog"], workflow, policy,
-                                         profile_stage=profile, revision=json.loads(revision["payload"]))
-            return analysis | {"mapping": mapping}
+            return self._catalog_configuration(connection, job, allow_pending=allow_pending)
+
+    def _catalog_configuration(self, connection, job, *, allow_pending=False):
+        from p_mc_optimizer.catalog.selection_binding import configuration_policy, effective_defaults
+        from p_mc_optimizer.domain.models import DomainError
+
+        policy = json.loads(job["policy"])
+        job_id = job["job_id"]
+        snapshot = connection.execute(
+            "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
+        ).fetchone()
+        if snapshot is None:
+            raise DomainError("CONFIGURATION_DECISION_INVALID", "snapshot پیکربندی این کار در دسترس نیست.")
+        frozen = json.loads(snapshot["payload"])
+        if configuration_policy(policy, frozen) == "off":
+            return None
+        workflow = json.loads(job["workflow"])
+        analysis = workflow.get("configuration_analysis")
+        if allow_pending and analysis is None and not self._configuration_analysis_started(connection, job_id):
+            return None
+        self._require_configuration_record(connection, job_id, analysis)
+        revision = self._execution_revision(connection, job)
+        profile, _ = self._configuration_sample(connection, job, revision, policy)
+        mapping = effective_defaults(frozen, frozen["catalog"], workflow, policy,
+                                     profile_stage=profile, revision=json.loads(revision["payload"]))
+        return analysis | {"mapping": mapping}
+
+    def catalog_configuration_report(self, job_id, rows):
+        """Read report evidence without dispatching or consulting the live Catalog."""
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            return self._catalog_configuration_report(connection, self.job_row(connection, job_id), rows)
+
+    def _catalog_configuration_report(self, connection, job, rows):
+        from p_mc_optimizer.domain.models import finite_real
+
+        if json.loads(job["policy"]).get("configuration_policy", "off") == "off":
+            return {}, {}
+
+        analysis = json.loads(job["workflow"]).get("configuration_analysis")
+        marker = connection.execute(
+            "SELECT event_type, payload FROM events WHERE job_id=? AND event_type IN "
+            "('configuration_analysis_started', 'configuration_analysis_stopped', 'configuration_decision_frozen') "
+            "ORDER BY sequence DESC LIMIT 1", (job["job_id"],),
+        ).fetchone()
+        fields, elapsed = self._reported_analysis(connection, job, analysis, marker)
+        known_elapsed = elapsed or 0.0
+        has_unknown = elapsed is None
+        for row in rows:
+            try:
+                seconds = finite_real((row["outcome"] or {}).get("elapsed_compute_seconds"))
+                if seconds < 0:
+                    raise ValueError("negative elapsed time")
+            except ValueError:
+                has_unknown = True
+            else:
+                known_elapsed += seconds
+                has_unknown |= row["execution_status"] in {"running", "unknown_outcome"}
+        return fields, {
+            "elapsed_configuration_seconds": elapsed,
+            "known_elapsed_compute_seconds": known_elapsed,
+            "elapsed_compute_seconds": None if has_unknown else known_elapsed,
+        }
+
+    def _reported_analysis(self, connection, job, analysis, marker):
+        """Project reviewable status and elapsed time from the durable analysis events."""
+        from p_mc_optimizer.domain.models import DomainError, finite_real
+
+        if marker is None and analysis is None:
+            return {"configuration_status": "not_computed"}, 0.0
+        elapsed = None
+        try:
+            event_type = marker["event_type"]
+            payload = json.loads(marker["payload"])
+            if event_type != "configuration_analysis_started":
+                seconds = finite_real(payload["elapsed_seconds"])
+                if seconds < 0:
+                    raise ValueError("negative elapsed time")
+                elapsed = seconds
+            status = analysis["status"]
+            if event_type == "configuration_analysis_started" and status == "running":
+                return {"configuration_status": "interrupted", "configuration_reason": "interrupted"}, None
+            if elapsed != finite_real(analysis["elapsed_seconds"]):
+                raise ValueError("analysis elapsed time does not match the recorded event")
+            if (event_type == "configuration_analysis_stopped" and status == "failed"
+                    and isinstance(payload.get("reason"), str) and payload["reason"]
+                    and payload["reason"] == analysis.get("reason")):
+                return {"configuration_status": "failed", "configuration_reason": payload["reason"]}, elapsed
+            if event_type == "configuration_decision_frozen" and status == "completed":
+                approved = self._catalog_configuration(connection, job)
+                return {
+                    "configuration_status": "completed",
+                    "configuration_profile": approved["profile"],
+                    "configuration_decision": approved["decision"],
+                }, elapsed
+            raise ValueError("analysis metadata does not match the recorded event")
+        except DomainError as error:
+            reason = error.code
+        except OutcomeIdentityError:
+            reason = "CONFIGURATION_PROFILE_INVALID"
+        except (AttributeError, KeyError, TypeError, ValueError, OSError):
+            reason = "CONFIGURATION_DECISION_INVALID"
+        return {"configuration_status": "invalid", "configuration_reason": reason}, elapsed
 
     def claim_job(self, worker_id, lease_seconds=30, *, job_id=None) -> dict | None:
         with self.transaction() as connection:
@@ -1259,11 +1342,18 @@ class Repository:
         )
         if identity_failure:
             summary = OUTCOME_IDENTITY_ERROR["message_fa"]
-        known_elapsed = sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0) for row in rows)
-        has_unknown = any(row["execution_status"] == "unknown_outcome" for row in rows)
+        configuration_fields, compute_timing = self._catalog_configuration_report(connection, raw_job, rows)
+        if not compute_timing:
+            known_elapsed = sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0) for row in rows)
+            has_unknown = any(row["execution_status"] == "unknown_outcome" for row in rows)
+            compute_timing = {
+                "elapsed_compute_seconds": None if has_unknown else known_elapsed,
+                "known_elapsed_compute_seconds": known_elapsed,
+            }
         wall_elapsed = (datetime.fromisoformat(job["updated_at"]) - datetime.fromisoformat(job["created_at"])).total_seconds()
         report = {
             "schema_version": "1.0", "job_id": job_id, **status_fields,
+            **configuration_fields,
             "input": job["input"], "problem_revision": revision, "policy": job["policy"],
             "problem_math_hash": (revision or {}).get("problem_math_hash"),
             "evaluation_contract_hash": (revision or {}).get("evaluation_contract_hash"),
@@ -1285,8 +1375,7 @@ class Repository:
             "llm_calls": [value for key, value in job["workflow"].items() if key.startswith("call:")],
             "cost_estimate": None, "timing": {
                 "elapsed_wall_seconds": max(0.0, wall_elapsed),
-                "elapsed_compute_seconds": None if has_unknown else known_elapsed,
-                "known_elapsed_compute_seconds": known_elapsed,
+                **compute_timing,
             },
             "explanation": {"source": "template", "summary_fa": summary, "limitations_fa": [CLAIM_FA]},
         }

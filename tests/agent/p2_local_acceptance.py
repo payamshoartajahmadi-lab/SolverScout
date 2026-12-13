@@ -48,7 +48,7 @@ def _loopback_only(monkeypatch):
 
 
 def _capture_dispatch(monkeypatch):
-    seen = []
+    seen, stages = [], []
 
     def observe(request, **kwargs):
         result = run_execution(request, **kwargs)
@@ -56,11 +56,15 @@ def _capture_dispatch(monkeypatch):
             trial = request.trial.model_dump(mode="json")
             seen.append({"request": trial, "history_sha256": result.history_sha256,
                          "known_started": result.started_evaluations})
+        else:
+            stages.append({"execution_id": request.execution_id, "job_id": request.job_id, "phase": request.phase,
+                           "seed": request.seed, "known_started": result.started_evaluations,
+                           "history_sha256": result.history_sha256})
         return result
 
     monkeypatch.setattr(graph, "run_execution", observe)
     monkeypatch.setattr(mealpy_solver, "run_execution", observe)
-    return seen
+    return seen, stages
 
 
 def _post(client, resource, json=None, *, status=202):
@@ -234,7 +238,8 @@ def _agent_case(data):
     assert checked(reopened.get(route + "/report")) == report
     html = reopened.get(route + "/report?format=html").raise_for_status().text
     assert "تحلیل نمونه‌ها و پیشنهاد پیکربندی" in html and len(calls) == 6
-    return {"report": report, "fixture_model_calls": len(calls), "preapproval_fe": 0}
+    return {"report": report, "fixture_model_calls": len(calls), "preapproval_status": waiting["status"],
+            "preapproval_fe": waiting["usage"]["known_objective_evaluations"], "preapproval_usage": waiting["usage"]}
 
 
 def test_p2_single_round_numeric_acceptance(tmp_path, monkeypatch):
@@ -245,7 +250,7 @@ def test_p2_single_round_numeric_acceptance(tmp_path, monkeypatch):
     from test_llm_workflow import local_api
 
     _loopback_only(monkeypatch)
-    dispatches = _capture_dispatch(monkeypatch)
+    dispatches, stages = _capture_dispatch(monkeypatch)
     # Readiness is a fixture. No connection-test endpoint or model probe is used.
     monkeypatch.setattr(LLMGateway, "_latest_test", staticmethod(
         lambda *_: {"status": "succeeded", "finished_at": "2026-01-01T00:00:00Z"}
@@ -283,7 +288,7 @@ def test_p2_single_round_numeric_acceptance(tmp_path, monkeypatch):
                 evidence["cases"]["C"] = _agent_case(data)
             except (AssertionError, httpx.HTTPError, ValueError) as error:
                 evidence["failures"].append(f"C: {error}")
-        evidence.update(dispatches=dispatches, advisor_contexts=calls)
+        evidence.update(dispatches=dispatches, advisor_contexts=calls, catalog_stage_dispatches=stages)
         assert not evidence["failures"], evidence["failures"]
         evidence["reconstructed"] = reconstruct(evidence)
     finally:

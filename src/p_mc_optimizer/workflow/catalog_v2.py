@@ -522,21 +522,6 @@ class CatalogWorkflow(Workflow):
             self.report["selection_status"] = "insufficient_evidence"
         self.report["timing"]["elapsed_research_seconds"] = research.get("active_seconds")
         self.report["environment"]["catalog_hash"] = self.catalog.catalog_hash
-        if self.policy.configuration_policy != "off":
-            self.report["timing"]["elapsed_configuration_seconds"] = self._configuration_seconds()
-            analysis = wf.get("configuration_analysis") or {}
-            if isinstance(analysis, dict):
-                self.report["configuration_status"] = analysis.get("status", "not_computed")
-                if analysis.get("reason"):
-                    self.report["configuration_reason"] = analysis["reason"]
-                if analysis.get("status") == "completed":
-                    try:
-                        approved = self.repo.catalog_configuration(self.job_id)
-                    except (DomainError, ValueError, OSError):
-                        self.report["configuration_status"] = "invalid"
-                    else:
-                        self.report["configuration_profile"] = approved["profile"]
-                        self.report["configuration_decision"] = approved["decision"]
 
     def additional_artifacts(self, report):
         research = report["research"]

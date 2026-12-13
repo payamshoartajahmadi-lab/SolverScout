@@ -630,8 +630,14 @@ class Workflow:
         partial = (solution_status != "valid_best_found" or job_status != "completed" or bool(stop.get("error"))
                    or stop.get("reason") in {"insufficient_evidence", "time_budget"})
         revision = _model(self.revision)
+        if job["policy"].get("configuration_policy", "off") != "off":
+            configuration_fields, compute_timing = self.repo.catalog_configuration_report(self.job_id, rows)
+        else:
+            configuration_fields = {}
+            compute_timing = {"elapsed_compute_seconds": self._elapsed_compute_seconds(rows)}
         self.report = {
             "schema_version": "1.0", "job_id": self.job_id, "job_status": job_status, "phase": "reporting",
+            **configuration_fields,
             "input": job["input"], "problem_revision": revision, "policy": job["policy"],
             "problem_math_hash": (revision or {}).get("problem_math_hash"),
             "evaluation_contract_hash": (revision or {}).get("evaluation_contract_hash"),
@@ -657,7 +663,7 @@ class Workflow:
             "llm_profile": {key: value for key, value in (job.get("llm_profile") or {}).items()
                             if key not in {"credential_ref", "credential_generation"}} or None,
             "llm_calls": calls, "cost_estimate": None,
-            "timing": {"elapsed_compute_seconds": self._elapsed_compute_seconds(rows),
+            "timing": {**compute_timing,
                        "elapsed_wall_seconds": _seconds_since(job.get("created_at")),
                        "elapsed_user_wait_seconds": self.user_wait_seconds(),
                        "elapsed_llm_seconds": sum(call.get("elapsed_seconds", 0) or 0 for call in calls)},

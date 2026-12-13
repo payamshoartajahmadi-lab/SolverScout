@@ -28,6 +28,12 @@ DE = "mealpy:evolutionary_based.DE:OriginalDE"
 
 def _active_problem(conn, job, problem_ref):
     record = db.get_ref(conn, job["job_id"], problem_ref, {"problem"})
+    if not job.get("active_problem_ref"):
+        raise db.RefError(
+            "ACTIVE_PROBLEM_REQUIRED", "برای تحلیل ابتدا صورت‌بندی فعال این کار را ثبت کن.",
+            {"field_path": "problem_ref",
+             "repair_hint": "از register_problem استفاده کن و problem_ref برگشتی را به profile_problem بده."},
+        )
     require_active_problem(job, record)
     require_expression_solver(record)
     if db.digest(record["problem"]) != record["sha256"]:
