@@ -10,6 +10,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from itertools import islice
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -22,6 +23,10 @@ TERMINAL_EXECUTION = frozenset({"completed", "failed", "timed_out", "cancelled",
 UNKNOWN_EXECUTION = {
     "error_code": "UNKNOWN_EXECUTION_OUTCOME",
     "message_fa": "فرایند عددی پیش از ثبت نتیجه متوقف شد. سهم نامعلوم محفوظ است.",
+}
+OUTCOME_IDENTITY_ERROR = {
+    "error_code": "NUMERIC_OUTCOME_IDENTITY_MISMATCH",
+    "message_fa": "نتیجهٔ عددی به همان کار، مرحله و اجرای رزروشده تعلق ندارد.",
 }
 JOB_JSON = {"input", "policy", "llm_profile", "error", "workflow", "completion_input", "answers"}
 JOB_BOOL = {"partial_result", "cancel_requested"}
@@ -83,6 +88,49 @@ def invalid_state() -> ApiError:
     return ApiError(409, "INVALID_JOB_STATE", "این عملیات در وضعیت فعلی اجرا مجاز نیست.")
 
 
+class OutcomeIdentityError(ApiError):
+    def __init__(self, execution):
+        super().__init__(409, **OUTCOME_IDENTITY_ERROR)
+        self.execution = execution
+
+
+def require_outcome_identity(item, outcome, problem_math_hash):
+    from p_mc_optimizer.domain.models import EVALUATOR_VERSION, EvaluationRecord
+
+    identity = {key: item[key] for key in ("job_id", "execution_id", "phase")}
+    best = outcome.get("best")
+    # Recovery and the original stage ledger had compact outcomes with no result identity.
+    compact_recovery = (
+        outcome.get("execution_status") == "unknown_outcome"
+        and outcome.get("error") in (UNKNOWN_EXECUTION, OUTCOME_IDENTITY_ERROR)
+        and outcome.keys() <= {"execution_status", "termination_reason", "started_evaluations", "history_complete", "error"}
+        and outcome.get("history_complete") is False
+    )
+    compact_stage = item["trial_id"] is None and outcome.keys() <= {
+        "execution_status", "termination_reason", "started_evaluations", "known_started",
+        "history_complete", "history_sha256", "history_artifact_id", "error",
+    }
+    if not (compact_recovery or compact_stage) and any(outcome.get(key) != value for key, value in identity.items()):
+        raise OutcomeIdentityError(item)
+    if item["execution_status"] != "running" and (
+        outcome.get("execution_status") != item["execution_status"]
+        or outcome.get("started_evaluations", outcome.get("known_started")) != item["known_started"]
+    ):
+        raise OutcomeIdentityError(item)
+    if best is None:
+        return
+    try:
+        observation = EvaluationRecord.model_validate(best)
+    except ValueError as exc:
+        raise OutcomeIdentityError(item) from exc
+    request = item["request"] or {}
+    origin = {**identity, **{key: item[key] for key in ("trial_id", "attempt_id", "stage_execution_id")},
+              "problem_math_hash": problem_math_hash, "evaluator_version": request.get("evaluator_version", EVALUATOR_VERSION)}
+    if (any(getattr(observation, key) != value for key, value in origin.items())
+            or observation.status != "successful" or observation.sequence > item["known_started"]):
+        raise OutcomeIdentityError(item)
+
+
 class Repository:
     def __init__(self, data_dir: str | Path, *, allow_upgrade=False):
         self.data_dir = Path(data_dir).expanduser().resolve()
@@ -112,6 +160,38 @@ class Repository:
             except BaseException:
                 connection.rollback()
                 raise
+
+    @contextmanager
+    def execution_transaction(self):
+        """Settle a rejected numeric result before surfacing its identity error."""
+        failure = None
+        with self.transaction() as connection:
+            try:
+                yield connection
+            except OutcomeIdentityError as exc:
+                item = exc.execution
+                job = self.job_row(connection, item["job_id"])
+                if job["job_status"] == "running":
+                    for row in self.execution_rows(connection, item["job_id"]):
+                        if row["execution_status"] == "running":
+                            self._finish(connection, row, {
+                                "execution_status": "unknown_outcome", "termination_reason": "execution_error",
+                                "started_evaluations": row["known_started"],
+                                "history_complete": False, "error": OUTCOME_IDENTITY_ERROR,
+                            })
+                    self.write_job(connection, item["job_id"], {
+                        "job_status": "cancelled" if job["cancel_requested"] else "failed",
+                        "termination_reason": "cancelled" if job["cancel_requested"] else "execution_error",
+                        "solution_status": "validation_incomplete", "partial_result": True,
+                        "explanation_status": "not_requested", "error": OUTCOME_IDENTITY_ERROR,
+                        "owner_id": None, "lease_expires_at": None,
+                    })
+                    self.write_event(connection, item["job_id"], "execution_identity_rejected",
+                                     {"execution_id": item["execution_id"], "phase": item["phase"]})
+                    self.write_diagnostic_report(connection, item["job_id"])
+                failure = exc
+        if failure is not None:
+            raise failure
 
     @staticmethod
     def job_row(connection, job_id) -> sqlite3.Row:
@@ -497,10 +577,65 @@ class Repository:
                     result[key] = json.loads(result[key])
         return results
 
-    def list_executions(self, job_id) -> list[dict]:
+    def list_executions(self, job_id, *, for_report=False) -> list[dict]:
         with self.connect() as connection:
-            self.job_row(connection, job_id)
-            return self.execution_rows(connection, job_id)
+            job = self.job_row(connection, job_id)
+            return self._report_execution_rows(connection, job) if for_report else self.execution_rows(connection, job_id)
+
+    @staticmethod
+    def _execution_revision(connection, job):
+        return connection.execute(
+            "SELECT problem_math_hash,evaluation_contract_hash,payload FROM problem_revisions WHERE problem_revision_id=?",
+            (job["problem_revision_id"],),
+        ).fetchone()
+
+    def _report_execution_rows(self, connection, job):
+        revision = self._execution_revision(connection, job)
+        problem_math_hash = revision["problem_math_hash"] if revision else None
+        rows = self.execution_rows(connection, job["job_id"])
+        for row in rows:
+            try:
+                self._validate_stored_outcome(connection, row, problem_math_hash)
+            except OutcomeIdentityError:
+                row["outcome"] = {"error": OUTCOME_IDENTITY_ERROR}
+                row["history_artifact_id"] = None
+        return rows
+
+    def _validate_stored_outcome(self, connection, item, problem_math_hash):
+        outcome = item["outcome"]
+        if item["execution_status"] == "running" and outcome is None:
+            return
+        if item["execution_status"] == "running" or not isinstance(outcome, dict):
+            raise OutcomeIdentityError(item)
+        require_outcome_identity(item, outcome, problem_math_hash)
+        if outcome.get("history_artifact_id") != item["history_artifact_id"]:
+            raise OutcomeIdentityError(item)
+        if outcome.get("best") is not None:
+            artifact = self._execution_history(connection, item, item["history_artifact_id"])
+            self._validate_best_history(item, outcome, artifact)
+
+    @staticmethod
+    def _execution_history(connection, item, artifact_id):
+        return connection.execute(
+            "SELECT * FROM artifacts WHERE artifact_id=? AND job_id=? AND kind='evaluation_history' AND status='ready'",
+            (artifact_id, item["job_id"]),
+        ).fetchone()
+
+    def _validate_best_history(self, item, outcome, artifact):
+        """Check the selected evaluation against the matching durable history record."""
+        best = outcome["best"]
+        if not artifact or (outcome.get("history_complete") and outcome.get("history_sha256") != artifact["sha256"]):
+            raise OutcomeIdentityError(item)
+        path = (self.data_dir / artifact["relative_path"]).resolve()
+        if not path.is_relative_to(self.data_dir / "artifacts" / item["job_id"]):
+            raise OutcomeIdentityError(item)
+        try:
+            with path.open(encoding="utf-8") as history:
+                record = json.loads(next(islice(history, best["sequence"] - 1, None)))
+        except (OSError, ValueError, StopIteration) as exc:
+            raise OutcomeIdentityError(item) from exc
+        if record != best:
+            raise OutcomeIdentityError(item)
 
     def list_trials(self, job_id) -> list[dict]:
         return [
@@ -513,6 +648,8 @@ class Repository:
     def _validate_catalog_reservation(self, connection, job, request, policy):
         from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
         from p_mc_optimizer.catalog.adapter import seed_identity
+        from p_mc_optimizer.catalog.models import digest
+        from p_mc_optimizer.catalog.selection_binding import candidate_pairs, require_selected_pair
         from p_mc_optimizer.domain.models import DomainError, EVALUATOR_VERSION
         from p_mc_optimizer.selection.policies import derive_seed
 
@@ -525,39 +662,38 @@ class Repository:
         pair = (request["implementation_id"], request["config_id"])
         card = next((card for card in catalog.get("cards", ())
                      if (card["implementation_id"], card["config_id"]) == pair), None)
-        if card is None or request["catalog_hash"] != catalog.get("catalog_hash"):
+        if (card is None or request["catalog_hash"] != catalog.get("catalog_hash")
+                or catalog["catalog_hash"] != digest(catalog["cards"])):
             raise DomainError("CATALOG_QUALIFICATION_REQUIRED", "زوج درخواست در snapshot تثبیت‌شدهٔ همین اجرا نیست.")
         configuration = {entry["name"]: entry["value"] for entry in card["configuration"]["parameters"]}
-        if json_text(configuration) != json_text(request["configuration_snapshot"]):
+        frozen_fields = ("library_version", "adapter_version", "seed_identity")
+        if (json_text(configuration) != json_text(request["configuration_snapshot"])
+                or any(request[key] != card[key] for key in frozen_fields)):
             raise DomainError("SOLVER_CONFIGURATION_MISMATCH", "پارامترهای درخواست با پیکربندی تثبیت‌شده یکسان نیست.")
-        revision = connection.execute(
-            "SELECT problem_math_hash,evaluation_contract_hash FROM problem_revisions WHERE problem_revision_id=?",
-            (job["problem_revision_id"],),
-        ).fetchone()
+        revision = self._execution_revision(connection, job)
         identity = seed_identity(pair[0])
         if (revision is None
-                or tuple(revision) != (request["problem_math_hash"], request["evaluation_contract_hash"])
+                or any(revision[key] != request[key] for key in ("problem_math_hash", "evaluation_contract_hash"))
                 or request["evaluator_version"] != EVALUATOR_VERSION
                 or request["seed_identity"] != identity
                 or request["seed"] != derive_seed(policy["master_seed"], request["problem_math_hash"],
                                                   request["phase"], identity, request["replicate_index"])):
             raise DomainError("PLAN_VALIDATION_ERROR", "نسخهٔ مسئله، ارزیاب یا بذر Trial با اجرای تثبیت‌شده سازگار نیست.")
-        if policy["selection_policy"] == "catalog_fixed" and pair != (policy["fixed_implementation_id"],
-                                                                       policy["fixed_config_id"]):
+        fixed = policy["selection_policy"] == "catalog_fixed"
+        if fixed and pair != (policy["fixed_implementation_id"], policy["fixed_config_id"]):
             raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با انتخاب ثابت این کار یکسان نیست.")
-        plan = json.loads(job["workflow"]).get("candidate_plan")
-        if plan is not None and sum((row["algorithm_id"], row["config_id"]) == pair
-                                    for row in plan["candidates"]) != 1:
-            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با برنامهٔ نامزدهای ثبت‌شده سازگار نیست.")
+        workflow = json.loads(job["workflow"])
+        if not fixed or workflow.get("candidate_plan") is not None:
+            dimension = len(json.loads(revision["payload"])["spec"]["variables"])
+            if pair not in candidate_pairs(workflow, policy, frozen, dimension=dimension):
+                raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با برنامهٔ نامزدهای ثبت‌شده سازگار نیست.")
         if request["phase"] == "main":
             row = connection.execute(
                 "SELECT payload FROM decisions WHERE job_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
                 (job["job_id"],),
             ).fetchone()
-            if row is not None:
-                decision = json.loads(row["payload"])
-                if pair != (decision.get("selected_algorithm_id"), decision.get("selected_config_id")):
-                    raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی رزرو با تصمیم ثبت‌شده یکسان نیست.")
+            decision = json.loads(row["payload"]) if row else None
+            require_selected_pair(policy, decision, pair, request["phase"])
 
     def start_execution(
         self, job_id, phase, quota, deadline_seconds, *, trial_request=None,
@@ -569,7 +705,7 @@ class Repository:
             raise ValueError("Invalid execution quota or deadline")
         request = as_json(trial_request)
         job_id = str(job_id)
-        with self.transaction() as connection:
+        with self.execution_transaction() as connection:
             job = self.job_row(connection, job_id)
             self.check_worker(job, worker_id)
             if job["job_status"] != "running":
@@ -606,6 +742,8 @@ class Repository:
             if request is not None and request.get("schema_version") in {"2.0", "2.1"}:
                 self._validate_catalog_reservation(connection, job, request, policy)
             if prior is not None:
+                revision = self._execution_revision(connection, job)
+                self._validate_stored_outcome(connection, prior, revision["problem_math_hash"])
                 return {**prior, "created": False}
             if any(item["execution_status"] == "running" for item in executions):
                 raise ApiError(409, "EXECUTION_ALREADY_RUNNING", "یک فرایند عددی از قبل در حال اجرا است.")
@@ -701,19 +839,25 @@ class Repository:
 
     def finish_execution(self, execution_id, outcome, *, worker_id=None) -> dict:
         outcome = as_json(outcome)
-        with self.transaction() as connection:
+        with self.execution_transaction() as connection:
             _, _, job_id = self._execution_pointer(connection, execution_id)
             self.check_worker(self.job_row(connection, job_id), worker_id)
             item = next(item for item in self.execution_rows(connection, job_id)
                         if item["execution_id"] == str(execution_id))
             if item["execution_status"] == "running":
                 self._finish(connection, item, outcome)
-            elif json_text(item["outcome"]) != json_text(outcome):
-                raise ApiError(409, "IDEMPOTENCY_CONFLICT", "نتیجهٔ اجرای عددی قبلاً ثبت شده است.")
+            else:
+                if json_text(item["outcome"]) != json_text(outcome):
+                    raise ApiError(409, "IDEMPOTENCY_CONFLICT", "نتیجهٔ اجرای عددی قبلاً ثبت شده است.")
+                revision = self._execution_revision(connection, self.job_row(connection, job_id))
+                self._validate_stored_outcome(connection, item, revision["problem_math_hash"])
             return next(item for item in self.execution_rows(connection, job_id)
                         if item["execution_id"] == str(execution_id))
 
     def _finish(self, connection, item, outcome) -> None:
+        job = self.job_row(connection, item["job_id"])
+        revision = self._execution_revision(connection, job)
+        require_outcome_identity(item, outcome, revision["problem_math_hash"] if revision else None)
         status = outcome["execution_status"]
         if status not in TERMINAL_EXECUTION:
             raise ValueError("Invalid terminal execution status")
@@ -722,10 +866,7 @@ class Repository:
         artifact_id = outcome.get("history_artifact_id")
         artifact = None
         if artifact_id is not None:
-            artifact = connection.execute(
-                "SELECT * FROM artifacts WHERE artifact_id=? AND job_id=?",
-                (str(artifact_id), item["job_id"]),
-            ).fetchone()
+            artifact = self._execution_history(connection, item, str(artifact_id))
             if artifact is None:
                 raise ValueError("History artifact must be ready and belong to the execution job")
         if status == "completed":
@@ -733,6 +874,8 @@ class Repository:
                 raise ValueError("Completed execution requires a complete history artifact")
             if outcome.get("history_sha256") != artifact["sha256"]:
                 raise ValueError("History artifact hash differs from the execution result")
+        if outcome.get("best") is not None:
+            self._validate_best_history(item, outcome, artifact)
         unknown = item["reserved_active"] if status == "unknown_outcome" else 0
         unused = item["reserved_active"] - unknown
         table, identity = ("stage_executions", "stage_execution_id") if item["trial_id"] is None else (
@@ -866,8 +1009,9 @@ class Repository:
         from p_mc_optimizer.reporting import CLAIM_FA, csv_bytes, html_bytes, json_bytes, trial_report_csv
         from p_mc_optimizer.reporting.configuration import catalog_execution_configuration, selected_catalog_configuration
 
-        job = self.job_snapshot(connection, self.job_row(connection, job_id))
-        rows = self.execution_rows(connection, job_id)
+        raw_job = self.job_row(connection, job_id)
+        job = self.job_snapshot(connection, raw_job)
+        rows = self._report_execution_rows(connection, raw_job)
         revision_row = connection.execute(
             "SELECT payload FROM problem_revisions WHERE problem_revision_id=?", (job["problem_revision_id"],)
         ).fetchone()

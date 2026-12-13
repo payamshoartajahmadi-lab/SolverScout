@@ -13,7 +13,6 @@ CATALOG_ROUTE = "/catalog/implementations"
 CONFIGURATIONS_ROUTE = "/catalog/configurations"
 STATUSES = {
     "discovered": "کشف‌شده",
-    "registered": "ثبت‌شده",
     "needs_configuration": "نیازمند پیکربندی",
     "qualified": "تأییدشده",
     "rejected": "ردشده",
@@ -147,7 +146,7 @@ def _qualification_actions(attempt, result, configurations=()):
         for row in [*result.get("suggested_configurations", []), *configurations]
         if row.get("config_id") and (
             row.get("status") == "qualified" and row.get("budget_policy_status") == "NUMERIC_POLICY_QUALIFICATION_REQUIRED"
-            if adapted else row.get("status") in {"discovered", "registered", "rejected"}
+            if adapted else row.get("status") in {"discovered", "rejected"}
             or row.get("status") == "qualified" and row["config_id"] in explicit
         )
     }

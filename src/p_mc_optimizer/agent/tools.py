@@ -17,12 +17,50 @@ from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 
 COMPUTE = {"run_solver", "run_python", "verify_solution"}
+TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
 OUTPUT_SUFFIXES = {".json", ".csv", ".tsv", ".txt", ".md", ".png"}
 
 
 def rejection(tool, identity, code, text, details=None, status="rejected"):
     return ToolResult(invocation_id=identity, tool=tool, status=status,
                       error={"code": code, "message_fa": text, "details": details or {}}).model_dump(mode="json")
+
+
+def argument_error(tool, error, *, repair_hint=None):
+    """Provide bounded field diagnostics without reflecting submitted values."""
+    issues = error.errors(include_input=False, include_url=False)[:8]
+    fields = []
+    for issue in issues:
+        path = [part[:120] if isinstance(part, str) else part for part in issue["loc"][:12]]
+        if not path and tool == "run_solver":
+            path = ["problem"]
+        fields.append({"field": path, "type": issue["type"]})
+    details = {"fields": fields}
+    if tool == "run_solver" and any(field["field"] == ["config_id"] for field in fields):
+        repair_hint = "شناسهٔ کامل ۶۴ نویسه‌ای config_id را از کارت همین روش در list_capabilities کپی کن."
+    if repair_hint:
+        details["repair_hint"] = repair_hint
+    # Custom model errors can include structured hints such as unresolved symbols.
+    custom = next((issue for issue in issues if issue["type"].isupper()), None)
+    if custom is not None:
+        return db.RefError(custom["type"], custom["msg"], {**custom.get("ctx", {}), **details})
+    return db.RefError("INVALID_TOOL_ARGUMENTS", "آرگومان یا صورت‌بندی ابزار معتبر نیست.", details)
+
+
+def compact_capability_card(card):
+    fields = ("id", "kind", "available", "reason_code", "config_id", "catalog_hash", "is_default",
+              "configuration_status", "installed_version", "version", "evaluation_accounting")
+    compact = {key: card[key] for key in fields if key in card}
+    values = card.get("parameters") or {}
+    parameters, previews = {}, {}
+    for key, value in list(values.items())[:12]:
+        serialized = db.dump(value)
+        if len(key) <= 120 and len(serialized) <= 160:
+            parameters[key] = value
+        else:
+            previews[key[:120]] = serialized[:120] + "…"
+    return {**compact, "parameters": parameters, "parameter_previews": previews,
+            "parameter_count": len(values), "truncated": True}
 
 
 def resolve_problem(conn, job, args, provenance, *, expected_ref=None):
@@ -113,16 +151,8 @@ class ToolExecutor:
                 arguments["problem"] = raw["problem"]
             return self.dispatch(job, invocation, arguments, cancelled, reserve_fetch)
         except ValidationError as e:
-            issues = e.errors(include_input=False, include_url=False)[:8]
-            errors = [{"field": list(issue["loc"]), "type": issue["type"]} for issue in issues]
-            # Numeric model errors already carry stable, sanitized codes and
-            # details such as the exact unresolved parameter names.
-            custom = next((error for error in issues if error["type"].isupper()), None)
-            if custom is not None:
-                result = rejection(tool, identity, custom["type"], custom["msg"],
-                                   {"fields": errors, **custom.get("ctx", {})})
-            else:
-                result = rejection(tool, identity, "INVALID_TOOL_ARGUMENTS", "آرگومان ابزار معتبر نیست.", {"fields": errors})
+            error = argument_error(tool, e)
+            result = rejection(tool, identity, error.code, error.message_fa, error.details)
         except ValueError as e:
             result = rejection(tool, identity, getattr(e, "code", "INVALID_TOOL_ARGUMENTS"),
                                getattr(e, "message_fa", "آرگومان یا دادهٔ ابزار معتبر نیست."),
@@ -140,38 +170,8 @@ class ToolExecutor:
         start = monotonic()
         status, error, usage, artifacts = "succeeded", None, {}, []
         if tool == "list_capabilities":
-            problem = None
-            if args["problem_ref"]:
-                with self.repo.connect() as conn:
-                    problem = db.get_ref(conn, job_id, args["problem_ref"], {"problem"})["problem"]
-            data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
-                                     environment=job.get("runtime_environment"))
-            items = sorted(data["items"], key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
-            if args["query"]:
-                q = args["query"].casefold()
-                items = [row for row in items if q in db.dump(row).casefold()]
-            cursor = args["cursor"] or "0"
-            index, _, fingerprint = cursor.partition(":")
-            has_catalog = any(item.get("config_id") is not None for item in items)
-            ordering = (db.digest([(row["id"], row.get("config_id"), row["available"], row.get("catalog_hash"))
-                                   for row in items]) if has_catalog or fingerprint else "")
-            if not index.isascii() or not index.isdecimal() or (fingerprint and fingerprint != ordering):
-                raise db.RefError("INVALID_CURSOR", "مکان صفحه معتبر نیست.")
-            offset = int(index)
-            page = []
-            # Keep enriched cards and their cursor in the native tool reply.
-            # The generic large-result fallback cannot expose a capability page.
-            remaining = 10_000
-            for item in items[offset:offset + args["limit"]]:
-                size = len(db.dump(item)) + 1
-                if page and remaining < size:
-                    break
-                page.append(item)
-                remaining -= size
-            end = offset + len(page)
-            next_cursor = f"{end}:{ordering}" if has_catalog else str(end)
-            data.update(items=page, next_cursor=next_cursor if end < len(items) else None)
-        elif tool == "read_source":
+            return self.capabilities_page(job, args, identity, start)
+        if tool == "read_source":
             from .source_read import read_source
 
             data = read_source(self, job, args, limit, cancelled)
@@ -213,6 +213,46 @@ class ToolExecutor:
         usage = {"elapsed_seconds": monotonic() - start, **usage}
         return ToolResult(invocation_id=identity, tool=tool, status=status, data=data, error=error,
                           usage=ToolUsage.model_validate(usage), artifact_refs=artifacts).model_dump(mode="json")
+
+    def capabilities_page(self, job, args, identity, started):
+        problem = None
+        if args["problem_ref"]:
+            with self.repo.connect() as conn:
+                problem = db.get_ref(conn, job["job_id"], args["problem_ref"], {"problem"})["problem"]
+        data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
+                                 environment=job.get("runtime_environment"))
+        items = sorted(data.pop("items"), key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
+        if args["query"]:
+            query = args["query"].casefold()
+            items = [row for row in items if query in db.dump(row).casefold()]
+        index, _, fingerprint = (args["cursor"] or "0").partition(":")
+        has_catalog = any(item.get("config_id") is not None for item in items)
+        ordering = (db.digest([(row["id"], row.get("config_id"), row["available"], row.get("catalog_hash"))
+                               for row in items]) if has_catalog or fingerprint else "")
+        if not index.isascii() or not index.isdecimal() or (fingerprint and fingerprint != ordering):
+            raise db.RefError("INVALID_CURSOR", "مکان صفحه معتبر نیست.")
+        offset = int(index)
+        envelope = ToolResult(invocation_id=identity, tool="list_capabilities", status="succeeded",
+                              usage=ToolUsage(elapsed_seconds=monotonic() - started)).model_dump(mode="json")
+
+        def response(page):
+            end = offset + len(page)
+            cursor = f"{end}:{ordering}" if has_catalog else str(end)
+            return {**envelope, "data": {**data, "items": page, "next_cursor": cursor if end < len(items) else None}}
+
+        page = []
+        for item in items[offset:offset + args["limit"]]:
+            if len(db.dump(response([*page, item]))) <= TOOL_MESSAGE_CHARACTER_LIMIT:
+                page.append(item)
+            elif page:
+                break
+            else:
+                summary = compact_capability_card(item)
+                if len(db.dump(response([summary]))) > TOOL_MESSAGE_CHARACTER_LIMIT:
+                    raise db.RefError("CAPABILITY_REPLY_TOO_LARGE", "خلاصهٔ کارت و مشخصات محیط در سقف پیام جا نمی‌گیرند.")
+                page.append(summary)
+                break
+        return response(page)
 
     def artifact_path(self, artifact):
         path = db.file_path(self.repo, artifact["storage_name"])

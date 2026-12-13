@@ -1,0 +1,71 @@
+"""Job-local checks shared by selection and the durable reservation boundary."""
+from p_mc_optimizer.catalog.models import digest
+from p_mc_optimizer.domain.models import CandidatePlan, DomainError
+
+
+def advisor_defaults(frozen, catalog):
+    readiness = frozen.get("catalog_readiness") or {}
+    cards = catalog["cards"]
+    pairs = {(card["implementation_id"], card["config_id"]) for card in cards}
+    binding = frozen.get("catalog_advisor_selection")
+    if binding is None and "catalog_advisor_selection" not in frozen and (
+        "qualified_configuration_count" not in readiness
+        and len({implementation for implementation, _ in pairs}) == len(cards)
+    ):
+        return None  # The historical admission format froze only one card per implementation.
+
+    defaults = binding.get("defaults") if isinstance(binding, dict) else None
+    catalog_hash = catalog["catalog_hash"]
+    if (
+        not isinstance(defaults, dict)
+        or any(not isinstance(config_id, str) for config_id in defaults.values())
+        or not defaults.items() <= pairs
+        or binding.get("catalog_hash") != catalog_hash
+        or binding.get("sha256") != digest({"catalog_hash": catalog_hash, "defaults": defaults})
+    ):
+        raise DomainError("PLAN_VALIDATION_ERROR", "نماینده‌های مشاور با snapshot همین کار سازگار نیستند.")
+    return defaults
+
+
+def candidate_pairs(workflow, policy, frozen, *, dimension):
+    try:
+        plan = CandidatePlan.model_validate(workflow.get("candidate_plan"))
+    except ValueError as exc:
+        raise DomainError("PLAN_VALIDATION_ERROR", "برنامهٔ نامزدهای ثبت‌شده معتبر نیست.") from exc
+    expected = policy["pilot_candidate_count"] or 1
+    pairs = [(row.algorithm_id, row.config_id) for row in plan.candidates]
+    if len(pairs) != expected or len({implementation for implementation, _ in pairs}) != expected:
+        raise DomainError("PLAN_VALIDATION_ERROR", "تعداد و یکتایی نامزدها با سیاست ثبت‌شده سازگار نیست.")
+
+    catalog = frozen["catalog"]
+    fixed = policy["selection_policy"] == "catalog_fixed"
+    if fixed and pairs != [(policy["fixed_implementation_id"], policy["fixed_config_id"])]:
+        raise DomainError("PLAN_VALIDATION_ERROR", "نامزد ثبت‌شده با تنظیم ثابت این کار یکسان نیست.")
+    defaults = None if fixed else advisor_defaults(frozen, catalog)
+    admitted = {
+        (row.get("implementation_id"), row.get("config_id"))
+        for row in (workflow.get("solver_cards") or ()) if isinstance(row, dict)
+    }
+    numeric = frozen.get("numeric_execution") or {}
+    excluded = {row["base_config_id"] for row in numeric.get("exclusions", ())}
+    eligible = {
+        (row["implementation_id"], row["config_id"]) for row in catalog["cards"]
+        if row["min_dimension"] <= dimension <= row["max_dimension"]
+        and row["config_id"] not in excluded
+        and (fixed or row["pilot_500_compatible"])
+    }
+    allowed = admitted & eligible
+    if any((method, config) not in allowed or (defaults is not None and defaults.get(method) != config)
+           for method, config in pairs):
+        raise DomainError("PLAN_VALIDATION_ERROR", "نامزد ثبت‌شده خارج از فهرست مجاز همین کار است.")
+    return pairs
+
+
+def require_selected_pair(policy, decision, pair, phase):
+    if phase != "main":
+        return
+    if decision is None:
+        if policy["selection_policy"] != "catalog_fixed":
+            raise DomainError("PLAN_VALIDATION_ERROR", "تصمیم اجرای اصلی ثبت نشده است.")
+    elif pair != (decision.get("selected_algorithm_id"), decision.get("selected_config_id")):
+        raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی اجرای اصلی با تصمیم ثبت‌شده یکسان نیست.")

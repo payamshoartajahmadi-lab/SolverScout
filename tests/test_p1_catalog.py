@@ -8,6 +8,7 @@ import sqlite3
 from fastapi.testclient import TestClient
 import pytest
 
+from qualification_fixtures import base_report
 from p_mc_optimizer.api.app import TOKEN_HEADER, create_app
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.catalog import adapter
@@ -47,16 +48,8 @@ def _register_de(store):
 
 
 def _qualify(store, ids, key, monkeypatch, *, rejected=None):
-    def controlled(config, *, reserve, finish, **kwargs):
-        reserve("synthetic_check", 500)
-        qualified = config.config_id != rejected
-        check = QualificationCheck(
-            check="synthetic_check", status="passed" if qualified else "failed",
-            started_evaluations=1, charged_unknown=0, history_sha256=None, outcome="mock", elapsed_seconds=0,
-        )
-        finish(check)
-        return QualificationReport(config_id=config.config_id, status="qualified" if qualified else "rejected",
-                                   checks=(check,), pilot_500_compatible=qualified, environment=storage.environment_id())
+    def controlled(config, **kwargs):
+        return base_report(config, rejected=config.config_id == rejected, **kwargs)
 
     monkeypatch.setattr(storage, "qualify_configuration", controlled)
     run, _ = store.reserve_batch(ids, max_seconds=10, idempotency_key=key)

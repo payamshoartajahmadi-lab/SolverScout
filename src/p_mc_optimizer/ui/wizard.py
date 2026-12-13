@@ -10,6 +10,7 @@ from uuid import uuid4
 import pandas as pd
 import streamlit as st
 
+from p_mc_optimizer.catalog.models import SolverCardV2
 from p_mc_optimizer.domain.models import (
     PILOT_COUNTS, PILOT_EVALUATIONS, PILOT_REPEATS, PREFLIGHT_EVALUATIONS,
     PROFILE_EVALUATIONS, VERIFICATION_EVALUATIONS, CreateJob, NaturalLanguageInput,
@@ -366,8 +367,15 @@ def _catalog_route(policy):
     return f"{CATALOG_ROUTE}?status=qualified&pilot_500_compatible=true&limit=1"
 
 
-def _catalog_configs(attempt, catalog):
+def _catalog_configs(attempt, catalog, *, dimension=None, exclusions=None):
     if not catalog:
+        return {}
+    if dimension is not None and not (
+        SolverCardV2.model_fields["min_dimension"].default <= dimension
+        <= SolverCardV2.model_fields["max_dimension"].default
+    ):
+        if exclusions is not None:
+            exclusions.add("INCOMPATIBLE_DOMAIN")
         return {}
     rows = list(catalog["items"])
     for offset in range(250, catalog["total"], 250):
@@ -376,10 +384,18 @@ def _catalog_configs(attempt, catalog):
             st.warning("کتابخانه تغییر کرده است. فهرست روش‌ها را دوباره باز کنید.")
             return {}
         rows.extend(page["items"])
-    return {row["config_id"]: row for row in rows if row.get("config_id")}
+    accepted_budget_status = (None, "qualified", "not_applicable")
+    if exclusions is not None:
+        exclusions.update(row["budget_policy_status"] for row in rows
+                          if row.get("budget_policy_status") not in accepted_budget_status)
+    return {
+        row["config_id"]: row for row in rows
+        if row.get("config_id") and row["status"] == "qualified"
+        and row.get("budget_policy_status") in accepted_budget_status
+    }
 
 
-def _configuration(attempt, policy, mode, retrieval=None):
+def _configuration(attempt, policy, mode, retrieval=None, *, dimension=None):
     """Read only metadata for the integrations this particular request needs."""
     model = (attempt("GET", "/settings/llm/profile") or {}) if policy in LLM_POLICIES else {}
     if policy == EVIDENCE and retrieval is None:
@@ -392,6 +408,9 @@ def _configuration(attempt, policy, mode, retrieval=None):
     library = (attempt("GET", LIBRARY_SOURCES_ROUTE) or {}) if policy == EVIDENCE else {}
     sources = (attempt("GET", SOURCES_ROUTE) or {}) if policy == WEB else {}
     catalog = (attempt("GET", _catalog_route(policy)) or {}) if policy in V2_POLICIES else {}
+    fixed_exclusions = set()
+    fixed_configs = (_catalog_configs(attempt, catalog, dimension=dimension, exclusions=fixed_exclusions)
+                     if policy == CATALOG_FIXED else {})
     entries = [row for row in library.get("sources", []) if row["rule"]["enabled"]]
     return {
         "model_profile": model.get("profile") or {},
@@ -410,6 +429,8 @@ def _configuration(attempt, policy, mode, retrieval=None):
         "library_documents": sum(row.get("usable_documents", 0) for row in entries),
         "web_search_enabled": engine_enabled,
         "catalog": catalog,
+        "fixed_configs": fixed_configs,
+        "fixed_exclusions": sorted(fixed_exclusions),
     }
 
 
@@ -432,8 +453,17 @@ def _model_ready(profile, status):
 
 def _requirements(policy, mode, config, *, open_connections, open_library):
     ready = True
+    available = config["catalog"].get("total")
+    if policy == CATALOG_FIXED:
+        available = len(config["fixed_configs"])
+        exclusions = set(config["fixed_exclusions"])
+        if "INCOMPATIBLE_DOMAIN" in exclusions:
+            st.info("بُعد مسئله در محدودهٔ قابل اجرای پیکربندی‌های ثابت کاتالوگ نیست.")
+        if "NUMERIC_POLICY_QUALIFICATION_REQUIRED" in exclusions:
+            st.info("پیکربندی‌های نیازمند تأیید سیاست عددی از فهرست انتخاب ثابت کنار گذاشته شدند.")
+        if "NUMERIC_POLICY_ENVIRONMENT_MISMATCH" in exclusions:
+            st.info("پیکربندی‌هایی که تأیید سیاست عددی آن‌ها با محیط فعلی سازگار نیست، برای اجرای ثابت در دسترس نیستند.")
     if policy in V2_POLICIES:
-        available = config["catalog"].get("total")
         if type(available) is int:
             st.caption(f"پیکربندی‌های تأییدشدهٔ سازگار با این مسیر: {available}")
         if policy in LLM_POLICIES and config["model_profile"].get("model"):
@@ -464,11 +494,11 @@ def _requirements(policy, mode, config, *, open_connections, open_library):
         )
         st.warning(message)
     catalog_min = 1 if policy == CATALOG_FIXED else 3
-    catalog_missing = policy in V2_POLICIES and config["catalog"].get("total", 0) < catalog_min
+    catalog_missing = policy in V2_POLICIES and (available or 0) < catalog_min
     if catalog_missing:
         ready = False
         st.warning(f"این روش دست‌کم {catalog_min} پیکربندیِ آزموده‌شده لازم دارد؛ "
-                   f"اکنون {config['catalog'].get('total', 0)} مورد آماده است. "
+                   f"اکنون {available or 0} مورد آماده است. "
                    "در «منابع و الگوریتم‌ها ← الگوریتم‌ها»، آماده‌سازی نسخهٔ دانشگاهی را اجرا کنید.")
     if catalog_missing or source_missing or library_empty or direct_missing:
         st.button("باز کردن منابع و الگوریتم‌ها", on_click=open_library)
@@ -564,7 +594,7 @@ def _selected_solver(attempt, policy, config, natural):
                         format_func=SOLVER_LABELS.__getitem__)
         return solver, None
     if policy == CATALOG_FIXED:
-        options = _catalog_configs(attempt, config["catalog"])
+        options = config["fixed_configs"]
         if options:
             _clear_unavailable("fixed_config", options)
             chosen = _field(st.selectbox, "fixed_config", "روش تأییدشده", [None, *options], default=None,
@@ -638,7 +668,8 @@ def _method(attempt, open_connections, open_library):
         with details:
             web = _library_options(retrieval)
     mode = web.get("retrieval_mode") or web.get("research_mode")
-    config = _configuration(attempt, policy, mode, retrieval)
+    dimension = None if natural else len(problem["problem"]["variables"])
+    config = _configuration(attempt, policy, mode, retrieval, dimension=dimension)
     with details:
         if mode == "direct_refresh":
             config["direct_source_ids"] = _direct_sources(config, web["sync_limits"])
@@ -746,11 +777,16 @@ def _review(attempt, open_execution, open_connections, open_library):
     _steps(3)
     with st.container(key="wizard-review"):
         _request_summary(review)
-    current = _configuration(attempt, method, mode)
+    problem = payload["input"].get("problem")
+    dimension = len(problem["variables"]) if problem else None
+    current = _configuration(attempt, method, mode, dimension=dimension)
     ready = _requirements(method, mode, current, open_connections=open_connections, open_library=open_library)
     same = _binding(current) == review["binding"]
     if not same:
         st.warning("تنظیمات یا منابع از زمان مرور تغییر کرده‌اند. به انتخاب روش برگردید و درخواست را دوباره مرور کنید.")
+    if method == CATALOG_FIXED and policy["fixed_config_id"] not in current["fixed_configs"]:
+        ready = False
+        st.warning("پیکربندی انتخاب‌شده دیگر برای اجرای ثابت در دسترس نیست.")
     if ready and same and method in LLM_POLICIES:
         st.caption("اتصال‌های لازم آماده‌اند.")
     start = "شروع پژوهش و حل" if method in (WEB, EVIDENCE) else "شروع حل" if method in LLM_POLICIES else "شروع حل محلی"

@@ -1,5 +1,6 @@
 """Agent configuration admission and provenance with SQLite and offline fixtures only."""
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
@@ -8,7 +9,10 @@ from p_mc_optimizer.agent.contracts import RunSolver
 from p_mc_optimizer.agent.problems import mealpy_solver, numeric
 from p_mc_optimizer.agent.problems.expressions import NumericError
 from p_mc_optimizer.catalog import CatalogStore
-from p_mc_optimizer.catalog.adapter import environment_id, resolve_configuration
+from p_mc_optimizer.catalog import store as catalog_storage
+from p_mc_optimizer.catalog.adapter import resolve_configuration
+from p_mc_optimizer.catalog.models import QualificationCheck, QualificationReport
+from p_mc_optimizer.catalog.qualification import QUALIFICATION_CASES, QUALIFICATION_FE_PER_CHECK
 
 from test_engine import checked, reply, result_of, setup, start, tool
 
@@ -28,16 +32,26 @@ def _catalog(engine):
     first, second = default.config_id, registered["config_id"]
     assert default.kwargs()["pop_size"] == 30 and second < first
     # Synthetic qualification evidence is confined to this temporary test DB.
+    def qualified(config, *, reserve, finish, **kwargs):
+        checks = []
+        for name, *_ in QUALIFICATION_CASES:
+            reserve(name, QUALIFICATION_FE_PER_CHECK)
+            fault = name == "controlled_failure"
+            check = QualificationCheck(
+                check=name, status="passed", started_evaluations=1 if fault else QUALIFICATION_FE_PER_CHECK,
+                charged_unknown=0, history_sha256="a" * 64, elapsed_seconds=0,
+                outcome="OBJECTIVE_EVALUATION_FAILED" if fault else "evaluation_budget",
+            )
+            finish(check)
+            checks.append(check)
+        return QualificationReport(config_id=config.config_id, status="qualified", pilot_500_compatible=True,
+                                   checks=tuple(checks), environment=catalog_storage.environment_id())
+
     run, _ = store.reserve_batch([first, second], max_seconds=30, idempotency_key="mock-qualification")
-    with engine.repo.transaction() as conn:
-        for config_id in (first, second):
-            conn.execute("""INSERT INTO qualification_reports(qualification_id, config_id, environment, payload, created_at)
-                            VALUES (?, ?, ?, ?, ?)""",
-                         (run, config_id, environment_id(), db.dump({
-                             "config_id": config_id, "status": "qualified", "pilot_500_compatible": True,
-                             "checks": [], "environment": environment_id(),
-                         }), "2000-01-01T00:00:00Z"))
-        conn.execute("UPDATE qualification_runs SET status='completed' WHERE qualification_id=?", (run,))
+    with patch.object(catalog_storage, "qualify_configuration", qualified):
+        store.run_batch(run)
+    batch = store.batch(run)
+    assert batch["status"] == "completed" and batch["checks_completed"] == 12
     return store, first, second
 
 

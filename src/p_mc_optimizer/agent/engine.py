@@ -22,8 +22,10 @@ from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
 from .problems.executable import is_executable
 from .problems.mealpy_solver import bind_catalog_configuration, is_catalog_solver
-from .review import REVIEW_TOOLS, new_review, prepare_review, validate_executable_approval
-from .tools import COMPUTE, ToolExecutor, rejection
+from .review import (
+    REVIEW_TOOLS, approved_call, new_review, prepare_review, validate_executable_approval, validate_reviewed_call,
+)
+from .tools import COMPUTE, TOOL_MESSAGE_CHARACTER_LIMIT, ToolExecutor, argument_error, compact_capability_card, rejection
 
 LOG = logging.getLogger(__name__)
 
@@ -519,8 +521,16 @@ class Engine:
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
             raw_args = provider_call["function"]["arguments"]
+            approval = approved_call(job, batch["id"], call_id)
+            review_error = None
+            if approval is not None:
+                try:
+                    validate_reviewed_call(approval, tool, raw_args)
+                except db.RefError as error:
+                    review_error = error
             uses_python_runtime = tool == "run_python" or (tool == "verify_solution" and backend == "local_process")
-            runtime = runtime_health(backend, self.repo.data_dir) if uses_python_runtime and not self.stop.is_set() else {}
+            runtime = (runtime_health(backend, self.repo.data_dir)
+                       if uses_python_runtime and review_error is None and not self.stop.is_set() else {})
             binding = runtime.get("runtime_binding")
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
@@ -552,10 +562,11 @@ class Engine:
                     self.tool_message(conn, identity, call_id, result)
                     continue
                 invocation_id = db.new_id()
+                reason = review_error.code if review_error is not None else None
                 reserve = 0.0
                 executable_verification = False
                 compute_args = {}
-                if tool in COMPUTE:
+                if tool in COMPUTE and reason is None:
                     reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
                                - usage["unknown_compute_seconds_charged"])
                     if tool != "verify_solution" and not conn.execute(
@@ -579,23 +590,24 @@ class Engine:
                             reason = "BUDGET_POLICY_INCOMPATIBLE"
                         elif usage["known_objective_evaluations"] >= budget["objective_evaluations"]:
                             reason = "BUDGET_EXHAUSTED"
-                if tool == "search_sources" and usage["search_invocations"] >= budget["search_invocations"]:
+                if reason is None and tool == "search_sources" and usage["search_invocations"] >= budget["search_invocations"]:
                     reason = "BUDGET_EXHAUSTED"
-                if tool == "run_python" and usage["python_invocations"] >= budget["python_invocations"]:
+                if reason is None and tool == "run_python" and usage["python_invocations"] >= budget["python_invocations"]:
                     reason = "BUDGET_EXHAUSTED"
                 reviewed_args = raw_args
-                review_error = None
                 catalog_configuration = None
                 if (tool == "run_solver" and reason is None and isinstance(compute_args, dict)
-                        and (is_catalog_solver(compute_args.get("solver_id")) or compute_args.get("config_id") is not None)):
-                    approved = (job.get("review") or {}).get("approved") or {}
-                    approved_configuration = (approved.get("catalog_configuration")
-                                              if (approved.get("assistant_message_id"), approved.get("tool_call_id"))
-                                              == (batch["id"], call_id) else None)
+                        and (approval and approval.get("catalog_configuration") is not None
+                             or is_catalog_solver(compute_args.get("solver_id")) or compute_args.get("config_id") is not None)):
                     try:
                         solver_args = RunSolver.model_validate(compute_args).model_dump(mode="json")
-                        catalog_configuration = bind_catalog_configuration(solver_args, self.repo.data_dir,
-                                                                           connection=conn, approved=approved_configuration)
+                        catalog_configuration = bind_catalog_configuration(
+                            solver_args, self.repo.data_dir, connection=conn,
+                            approved=approval.get("catalog_configuration") if approval else None,
+                        )
+                    except ValidationError as exc:
+                        review_error = argument_error(tool, exc)
+                        reason = review_error.code
                     except ValueError as exc:
                         review_error = exc
                         reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
@@ -603,7 +615,7 @@ class Engine:
                     try:
                         reviewed_args = prepare_review(conn, job, tool, call_id, batch["id"],
                                                        raw_args, self.executor.artifact_path,
-                                                       catalog_configuration=catalog_configuration)
+                                                       catalog_configuration=catalog_configuration, approval=approval)
                     except ValueError as exc:
                         review_error = exc
                         reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
@@ -625,9 +637,11 @@ class Engine:
                     arguments["python_backend"] = backend
                 if executable_verification:
                     arguments["executable_verification"] = True
-                if job.get("review_formulation") and tool in REVIEW_TOOLS and reason is None:
-                    approved = job["review"]["approved"]
-                    arguments["formulation_review"] = {key: approved[key] for key in
+                accepted_review = approval
+                if accepted_review is None and job.get("review_formulation") and tool in REVIEW_TOOLS and reason is None:
+                    accepted_review = job["review"]["approved"]
+                if accepted_review is not None:
+                    arguments["formulation_review"] = {key: accepted_review[key] for key in
                                                        ("review_id", "problem_ref", "problem_sha256")}
                 conn.execute("INSERT INTO agent_invocations VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                              (invocation_id, identity, batch["id"], call_id, tool, db.dump(arguments),
@@ -637,11 +651,15 @@ class Engine:
                     details = {"reason_code": runtime.get("reason_code")} if reason == "COMPUTE_RUNTIME_UNAVAILABLE" else {}
                     if review_error is not None:
                         details = getattr(review_error, "details", {})
+                        if approval is not None:
+                            details = {**details, "review_id": approval["review_id"]}
                     message = getattr(review_error, "message_fa", None)
                     if message is None and getattr(review_error, "code", None) is not None:
                         message = str(review_error)
-                    result = rejection(tool, invocation_id, reason,
-                                       message or "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.", details)
+                    result = self.sanitize(rejection(
+                        tool, invocation_id, reason,
+                        message or "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.", details,
+                    ))
                     conn.execute("UPDATE agent_invocations SET status='rejected',result=? WHERE id=?",
                                  (db.dump(result), invocation_id))
                     self.tool_message(conn, identity, call_id, result)
@@ -700,7 +718,7 @@ class Engine:
 
     def tool_message(self, conn, job_id, call_id, result):
         content = db.dump(result)
-        if len(content) > 12000 and result["tool"] != "read_source":
+        if len(content) > TOOL_MESSAGE_CHARACTER_LIMIT and result["tool"] != "read_source":
             reference = self.executor.save_artifact(conn, job_id, content.encode(),
                                                      "tool-result.json", "application/json")
             data = result.get("data") or {}
@@ -731,10 +749,12 @@ class Engine:
                 for excerpt in primary["passages"]:
                     if "text" in excerpt:
                         excerpt["text"] = excerpt["text"][:500]
+            if result["tool"] == "list_capabilities" and "items" in data:
+                primary = {**data, "items": [compact_capability_card(item) for item in data["items"]]}
             shortened = dict(result, data={**primary, **file_info, "artifact_ref": reference, "truncated": True,
                                            "full_size_bytes": len(content.encode())})
             content = db.dump(shortened)
-            if len(content) > 12000:
+            if len(content) > TOOL_MESSAGE_CHARACTER_LIMIT:
                 abbreviated = {"schema_version": result["schema_version"], "tool": result["tool"],
                                "status": result["status"], "invocation_id": result["invocation_id"],
                                "data": {**file_info, "artifact_ref": reference, "truncated": True,

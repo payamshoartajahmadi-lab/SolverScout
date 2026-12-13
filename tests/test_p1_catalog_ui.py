@@ -49,7 +49,7 @@ def _workflow_page():
     import streamlit as st
 
     from p_mc_optimizer.ui.results import _summary
-    from p_mc_optimizer.ui.wizard import CATALOG_FIXED, DRAFT_KEY, _configuration, _payload, _selected_solver
+    from p_mc_optimizer.ui.wizard import CATALOG_FIXED, DRAFT_KEY, _configuration, _payload, _requirements, _selected_solver
 
     if DRAFT_KEY not in st.session_state:
         st.session_state[DRAFT_KEY] = {"values": {}}
@@ -71,6 +71,7 @@ def _workflow_page():
         return
     config = _configuration(attempt, CATALOG_FIXED, None)
     _, fixed = _selected_solver(attempt, CATALOG_FIXED, config, False)
+    _requirements(CATALOG_FIXED, None, config, open_connections=None, open_library=None)
     if fixed:
         st.session_state.request = _payload(
             st.session_state.problem, CATALOG_FIXED, {
@@ -84,7 +85,10 @@ def _workflow_page():
 def test_fixed_wizard_selects_de40_and_reopens_saved_configuration(ui_session):
     page = AppTest.from_function(_workflow_page)
     page.session_state["requests"] = []
-    page.session_state["cards"] = [_row(DE40, 40), _row(DE30, 30, default=True)]
+    page.session_state["cards"] = [_row(DE40, 40), _row(DE30, 30, default=True), {
+        **_row("f" * 64, 30), "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO", "class_name": "OriginalGWO",
+        "budget_policy_status": "NUMERIC_POLICY_QUALIFICATION_REQUIRED",
+    }]
     page.session_state["catalog_hash"] = CATALOG
     page.session_state["problem"] = {"kind": "structured_problem", "problem": {
         "schema_version": "1.0", "deterministic": True,
@@ -104,6 +108,9 @@ def test_fixed_wizard_selects_de40_and_reopens_saved_configuration(ui_session):
     select = page.selectbox[0]
     assert any("pop_size=30" in label and "پیش‌فرض" in label for label in select.options)
     assert any("pop_size=40" in label and DE40[:8] in label for label in select.options)
+    assert all("OriginalGWO" not in label for label in select.options)
+    assert any("پیکربندی‌های تأییدشدهٔ سازگار با این مسیر: 2" in line.value for line in page.caption)
+    assert any("نیازمند تأیید سیاست عددی" in line.value for line in page.info)
     select.select(DE40).run()
     assert not page.exception
     policy = page.session_state["request"]["policy"]

@@ -22,7 +22,8 @@ from p_mc_optimizer.catalog.models import (
     SolverCardV2, SolverConfiguration, cards_hash, canonical_json, digest,
 )
 from p_mc_optimizer.catalog.qualification import (
-    QUALIFICATION_FE_PER_CONFIG, NUMERIC_POLICY_FE_PER_CONFIG, numeric_check_matrix,
+    QUALIFICATION_CASES, QUALIFICATION_FE_PER_CHECK, QUALIFICATION_FE_PER_CONFIG,
+    NUMERIC_POLICY_FE_PER_CONFIG, numeric_check_matrix,
     qualify_configuration, qualify_numeric_policy,
 )
 from p_mc_optimizer.catalog.registration import registered_configuration
@@ -103,6 +104,7 @@ CREATE TABLE catalog_snapshots (
 
 MAX_QUALIFICATION_CONFIGS = 8
 MAX_QUALIFICATION_SECONDS = 300
+RESERVATION_BINDING_VERSION = "1.0"
 
 
 def _now() -> str:
@@ -202,22 +204,33 @@ class CatalogStore:
             "SELECT implementation_id,payload,disabled FROM implementation_records WHERE present=1 ORDER BY implementation_id"
         ).fetchall()
         reports = {}
+        reviewed = set()
+        current_environment = environment_id()
         for row in connection.execute(
-            """SELECT p.config_id,p.payload,p.environment,r.config_ids,r.base_environment
+            """SELECT p.config_id,p.payload,p.environment,r.*
                FROM qualification_reports p JOIN qualification_runs r USING(qualification_id)
-               WHERE p.environment=? AND r.scope='base' AND r.status IN ('completed','timed_out')
-               AND r.cancel_requested=0 ORDER BY p.created_at,p.qualification_id""", (environment_id(),),
+               WHERE (p.environment=? OR r.base_environment=?) AND r.status IN ('completed','timed_out')
+               AND r.cancel_requested=0 ORDER BY p.created_at DESC,p.qualification_id DESC""",
+            (current_environment, current_environment),
         ):
+            config_id = row["config_id"]
+            if config_id in reviewed:
+                continue
             try:
                 report = QualificationReport.model_validate_json(row["payload"])
-                reserved_ids = json.loads(row["config_ids"])
-            except (ValueError, TypeError):
+                reserved_ids, _ = self._bound_reservation(row, "base", allow_legacy=True)
+                if (report.config_id != config_id or config_id not in reserved_ids
+                        or report.environment != row["environment"] or report.environment != current_environment
+                        or row["base_environment"] not in (None, report.environment)):
+                    raise self._bad_reservation()
+                self._validate_check_ledger(connection, row["qualification_id"], config_id, report.status,
+                                            report.pilot_500_compatible, report.checks)
+            except (ApiError, ValueError, TypeError, KeyError):
+                reviewed.add(config_id)
                 continue
-            if (report.status != "cancelled" and report.config_id == row["config_id"]
-                    and isinstance(reserved_ids, list) and row["config_id"] in reserved_ids
-                    and report.environment == row["environment"]
-                    and row["base_environment"] in (None, report.environment)):
-                reports[row["config_id"]] = report
+            if report.status != "cancelled":
+                reviewed.add(config_id)
+                reports[config_id] = report
         inventory = []
         for row in rows:
             record = ImplementationRecord.model_validate_json(row["payload"])
@@ -324,36 +337,35 @@ class CatalogStore:
         fingerprint_hash = numeric_runtime_fingerprint_hash()
         certificates, exclusions, base_reports = {}, [], {}
         with self._connect() as connection:
+            connection.execute("BEGIN")
             for card in catalog_snapshot.cards:
                 report = card.qualified_report.model_dump(mode="json")
                 base_reports[card.config_id] = {"report_hash": digest(report), "report": report}
                 if card.implementation_id not in ALLOWLIST:
                     continue
                 rows = connection.execute(
-                    """SELECT p.payload,p.report_hash,p.qualification_id FROM numeric_policy_qualification_reports p
+                    """SELECT p.payload,p.report_hash,p.created_at AS report_created_at,
+                              p.policy_hash AS report_policy_hash,p.environment AS report_environment,r.*
+                       FROM numeric_policy_qualification_reports p
                        JOIN qualification_runs r USING(qualification_id)
-                       WHERE p.config_id=? AND p.policy_hash=? AND p.environment=?
+                       WHERE p.config_id=? AND (
+                         (p.policy_hash=? AND p.environment=?)
+                         OR CASE WHEN json_valid(r.numeric_policy_snapshot)
+                              THEN json_extract(r.numeric_policy_snapshot, '$.policy_hash')=?
+                               AND json_extract(r.numeric_policy_snapshot, '$.numeric_runtime_fingerprint_sha256')=?
+                              ELSE 0 END
+                         )
                          AND r.status IN ('completed','timed_out') AND r.cancel_requested=0
                        ORDER BY p.created_at DESC,p.qualification_id DESC""",
-                    (card.config_id, POLICY_HASH, fingerprint_hash),
-                ).fetchall()
-                latest = next((row for row in rows if json.loads(row["payload"])["status"] != "cancelled"), None)
-                payload = json.loads(latest["payload"]) if latest else None
+                    (card.config_id, POLICY_HASH, fingerprint_hash, POLICY_HASH, fingerprint_hash),
+                )
                 if fingerprint["mealpy_version"] != POLICY_DEFINITION["library_version"]:
                     code = "NUMERIC_POLICY_ENVIRONMENT_MISMATCH"
-                elif (payload and payload["status"] == "qualified" and latest["report_hash"] == digest(payload)
-                      and payload.get("schema_version") == "1.0"
-                      and payload.get("qualification_id") == latest["qualification_id"]
-                      and payload.get("base_config_id") == card.config_id
-                      and payload.get("implementation_id") == card.implementation_id
-                      and payload.get("policy_id") == "budget_horizon.v1"
-                      and payload.get("policy_hash") == POLICY_HASH
-                      and payload.get("numeric_runtime_fingerprint_sha256") == fingerprint_hash
-                      and payload.get("numeric_runtime_fingerprint") == fingerprint
-                      and payload.get("pilot_500_compatible") is True):
-                    certificates[card.config_id] = {"certificate_hash": latest["report_hash"], "certificate": payload}
-                    continue
                 else:
+                    certificate = self._latest_numeric_certificate(connection, card, rows)
+                    if certificate is not None:
+                        certificates[card.config_id] = certificate
+                        continue
                     code = "NUMERIC_POLICY_QUALIFICATION_REQUIRED"
                 exclusions.append({"base_config_id": card.config_id, "implementation_id": card.implementation_id,
                                    "error_code": code})
@@ -361,6 +373,30 @@ class CatalogStore:
                 "policy_hash": POLICY_HASH, "numeric_runtime_fingerprint": fingerprint,
                 "numeric_runtime_fingerprint_sha256": fingerprint_hash, "certificates": certificates,
                 "base_qualification_reports": base_reports, "exclusions": exclusions}
+
+    def _latest_numeric_certificate(self, connection, card, rows):
+        for row in rows:
+            try:
+                configs, snapshot = self._reserved_configurations(
+                    connection, row, expected_scope="budget_horizon.v1", allow_legacy=True,
+                )
+                payload = json.loads(row["payload"])
+                if (card.configuration not in configs or row["report_hash"] != digest(payload)
+                        or row["report_policy_hash"] != snapshot["policy_hash"]
+                        or row["report_environment"] != snapshot["numeric_runtime_fingerprint_sha256"]
+                        or row["report_created_at"] != payload["created_at_utc"]):
+                    raise self._bad_reservation()
+                self._validate_qualification_report(
+                    connection, row["qualification_id"], card.configuration, payload, snapshot, None,
+                )
+            except (ApiError, DomainError, KeyError, TypeError, ValueError):
+                # Corrupt newest evidence cannot restore an older permission.
+                return None
+            if payload["status"] != "cancelled":
+                if payload["status"] == "qualified":
+                    return {"certificate_hash": row["report_hash"], "certificate": payload}
+                return None
+        return None
 
     def _numeric_batch_snapshot(self, configs, base_reports):
         from p_mc_optimizer.catalog.budget_policy import (
@@ -382,7 +418,8 @@ class CatalogStore:
                     "report_hash": digest(base_reports[config.config_id].model_dump(mode="json")),
                     "report": base_reports[config.config_id].model_dump(mode="json"),
                 } for config in configs},
-                "qualification_profile_id": "budget_horizon_checks.v1", "check_matrix": numeric_check_matrix()}
+                "qualification_profile_id": "budget_horizon_checks.v1", "check_matrix": numeric_check_matrix(),
+                "reservation_binding_version": RESERVATION_BINDING_VERSION}
 
     def list_implementations(
         self, *, limit: int = 100, offset: int = 0, family: str | None = None,
@@ -624,9 +661,14 @@ class CatalogStore:
             return digest([config_ids, max_seconds])
         if snapshot is None:
             raise ApiError(409, "IDEMPOTENCY_CONFLICT", "snapshot آزمون با درخواست قبلی مطابقت ندارد.")
-        return digest({"scope": scope, "config_ids": config_ids, "max_seconds": max_seconds,
-                       "policy_hash": snapshot["policy_hash"],
-                       "numeric_runtime_fingerprint_sha256": snapshot["numeric_runtime_fingerprint_sha256"]})
+        request = {"scope": scope, "config_ids": config_ids, "max_seconds": max_seconds,
+                   "policy_hash": snapshot["policy_hash"],
+                   "numeric_runtime_fingerprint_sha256": snapshot["numeric_runtime_fingerprint_sha256"]}
+        if "reservation_binding_version" in snapshot:
+            if snapshot["reservation_binding_version"] != RESERVATION_BINDING_VERSION:
+                raise ApiError(409, "CATALOG_QUALIFICATION_RESERVATION_MISMATCH", "نسخهٔ اتصال رزرو آزمون پشتیبانی نمی‌شود.")
+            request["reservation_binding_version"] = RESERVATION_BINDING_VERSION
+        return digest(request)
 
     def _batch_row(self, connection, qualification_id):
         row = connection.execute(
@@ -681,23 +723,33 @@ class CatalogStore:
     def _bad_reservation():
         return ApiError(409, "CATALOG_QUALIFICATION_RESERVATION_MISMATCH", "رزرو آزمون با پیکربندی یا مجوز ثبت‌شده مطابقت ندارد.")
 
-    def _reserved_configurations(self, connection, run):
+    def _bound_reservation(self, run, scope, *, allow_legacy=False):
         config_ids = json.loads(run["config_ids"])
-        snapshot = json.loads(run["numeric_policy_snapshot"] or "null")
-        scope = run["scope"]
+        serialized_snapshot = run["numeric_policy_snapshot"]
+        snapshot = json.loads(serialized_snapshot) if serialized_snapshot is not None else None
         expected_per_config = QUALIFICATION_FE_PER_CONFIG if scope == "base" else NUMERIC_POLICY_FE_PER_CONFIG
-        if (scope not in {"base", "budget_horizon.v1"} or not isinstance(config_ids, list)
+        if (scope not in {"base", "budget_horizon.v1"} or scope != run["scope"] or not isinstance(config_ids, list)
                 or not 1 <= len(config_ids) <= MAX_QUALIFICATION_CONFIGS
                 or any(not isinstance(config_id, str) for config_id in config_ids)
                 or config_ids != sorted(set(config_ids))
                 or run["max_evaluations"] != len(config_ids) * expected_per_config
                 or not 1 <= run["max_seconds"] <= MAX_QUALIFICATION_SECONDS
-                or (scope == "base") != (snapshot is None)):
+                or (scope == "base" and serialized_snapshot is not None)
+                or (scope != "base" and (not isinstance(snapshot, dict) or run["base_environment"] is not None))):
             raise self._bad_reservation()
         request_hash = self._qualification_request_hash(config_ids, run["max_seconds"], scope, snapshot)
-        if (request_hash != run["request_hash"]
-                or digest([request_hash, run["base_environment"], snapshot]) != run["binding_hash"]):
+        # Migration from v5 did not invent the two new binding fields.
+        legacy = (allow_legacy and (snapshot is None or "reservation_binding_version" not in snapshot)
+                  and run["binding_hash"] is None and run["base_environment"] is None)
+        if request_hash != run["request_hash"] or (
+            not legacy and digest([request_hash, run["base_environment"], snapshot]) != run["binding_hash"]
+        ):
             raise self._bad_reservation()
+        return config_ids, snapshot
+
+    def _reserved_configurations(self, connection, run, *, expected_scope=None, allow_legacy=False):
+        scope = expected_scope or run["scope"]
+        config_ids, snapshot = self._bound_reservation(run, scope, allow_legacy=allow_legacy)
         configs = []
         current_library = current_library_version()
         for config_id in config_ids:
@@ -711,7 +763,7 @@ class CatalogStore:
                 raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط پیکربندی رزروشده تغییر کرده است.")
             configs.append(config)
         if snapshot is None:
-            if run["base_environment"] != environment_id():
+            if run["base_environment"] != environment_id() and not (allow_legacy and run["base_environment"] is None):
                 raise DomainError("NUMERIC_POLICY_ENVIRONMENT_MISMATCH", "محیط آزمون پایهٔ رزروشده تغییر کرده است.")
             return configs, None
         from p_mc_optimizer.catalog.budget_policy import (
@@ -737,25 +789,66 @@ class CatalogStore:
                     or report.status != "qualified" or report.environment != environment_id()
                     or evidence["report_hash"] != digest(evidence["report"])):
                 raise self._bad_reservation()
+            self._validate_passed_checks(report.checks, self._qualification_quota_matrix())
         return configs, snapshot
+
+    @staticmethod
+    def _qualification_quota_matrix(snapshot=None):
+        if snapshot is None:
+            return {name: QUALIFICATION_FE_PER_CHECK for name, *_ in QUALIFICATION_CASES}
+        return {entry["check_id"]: entry["evaluation_quota"] for entry in snapshot["check_matrix"]}
+
+    def _validate_passed_checks(self, checks, quotas, *, expected_counts=None):
+        if tuple(check.check for check in checks) != tuple(quotas):
+            raise self._bad_reservation()
+        targets = quotas if expected_counts is None else expected_counts
+        if any(check.status != "passed" or check.charged_unknown != 0 or check.history_sha256 is None
+               or check.started_evaluations != (1 if check.check == "controlled_failure" else targets[check.check])
+               for check in checks):
+            raise self._bad_reservation()
+
+    def _validate_check_ledger(self, connection, qualification_id, config_id, status, pilot_compatible, checks,
+                               *, config=None, snapshot=None):
+        quotas = self._qualification_quota_matrix(snapshot)
+        rows = connection.execute(
+            """SELECT check_id,reserved_evaluations,result FROM qualification_checks
+               WHERE qualification_id=? AND config_id=? ORDER BY rowid""", (qualification_id, config_id),
+        ).fetchall()
+        if (status not in {"qualified", "rejected", "cancelled"} or pilot_compatible is not (status == "qualified")
+                or len(rows) != len(checks)
+                or tuple(row["check_id"] for row in rows) != tuple(quotas)[:len(rows)]):
+            raise self._bad_reservation()
+        for row, check in zip(rows, checks, strict=True):
+            if (row["result"] is None or row["check_id"] != check.check
+                    or row["reserved_evaluations"] != quotas[check.check]
+                    or QualificationCheck.model_validate_json(row["result"]) != check
+                    or check.started_evaluations + check.charged_unknown > row["reserved_evaluations"]):
+                raise self._bad_reservation()
+        if status != "qualified":
+            return
+        expected = None
+        if snapshot is not None:
+            from p_mc_optimizer.catalog.budget_policy import derive_effective_configuration
+
+            expected = {
+                name: derive_effective_configuration(
+                    config, quota, snapshot["policy_definition"], snapshot["policy_hash"],
+                    snapshot["numeric_runtime_fingerprint"],
+                )["derivation"]["expected_started_without_error"] for name, quota in quotas.items()
+            }
+            if any(expected[name] != quotas[name] for name in ("sphere_2d", "sphere_2d_replay", "shifted_30d")):
+                raise self._bad_reservation()
+        self._validate_passed_checks(checks, quotas, expected_counts=expected)
 
     def _validate_qualification_report(self, connection, qualification_id, config, report, snapshot, base_environment):
         saved = connection.execute("SELECT * FROM solver_configurations WHERE config_id=?", (config.config_id,)).fetchone()
         if saved is None or self._decode_configuration(saved) != config:
             raise self._configuration_error()
-        rows = connection.execute(
-            """SELECT result FROM qualification_checks
-               WHERE qualification_id=? AND config_id=? ORDER BY rowid""", (qualification_id, config.config_id),
-        ).fetchall()
-        if any(row["result"] is None for row in rows):
-            raise self._bad_reservation()
-        checks = [json.loads(row["result"]) for row in rows]
         if snapshot is None:
             if (not isinstance(report, QualificationReport) or report.environment != base_environment
                     or report.config_id != config.config_id or environment_id() != base_environment):
                 raise self._bad_reservation()
-            status = report.status
-            payload_checks = [check.model_dump(mode="json") for check in report.checks]
+            status, pilot_compatible, checks = report.status, report.pilot_500_compatible, report.checks
         else:
             identity = {
                 "schema_version": "1.0", "qualification_id": qualification_id, "base_config_id": config.config_id,
@@ -763,16 +856,20 @@ class CatalogStore:
                 "policy_hash": snapshot["policy_hash"], "numeric_runtime_fingerprint": snapshot["numeric_runtime_fingerprint"],
                 "numeric_runtime_fingerprint_sha256": snapshot["numeric_runtime_fingerprint_sha256"],
             }
-            if not isinstance(report, dict) or any(report.get(key) != val for key, val in identity.items()):
+            quota_domain = {"exclusive_minimum": 1 + config.kwargs()["pop_size"], "rule": "Q>1+P"}
+            if (not isinstance(report, dict) or any(report.get(key) != val for key, val in identity.items())
+                    or report.get("quota_domain") != quota_domain):
                 raise self._bad_reservation()
             from p_mc_optimizer.catalog.budget_policy import numeric_runtime_fingerprint_hash
 
             if numeric_runtime_fingerprint_hash() != snapshot["numeric_runtime_fingerprint_sha256"]:
                 raise self._bad_reservation()
-            status, payload_checks = report["status"], report["checks"]
-        if (status not in {"qualified", "rejected", "cancelled"} or payload_checks != checks
-                or status == "qualified" and any(check["status"] != "passed" for check in checks)):
-            raise self._bad_reservation()
+            status, pilot_compatible = report["status"], report["pilot_500_compatible"]
+            if not isinstance(report["checks"], list):
+                raise self._bad_reservation()
+            checks = tuple(QualificationCheck.model_validate_json(canonical_json(check)) for check in report["checks"])
+        self._validate_check_ledger(connection, qualification_id, config.config_id, status, pilot_compatible, checks,
+                                    config=config, snapshot=snapshot)
 
     def run_batch(self, qualification_id: str) -> None:
         with self._connect() as connection:

@@ -44,6 +44,10 @@ def run_claimed(repo, job, worker_id, *, api_url=None, token=None, stopped=lambd
     except Exception as exc:
         if lost.is_set() or stopped():
             return
+        from p_mc_optimizer.persistence.repository import OutcomeIdentityError, TERMINAL_JOB
+
+        if isinstance(exc, OutcomeIdentityError) and repo.get_job(job_id)["job_status"] in TERMINAL_JOB:
+            return  # The execution transaction has already reconciled and reported the failure.
         if any(row["execution_status"] == "running" for row in repo.list_executions(job_id)):
             # The supervisor reaps its child before propagating an exception.
             # Reconcile the durable reservation without retrying that execution.

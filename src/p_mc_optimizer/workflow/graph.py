@@ -20,7 +20,9 @@ from p_mc_optimizer.domain.models import DomainError, ExecutionPolicy, JobPhase,
 from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.llm.client import REPAIRABLE_ERROR_CODES, invoke_role
 from p_mc_optimizer.llm.storage import job_call_metadata
-from p_mc_optimizer.persistence.repository import execution_slot, require_matching_replay
+from p_mc_optimizer.persistence.repository import (
+    OUTCOME_IDENTITY_ERROR, OutcomeIdentityError, execution_slot, require_matching_replay, require_outcome_identity,
+)
 from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.reporting import (
     add_progress, evaluation_records, html_bytes, json_bytes, template_explanation, trial_report_csv,
@@ -303,8 +305,22 @@ class Workflow:
             raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی با روش ثبت‌شده سازگار نیست.")
         return trial
 
+    def replayed_result(self, row):
+        from p_mc_optimizer.domain.models import ExecutionResult
+
+        outcome = row["outcome"]
+        if outcome is None:
+            return None
+        if outcome == {"error": OUTCOME_IDENTITY_ERROR}:
+            raise OutcomeIdentityError(row)
+        require_outcome_identity(row, outcome, self.revision.problem_math_hash)
+        if outcome["execution_status"] == "unknown_outcome" and "execution_id" not in outcome:
+            error = outcome["error"]
+            raise DomainError(error["error_code"], error["message_fa"])
+        return ExecutionResult.model_validate(outcome)
+
     def _execute(self, phase, quota, *, algorithm_id=None, config_id=None, replicate_index=0, reference=None):
-        from p_mc_optimizer.domain.models import ExecutionRequest, ExecutionResult
+        from p_mc_optimizer.domain.models import ExecutionRequest
 
         revision = self.revision
         prior = execution_slot(self.repo.list_executions(self.job_id), phase, algorithm_id, replicate_index)
@@ -323,11 +339,10 @@ class Workflow:
             )
         if prior is not None:
             require_matching_replay(prior, quota, _model(trial))
-            return ExecutionResult.model_validate(prior["outcome"]) if prior["outcome"] else None
         row = self.repo.start_execution(self.job_id, phase, quota, deadline, trial_request=_model(trial),
                                         execution_id=execution_id, worker_id=self.worker_id)
         if not row["created"]:
-            return ExecutionResult.model_validate(row["outcome"]) if row["outcome"] else None
+            return self.replayed_result(row)
         request = ExecutionRequest(
             job_id=self.job_id, execution_id=execution_id, phase=phase, revision=revision,
             seed=seed, evaluation_quota=quota, deadline_seconds=deadline, trial=trial,
@@ -457,15 +472,14 @@ class Workflow:
                     return failure
 
     def select_solver(self):
-        from p_mc_optimizer.domain.models import CandidatePlan, ExecutionResult, TrialRequest
+        from p_mc_optimizer.domain.models import CandidatePlan, TrialRequest
         self.phase("selecting")
         if self.repo.get_decision(self.job_id):
             return
         policy = self.policy
         plan = CandidatePlan.model_validate(self.workflow["candidate_plan"])
-        results = [(TrialRequest.model_validate(row["request"]),
-                    ExecutionResult.model_validate(row["outcome"]))
-                   for row in self.repo.list_executions(self.job_id)
+        results = [(TrialRequest.model_validate(row["request"]), self.replayed_result(row))
+                   for row in self.repo.list_executions(self.job_id, for_report=True)
                    if row["phase"] == "pilot" and row["outcome"]]
         context = SelectionContext(policy, self.revision, plan, self.workflow["proposal_source"])
         decision = SELECTION.decide(results, context)
@@ -491,8 +505,8 @@ class Workflow:
         self.keep("stop", {"status": "completed", "reason": result.termination_reason,
                            "error": _model(result.error)})
 
-    def _best(self):
-        observations = [(row["outcome"]["best"], row) for row in self.repo.list_executions(self.job_id)
+    def _best(self, rows):
+        observations = [(row["outcome"]["best"], row) for row in rows
                         if row["phase"] != "verification" and (row.get("outcome") or {}).get("best")]
         return min(observations, key=lambda pair: pair[0]["score_for_minimization"], default=(None, None))
 
@@ -503,7 +517,10 @@ class Workflow:
         from p_mc_optimizer.domain.models import EvaluationRecord
 
         self.phase("verifying")
-        best, _ = self._best()
+        rows = self.repo.list_executions(self.job_id, for_report=True)
+        if any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows):
+            return self.stop(OUTCOME_IDENTITY_ERROR["error_code"], OUTCOME_IDENTITY_ERROR["message_fa"])
+        best, _ = self._best(rows)
         stop = self.workflow.get("stop") or {}
         if not best or not self.can_verify(stop):
             self.event("stage_skipped", stage="verification", reason="no_verifiable_candidate")
@@ -543,11 +560,14 @@ class Workflow:
         self.phase("reporting")
         job = self.job
         wf = job["workflow"]
-        rows = self.repo.list_executions(self.job_id)
-        best, origin_row = self._best()
+        rows = self.repo.list_executions(self.job_id, for_report=True)
+        best, origin_row = self._best(rows)
         decision = self.repo.get_decision(self.job_id) or {}
         verification = wf.get("verification")
         stop = wf.get("stop") or {}
+        if any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows):
+            verification = None
+            stop = {"status": "failed", "reason": "execution_error", "error": OUTCOME_IDENTITY_ERROR}
         verification_status = (verification or {}).get("validation_status") or (verification or {}).get("status")
         job_status = stop.get("status", "completed")
         if self.cancelled(immediate=True):

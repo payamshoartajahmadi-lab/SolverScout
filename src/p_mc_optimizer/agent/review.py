@@ -8,7 +8,7 @@ from . import storage as db
 from .contracts import TOOLS
 from .formulations import registered_files, require_active_problem, require_expression_solver
 from .problems.executable import executable_problem_sha256, is_executable
-from .tools import resolve_problem
+from .tools import argument_error, resolve_problem
 
 REVIEW_TOOLS = {"run_solver", "run_python"}
 REVIEW_HINT = ("صورت‌بندی معتبر را در problem یا problem_ref همین کار ارائه کن تا کاربر آن را بازبینی کند. "
@@ -18,6 +18,36 @@ REVIEW_HINT = ("صورت‌بندی معتبر را در problem یا problem_re
 
 def new_review():
     return {"pending": None, "approved": None, "history": []}
+
+
+def approved_call(job, message_id, call_id):
+    review = job.get("review") or {}
+    return next((entry for entry in reversed(review.get("history", []))
+                 if entry.get("decision") == "approve"
+                 and (entry["assistant_message_id"], entry["tool_call_id"]) == (message_id, call_id)), None)
+
+
+def validate_reviewed_call(approval, tool, arguments):
+    if tool != approval["tool"]:
+        raise db.RefError("FORMULATION_REVIEW_CALL_CHANGED", "ابزار با فراخوانی بازبینی‌شده یکسان نیست.",
+                          {"field_path": "tool", "expected": approval["tool"]})
+    try:
+        data = strict_json_loads(arguments, limit=2 * 1024 * 1024)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        configuration = approval.get("catalog_configuration")
+        if configuration is not None:
+            expected_id = configuration["config_id"] if configuration["selection_origin"] == "explicit" else None
+            if data.get("solver_id") != configuration["implementation_id"] or data.get("config_id") != expected_id:
+                raise db.RefError("CATALOG_CONFIGURATION_CHANGED", "روش یا تنظیم با فراخوانی بازبینی‌شده یکسان نیست.",
+                                  {"field_path": "solver_id" if data.get("solver_id") != configuration["implementation_id"]
+                                   else "config_id", "expected_solver_id": configuration["implementation_id"],
+                                   "expected_config_id": expected_id})
+        if "request_sha256" not in approval or db.digest(data) == approval["request_sha256"]:
+            return
+    raise db.RefError("FORMULATION_REVIEW_CALL_CHANGED", "آرگومان‌ها با فراخوانی بازبینی‌شده یکسان نیستند.",
+                      {"field_path": "arguments"})
 
 
 def validate_executable_approval(conn, job, pending, verify_file):
@@ -33,7 +63,8 @@ def validate_executable_approval(conn, job, pending, verify_file):
     registered_files(conn, job["job_id"], record, verify_file)
 
 
-def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file, *, catalog_configuration=None):
+def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file, *, catalog_configuration=None,
+                   approval=None):
     """Return bounded tool arguments, or pause before any invocation is admitted."""
     try:
         data = strict_json_loads(arguments, limit=2 * 1024 * 1024)
@@ -47,10 +78,7 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
     try:
         request = TOOLS[tool][0].model_validate(data)
     except ValidationError as error:
-        issues = error.errors(include_input=False, include_url=False)[:8]
-        raise db.RefError("INVALID_TOOL_ARGUMENTS", "آرگومان ابزار یا صورت‌بندی معتبر نیست.",
-                          {"fields": [{"field": list(item["loc"]), "type": item["type"]} for item in issues],
-                           "repair_hint": REVIEW_HINT}) from None
+        raise argument_error(tool, error, repair_hint=REVIEW_HINT) from None
 
     identity = job["job_id"]
     saved = None
@@ -70,7 +98,8 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
             raise db.RefError("FORMULATION_INPUT_NOT_DECLARED", "فایل Python در داده‌های صورت‌بندی ثبت نشده است.",
                               {"field_path": f"input_artifact_refs.{index}", "artifact_alias": artifact["alias"],
                                "repair_hint": "این فایل را به data_refs صورت‌بندی اضافه کن."})
-    if is_executable(saved):
+    executable = is_executable(saved)
+    if executable:
         if executable_problem_sha256(saved) != saved["sha256"]:
             raise db.RefError("PROBLEM_SNAPSHOT_CHANGED", "مدل اجرایی با شناسهٔ ثبت‌شده یکسان نیست.")
         files = registered_files(conn, identity, saved, verify_file)
@@ -85,16 +114,23 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
                       "stage": "review_proposal", "tool": tool}
         problem = resolve_problem(conn, job, data, provenance)
         saved = db.get_ref(conn, identity, problem["ref"], {"problem"})
+    if not executable and db.digest(saved["problem"]) != saved["sha256"]:
+        raise db.RefError("PROBLEM_SNAPSHOT_CHANGED", "مدل عبارتی با هش صورت‌بندی ذخیره‌شده یکسان نیست.",
+                          {"field_path": "problem_ref"})
     binding = {"problem_ref": saved["ref"], "problem_sha256": saved["sha256"],
                "revision": saved["revision"], "files": [db.file_metadata(artifact) for artifact in files]}
-    approved = job["review"]["approved"]
+    approved = approval or job["review"]["approved"]
     if approved and all(approved[key] == value for key, value in binding.items()):
         data.pop("problem", None)
         data["problem_ref"] = saved["ref"]
         return db.dump(data)
 
+    if approval is not None:
+        raise db.RefError("FORMULATION_REVIEW_CALL_CHANGED", "صورت‌بندی یا فایل‌های بازبینی‌شده تغییر کرده‌اند.",
+                          {"field_path": "problem_ref"})
+
     pending = dict(binding, review_id=db.new_id(), requested_at=utc_now(), tool=tool,
-                   assistant_message_id=message_id, tool_call_id=call_id)
+                   assistant_message_id=message_id, tool_call_id=call_id, request_sha256=db.digest(data))
     if catalog_configuration is not None:
         pending["catalog_configuration"] = catalog_configuration
     job["review"].update(pending=pending, approved=None)
