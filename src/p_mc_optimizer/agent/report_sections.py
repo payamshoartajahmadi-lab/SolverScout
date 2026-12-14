@@ -5,7 +5,8 @@ from json import dumps
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
 from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, METHOD_ORIGINS,
-                             SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report)
+                             SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report,
+                             registered_method_metadata)
 
 
 ORIGIN_LABELS = {
@@ -220,7 +221,8 @@ def _methods(facts, narrative, narrative_origin, presentation):
         content = "<p>روش محاسباتی برای این صورت‌بندی ثبت نشده است.</p>"
     for row in methods:
         generated = row["execution_path"] == "python.generated"
-        if not generated and not row["runtime_fingerprint"] and "config_id" not in row:
+        recorded_settings = registered_method_metadata(row)
+        if not generated and not row["runtime_fingerprint"] and "config_id" not in row and not recorded_settings:
             continue
         metadata = {"مسیر اجرا": row["execution_path"]}
         if row["backend"] is not None:
@@ -228,6 +230,7 @@ def _methods(facts, narrative, narrative_origin, presentation):
         metadata.update({label: row[key] for key, label in SOLVE_PROVENANCE_LABELS.items()
                          if generated or row[key] is not None})
         metadata.update({label: row[key] for key, label in CATALOG_CONFIGURATION_LABELS.items() if key in row})
+        metadata.update(recorded_settings)
         content += (f'<details><summary>فرادادهٔ اجرا · {_literal(row["ref"])}</summary>'
                     + _table(("ویژگی", "مقدار"), ((_text(key), _literal(value if value is not None else "ثبت نشده"))
                                                     for key, value in metadata.items())) + "</details>")

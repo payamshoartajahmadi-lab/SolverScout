@@ -179,9 +179,8 @@ def _problem_model(attempt, job_id, job):
         return
     if item.get("frozen"):
         revision = item["revision"]
-        source = revision["spec"]["objective"]["source"]
-        st.code(source.get("expression") or source.get("function_id"), language=None)
-        st.dataframe(revision["spec"]["variables"], hide_index=True)
+        from p_mc_optimizer.reporting.catalog_result import catalog_formulation_html
+        st.html(catalog_formulation_html(revision["spec"]))
         with st.expander("جزئیات مدل و منشأ فیلدها"):
             st.json(revision, expanded=False)
         return

@@ -447,13 +447,14 @@ class Engine:
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
                 configuration_policy = job.get("configuration_policy", "off")
-                if configuration_policy == ela.POLICY:
-                    state["configuration_policy"] = configuration_policy
-                    fe_limit = job["budget"]["objective_evaluations"]
+                fe_limit = job["budget"]["objective_evaluations"]
+                if fe_limit is not None or configuration_policy == ela.POLICY:
                     state["remaining"]["objective_evaluations"] = (
                         max(0, fe_limit - usage["known_objective_evaluations"]
-                            - usage["unknown_profile_objective_evaluations"]) if fe_limit is not None else None
+                            - usage.get("unknown_profile_objective_evaluations", 0)) if fe_limit is not None else None
                     )
+                if configuration_policy == ela.POLICY:
+                    state["configuration_policy"] = configuration_policy
                     state["remaining"]["compute_seconds"] = max(
                         0, state["remaining"]["compute_seconds"] - usage["reserved_compute_seconds"]
                         - usage["unknown_compute_seconds_charged"],

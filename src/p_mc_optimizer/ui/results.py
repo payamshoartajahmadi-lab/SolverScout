@@ -8,6 +8,7 @@ from html import escape
 import streamlit as st
 
 from p_mc_optimizer.reporting import CLAIM_FA, EVALUATION_COLUMNS, csv_bytes, progress_figure
+from p_mc_optimizer.reporting.catalog_result import catalog_result_html
 from p_mc_optimizer.ui.web_research import research_report_panel
 
 
@@ -118,6 +119,8 @@ def _summary(report, job, point, objective, verified, tab_key):
         # The shared renderer escapes every narrative/source string and emits
         # only trusted layout plus numeric SVG. st.html strips the SVG chart.
         st.markdown(render_view_model_html(build_report_view_model(report)), unsafe_allow_html=True)
+        if evidence := catalog_result_html(report, include_formulation=False):
+            st.html(evidence)
         return
     from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
     if analysis := render_configuration_analysis(configuration_analysis_view(report)):
@@ -207,6 +210,9 @@ def _summary(report, job, point, objective, verified, tab_key):
         for line in explanation.get("limitations_fa") or []:
             st.text(line)
         st.caption(CLAIM_FA)
+
+    if evidence := catalog_result_html(report):
+        st.html(evidence)
 
     research = report.get("research") or {}
     sources = sum(item.get("fetch_status") in {"read", "revalidated", "cached"}

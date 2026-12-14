@@ -10,6 +10,7 @@ from p_mc_optimizer.reporting.landscape import configuration_analysis_view, rend
 
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
+    registered_method_metadata,
 )
 
 
@@ -296,7 +297,8 @@ def _method_view(facts, report, presentation):
                 for row in runs])
     for row in methods:
         generated = row["execution_path"] == "python.generated"
-        if not generated and not row["runtime_fingerprint"]:
+        recorded_settings = registered_method_metadata(row)
+        if not generated and not row["runtime_fingerprint"] and not recorded_settings:
             continue
         with st.expander(f'فرادادهٔ اجرا · {row["ref"]}'):
             label_value("مسیر اجرا", row["execution_path"])
@@ -305,6 +307,12 @@ def _method_view(facts, report, presentation):
             for key, label in SOLVE_PROVENANCE_LABELS.items():
                 if generated or row[key] is not None:
                     label_value(label, row[key] if row[key] is not None else "ثبت نشده")
+            for label, value in recorded_settings.items():
+                if isinstance(value, dict):
+                    st.caption(label)
+                    st.json(value, expanded=False)
+                else:
+                    label_value(label, value)
     for run in runs:
         if run.get("config_id") and run.get("catalog_hash"):
             with st.expander(f'پیکربندی ثبت‌شده · {run["ref"]}'):

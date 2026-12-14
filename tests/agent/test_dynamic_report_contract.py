@@ -62,8 +62,8 @@ def test_final_requires_pass_for_explicit_candidate_and_stable_tie(tmp_path):
         assert snapshot(conn, job, {}, final)["facts"]["presentation"]["presented_candidate_ref"] is None
 
 
-@pytest.mark.parametrize("generated", (False, True), ids=("saved_registered_solver", "saved_generated_program"))
-def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_path, generated):
+@pytest.mark.parametrize("origin", ("registered_legacy", "registered_recorded", "generated"))
+def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_path, origin):
     engine, client = setup(tmp_path, lambda _: pytest.fail("opening an archive must not send a model request"))
     identity = start(client, "آزمون دانلود گزارش")
     archive = {
@@ -71,6 +71,7 @@ def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_pat
         "narrative_origin": "deterministic_fallback", "answer_markdown": "شاهد ذخیره‌شده",
         "usage": {"evaluation_coverage": "partial", "known_objective_evaluations": 0},
     }
+    generated = origin == "generated"
     run = {"ref": "run", "kind": "run", "candidate_refs": ["candidate"], "problem_ref": "model",
            "status": "succeeded", "reported_objective_values": [17 if generated else 160]}
     if generated:
@@ -80,6 +81,8 @@ def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_pat
                  for name, count in (("run_python", 9), ("verify_solution", 1))]
     else:
         run.update(solver_id="scipy.milp.highs", trusted=True, optimality_status="solver_reported_optimal")
+        if origin == "registered_recorded":
+            run.update(solver_version="1.16.3", parameters={"presolve": False})
         steps = []
     archive["facts"] = {
         "problem_ref": "model", "records": [run], "steps": steps,
@@ -113,5 +116,11 @@ def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_pat
     else:
         assert presentation["optimality_evidence"] == presentation["candidate_statuses"][0]["optimality_evidence"]
         assert presentation["optimality_evidence"] == "registered_solver_report"
+        if origin == "registered_recorded":
+            assert method["solver_version"] == "1.16.3" and method["parameters"] == {"presolve": False}
+            assert all(value in html for value in ("نسخهٔ کتابخانهٔ حل‌گر", "1.16.3", "پارامترهای مؤثر", "presolve"))
+        else:
+            assert "solver_version" not in method and "parameters" not in method
+            assert "پارامترهای مؤثر" not in html
     with engine.repo.connect() as conn:
         assert conn.execute("SELECT document FROM agent_jobs WHERE id=?", (identity,)).fetchone()[0] == original

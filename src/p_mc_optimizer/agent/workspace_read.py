@@ -220,6 +220,10 @@ def _method(run):
         origin = "generated_program"
     elif run.get("trusted") is True:
         origin = "registered_solver"
+    registered_settings = {
+        key: run[key] for key in ("solver_version", "parameters")
+        if origin == "registered_solver" and run.get(key) is not None
+    }
     return {
         "ref": run["ref"],
         "name": declared.get("name") if generated else path,
@@ -231,8 +235,19 @@ def _method(run):
         "objective_values": run.get("reported_objective_values"),
         "compute_seconds": (run.get("usage") or {}).get("compute_seconds"),
         **{key: run.get(key) for key in SOLVE_PROVENANCE_LABELS},
+        **registered_settings,
         **catalog_configuration(run),
     }
+
+
+def registered_method_metadata(method):
+    """Render the saved version and, for non-Catalog methods, the effective settings."""
+    metadata = {}
+    if "solver_version" in method:
+        metadata["نسخهٔ کتابخانهٔ حل‌گر"] = method["solver_version"]
+    if "parameters" in method and "config_id" not in method:
+        metadata["پارامترهای مؤثر"] = method["parameters"]
+    return metadata
 
 
 def catalog_configuration(run):

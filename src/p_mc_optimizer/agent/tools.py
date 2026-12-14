@@ -227,6 +227,12 @@ class ToolExecutor:
                 configuration_profile = ela.current_summary(conn, job, args["problem_ref"])
         data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
                                  environment=job.get("runtime_environment"))
+        if job.get("budget", {}).get("objective_evaluations") is not None:
+            for item in data["items"]:
+                lacks_full_fe = (item["id"] == "run_python" or
+                                 (item["kind"] == "registered_solver" and item["evaluation_accounting"] == "unmetered"))
+                if item["available"] and lacks_full_fe:
+                    item.update(available=False, reason_code="BUDGET_POLICY_INCOMPATIBLE")
         if configuration_profile is not None:
             data["configuration_profile"] = configuration_profile
         if job.get("configuration_policy") == ela.POLICY:
