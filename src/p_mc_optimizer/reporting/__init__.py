@@ -150,7 +150,7 @@ def html_bytes(report: dict) -> bytes:
     if report.get("explanation_contract_version") == "3.0" and report.get("narrative_v3"):
         from p_mc_optimizer.reporting.presentation import build_report_view_model, render_view_model_html
         view = build_report_view_model(report)
-        body = render_view_model_html(view) + catalog_result_html(report, include_formulation=False)
+        body = render_view_model_html(view)
         return ('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">'
                 '<title>گزارش تحلیلی SolverScout</title>'

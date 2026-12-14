@@ -435,6 +435,9 @@ def build_report_view_model(report):
     from p_mc_optimizer.reporting.landscape import configuration_analysis_view
     if configuration_view := configuration_analysis_view(report):
         view["configuration_analysis"] = configuration_view
+    if read_error is None and narrative.get("evidence_status") == "valid":
+        from p_mc_optimizer.reporting.catalog_result import catalog_result_html
+        view["catalog_result_html"] = catalog_result_html(report, include_formulation=False)
     if version == '1.1':
         view['origin_phase'] = facts.get('solution.origin_phase',{}).get('display_text','ثبت نشده')
     view['technical'].update(
@@ -561,6 +564,8 @@ def render_view_model_html(vm):
     else:
         out.append('<p>تاریخچهٔ کافی برای نمودار در این گزارش ثبت نشده است.</p>')
     out.append('</section>')
+    if details := vm.get("catalog_result_html"):
+        out.append(details)
     if vm.get('show_proposal_details'):
         out.append('<details data-block="proposal-rationales"><summary>دلایل ثبت‌شده پیشنهاد</summary><p>متن کامل دلایلِ رکورد پیشنهاد؛ این قسمت دادهٔ ثبت‌شده است و خلاصهٔ تازهٔ سرور نیست.</p>')
         for item in vm['rationale_details']:

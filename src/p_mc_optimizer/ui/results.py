@@ -119,8 +119,6 @@ def _summary(report, job, point, objective, verified, tab_key):
         # The shared renderer escapes every narrative/source string and emits
         # only trusted layout plus numeric SVG. st.html strips the SVG chart.
         st.markdown(render_view_model_html(build_report_view_model(report)), unsafe_allow_html=True)
-        if evidence := catalog_result_html(report, include_formulation=False):
-            st.html(evidence)
         return
     from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
     if analysis := render_configuration_analysis(configuration_analysis_view(report)):
