@@ -13,9 +13,13 @@ import numpy as np
 from p_mc_optimizer.agent.problems.mealpy_solver import compatible_problem_input
 from p_mc_optimizer.agent.problems.models import AgentProblem
 from p_mc_optimizer.catalog.adapter import seed_identity
+from p_mc_optimizer.catalog.budget_models import BaseCatalogAuthorization
+from p_mc_optimizer.catalog.budget_policy import make_numeric_execution
 from p_mc_optimizer.catalog.configuration import canonical_json, digest
 from p_mc_optimizer.catalog.models import SolverCardV2, cards_hash
-from p_mc_optimizer.domain.models import NUMERIC_ATOL, NUMERIC_RTOL, ProblemInput, strict_json_loads
+from p_mc_optimizer.domain.models import (
+    EVALUATOR_VERSION, NUMERIC_ATOL, NUMERIC_RTOL, EvaluationRecord, ProblemInput, parse_catalog_trial, strict_json_loads,
+)
 from p_mc_optimizer.problems.registry import problem_hashes
 from p_mc_optimizer.profiling.configuration import ConfigurationDecision, ConfigurationProfile
 from p_mc_optimizer.selection.policies import derive_seed
@@ -130,10 +134,11 @@ def _catalog(configs, cases, qualifications):
         expected = {DE: configs["DE30" if label == "A" else "DE40"], PSO: configs["PSO"], ABC: configs["ABC"]}
         _require({method: card["config_id"] for method, card in per_case.items()} == expected,
                  f"{label}: report cards differ from the qualified candidate pairs")
-        archived_reports = report["numeric_execution"]["base_qualification_reports"]
-        _require(archived_reports == {key: {"report": value, "report_hash": digest(value)}
-                                     for key, value in qualifications.items()},
-                 f"{label}: qualification archive differs from the qualification batch")
+        if report.get("numeric_execution") is not None:
+            archived_reports = report["numeric_execution"]["base_qualification_reports"]
+            _require(archived_reports == {key: {"report": value, "report_hash": digest(value)}
+                                         for key, value in qualifications.items()},
+                     f"{label}: qualification archive differs from the qualification batch")
         for card in per_case.values():
             config_id = card["config_id"]
             typed = SolverCardV2.model_validate_json(canonical_json(card))
@@ -280,10 +285,63 @@ def _execution_count(label, row, phase, quota, job_id):
     return started
 
 
-def _catalog_trial(label, row, card, dispatch, published, math_contract, revision, catalog_hash):
+def _catalog_numeric_scope(label, report):
+    snapshot = report.get("numeric_execution")
+    policy_version = report["policy"]["policy_version"]
+    policy_fields = {"policy_id", "policy_definition", "policy_hash", "numeric_runtime_fingerprint",
+                     "numeric_runtime_fingerprint_sha256"}
+    _require(policy_version in {"2.0", "2.1"} and report.get("schema_version", policy_version) == policy_version,
+             f"{label}: unsupported or inconsistent Catalog policy version")
+    if snapshot is None or snapshot.keys() == {"base_qualification_reports"}:
+        _require(policy_version == "2.0", f"{label}: Catalog 2.1 requires the saved numeric policy snapshot")
+        return None
+    _require(policy_fields <= snapshot.keys() and snapshot["policy_id"] == "budget_horizon.v1",
+             f"{label}: incomplete or unsupported saved numeric policy snapshot")
+    return snapshot
+
+
+def _catalog_effective_parameters(label, trial, card, published, numeric_scope):
+    phase = trial.phase
+    config = card.configuration
+    parameters = config.kwargs()
+    published_effective = {"effective_parameters": parameters, "effective_config_hash": config.config_id,
+                           "parameters": parameters}
+    numeric_fields = ("numeric_execution", "policy_id", "effective_epoch", "effective_pop_size", "derivation_reason")
+    if numeric_scope is None:
+        _require(trial.schema_version == "2.0" and not any(key in published for key in numeric_fields),
+                 f"{label}: {phase} request or report uses a numeric policy without an archived snapshot")
+        _require(all(canonical_json(published[key]) == canonical_json(value)
+                     for key, value in published_effective.items() if key in published),
+                 f"{label}: published {phase} effective configuration differs from its legacy base configuration")
+        return parameters
+
+    _require(trial.schema_version == "2.1", f"{label}: {phase} request does not use the saved numeric policy")
+    qualification = numeric_scope["base_qualification_reports"][config.config_id]
+    authorization = BaseCatalogAuthorization(
+        kind="base_catalog", base_config_id=config.config_id, catalog_hash=trial.catalog_hash,
+        qualified_report=qualification["report"], qualified_report_hash=qualification["report_hash"],
+    )
+    expected = make_numeric_execution(config, trial.evaluation_quota, authorization, snapshot=numeric_scope)
+    _require(trial.numeric_execution == expected, f"{label}: dispatched {phase} effective configuration or policy mismatch")
+    parameters = expected.effective_configuration.kwargs()
+    published_effective.update(
+        numeric_execution=expected.model_dump(mode="json"), policy_id=expected.policy_id,
+        effective_parameters=parameters, effective_config_hash=expected.effective_config_hash,
+        effective_epoch=parameters.get("epoch"), effective_pop_size=parameters.get("pop_size"),
+        derivation_reason=expected.reason,
+    )
+    _require(all(key in published and canonical_json(published[key]) == canonical_json(value)
+                 for key, value in published_effective.items()),
+             f"{label}: published {phase} effective configuration differs from its dispatched configuration")
+    return parameters
+
+
+def _catalog_trial(label, row, card, dispatch, published, math_contract, revision, catalog_hash, numeric_scope=None):
     req, outcome = row["request"], row["outcome"]
     method, config_id = card.implementation_id, card.config_id
-    _require(req == dispatch["request"] and req["trial_id"] == row["trial_id"]
+    typed = parse_catalog_trial(req)
+    configuration = card.configuration
+    _require(canonical_json(req) == canonical_json(dispatch["request"]) and req["trial_id"] == row["trial_id"]
              and req["attempt_id"] == row["attempt_id"] == row["execution_id"]
              and req["job_id"] == row["job_id"] and req["phase"] == row["phase"]
              and req["algorithm_id"] == req["implementation_id"] == method
@@ -292,7 +350,9 @@ def _catalog_trial(label, row, card, dispatch, published, math_contract, revisio
              and (req["problem_math_hash"], req["evaluation_contract_hash"]) == math_contract
              and req["evaluation_quota"] == row["evaluation_quota"]
              and req["seed_identity"] == card.seed_identity
-             and req["configuration_snapshot"] == card.configuration.kwargs(),
+             and canonical_json(req["configuration_snapshot"]) == canonical_json(configuration.kwargs())
+             and (typed.library_version, typed.adapter_version, typed.mode, typed.boundary_repair)
+             == (configuration.library_version, configuration.adapter_version, configuration.mode, configuration.boundary_repair),
              f"{label}: dispatched {row['phase']} trial does not match the allowed pair and ledger")
     seed = derive_seed(MASTER_SEED, math_contract[0], row["phase"], card.seed_identity, req["replicate_index"])
     _require(type(req["seed"]) is int and req["seed"] == seed, f"{label}: derived {row['phase']} seed mismatch")
@@ -301,32 +361,46 @@ def _catalog_trial(label, row, card, dispatch, published, math_contract, revisio
              f"{label}: dispatch accounting or history differs for {row['phase']}")
     keys = ("attempt_id", "trial_id", "phase", "algorithm_id", "implementation_id", "config_id", "config_hash",
             "configuration_snapshot", "problem_revision_id", "problem_math_hash", "catalog_hash", "seed_identity",
-            "seed", "evaluation_quota", "replicate_index")
+            "seed", "evaluation_quota", "replicate_index", "schema_version", "evaluator_version")
     outcome_keys = ("started_evaluations", "successful_evaluations", "failed_evaluations", "execution_status",
                     "termination_reason", "history_sha256", "best")
     _require(all(published[key] == req[key] for key in keys)
              and all(published[key] == outcome[key] for key in outcome_keys),
              f"{label}: published {row['phase']} trial differs from its stored outcome")
-    return seed
+    return _catalog_effective_parameters(label, typed, card, published, numeric_scope)
+
+
+def _catalog_observation(label, record, row, math_hash, evaluator_version):
+    phase = row["phase"]
+    _require(record.phase == phase and record.job_id == row["job_id"] and record.execution_id == row["execution_id"]
+             and record.trial_id == row["trial_id"] and record.attempt_id == row["attempt_id"]
+             and record.stage_execution_id == row["stage_execution_id"]
+             and record.problem_math_hash == math_hash and record.evaluator_version == evaluator_version
+             and record.status == "successful" and record.sequence <= row["known_started"],
+             f"{label}: {phase} observation origin or status differs from the execution ledger")
+    if phase in STAGES:
+        _require(record.evaluation_kind == "objective", f"{label}: {phase} observation must be an objective evaluation")
+    _arithmetic(label, record.x, record.objective_raw)
+    _require(record.score_for_minimization == record.objective_raw, f"{label}: {phase} minimization score differs from objective")
 
 
 def _catalog_verification(label, stored, report, stage, best):
     history = stored["verification_history"].encode()
     _require(sha256(history).hexdigest() == stage["outcome"]["history_sha256"], f"{label}: verification history checksum differs")
-    first, second = [strict_json_loads(line) for line in history.splitlines()]
+    lines = history.splitlines()
+    _require(len(lines) == 2 and stage["outcome"]["best"] is None, f"{label}: expected exactly two verification observations")
+    records = [EvaluationRecord.model_validate(strict_json_loads(line)) for line in lines]
     verification = report["verification"]
     _require(verification == stage["outcome"]["validation"] and verification["validation_status"] == "passed"
              and verification["reference_evaluation_id"] == best["evaluation_id"]
              and verification["reference_objective_raw"] == best["objective_raw"]
-             and len({best["evaluation_id"], first["evaluation_id"], second["evaluation_id"]}) == 3,
+             and len({best["evaluation_id"], *(record.evaluation_id for record in records)}) == 3,
              f"{label}: verification is not linked to the saved best evaluation")
-    for sequence, row in enumerate((first, second), 1):
-        _require(row["sequence"] == sequence and row["job_id"] == report["job_id"] and row["status"] == "successful"
-                 and row["execution_id"] == stage["execution_id"] and row["phase"] == "verification"
-                 and row["problem_math_hash"] == report["problem_math_hash"] and row["x"] == best["x"] == report["best_x"],
+    for sequence, record in enumerate(records, 1):
+        _catalog_observation(label, record, stage, report["problem_math_hash"], best["evaluator_version"])
+        _require(record.sequence == sequence and record.x == best["x"] == report["best_x"],
                  f"{label}: verification evaluates a different result")
-        _arithmetic(label, row["x"], row["objective_raw"])
-    values = [first["objective_raw"], second["objective_raw"]]
+    values = [record.objective_raw for record in records]
     reference = best["objective_raw"]
     comparisons = [(reference, values[0]), (reference, values[1]), tuple(values)]
     differences = [abs(left - right) for left, right in comparisons]
@@ -355,6 +429,7 @@ def _catalog_result(label, stored, configs, defaults, cards, catalog_hash, dispa
              and report["policy"]["master_seed"] == MASTER_SEED
              and report["policy"]["configuration_policy"] == "ela_de_v1",
              f"{label}: acceptance status or frozen policy differs")
+    numeric_scope = _catalog_numeric_scope(label, report)
     mapping, features = _recommendation(label, report, configs, defaults, cards, catalog_hash, math_contract)
     advisory_cards = _index(advisor["solver_cards"], "implementation_id", f"{label} Advisor cards")
     _require(advisory_cards == {card["implementation_id"]: card for card in report["solver_cards"]}
@@ -400,6 +475,7 @@ def _catalog_result(label, stored, configs, defaults, cards, catalog_hash, dispa
              f"{label}: profile source or derived profile seed differs from the sampled stage")
 
     pilots = {method: [] for method in mapping}
+    effective_populations = {}
     main_rows = [row for row in trials.values() if row["phase"] == "main"]
     _require(len(main_rows) == 1, f"{label}: expected exactly one main trial")
     main = main_rows[0]
@@ -411,14 +487,19 @@ def _catalog_result(label, stored, configs, defaults, cards, catalog_hash, dispa
                  and method in mapping, f"{label}: unexpected method or replicate index")
         dispatch = dispatches.pop(attempt_id, None)
         _require(dispatch is not None, f"{label}: no dispatch for {attempt_id}")
-        _catalog_trial(label, row, cards[mapping[method]], dispatch, published[attempt_id],
-                       math_contract, revision["problem_revision_id"], catalog_hash)
+        effective = _catalog_trial(label, row, cards[mapping[method]], dispatch, published[attempt_id],
+                                   math_contract, revision["problem_revision_id"], catalog_hash, numeric_scope)
         if row["phase"] == "pilot":
             pilots[method].append(row)
-        best = row["outcome"]["best"]
-        if best is not None:
-            _arithmetic(label, best["x"], best["objective_raw"])
-            _close(best["score_for_minimization"], best["objective_raw"], f"{label}: pilot/main score differs from raw objective")
+            if method == DE:
+                effective_populations[req["replicate_index"]] = effective["pop_size"]
+    observations = []
+    for row in ledger:
+        record = row["outcome"]["best"]
+        if row["phase"] != "verification" and record is not None:
+            evaluator_version = (row["request"] or {}).get("evaluator_version", EVALUATOR_VERSION)
+            _catalog_observation(label, EvaluationRecord.model_validate(record), row, math_contract[0], evaluator_version)
+            observations.append((record, row))
     for rows in pilots.values():
         rows.sort(key=lambda row: row["request"]["replicate_index"])
     decision = report["decision"]
@@ -436,8 +517,7 @@ def _catalog_result(label, stored, configs, defaults, cards, catalog_hash, dispa
              and sum(row["unused"] for row in ledger) == budget["unused"]
              and report["policy"]["max_objective_evaluations"] == CATALOG_FE,
              f"{label}: published budget differs from ledger accounting")
-    best, origin = min(((row["outcome"]["best"], row) for row in ledger if row["phase"] != "verification"
-                        and row["outcome"]["best"] is not None), key=lambda pair: pair[0]["score_for_minimization"])
+    best, origin = min(observations, key=lambda pair: pair[0]["score_for_minimization"])
     published_origin = report["solution_origin"]
     _require(best["evaluation_id"] == report["best_evaluation_id"] == published_origin["evaluation_id"]
              and all(published_origin[k] == origin[k] for k in ("execution_id", "phase", "trial_id"))
@@ -448,7 +528,7 @@ def _catalog_result(label, stored, configs, defaults, cards, catalog_hash, dispa
     objective, gap = _arithmetic(label, report["best_x"], report["objective_raw"])
     return {"objective": objective, "gap": gap, "solution": report["best_x"], "known_started": known,
             "profile": {key: features[key] for key in THRESHOLDS},
-            "de_pilot_populations": [row["request"]["configuration_snapshot"]["pop_size"] for row in pilots[DE]],
+            "de_pilot_populations": [effective_populations[index] for index in range(len(pilots[DE]))],
             "pilot_seeds": [row["request"]["seed"] for row in pilots[DE]],
             "main_seed": main["request"]["seed"], "derived_stage_seeds": phase_seeds,
             "winner": winner, "main_config_id": mapping[winner], "solution_phase": origin["phase"],

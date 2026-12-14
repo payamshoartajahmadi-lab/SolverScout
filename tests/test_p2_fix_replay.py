@@ -1,14 +1,19 @@
 """Portable negative replay evidence, with no numerical execution."""
 
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
 import sys
 from types import SimpleNamespace
+from uuid import UUID
 
 import pytest
 
+from p_mc_optimizer.catalog.budget_policy import POLICY_DEFINITION, POLICY_HASH, make_numeric_execution
+from p_mc_optimizer.catalog.configuration import Parameter, SolverConfiguration, digest
+from p_mc_optimizer.domain.models import EvaluationRecord, NUMERIC_ATOL, NUMERIC_RTOL
 from scripts import replay_p2_acceptance as replay
 
 
@@ -103,20 +108,34 @@ def test_tied_medians_use_float64_linear_quantiles_then_method_id():
     assert replay._rank_pilots("A", pilots, decision) == "abc"
 
 
+def _uuid(number):
+    return str(UUID(int=number, version=4))
+
+
 def _main_evidence():
-    row = _pilot("de", 0, 0.125)
+    method = replay.DE
+    row = _pilot(method, 0, 0.125)
     math_contract = ("math", "contract")
     request, outcome = row["request"], row["outcome"]
-    card = SimpleNamespace(implementation_id="de", config_id="config", seed_identity="de.original",
-                           configuration=SimpleNamespace(kwargs=lambda: {"pop_size": 30}))
-    request.update(phase="main", algorithm_id="de", implementation_id="de", config_id="config", config_hash="config",
-                   catalog_hash="catalog", configuration_snapshot={"pop_size": 30}, evaluation_contract_hash=math_contract[1],
-                   problem_revision_id="revision", evaluation_quota=500, seed_identity=card.seed_identity,
-                   seed=replay.derive_seed(1405, math_contract[0], "main", card.seed_identity, 0))
-    row.update(job_id="job", execution_id=request["attempt_id"], attempt_id=request["attempt_id"],
+    config = SolverConfiguration(
+        implementation_id=method, library_version="3.0.3", adapter_version="2.0", mode="single",
+        boundary_repair="clip", parameters=(Parameter(name="epoch", value=500), Parameter(name="pop_size", value=40)),
+    )
+    card = SimpleNamespace(implementation_id=method, config_id=config.config_id, seed_identity="de.original",
+                           configuration=config)
+    request.update(schema_version="2.0", phase="main", algorithm_id=method, implementation_id=method,
+                   config_id=card.config_id, config_hash=card.config_id, catalog_hash="c" * 64,
+                   configuration_snapshot=config.kwargs(), evaluation_contract_hash=math_contract[1],
+                   problem_revision_id=_uuid(1), job_id=_uuid(2), attempt_id=_uuid(3), trial_id=_uuid(4),
+                   evaluation_quota=500, seed_identity=card.seed_identity,
+                   seed=replay.derive_seed(1405, math_contract[0], "main", card.seed_identity, 0),
+                   idempotency_key="synthetic", evaluator_version="1.0", adapter_version=config.adapter_version,
+                   library_version=config.library_version, boundary_repair=config.boundary_repair, mode="single",
+                   deadline_seconds=20.0)
+    row.update(job_id=request["job_id"], execution_id=request["attempt_id"], attempt_id=request["attempt_id"],
                trial_id=request["trial_id"], phase="main", execution_status="completed",
                known_started=500, unused=0, reserved_active=0, charged_unknown=0, history_artifact_id="history")
-    outcome.update(phase="main", history_artifact_id="history")
+    outcome.update(phase="main", job_id=request["job_id"], execution_id=request["attempt_id"], history_artifact_id="history")
     published = deepcopy({**outcome, **request})
     dispatch = {"request": deepcopy(request), "history_sha256": outcome["history_sha256"], "known_started": 500}
     return row, card, dispatch, published, math_contract
@@ -124,23 +143,122 @@ def _main_evidence():
 
 def test_catalog_trial_checks_ledger_dispatch_outcome_and_rederives_seed():
     row, card, dispatch, published, math_contract = _main_evidence()
-    assert replay._execution_count("A", row, "main", 500, "job") == 500
-    seed = replay._catalog_trial("A", row, card, dispatch, published, math_contract, "revision", "catalog")
-    assert seed == row["request"]["seed"]
+    request = row["request"]
+    args = ("A", row, card, dispatch, published, math_contract, request["problem_revision_id"], request["catalog_hash"])
+    assert replay._execution_count("A", row, "main", 500, request["job_id"]) == 500
+    assert replay._catalog_trial(*args) == card.configuration.kwargs()
     row["known_started"], row["unused"] = 0, 500
     with pytest.raises(replay.ReplayError, match="ledger/outcome"):
-        replay._execution_count("A", row, "main", 500, "job")
+        replay._execution_count("A", row, "main", 500, request["job_id"])
 
     row["known_started"], row["unused"] = 500, 0
     dispatch["known_started"] = 0
     with pytest.raises(replay.ReplayError, match="dispatch accounting"):
-        replay._catalog_trial("A", row, card, dispatch, published, math_contract, "revision", "catalog")
+        replay._catalog_trial(*args)
 
     dispatch["known_started"] = 500
     for copy in (row["request"], dispatch["request"], published):
         copy["seed"] += 1
     with pytest.raises(replay.ReplayError, match="derived main seed"):
-        replay._catalog_trial("A", row, card, dispatch, published, math_contract, "revision", "catalog")
+        replay._catalog_trial(*args)
+
+
+@pytest.mark.parametrize("phase", ["pilot", "main"])
+@pytest.mark.parametrize("damage,error", [
+    ("effective_config", "dispatched .* effective configuration"),
+    ("published_population", "published .* effective configuration"),
+])
+def test_catalog_trial_checks_archived_effective_parameters(phase, damage, error):
+    row, card, dispatch, published, math_contract = _main_evidence()
+    request = row["request"]
+    fingerprint = {
+        "schema_version": "1.0", "environment_id": "synthetic", "python_major_minor": "3.12",
+        "platform_system": "Synthetic", "architecture": "synthetic", "numpy_version": "1.26.0",
+        "mealpy_version": "3.0.3", "dtype": "float64", "rng": "PCG64", "mode": "single",
+        "mealpy_source_manifest_sha256": "e" * 64, "numeric_source_manifest_sha256": "f" * 64,
+    }
+    qualification = {"config_id": card.config_id, "status": "qualified"}
+    qualification_hash = digest(qualification)
+    scope = {
+        "policy_id": "budget_horizon.v1", "policy_definition": POLICY_DEFINITION, "policy_hash": POLICY_HASH,
+        "numeric_runtime_fingerprint": fingerprint, "numeric_runtime_fingerprint_sha256": digest(fingerprint),
+        "base_qualification_reports": {card.config_id: {"report": qualification, "report_hash": qualification_hash}},
+    }
+    authorization = {"kind": "base_catalog", "base_config_id": card.config_id, "catalog_hash": request["catalog_hash"],
+                     "qualified_report": qualification, "qualified_report_hash": qualification_hash}
+    envelope = make_numeric_execution(card.configuration, 500, authorization, snapshot=scope).model_dump(mode="json")
+    seed = replay.derive_seed(1405, math_contract[0], phase, card.seed_identity, 0)
+    updated = {"schema_version": "2.1", "numeric_execution": envelope, "phase": phase, "seed": seed}
+    for fields in (request, dispatch["request"], published):
+        fields.update(deepcopy(updated))
+    row["phase"] = phase
+    row["outcome"]["phase"] = phase
+    published.update(parameters=card.configuration.kwargs(), effective_parameters=card.configuration.kwargs(),
+                     policy_id=envelope["policy_id"], effective_config_hash=card.config_id, effective_epoch=500,
+                     effective_pop_size=40, derivation_reason="not_allowlisted")
+    args = ("B", row, card, dispatch, published, math_contract, request["problem_revision_id"], request["catalog_hash"], scope)
+    assert replay._catalog_trial(*args) == {"epoch": 500, "pop_size": 40}
+    if damage == "effective_config":
+        replacement = card.configuration.model_copy(update={
+            "parameters": (Parameter(name="epoch", value=500), Parameter(name="pop_size", value=30)),
+        })
+        for fields in (request, dispatch["request"], published):
+            fields["numeric_execution"].update(effective_configuration=replacement.model_dump(mode="json"),
+                                               effective_config_hash=replacement.config_id)
+        published.update(effective_parameters=replacement.kwargs(), effective_config_hash=replacement.config_id,
+                         effective_pop_size=30)
+    else:
+        published["effective_parameters"]["pop_size"] = 30
+    with pytest.raises(replay.ReplayError, match=error):
+        replay._catalog_trial(*args)
+
+
+def _stage_observation(phase, *, sequence=1):
+    row = {"phase": phase, "job_id": _uuid(20), "execution_id": _uuid(21), "trial_id": None,
+           "stage_execution_id": _uuid(21), "attempt_id": None, "known_started": 2}
+    event = EvaluationRecord(
+        job_id=row["job_id"], execution_id=row["execution_id"], trial_id=None, attempt_id=None,
+        stage_execution_id=row["stage_execution_id"], evaluation_id=_uuid(30 + sequence), sequence=sequence,
+        phase=phase, evaluation_kind="objective", x=[0.25, 0.25], objective_raw=0.125, score_for_minimization=0.125,
+        status="successful", evaluation_seconds=0.1, problem_math_hash="math", evaluator_version="1.0",
+    )
+    return row, event.model_dump(mode="json")
+
+
+@pytest.mark.parametrize("phase", ["preflight", "profile"])
+def test_non_solver_best_observation_cannot_hide_better_objective(phase):
+    row, data = _stage_observation(phase)
+    replay._catalog_observation("A", EvaluationRecord.model_validate(data), row, "math", "1.0")
+    data.update(x=[0.0, 0.0], objective_raw=0.0)
+    with pytest.raises(replay.ReplayError, match=f"{phase} minimization score differs from objective"):
+        replay._catalog_observation("A", EvaluationRecord.model_validate(data), row, "math", "1.0")
+
+
+@pytest.mark.parametrize("mutation,error", [
+    ({"evaluation_kind": "library_setup"}, "verification observation must be an objective"),
+    ({"score_for_minimization": -10.0}, "verification minimization score differs from objective"),
+    ({"job_id": _uuid(99)}, "verification observation origin or status"),
+    ({"stage_execution_id": _uuid(99)}, "منشأ"),
+])
+def test_verification_rejects_resealed_invalid_observation(mutation, error):
+    stage, first = _stage_observation("verification")
+    _, second = _stage_observation("verification", sequence=2)
+    _, best = _stage_observation("preflight", sequence=3)
+    verify = {
+        "validation_status": "passed", "reference_evaluation_id": best["evaluation_id"], "reference_objective_raw": 0.125,
+        "repeat_objective_raw": [0.125, 0.125], "absolute_differences": [0.0, 0.0, 0.0], "numeric_atol": NUMERIC_ATOL,
+        "numeric_rtol": NUMERIC_RTOL,
+    }
+    report = {"verification": verify, "problem_math_hash": "math", "best_x": best["x"], "objective_raw": best["objective_raw"]}
+
+    def replay_history(first_record):
+        history = json.dumps(first_record) + "\n" + json.dumps(second) + "\n"
+        stage["outcome"] = {"history_sha256": sha256(history.encode()).hexdigest(), "validation": verify, "best": None}
+        return replay._catalog_verification("A", {"verification_history": history}, report, stage, best)
+
+    assert replay_history(first) == "passed"
+    with pytest.raises(ValueError, match=error):
+        replay_history({**first, **mutation})
 
 
 def _agent_records():
