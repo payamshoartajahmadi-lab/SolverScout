@@ -206,6 +206,7 @@ def create_app(
     research_fetch=None,
     library_transport=None,
     instance_id: str | None = None,
+    llm_campaign_guard=None,
     agent_campaign_guard=None,
     agent_campaign_tool_guard=None,
     agent_autostart=True,
@@ -230,7 +231,7 @@ def create_app(
     if not internal_token:
         raise ValueError("An instance token is required")
     repo = Repository(data_dir)
-    gateway = LLMGateway(repo, transport=transport, internal_token=internal_token)
+    gateway = LLMGateway(repo, transport=transport, internal_token=internal_token, campaign_guard=llm_campaign_guard)
     research_store = ResearchStore(repo.path, repo.data_dir / "artifacts" / "research")
     research_gateway = ResearchGateway(research_store, search=research_search, fetch=research_fetch)
     search_settings = SearchSettings(research_store, gateway.broker, research_gateway)

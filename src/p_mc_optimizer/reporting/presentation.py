@@ -302,7 +302,9 @@ def catalog_selection_view(report):
     nominated = list(dict.fromkeys(row.get('implementation_id') or row.get('algorithm_id')
                                   for row in plan.get('candidates') or []
                                   if row.get('implementation_id') or row.get('algorithm_id')))
-    counts = {name: _valid_count(frozen.get(name)) for name in ('discovered_count', 'qualified_count', 'eligible_count')}
+    counts = {name: _valid_count(frozen.get(name)) for name in (
+        'discovered_count', 'qualified_count', 'qualified_configuration_count', 'eligible_count',
+    )}
     counts['sent_count'] = _valid_count(frozen.get('sent_count')) if isinstance(report.get('catalog_selection_summary'), dict) else (len(sent) if sent is not None else None)
     counts['nominated_count'] = len(nominated) if isinstance(plan.get('candidates'), list) else None
     return {**counts, 'sent': [{'implementation_id': value, 'label': method_display_name(value)} for value in sent or []],
@@ -503,7 +505,8 @@ def render_view_model_html(vm):
     selection = vm['catalog_selection']
     if selection['sent_count'] is not None or selection['nominated_count'] is not None:
         out.append('<section data-block="candidate-selection"><h2>از گزینه‌های مدل تا نامزدهای آزمایش</h2><div class="count-grid">')
-        for field, label in [('discovered_count', 'روش‌های کشف‌شده در نصب'), ('qualified_count', 'پیکربندی‌های تأییدشدهٔ محیط'),
+        for field, label in [('discovered_count', 'روش‌های کشف‌شده در نصب'), ('qualified_count', 'روش‌های تأییدشدهٔ محیط'),
+                             ('qualified_configuration_count', 'پیکربندی‌های تأییدشدهٔ محیط'),
                              ('eligible_count', 'روش‌های واجد شرایط مسئله'), ('sent_count', 'کارت‌های واقعاً ارسال‌شده به مدل'),
                              ('nominated_count', 'نامزدهای پیشنهادی')]:
             out.append('<p>' + label + ': ' + ltr(format_value(selection[field])) + '</p>')

@@ -62,7 +62,7 @@ def test_final_requires_pass_for_explicit_candidate_and_stable_tie(tmp_path):
         assert snapshot(conn, job, {}, final)["facts"]["presentation"]["presented_candidate_ref"] is None
 
 
-@pytest.mark.parametrize("origin", ("registered_legacy", "registered_recorded", "generated"))
+@pytest.mark.parametrize("origin", ("registered_legacy", "registered_historical_lp", "registered_recorded", "generated"))
 def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_path, origin):
     engine, client = setup(tmp_path, lambda _: pytest.fail("opening an archive must not send a model request"))
     identity = start(client, "آزمون دانلود گزارش")
@@ -82,7 +82,10 @@ def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_pat
     else:
         run.update(solver_id="scipy.milp.highs", trusted=True, optimality_status="solver_reported_optimal")
         if origin == "registered_recorded":
-            run.update(solver_version="1.16.3", parameters={"presolve": False})
+            run.update(solver_version="1.16.3", parameters={"presolve": False}, objective_bound=160.0,
+                       mip_gap=0.0, nodes=1)
+        if origin == "registered_historical_lp":
+            run.update(solver_id="scipy.linprog.highs", objective_bound=0.0, mip_gap=0.0, nodes=0)
         steps = []
     archive["facts"] = {
         "problem_ref": "model", "records": [run], "steps": steps,
@@ -106,6 +109,8 @@ def test_saved_report_exports_enrich_display_with_recorded_evidence_only(tmp_pat
     assert presentation["usage"]["total_objective_evaluations"] is None
     method, = presentation["methods"]
     assert method["solve_code_sha256"] is method["helper_version"] is method["runtime_fingerprint"] is None
+    assert ("historical_lp_metadata" in method) == (origin == "registered_historical_lp")
+    assert ("محدودیت فرادادهٔ تاریخی" in html) == (origin == "registered_historical_lp")
     if generated:
         assert (method["name"], method["library"], method["method_origin"], method["execution_path"]) == (
             "finite enumeration", "stdlib", "generated_program", "python.generated",

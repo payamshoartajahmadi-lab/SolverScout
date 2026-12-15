@@ -111,10 +111,12 @@ def _validate_context_fields(value, *, depth: int = 0) -> None:
 class LLMGateway:
     """Provider access goes through this singleton in the API process."""
 
-    def __init__(self, repo, *, transport: httpx.BaseTransport | None = None, internal_token: str | None = None):
+    def __init__(self, repo, *, transport: httpx.BaseTransport | None = None, internal_token: str | None = None,
+                 campaign_guard=None):
         freeze_prompt_bundle()
         self.repo = repo
         self._transport = transport
+        self._campaign_guard = campaign_guard
         self._broker = CredentialBroker(internal_token=internal_token)
         self._profile_lock = RLock()
         self.reconcile()
@@ -516,6 +518,8 @@ class LLMGateway:
                 if previous["request_hash"] != request_hash:
                     raise _idempotency_conflict()
                 return self._test_result(previous)
+            if self._campaign_guard is not None:
+                self._campaign_guard(None, None)
             latest = self._latest_test(conn, snapshot, credential["generation"])
             if latest is not None:
                 _check_retry_after(latest["error"])
@@ -647,6 +651,8 @@ class LLMGateway:
             producer = _from_json(job["workflow"]).get("runtime:invocation_producers", {}).get(invocation_id)
             prepared = prepare_provider_request(snapshot, invocation.schema_id, context, producer=producer,
                                                 report_generation_policy_version=self._narrative_policy_version(job) if narrative_v3 else "1.0")
+            if self._campaign_guard is not None:
+                self._campaign_guard(job_id, invocation_id)
             call_id = self._reserve(
                 conn, job_id=job_id, role=role, purpose="job_role",
                 invocation_id=invocation_id, test_key=None, request_hash=request_hash,

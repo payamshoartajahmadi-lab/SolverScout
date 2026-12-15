@@ -117,7 +117,8 @@ def _highs(problem, solver: str, params, deadline: float):
                       bounds=Bounds(lb, ub), constraints=linear, options=options)
 
     backend_status = {0: "optimal", 1: "limit_reached", 2: "infeasible", 3: "unbounded"}.get(result.status, "solver_error")
-    original_bound = result.get("mip_dual_bound")
+    # linprog can expose default MIP fields even for a continuous model.
+    original_bound = result.get("mip_dual_bound") if solver == MILP else None
     if original_bound is not None:
         original_bound = sign * original_bound + offset
     return _result(problem, solver, params, result, backend_status, "solver_stop",
@@ -225,9 +226,10 @@ def _result(problem, solver, params, result, backend_status, termination_reason,
         "backend_status": backend_status, "backend_code": result.get("status"),
         "backend_message": str(result.get("message", ""))[:1000],
         "termination_reason": termination_reason, "candidates": candidates,
-        "optimality_status": optimality_status, "mip_gap": _finite_metric(result.get("mip_gap")),
+        "optimality_status": optimality_status,
+        "mip_gap": _finite_metric(result.get("mip_gap")) if solver == MILP else None,
         "objective_bound": _finite_metric(bound), "iterations": result.get("nit"),
-        "nodes": result.get("mip_node_count"),
+        "nodes": result.get("mip_node_count") if solver == MILP else None,
         "solver_tolerances": {"ftol": params.ftol} if solver == SLSQP else {
             "mip_rel_gap": params.mip_rel_gap if params.mip_rel_gap is not None else 0.0001
         } if solver == MILP else {"dual_feasibility_tolerance": 1e-7, "primal_feasibility_tolerance": 1e-7},

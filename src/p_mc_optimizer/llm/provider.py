@@ -16,6 +16,7 @@ import httpx
 from pydantic import ValidationError
 
 from p_mc_optimizer.domain.models import strict_json_loads
+from p_mc_optimizer.llm.dispatch_deadline import CALLER_DEADLINE_EXTENSION, DEADLINE_EXTENSION, USAGE_EXTENSION
 from p_mc_optimizer.llm.formulation import RoleOutputError
 from p_mc_optimizer.llm.models import (
     ROLE_MODELS,
@@ -307,7 +308,13 @@ def call_provider(
             snapshot.base_url + "/chat/completions",
             headers={"Authorization": f"Bearer {key}", "Accept": "application/json", "Content-Type": "application/json"},
             content=prepared.body_bytes,
+            extensions={CALLER_DEADLINE_EXTENSION: start + duration},
         ) as response:
+            deadline = response.extensions.get(DEADLINE_EXTENSION)
+            if usage := response.extensions.get(USAGE_EXTENSION):
+                metadata.update(usage=usage, usage_status="reported")
+            if deadline is not None:
+                deadline.check()
             metadata["request_id"] = sanitize(_string(response.headers.get("x-request-id")))
             for chunk in response.iter_bytes():
                 if time.monotonic() - start >= duration:
@@ -316,13 +323,23 @@ def call_provider(
                     break
                 raw_response.extend(chunk)
             else:
+                if deadline is not None:
+                    deadline.check()
                 if response.is_error or response.is_redirect:
                     error = _http_error(response.status_code, raw_response, response.headers.get("retry-after"))
+                    if deadline is not None:
+                        deadline.check()
                     metadata["elapsed_seconds"] = time.monotonic() - start
                     status = "outcome_unknown" if response.status_code == 408 else "failed"
                     return _outcome(status, metadata, error=error)
                 response_bytes = bytes(raw_response)
-                return _parse_response(response_bytes, schema_id, context, metadata, start, sanitize)
+                if deadline is None:
+                    return _parse_response(response_bytes, schema_id, context, metadata, start, sanitize)
+                # The parser owns its metadata copy. A response that expires
+                # during parsing cannot retroactively change the timeout record.
+                return deadline.run(lambda: _parse_response(
+                    response_bytes, schema_id, context, dict(metadata), start, sanitize,
+                ))
     except httpx.InvalidURL:
         metadata["elapsed_seconds"] = time.monotonic() - start
         return _outcome("failed", metadata, error=error_detail("UNSUPPORTED_PROVIDER_CONFIGURATION"))

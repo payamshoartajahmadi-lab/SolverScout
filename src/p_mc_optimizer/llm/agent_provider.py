@@ -4,6 +4,7 @@ from time import monotonic
 import httpx
 
 from p_mc_optimizer.domain.models import strict_json_loads
+from p_mc_optimizer.llm.dispatch_deadline import CALLER_DEADLINE_EXTENSION, DEADLINE_EXTENSION, USAGE_EXTENSION
 from p_mc_optimizer.llm.provider import _http_error, _safe_usage, error_detail
 
 MAX_RESPONSE = 2 * 1024 * 1024
@@ -26,6 +27,7 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
     status = "failed"
     dispatched = False
     responded = False
+    deadline = None
     try:
         with httpx.Client(transport=transport if transport is not None else httpx.HTTPTransport(retries=0),
                           trust_env=False, follow_redirects=False, timeout=timeout) as client:
@@ -34,10 +36,15 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
                 on_dispatch()
             dispatched = True
             with client.stream("POST", snapshot.base_url + "/chat/completions", json=request,
-                               headers={"Authorization": f"Bearer {key}", "Accept": "application/json"}) as response:
+                               headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+                               extensions={CALLER_DEADLINE_EXTENSION: start + timeout}) as response:
                 responded = True
                 if on_response is not None:
                     on_response()
+                deadline = response.extensions.get(DEADLINE_EXTENSION)
+                usage = response.extensions.get(USAGE_EXTENSION)
+                if deadline is not None:
+                    deadline.check()
                 for chunk in response.iter_bytes():
                     if monotonic() - start >= timeout:
                         raise httpx.ReadTimeout("agent provider deadline")
@@ -53,11 +60,17 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
                     if response.status_code == 408:
                         status = "outcome_unknown"
                 else:
-                    raw = sanitize(strict_json_loads(bytes(response_body), limit=MAX_RESPONSE))
+                    def parse():
+                        return sanitize(strict_json_loads(bytes(response_body), limit=MAX_RESPONSE))
+
+                    raw = parse() if deadline is None else deadline.run(parse)
                     if isinstance(raw, dict):
                         usage = _safe_usage(raw.get("usage"))
                     status = "received"
+                if deadline is not None:
+                    deadline.check()
     except httpx.TimeoutException:
+        raw = None
         status, error = "outcome_unknown", error_detail("PROVIDER_TIMEOUT", retryable=True)
     except httpx.HTTPError:
         status, error = "outcome_unknown", error_detail("PROVIDER_UNREACHABLE", retryable=True)
@@ -65,10 +78,13 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
         if not dispatched:
             raise
         error = error_detail("UNEXPECTED_PROVIDER_RESPONSE")
-    return {"status": status, "raw": raw, "error": error,
-            "metadata": {"elapsed_seconds": monotonic() - start, "usage": usage, "cost": None,
-                         "execution_mode": execution_mode, "dispatch_started": dispatched,
-                         "response_received": responded}}
+    outcome = {"status": status, "raw": raw, "error": error,
+               "metadata": {"elapsed_seconds": monotonic() - start, "usage": usage, "cost": None,
+                            "execution_mode": execution_mode, "dispatch_started": dispatched,
+                            "response_received": responded}}
+    if status == "received" and deadline is not None:
+        outcome["dispatch_deadline"] = deadline
+    return outcome
 
 
 def assistant_message(raw):

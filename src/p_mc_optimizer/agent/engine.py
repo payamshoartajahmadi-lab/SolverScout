@@ -4,12 +4,14 @@ import logging
 from threading import Event, Thread
 from time import monotonic
 
+import httpx
 from filelock import FileLock, Timeout
 from pydantic import ValidationError
 
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.domain.models import strict_json_loads
 from p_mc_optimizer.llm.agent_provider import assistant_message
+from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
@@ -46,6 +48,18 @@ def computation_lock(repo):
 
 class Deadline(ValueError):
     pass
+
+
+def _parse_model_reply(raw_message):
+    reply = assistant_message(raw_message)
+    if reply.get("tool_calls"):
+        return reply, None, None
+    body = strict_json_loads(reply["content"] or "", limit=65536)
+    if not isinstance(body, dict):
+        raise ValueError("INVALID_CONTENT")
+    if body.get("kind") == "ask_user":
+        return reply, AskUser.model_validate(body).model_dump(mode="json"), None
+    return reply, None, Final.model_validate(body)
 
 
 class Engine:
@@ -404,6 +418,7 @@ class Engine:
     def call_model(self, identity):
         from .report import check_final
 
+        response_deadline = None
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
             if self.stop_if_needed(conn, job):
@@ -524,6 +539,7 @@ class Engine:
                         db.event(conn, identity, "provider_error", code=getattr(exc, "error_code", "MODEL_SEND_BLOCKED"))
                         self.finish(conn, job, "failed", "provider_error")
                 return "stop"
+            response_deadline = outcome.pop("dispatch_deadline", None)
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
                 job["active_seconds"] += outcome["metadata"]["elapsed_seconds"]
@@ -549,30 +565,43 @@ class Engine:
                 return "stop"
             conn.execute("UPDATE agent_model_calls SET status='processed' WHERE id=?", (call_id,))
             try:
-                reply = assistant_message(outcome["raw"])
-                if reply.get("tool_calls"):
-                    db.message(conn, identity, call_id, reply)
-                    job.update(pending_batch=call_id, last_contract_error=None, contract_repeats=0)
-                    db.update_job(conn, job)
-                    return "tools"
-                raw = strict_json_loads(reply["content"] or "", limit=65536)
-                if not isinstance(raw, dict):
-                    raise ValueError("INVALID_CONTENT")
-                if raw.get("kind") == "ask_user":
-                    question = AskUser.model_validate(raw).model_dump(mode="json")
-                    db.message(conn, identity, call_id, {"role": "assistant", "content": db.dump(question)})
-                    job.update(status="waiting_user", question=question, last_contract_error=None, contract_repeats=0)
-                    db.update_job(conn, job)
-                    db.event(conn, identity, "waiting_user")
-                    return "stop"
-                final = Final.model_validate(raw)
-                check_final(conn, identity, final, require_verification=job.get("require_verification_for_computed_results", False))
+                if response_deadline is None:
+                    reply, question, final = _parse_model_reply(outcome["raw"])
+                else:
+                    reply, question, final = response_deadline.run(lambda: _parse_model_reply(outcome["raw"]))
+                try:
+                    if final is not None:
+                        check_final(conn, identity, final,
+                                    require_verification=job.get("require_verification_for_computed_results", False))
+                finally:
+                    if response_deadline is not None:
+                        response_deadline.check()
+            except httpx.TimeoutException:
+                # The usage and dispatch telemetry have already been recorded.
+                late = {**outcome, "status": "outcome_unknown", "raw": None, "error": error_detail("PROVIDER_TIMEOUT")}
+                conn.execute("UPDATE agent_model_calls SET status=?,response=? WHERE id=?",
+                             (late["status"], db.dump(late), call_id))
+                db.event(conn, identity, "provider_error",
+                         code=response_deadline.reason if response_deadline is not None else "PROVIDER_TIMEOUT")
+                self.finish(conn, job, "failed", "provider_error")
+                return "stop"
             except (ValueError, ValidationError) as exc:
                 code = getattr(exc, "code", None) or str(exc)
                 if not code.isascii() or not code.replace("_", "").isalnum() or len(code) > 100:
                     code = "INVALID_ASSISTANT_CONTENT"
                 details = exc.details if isinstance(exc, db.RefError) else None
                 return self.contract_failure(conn, job, code, details=details)
+            if reply.get("tool_calls"):
+                db.message(conn, identity, call_id, reply)
+                job.update(pending_batch=call_id, last_contract_error=None, contract_repeats=0)
+                db.update_job(conn, job)
+                return "tools"
+            if question is not None:
+                db.message(conn, identity, call_id, {"role": "assistant", "content": db.dump(question)})
+                job.update(status="waiting_user", question=question, last_contract_error=None, contract_repeats=0)
+                db.update_job(conn, job)
+                db.event(conn, identity, "waiting_user")
+                return "stop"
             db.message(conn, identity, call_id, reply)
             self.finish(conn, job, "completed", "final_answer", final)
             return "stop"
@@ -943,6 +972,7 @@ class Engine:
         outcome = self.gateway.agent_chat(binding, [{"role": "user", "content":
             "Call local_noop with an empty JSON object. Use native tool calling."}], [probe], 256, 30, before_send,
             on_dispatch=lambda: record(dispatch_started=True), on_response=lambda: record(response_received=True))
+        outcome.pop("dispatch_deadline", None)
         passed = False
         try:
             calls = assistant_message(outcome["raw"]).get("tool_calls", [])

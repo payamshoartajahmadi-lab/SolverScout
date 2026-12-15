@@ -1,10 +1,10 @@
 # SolverScout Agent — University Demo
 
-**Preview 2.3.0a1.** SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
+**Preview 2.3.0a2.** SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
 
 The six agent tools are `list_capabilities`, `search_sources`, `read_data`, `run_solver`, `run_python`, and `verify_solution`. The interface and numerical work run on your computer. Select `local_process` to run Python without Docker in a separate process with your account's permissions. Configure the provider, tool-calling model, and API key in the interface. Available tools and libraries define which problems can be modeled, solved, and checked. An extensible tool set offers no guarantee that every problem can be solved or that every solution is globally optimal.
 
-[راهنمای فارسی](README_FA.md) · [P3 installation and demo](docs/product/P3_INSTALL_DEMO_FA.md) · [Local Python](docs/agent/LOCAL_PROCESS_FA.md) · [Earlier demo results](docs/agent/UNIVERSITY_DEMO_RESULTS_FA.md)
+[راهنمای فارسی](README_FA.md) · [P3 Fix offline installation](docs/product/P3_FIX_INSTALL_FA.md) · [P3 demo](docs/product/P3_INSTALL_DEMO_FA.md) · [Local Python](docs/agent/LOCAL_PROCESS_FA.md)
 
 ## Run locally
 

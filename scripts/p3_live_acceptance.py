@@ -13,7 +13,7 @@ import socket
 import sqlite3
 import subprocess
 import sys
-from threading import Thread
+from threading import Lock, Thread
 from time import monotonic, sleep
 from unittest.mock import patch
 from uuid import uuid4
@@ -25,7 +25,13 @@ from p_mc_optimizer.agent.compute.settings import ComputeSettings, save_compute_
 from p_mc_optimizer.agent.problems.expressions import difference
 from p_mc_optimizer.agent.problems.models import AgentProblem
 from p_mc_optimizer.api import create_app
+from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.catalog.adapter import resolve_configuration
+from p_mc_optimizer.domain.models import strict_json_loads
+from p_mc_optimizer.llm.dispatch_deadline import (
+    CALLER_DEADLINE_EXTENSION, DEADLINE_EXTENSION, USAGE_EXTENSION, DispatchDeadline, exchange,
+)
+from p_mc_optimizer.llm.provider import _safe_usage
 from p_mc_optimizer.runtime_provenance import canonical_bytes, source_manifest
 from p_mc_optimizer.workflow.worker import run_claimed
 
@@ -99,6 +105,8 @@ def plan_for(root_sha, profile, credential, test, settings, rates):
                     "revision": profile["revision"], "generation": credential["generation"],
                     "settings_sha256": checksum(settings), "catalog_readiness": test["status"] if test else "not_tested"},
         "sends": LIMITS, "max_request_seconds": REQUEST_SECONDS, "campaign_seconds": CAMPAIGN_SECONDS,
+        "stop_policy": {"unknown_usage": "block_further_dispatch", "deadline": "earliest_request_or_campaign",
+                        "deadline_scope": "dispatch_receive_and_validate_response"},
         "max_input_planning_units": input_max, "max_requested_output_tokens": output_max,
         "cost_at_operator_rates_usd": str(cost) if cost is not None else None,
         "rates_and_ceiling_usd": [str(rate) for rate in rates] if rates is not None else None,
@@ -110,25 +118,58 @@ def plan_for(root_sha, profile, credential, test, settings, rates):
 class DispatchBudget:
     """Reserve each real HTTP send durably before forwarding it."""
 
-    def __init__(self, directory):
+    def __init__(self, directory, *, clock=monotonic):
         self.ledger = directory / "dispatches.jsonl"
-        self.deadline = monotonic() + CAMPAIGN_SECONDS
+        self.clock = clock
+        self.deadline = clock() + CAMPAIGN_SECONDS
         self.case = "A"
         self.counts = dict.fromkeys(LIMITS, 0)
         self.tool_counts = {"run_solver": 0, "verify_solution": 0}
         self.blocked = None
+        self._send_lock = Lock()
+        self._state_lock = Lock()
+
+    def block(self, reason):
+        with self._state_lock:
+            if self.blocked is None:
+                self.blocked = reason
+            return self.blocked
 
     def stop(self, reason):
-        self.blocked = reason
-        raise httpx.RequestError(reason)
+        raise httpx.RequestError(self.block(reason))
 
-    def send(self, transport, request):
-        if request.url.host in {"127.0.0.1", "::1"}:
-            return transport(request)
+    def admit_agent_send(self, _job_id, _call_id):
+        reason = self.blocked
+        if self.clock() >= self.deadline:
+            reason = self.block("P3_CAMPAIGN_DEADLINE")
+        if reason:
+            raise ApiError(409, reason, "ارسال تازه با پایان مهلت یا توقف قبلی کمپین مسدود شد.")
+
+    def admit_catalog_send(self, job_id, call_id):
+        self.admit_agent_send(job_id, call_id)
+        if job_id is None or self.case != "A":
+            raise ApiError(409, "P3_CATALOG_ONLY_ADVISOR", "این مرحله از کمپین برای ارسال درخواست Catalog آماده نیست.")
+
+    def record(self, event, **fields):
+        with self.ledger.open("a", encoding="utf-8") as journal:
+            journal.write(json.dumps({"event": event, **fields}) + "\n")
+            journal.flush()
+            os.fsync(journal.fileno())
+
+    def send(self, exchange_response, request):
+        with self._send_lock:
+            return self._send(exchange_response, request)
+
+    def _send(self, exchange_response, request):
         if str(request.url) != PROFILE_URL + "/chat/completions" or request.method != "POST":
             self.stop("P3_UNEXPECTED_REMOTE_REQUEST")
-        if self.blocked or monotonic() >= self.deadline:
-            self.stop(self.blocked or "P3_DEADLINE")
+        if self.blocked or self.clock() >= self.deadline:
+            self.stop(self.blocked or "P3_CAMPAIGN_DEADLINE")
+        per_request = min(self.clock() + REQUEST_SECONDS, request.extensions.get(CALLER_DEADLINE_EXTENSION, float("inf")))
+        deadline = DispatchDeadline(
+            min(per_request, self.deadline), clock=self.clock, on_expired=self.block,
+            reason="P3_CAMPAIGN_DEADLINE" if self.deadline <= per_request else "P3_REQUEST_DEADLINE",
+        )
         raw = request.read()
         limit = LIMITS[self.case]
         if len(raw) > limit["body_bytes"] or self.counts[self.case] >= limit["sends"]:
@@ -141,22 +182,36 @@ class DispatchBudget:
             self.stop("P3_CATALOG_ONLY_ADVISOR")
         if self.case == "B" and not payload.get("tools"):
             self.stop("P3_AGENT_NATIVE_TOOLS_REQUIRED")
-        self.counts[self.case] += 1
-        with self.ledger.open("a", encoding="utf-8") as journal:
-            journal.write(json.dumps({"case": self.case, "send": self.counts[self.case],
-                                      "request_bytes": len(raw), "max_output_tokens": output}) + "\n")
-            journal.flush()
-            os.fsync(journal.fileno())
-        seconds = max(0.01, min(self.deadline - monotonic(), REQUEST_SECONDS))
-        request.extensions["timeout"] = {name: min(value or seconds, seconds)
-                                         for name, value in request.extensions.get("timeout", {}).items()}
-        response = transport(request)
+        deadline.check()
+        case, ordinal = self.case, self.counts[self.case] + 1
+        identity = {"case": case, "send": ordinal}
+        self.record("reserved", **identity, request_bytes=len(raw), max_output_tokens=output)
+        self.counts[case] = ordinal
+        try:
+            response = exchange_response(request, deadline)
+            deadline.check()
+            try:
+                body = deadline.run(lambda: strict_json_loads(response.content, limit=2 * 1024 * 1024))
+            except (ValueError, RecursionError, UnicodeError):
+                body = None
+            usage = _safe_usage(body.get("usage")) if isinstance(body, dict) else None
+            known = usage is not None and {"prompt_tokens", "completion_tokens"} <= usage.keys()
+            self.record("body_received", **identity, http_status=response.status_code, usage=usage,
+                        usage_status="reported" if known else "unknown")
+            response.extensions[DEADLINE_EXTENSION] = deadline
+            response.extensions[USAGE_EXTENSION] = usage
+        except httpx.HTTPError:
+            reason = self.block("P3_PROVIDER_OUTCOME_UNKNOWN")
+            self.record("outcome_unknown", **identity, reason=reason, usage=None, usage_status="unknown")
+            raise
         if not response.is_success:
-            self.blocked = f"P3_PROVIDER_HTTP_{response.status_code}"
+            self.block(f"P3_PROVIDER_HTTP_{response.status_code}")
+        elif not known:
+            self.block("P3_PROVIDER_USAGE_UNKNOWN")
         return response
 
     def tool(self, _job, name, args, _usage):
-        if self.blocked or monotonic() >= self.deadline:
+        if self.blocked or self.clock() >= self.deadline:
             raise ValueError("P3_CAMPAIGN_STOPPED")
         if name in {"register_problem", "list_capabilities"}:
             return
@@ -175,7 +230,9 @@ def write_json(path, data):
 @contextmanager
 def local_server(data, budget):
     token = secrets.token_urlsafe(32)
-    app = create_app(data, token, agent_autostart=False, agent_campaign_tool_guard=budget.tool)
+    app = create_app(data, token, agent_autostart=False, llm_campaign_guard=budget.admit_catalog_send,
+                     agent_campaign_guard=budget.admit_agent_send,
+                     agent_campaign_tool_guard=budget.tool)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
@@ -398,9 +455,14 @@ def main():
     budget = DispatchBudget(directory)
     handle_request = httpx.HTTPTransport.handle_request
     summary = {"status": "FAIL", "A_job_id": None, "B_job_id": None}
+
+    def guarded_request(transport, request):
+        if request.url.host in {"127.0.0.1", "::1"}:
+            return handle_request(transport, request)
+        return budget.send(exchange, request)
+
     try:
-        with patch.object(httpx.HTTPTransport, "handle_request",
-                          lambda transport, request: budget.send(lambda req: handle_request(transport, req), request)):
+        with patch.object(httpx.HTTPTransport, "handle_request", guarded_request):
             with local_server(data, budget) as (state, client, address, token):
                 bind_profile(state.repo, profile, credential, test)
                 state.gateway.profile_snapshot(profile["profile_id"], profile["revision"])

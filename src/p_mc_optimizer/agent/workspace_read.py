@@ -224,6 +224,10 @@ def _method(run):
         key: run[key] for key in ("solver_version", "parameters")
         if origin == "registered_solver" and run.get(key) is not None
     }
+    if origin == "registered_solver" and path == "scipy.linprog.highs" and any(
+        run.get(key) is not None for key in ("objective_bound", "mip_gap", "nodes")
+    ):
+        registered_settings["historical_lp_metadata"] = True
     return {
         "ref": run["ref"],
         "name": declared.get("name") if generated else path,
@@ -241,12 +245,16 @@ def _method(run):
 
 
 def registered_method_metadata(method):
-    """Render the saved version and, for non-Catalog methods, the effective settings."""
+    """Render saved settings and mark inapplicable fields in historical LP records."""
     metadata = {}
     if "solver_version" in method:
         metadata["نسخهٔ کتابخانهٔ حل‌گر"] = method["solver_version"]
     if "parameters" in method and "config_id" not in method:
         metadata["پارامترهای مؤثر"] = method["parameters"]
+    if method.get("historical_lp_metadata"):
+        metadata["محدودیت فرادادهٔ تاریخی"] = (
+            "کران هدف، فاصلهٔ بهینگی و شمار گره‌های ذخیره‌شده برای این اجرای قدیمی LP قابل استناد نیستند."
+        )
     return metadata
 
 
