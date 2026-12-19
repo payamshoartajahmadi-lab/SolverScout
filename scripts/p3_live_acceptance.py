@@ -227,6 +227,19 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def write_summary(directory, summary, budget):
+    """Keep the last complete summary, including IDs of unsuccessful jobs."""
+    path = directory / "summary.json"
+    temporary = path.with_suffix(".json.tmp")
+    with temporary.open("w", encoding="utf-8") as file:
+        json.dump(summary | {"sends": budget.counts, "stopped_by": budget.blocked},
+                  file, ensure_ascii=False, indent=2, allow_nan=False)
+        file.write("\n")
+        file.flush()
+        os.fsync(file.fileno())
+    temporary.replace(path)
+
+
 @contextmanager
 def local_server(data, budget):
     token = secrets.token_urlsafe(32)
@@ -272,7 +285,7 @@ def values_get(client, path):
     return client.get(path).raise_for_status().json()
 
 
-def catalog_case(state, client, address, token, profile, budget, directory):
+def catalog_case(state, client, address, token, profile, budget, directory, summary):
     posted(client, "/catalog/discover")
     methods = ((DE, {"pop_size": 30}), (DE, {"pop_size": 40}),
                ("mealpy:swarm_based.PSO:OriginalPSO", {}), ("mealpy:swarm_based.ABC:OriginalABC", {}))
@@ -296,6 +309,8 @@ def catalog_case(state, client, address, token, profile, budget, directory):
         "input": {"kind": "structured_problem", "problem": json.loads(A_INPUT.read_bytes())}, "policy": A_POLICY,
     })
     identity = started["job_id"]
+    summary["A_job_id"] = identity
+    write_summary(directory, summary, budget)
     owner = str(uuid4())
     job = state.repo.claim_job(owner, job_id=identity, lease_seconds=600)
     require(job is not None, "P3_CATALOG_JOB_NOT_CLAIMED")
@@ -303,13 +318,22 @@ def catalog_case(state, client, address, token, profile, budget, directory):
     archive = values_get(client, f"/jobs/{identity}/report")
     report = archive["report"]
     write_json(directory / "A-report.json", report)
+    summary["A_job_status"] = report["job_status"]
+    summary["A_error"] = report.get("error")
+    write_summary(directory, summary, budget)
     for artifact in archive["artifacts"]:
         if artifact["kind"] == "report_html":
             result = client.get(f"/artifacts/{artifact['artifact_id']}").raise_for_status()
             (directory / "A-report.html").write_bytes(result.content)
+    if report["job_status"] != "completed":
+        code = (report.get("error") or {}).get("error_code")
+        raise ValueError(f"P3_CATALOG_JOB_NOT_COMPLETED: {code}" if code else "P3_CATALOG_JOB_NOT_COMPLETED")
+    candidate_plan = report.get("candidate_plan")
+    require(isinstance(candidate_plan, dict) and isinstance(candidate_plan.get("candidates"), list),
+            "P3_CATALOG_CANDIDATE_PLAN_MISSING")
     main = [row for row in report["trials"] if row["phase"] == "main" and row["execution_status"] == "completed"]
     pilots = [row for row in report["trials"] if row["phase"] == "pilot"]
-    plan = {row["algorithm_id"]: row["config_id"] for row in report["candidate_plan"]["candidates"]}
+    plan = {row["algorithm_id"]: row["config_id"] for row in candidate_plan["candidates"]}
     pilot_keys = {(row["implementation_id"], row["config_id"], row["replicate_index"]) for row in pilots}
     decision = report.get("configuration_decision") or {}
     profile_record = report.get("configuration_profile") or {}
@@ -319,7 +343,7 @@ def catalog_case(state, client, address, token, profile, budget, directory):
     require(not budget.blocked and budget.counts["A"] > 0 and report["job_status"] == "completed"
             and report["selection_status"] == "selected" and len(main) == 1
             and (main[0]["implementation_id"], main[0]["config_id"]) == selected
-            and len(plan) == 3 and plan[DE] == cards[1].config_id
+            and len(plan) == 3 and plan.get(DE) == cards[1].config_id
             and len(pilots) == 9 and pilot_keys == {(method, config, repeat)
                                                     for method, config in plan.items() for repeat in range(3)}
             and report["budget"]["known_started"] <= A_POLICY["max_objective_evaluations"]
@@ -350,13 +374,15 @@ def check_agent_model(model):
             and bound == -4 * scale and relation == ("le" if scale > 0 else "ge"), "P3_WRONG_AGENT_CONSTRAINT")
 
 
-def agent_case(state, client, profile, budget, directory):
+def agent_case(state, client, profile, budget, directory, summary):
     budget.case = "B"
     identity = posted(client, "/agent/jobs", {
         "message": B_INPUT.read_text(encoding="utf-8").strip(), "provider_profile_id": profile["profile_id"],
         "review_formulation": True, "search_allowed": False, "web_allowed": False, "base_seed": 1405,
         "configuration_policy": "off", "budget_overrides": B_BUDGET,
     })["job_id"]
+    summary["B_job_id"] = identity
+    write_summary(directory, summary, budget)
     engine = state.agent
     endpoint = f"/agent/jobs/{identity}"
     approved = False
@@ -398,6 +424,9 @@ def agent_case(state, client, profile, budget, directory):
         raise ValueError("P3_CAMPAIGN_DEADLINE")
     report = values_get(client, endpoint + "/report")
     write_json(directory / "B-report.json", report)
+    summary["B_job_status"] = report["status"]
+    summary["B_termination_reason"] = report.get("termination_reason")
+    write_summary(directory, summary, budget)
     (directory / "B-report.html").write_bytes(client.get(endpoint + "/report?format=html").raise_for_status().content)
     facts = report["facts"]
     selected = facts.get("selected") or {}
@@ -454,7 +483,7 @@ def main():
     save_compute_settings(data, ComputeSettings(backend="local_process"))
     budget = DispatchBudget(directory)
     handle_request = httpx.HTTPTransport.handle_request
-    summary = {"status": "FAIL", "A_job_id": None, "B_job_id": None}
+    summary = {"status": "RUNNING", "A_job_id": None, "B_job_id": None, "failure": None}
 
     def guarded_request(transport, request):
         if request.url.host in {"127.0.0.1", "::1"}:
@@ -466,11 +495,16 @@ def main():
             with local_server(data, budget) as (state, client, address, token):
                 bind_profile(state.repo, profile, credential, test)
                 state.gateway.profile_snapshot(profile["profile_id"], profile["revision"])
-                summary["A_job_id"] = catalog_case(state, client, address, token, profile, budget, directory)
-                summary["B_job_id"] = agent_case(state, client, profile, budget, directory)
-                summary["status"] = "A_B_PASSED_C_PENDING"
+                catalog_case(state, client, address, token, profile, budget, directory, summary)
+                agent_case(state, client, profile, budget, directory, summary)
+        summary["status"] = "A_B_PASSED_C_PENDING"
+    except (ValueError, OSError, sqlite3.Error, httpx.HTTPError, subprocess.SubprocessError) as error:
+        summary["failure"] = {"case": budget.case, "reason": str(error)}
+        raise
     finally:
-        write_json(directory / "summary.json", summary | {"sends": budget.counts, "stopped_by": budget.blocked})
+        if summary["status"] != "A_B_PASSED_C_PENDING":
+            summary["status"] = "FAIL"
+        write_summary(directory, summary, budget)
     return 0
 
 

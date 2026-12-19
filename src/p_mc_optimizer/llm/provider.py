@@ -15,7 +15,7 @@ from typing import Any, Callable
 import httpx
 from pydantic import ValidationError
 
-from p_mc_optimizer.domain.models import strict_json_loads
+from p_mc_optimizer.domain.models import DomainError, strict_json_loads
 from p_mc_optimizer.llm.dispatch_deadline import CALLER_DEADLINE_EXTENSION, DEADLINE_EXTENSION, USAGE_EXTENSION
 from p_mc_optimizer.llm.formulation import RoleOutputError
 from p_mc_optimizer.llm.models import (
@@ -426,10 +426,24 @@ def _parse_response(
         elif schema_id != "connection_test.v1":
             validate_role_output(schema_id.split(".")[0], model, context)
     except ValidationError as exc:
-        errors = [
-            f"{'.'.join(map(str, item['loc']))[:200]}: {item['type']}"
-            for item in exc.errors(include_input=False, include_url=False, include_context=False)[:30]
-        ]
+        errors = []
+        for item in exc.errors(include_input=False, include_url=False, include_context=False)[:30]:
+            path = ".".join(map(str, item["loc"]))[:200]
+            if schema_id in {"advisor.v2", "advisor.v2.1"} and item["type"] == "advisor_evidence_scope":
+                required = context.require_web if schema_id == "advisor.v2" else context.require_evidence
+                if required and not context.evidence:
+                    rule = "Required evidence is absent. Return status=insufficient_evidence, candidates=[] and a reason code."
+                elif not context.evidence:
+                    rule = "Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs."
+                elif required:
+                    rule = "Cite supplied evidence_ids and set evidence_scope to method_level or family_level. Never cite card/config IDs."
+                else:
+                    rule = "Cite supplied evidence_ids with method_level or family_level, or use evidence_refs=[] and evidence_scope=null."
+                errors.append(f"{path}.evidence_refs/evidence_scope: {rule}")
+            elif schema_id in {"advisor.v2", "advisor.v2.1"} and item["type"] == "advisor_duplicate_evidence_refs":
+                errors.append(f"{path}.evidence_refs: Use distinct supplied evidence_ids.")
+            else:
+                errors.append(f"{path}: {item['type']}")
         return _outcome(
             "failed", metadata, error=error_detail("LLM_SCHEMA_INVALID", field_errors=sanitize(errors)), prior=prior
         )
@@ -437,6 +451,13 @@ def _parse_response(
         return _outcome(
             "failed", metadata,
             error=error_detail("LLM_SCHEMA_INVALID", field_errors=sanitize(exc.field_errors[:30])), prior=prior,
+        )
+    except DomainError as exc:
+        # Only the advisor reference validator's bounded, predefined messages are repair guidance.
+        fields = ([str(exc)[:180]] if schema_id in {"advisor.v2", "advisor.v2.1"}
+                  and exc.code in {"IMPLEMENTATION_MAPPING_INVALID", "EVIDENCE_REFERENCE_INVALID"} else [])
+        return _outcome(
+            "failed", metadata, error=error_detail("LLM_SCHEMA_INVALID", field_errors=sanitize(fields)), prior=prior
         )
     except (ValueError, RecursionError, UnicodeError):
         return _outcome(

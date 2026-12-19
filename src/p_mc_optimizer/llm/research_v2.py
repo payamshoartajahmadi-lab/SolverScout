@@ -146,10 +146,7 @@ def validate_output(schema_id, output, context):
         try:
             output.validate_references(cards, passages.keys(), require_evidence=require_evidence)
         except DomainError as error:
-            detail = str(error)
-            if error.code == "IMPLEMENTATION_MAPPING_INVALID":
-                detail += " Set card_ref to implementation_id. Copy config_id from the same solver card."
-            raise RoleOutputError(detail) from None
+            raise RoleOutputError(str(error)) from None
     else:
         output.validate_references(cards, passages.keys(), require_web=require_evidence)
     def cites_variant(variant, refs):
@@ -160,21 +157,24 @@ def validate_output(schema_id, output, context):
         from p_mc_optimizer.research.library_retrieval import alias_present
 
         aliases = {card.implementation_id: card.aliases for card in planner_cards(context.solver_cards)}
-    for candidate in output.candidates:
+    for index, candidate in enumerate(output.candidates):
         variant = candidate.implementation_id.rsplit(":", 1)[-1]
         if candidate.evidence_scope == "method_level" and not cites_variant(variant, candidate.evidence_refs):
-            raise ValueError("Method-level evidence must identify the exact implementation variant")
+            raise RoleOutputError(f"candidates.{index}.evidence_scope/evidence_refs: "
+                                  "For method_level cite supplied passages naming the exact implementation variant.")
         if is_library and require_evidence:
             if candidate.evidence_scope == "family_level" and not any(
                 alias_present(passages[ref], alias)
                 for ref in candidate.evidence_refs for alias in aliases[candidate.implementation_id]
             ):
-                raise ValueError("Family-level evidence must identify the proposed family")
-    for finding in output.research_findings:
+                raise RoleOutputError(f"candidates.{index}.evidence_scope/evidence_refs: "
+                                      "For family_level cite supplied passages naming the proposed family or class.")
+    for index, finding in enumerate(output.research_findings):
         match = finding.implementation_match
         if match is None:
             continue
         variant = match.implementation_id.rsplit(":", 1)[-1]
         refs = {ref for claim in finding.claims for ref in claim.evidence_refs}
         if finding.variant != variant or not cites_variant(variant, refs):
-            raise ValueError("Research finding must cite the exact implementation variant to claim a match")
+            raise RoleOutputError(f"research_findings.{index}.implementation_match: "
+                                  "Cite the exact implementation variant or omit the implementation match.")

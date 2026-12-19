@@ -387,9 +387,9 @@ class AdvisorCandidateV2(ContractModel):
     @model_validator(mode="after")
     def check_evidence_scope(self):
         if bool(self.evidence_refs) != (self.evidence_scope is not None):
-            raise ValueError("An evidence scope must accompany the references.")
+            raise PydanticCustomError("advisor_evidence_scope", "An evidence scope must accompany the references.")
         if len(set(self.evidence_refs)) != len(self.evidence_refs):
-            raise ValueError("Evidence references must be distinct.")
+            raise PydanticCustomError("advisor_duplicate_evidence_refs", "Evidence references must be distinct.")
         return self
 
 
@@ -438,18 +438,32 @@ class AdvisorPlanV2(VersionedContract):
         *,
         require_web: bool,
     ) -> None:
-        for row in self.candidates:
+        for index, row in enumerate(self.candidates):
+            path = f"candidates.{index}"
             if cards.get(row.card_ref) != (row.implementation_id, row.config_id):
-                raise DomainError("IMPLEMENTATION_MAPPING_INVALID", "Candidate is outside the catalog snapshot.")
+                raise DomainError("IMPLEMENTATION_MAPPING_INVALID",
+                                  f"{path}.card_ref/config_id: Set card_ref to implementation_id. "
+                                  "Copy config_id from the same solver card.")
             if (require_web and not row.evidence_refs) or set(row.evidence_refs) - evidence_ids:
-                raise DomainError("EVIDENCE_REFERENCE_INVALID", "Candidate does not cite eligible Job evidence.")
-        for finding in self.research_findings:
+                if require_web and not evidence_ids:
+                    correction = "Required evidence is absent. Return status=insufficient_evidence, candidates=[] and a reason code."
+                elif require_web:
+                    correction = "Cite actual supplied evidence_ids; at least one is required. Never cite card/config IDs."
+                elif not evidence_ids:
+                    correction = "Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs."
+                else:
+                    correction = "Use actual supplied evidence_ids only. With no citations set evidence_refs=[] and evidence_scope=null."
+                raise DomainError("EVIDENCE_REFERENCE_INVALID", f"{path}.evidence_refs: {correction}")
+        for index, finding in enumerate(self.research_findings):
+            path = f"research_findings.{index}"
             match = finding.implementation_match
             if match is not None and cards.get(match.card_ref) != (match.implementation_id, match.config_id):
-                raise DomainError("IMPLEMENTATION_MAPPING_INVALID", "Research match is outside the catalog snapshot.")
-            for claim in finding.claims:
+                raise DomainError("IMPLEMENTATION_MAPPING_INVALID", f"{path}.implementation_match: "
+                                  "Set card_ref to implementation_id. Copy config_id from the same solver card.")
+            for claim_index, claim in enumerate(finding.claims):
                 if set(claim.evidence_refs) - evidence_ids:
-                    raise DomainError("EVIDENCE_REFERENCE_INVALID", "Claim cites evidence outside the Job.")
+                    raise DomainError("EVIDENCE_REFERENCE_INVALID", f"{path}.claims.{claim_index}.evidence_refs: "
+                                      "Cite actual supplied evidence_ids or omit the unsupported research finding.")
 
 
 class ExecutionPolicyInputV2(ContractModel):
