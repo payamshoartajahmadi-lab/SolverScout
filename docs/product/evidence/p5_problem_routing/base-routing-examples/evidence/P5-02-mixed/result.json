@@ -1,0 +1,14 @@
+{
+  "evidence_kind": "pre_solve_only",
+  "family": "mixed_integer_linear",
+  "recommendation": {
+    "solver_id": "scipy.milp.highs"
+  },
+  "reason_codes": [
+    "AFFINE_OBJECTIVE_AND_CONSTRAINTS",
+    "INTEGER_DOMAIN_PRESERVED"
+  ],
+  "solver_executions": 0,
+  "model_api_calls": 0,
+  "catalog_qualification": "not_used"
+}

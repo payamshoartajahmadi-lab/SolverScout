@@ -1,0 +1,178 @@
+{
+  "evidence_kind": "offline_fixture",
+  "job_id": "c0d54f00-18aa-444d-a39b-a9e4816b21ac",
+  "status": "completed",
+  "questions": [
+    {
+      "kind": "ask_user",
+      "message_fa": "برای انتخاب مسیر حل، صورت‌بندی یا داده به توضیح شما نیاز دارد.",
+      "questions": [
+        {
+          "id": "bounds",
+          "text_fa": "کران پایین و بالای معتبر متغیر شمارهٔ 1 چیست؟"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "type": "queued"
+    },
+    {
+      "type": "running"
+    },
+    {
+      "call_id": "5954cb7d-9a6b-4401-8470-94586808e6a5",
+      "type": "model_reserved"
+    },
+    {
+      "call_id": "5954cb7d-9a6b-4401-8470-94586808e6a5",
+      "type": "model_sending"
+    },
+    {
+      "call_id": "5954cb7d-9a6b-4401-8470-94586808e6a5",
+      "type": "model_response_received"
+    },
+    {
+      "invocation_id": "4152540a-5fb5-4918-ad31-91a88fb120ee",
+      "tool": "register_problem",
+      "type": "tool_started"
+    },
+    {
+      "invocation_id": "4152540a-5fb5-4918-ad31-91a88fb120ee",
+      "status": "rejected",
+      "tool": "register_problem",
+      "type": "tool_finished"
+    },
+    {
+      "invocation_id": "25357448-9b49-40a9-98fd-98a8c35e79ca",
+      "status": "rejected",
+      "tool": "run_solver",
+      "type": "tool_finished"
+    },
+    {
+      "reason": "routing_clarification",
+      "type": "waiting_user"
+    },
+    {
+      "type": "user_answered"
+    },
+    {
+      "type": "running"
+    },
+    {
+      "call_id": "0f02a634-3c27-47a2-982b-aeed62e12852",
+      "type": "model_reserved"
+    },
+    {
+      "call_id": "0f02a634-3c27-47a2-982b-aeed62e12852",
+      "type": "model_sending"
+    },
+    {
+      "call_id": "0f02a634-3c27-47a2-982b-aeed62e12852",
+      "type": "model_response_received"
+    },
+    {
+      "invocation_id": "4210e10e-3e7b-496e-9c3b-37bb935dfbb6",
+      "tool": "register_problem",
+      "type": "tool_started"
+    },
+    {
+      "problem_ref": "cb343ab0-85a2-466b-b710-19eef7fafc1f",
+      "revision": 1,
+      "type": "problem_saved"
+    },
+    {
+      "invocation_id": "4210e10e-3e7b-496e-9c3b-37bb935dfbb6",
+      "problem_ref": "cb343ab0-85a2-466b-b710-19eef7fafc1f",
+      "review_required": false,
+      "revision": 1,
+      "type": "problem_registered"
+    },
+    {
+      "invocation_id": "4210e10e-3e7b-496e-9c3b-37bb935dfbb6",
+      "status": "succeeded",
+      "tool": "register_problem",
+      "type": "tool_finished"
+    },
+    {
+      "call_id": "67f0d061-4610-4682-98fa-d7f5e6f4d5d7",
+      "type": "model_reserved"
+    },
+    {
+      "call_id": "67f0d061-4610-4682-98fa-d7f5e6f4d5d7",
+      "type": "model_sending"
+    },
+    {
+      "call_id": "67f0d061-4610-4682-98fa-d7f5e6f4d5d7",
+      "type": "model_response_received"
+    },
+    {
+      "reason": "final_answer",
+      "status": "completed",
+      "type": "stopped"
+    }
+  ],
+  "tool_results": [
+    {
+      "tool": "register_problem",
+      "status": "rejected",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0001082500002667075,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      },
+      "error": {
+        "code": "INVALID_VARIABLE_BOUNDS",
+        "details": {
+          "fields": [
+            {
+              "field": [
+                "problem",
+                "expression",
+                "variables",
+                0
+              ],
+              "type": "INVALID_VARIABLE_BOUNDS"
+            }
+          ]
+        },
+        "message_fa": "کران پایین از کران بالا بزرگ‌تر است.",
+        "retryable": false
+      }
+    },
+    {
+      "tool": "run_solver",
+      "status": "rejected",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      },
+      "error": {
+        "code": "CLARIFICATION_REQUIRED",
+        "details": {},
+        "message_fa": "اجرای ابزار به‌دلیل بودجه یا وضعیت محیط در دسترس نیست.",
+        "retryable": false
+      }
+    },
+    {
+      "tool": "register_problem",
+      "status": "succeeded",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0007791249990987126,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      },
+      "error": null
+    }
+  ],
+  "actual_solver_executions": 0,
+  "actual_model_api_calls": 0
+}

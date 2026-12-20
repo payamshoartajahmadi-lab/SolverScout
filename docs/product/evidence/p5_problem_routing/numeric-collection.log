@@ -1,0 +1,14 @@
+tests/agent/p5_numeric_acceptance.py::test_p5_01_linear_exact_and_p5_12_reopen
+tests/agent/p5_numeric_acceptance.py::test_p5_02_integrality_preserved[False-P5-02-integer-expected_point0-160]
+tests/agent/p5_numeric_acceptance.py::test_p5_02_integrality_preserved[True-P5-02-mixed-expected_point1-173.33333333333334]
+tests/agent/p5_numeric_acceptance.py::test_p5_03_local_slsqp
+tests/agent/p5_numeric_acceptance.py::test_p5_05_assignment_same_name[input_1-P5-05-original-expected_pairs0]
+tests/agent/p5_numeric_acceptance.py::test_p5_05_assignment_same_name[input_2-P5-05-swapped-expected_pairs1]
+tests/agent/p5_numeric_acceptance.py::test_p5_06_native_tsp
+tests/agent/p5_numeric_acceptance.py::test_p5_07_native_job_shop
+tests/agent/p5_numeric_acceptance.py::test_p5_10_distinct_solver_statuses[infeasible-x \u062d\u0642\u06cc\u0642\u06cc\u060c x>=1 \u0648 x<=0. x \u0631\u0627 \u06a9\u0645\u06cc\u0646\u0647 \u06a9\u0646.-problem0-succeeded-infeasible-solver_reported_infeasible-30]
+tests/agent/p5_numeric_acceptance.py::test_p5_10_distinct_solver_statuses[unbounded-x \u062d\u0642\u06cc\u0642\u06cc \u0628\u0627 \u0634\u0631\u0637 x>=0\u061b x \u0631\u0627 \u0628\u06cc\u0634\u06cc\u0646\u0647 \u06a9\u0646.-problem1-succeeded-unbounded-solver_reported_unbounded-30]
+tests/agent/p5_numeric_acceptance.py::test_p5_10_distinct_solver_statuses[timeout-\u0645\u062f\u0644 \u062e\u0637\u06cc \u0631\u0627 \u0628\u0627 \u0645\u0647\u0644\u062a \u06f0\u066b\u06f0\u06f1 \u062b\u0627\u0646\u06cc\u0647 \u062d\u0644 \u06a9\u0646.-problem2-timed_out-unknown-no_feasible_found-0.01]
+tests/agent/p5_catalog_acceptance.py::test_p5_04_qualified_catalog_approximate_global
+
+12 tests collected in 0.31s

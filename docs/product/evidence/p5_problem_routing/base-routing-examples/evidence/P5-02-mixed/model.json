@@ -1,0 +1,66 @@
+{
+  "ref": "c8f4f735-e389-48c9-a5c2-82365fb02919",
+  "kind": "problem",
+  "sha256": "28f1b24e706fa8c2facd4b9838b92c0dc66922988cb91e1fc3750ce8381ab3fb",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [
+      {
+        "lhs": "2*A+B",
+        "name": "r1",
+        "relation": "le",
+        "rhs": "8"
+      },
+      {
+        "lhs": "A+3*B",
+        "name": "r2",
+        "relation": "le",
+        "rhs": "8"
+      }
+    ],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "30*A+50*B",
+        "name": "profit",
+        "sense": "maximize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "تولید",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": 0.0,
+        "name": "A",
+        "type": "integer",
+        "upper": null
+      },
+      {
+        "label_fa": null,
+        "lower": 0.0,
+        "name": "B",
+        "type": "real",
+        "upper": null
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "d072dc42-eb1c-43c7-a77d-86440ae50fe6",
+    "invocation_id": "5e1309a3-26ec-4e3d-acdc-1a718481aa73",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

@@ -1,0 +1,46 @@
+{
+  "ref": "c9596c2d-9eb9-4aee-b828-717ca32f6f33",
+  "kind": "problem",
+  "sha256": "24813d593449ed0695baf3181844c19213070bd85edbbfdb0570850633a616d3",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "(x-3)**2+2",
+        "name": "f",
+        "sense": "minimize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "تک متغیره",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": -10.0,
+        "name": "x",
+        "type": "real",
+        "upper": 10.0
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "c3e6b5e6-62fb-452b-aa2f-635c695a239a",
+    "invocation_id": "689c3683-48b6-4290-b611-bc8bdbd3411d",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

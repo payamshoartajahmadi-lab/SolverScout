@@ -1,0 +1,14 @@
+{
+  "evidence_kind": "pre_solve_only",
+  "family": "smooth_nonlinear",
+  "recommendation": {
+    "solver_id": "scipy.minimize.slsqp"
+  },
+  "reason_codes": [
+    "STRUCTURAL_SMOOTHNESS",
+    "NOT_AFFINE_MODEL"
+  ],
+  "solver_executions": 0,
+  "model_api_calls": 0,
+  "catalog_qualification": "not_used"
+}
