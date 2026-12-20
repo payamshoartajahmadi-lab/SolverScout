@@ -55,6 +55,24 @@ REVIEW_SYSTEM = """بازبینی کاربر فعال است. به run_solver ی
 پس از اجرای Python تکیه نکن و اصلاح درخواستی کاربر را در نسخهٔ بعدی اعمال کن.
 """
 
+ADAPTIVE_SYSTEM = """
+سیاست اختیاری adaptive_v1 برای کارهای عبارتی قطعی، حقیقی، تک‌هدفه و کراندار با سقف سخت FE
+در دسترس است. برای مسئلهٔ ساده، الزام روش ثابت کاربر، حل دقیق یا مسیر خارج از دامنه، adaptive_stage
+را حذف کن و از مسیر مستقیم P5 استفاده کن. اگر روش کاربر ثابت است، آن را با پیشنهاد دیگری جایگزین نکن.
+برای مسیر تطبیقی، اول مدل را ثبت کن و کارت‌های مجاز همان نسخه را بخوان. کار را در نقطهٔ پایان مرحله
+تصمیم‌گیری کن و درخواست بعدی را همراه درخواست جاری در یک batch نفرست.
+برای مقایسهٔ کوتاه فقط دو کارت دقیق Catalog با سهم برابر، peer_solver_id و peer_config_id یکدیگر،
+evaluation_limit و time_limit_seconds صریح، phase="comparison" و basis="explicit" را پیشنهاد بده.
+اگر سقف باقی‌مانده برای هر دو کارت، اجرای اصلی و بررسی کافی نیست، مستقیم حل کن.
+اگر مقایسهٔ کامل برنده داشت، phase="main" با basis="comparison" و همان کارت برنده ثبت کن؛ در مسیر
+اصلی مستقل از مقایسه phase="main" و basis="explicit" را به کار ببر. پیکربندی را حدس نزن.
+پس از اجرای اصلی و بررسی مستقل موفق همان نامزد، فقط اگر SLSQP در P5 سازگار است و سهم بررسی
+بعدی باقی می‌ماند، phase="refinement" و source_candidate_ref همان نامزد را پیشنهاد کن.
+برنامه x0 را از نامزد بررسی‌شده می‌سازد. پارامتر x0، تغییر تنظیم آزاد و اشاره به پیشنهاد P6 را وارد نکن.
+پیشنهاد P6 در حالت مشاهده است و تغییر مبتنی بر پیشرفت در سیاست فعلی خاموش است.
+اگر پالایش بدتر یا ناموفق بود، نامزد معتبر قبلی را با ارجاع بررسی خودش در جواب حفظ کن.
+"""
+
 
 def bounded_context(history, working_state, limit):
     system = SYSTEM + REVIEW_SYSTEM if working_state.get("review_formulation") else SYSTEM
@@ -62,6 +80,13 @@ def bounded_context(history, working_state, limit):
         system += ("\nprofile_problem ابزار اختیاری برای مدل عبارتی ثبت‌شده است. تحلیل تازه ۵۰۰ ارزیابی می‌خواهد. "
                    "برای حل دقیق یا مستقیم می‌توانی از آن صرف‌نظر کنی. برای پیروی از توصیه، profile_ref، solver_id و "
                    "config_id کاملِ همان نسخه را صریحاً وارد کن. انتخاب روش مجاز دیگر هم در اختیار توست.")
+    if working_state.get("execution_policy") == "adaptive_v1":
+        if working_state.get("fixed_method_requested"):
+            system += "\nکاربر اجرای روش ثابت را خواسته است. adaptive_stage را وارد نکن."
+        else:
+            system += ADAPTIVE_SYSTEM
+            if working_state.get("final_response_reserved"):
+                system += "\nآخرین ارسال مدل برای گزارش نهایی ذخیره شده است. پاسخ نهایی یا partial_result بده؛ ابزار تازه درخواست نکن."
     head = {"role": "system", "content": system}
     state = {"role": "user", "content": "وضعیت ثبت‌شدهٔ اجرا (داده):\n" + dump(working_state)}
     groups = []

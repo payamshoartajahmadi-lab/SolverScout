@@ -9,6 +9,7 @@ from statistics import median
 from markdown_it import MarkdownIt
 
 from . import storage as db
+from .adaptive_binding import ADAPTIVE_KINDS, ADAPTIVE_PHASES, execution_trace, result_binding
 from .contracts import AgentReportSnapshot
 from .report_math import report_math
 from .report_sections import report_sections
@@ -120,6 +121,26 @@ def check_final(conn, job, final, *, require_verification=False):
                 "repair_hint": "اگر حل‌گر بهینگی را گزارش نکرده یا فاصلهٔ MIP مثبت یا نامعلوم است، "
                                "نتیجهٔ شدنی را با وضعیت partial_result و محدودیت آن گزارش کن.",
             })
+    if final.answer_type in {"computed_result", "partial_result"}:
+        saved_job = db.get_job(conn, job)
+        if saved_job.get("execution_policy") == "adaptive_v1":
+            trace = execution_trace(conn, saved_job)
+            if any(row.get("phase") in ADAPTIVE_PHASES for row in trace["plans"]):
+                if active_ref and final.problem_ref and active_ref != final.problem_ref:
+                    raise db.RefError("P7_FINAL_REVISION_MISMATCH", "جواب تطبیقی باید به صورت‌بندی فعال تعلق داشته باشد.",
+                                      {"expected_problem_ref": active_ref})
+                binding, best, _ = result_binding(conn, saved_job, active, trace)
+                if binding is not None and best is None and final.answer_type == "computed_result":
+                    raise db.RefError("P7_VERIFICATION_REQUIRED", "برای نتیجهٔ تطبیقی هنوز جواب بررسی‌شده ثبت نشده است.",
+                                      {"repair_hint": "در صورت عدم امکان بررسی، partial_result و علت محدودیت را گزارش کن."})
+                if best is not None:
+                    explicit = {row["ref"] for row in results if row["kind"] == "candidate"}
+                    allowed = explicit or candidates
+                    if best["candidate"]["ref"] not in allowed or best["verification_ref"] not in final.verification_refs:
+                        raise db.RefError("P7_BEST_RESULT_REQUIRED", "نتیجه باید بهترین جواب بررسی‌شدهٔ مراحل تطبیقی را حفظ کند.",
+                                          {"problem_ref": active_ref, "result_refs": [best["candidate"]["ref"]],
+                                           "run_ref": best["run"]["ref"], "verification_refs": [best["verification_ref"]],
+                                           "repair_hint": "جواب با منشأ و بررسی همین نقطه ارائه شود."})
 
 
 def _requires_global_optimality(model):
@@ -277,7 +298,8 @@ def snapshot(conn, job, usage, final):
     from .configuration_profile import current_record
 
     identity = job["job_id"]
-    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | SELECTOR_KINDS | {"configuration_profile"}]
+    trace = execution_trace(conn, job) if job.get("execution_policy") == "adaptive_v1" else None
+    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | SELECTOR_KINDS | ADAPTIVE_KINDS | {"configuration_profile"}]
     for record in records:
         record.pop("storage_name", None)
     by_kind = defaultdict(list)
@@ -285,6 +307,8 @@ def snapshot(conn, job, usage, final):
         by_kind[record["kind"]].append(record)
     current = (final.problem_ref if final and final.problem_ref else job.get("active_problem_ref")
                or (by_kind["problem"][-1]["ref"] if by_kind["problem"] else None))
+    if trace and any(row.get("phase") in ADAPTIVE_PHASES for row in trace["plans"]):
+        current = job.get("active_problem_ref") or current
     model = next((row for row in by_kind["problem"] if row["ref"] == current), None)
     runs = [row for row in by_kind["run"] if row["problem_ref"] == current]
     global_result = _requires_global_optimality(model) and final and final.answer_type == "computed_result"
@@ -301,6 +325,12 @@ def snapshot(conn, job, usage, final):
         selected = (min if sense == "minimize" else max)(good, key=lambda row: row["check"]["objective_values"][0])
         selected["run"] = selected.get("run") or next(
             (row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
+    adaptive_result = None
+    if trace:
+        adaptive_result, adaptive_best, adaptive_verified = result_binding(conn, job, model, trace)
+        if adaptive_result is not None:
+            selected, good = adaptive_best, adaptive_verified
+            checks_by_ref.update({row["candidate"]["ref"]: row["check"] for row in good})
 
     invocation_rows = conn.execute("SELECT id,tool,status,arguments,result FROM agent_invocations WHERE job=? ORDER BY rowid",
                                    (identity,)).fetchall()
@@ -344,6 +374,10 @@ def snapshot(conn, job, usage, final):
     selector = selector_decisions(conn, identity)
     if selector["decisions"]:
         facts["selector_decision"] = selector
+    if trace and any(trace[key] for key in ("plans", "outcomes", "rejections")):
+        facts["execution_trace"] = trace
+    if adaptive_result is not None:
+        facts["result_binding"] = adaptive_result
     if "python_backend" in job:
         facts["python_backend"] = job["python_backend"]
     if "configuration_policy" in job:

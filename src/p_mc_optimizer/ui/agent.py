@@ -176,13 +176,34 @@ def _draft(attempt):
                 )
                 if adaptive:
                     st.caption("سقف هزینهٔ نمونه‌گیری اختیاری عامل ۵۰۰ ارزیابی تابع هدف است.")
+                adaptive_execution = st.checkbox(
+                    "اجرای تطبیقی در بودجهٔ ثابت",
+                    value=False,
+                    help="با سقف ارزیابی مشخص، عامل می‌تواند مقایسهٔ محدود و یک پالایش بررسی‌شده را پیشنهاد دهد. "
+                         "پیشنهاد انتخاب‌گر P6 در حالت مشاهده باقی می‌ماند.",
+                )
+                fixed_method = st.checkbox("روش مشخص‌شده در درخواست من ثابت بماند", value=False)
+                fe_limit = st.number_input("سقف کل ارزیابی تابع", min_value=1, max_value=1000000,
+                                           value=None, step=1,
+                                           help="برای مقایسه و پالایش تطبیقی لازم است. مقدار خالی، مسیر مستقیم زمانی را حفظ می‌کند.")
+                compute_limit = st.number_input("سقف کل زمان محاسبه (ثانیه)", min_value=11, max_value=1800,
+                                                value=None, step=1,
+                                                help="مقدار خالی از سقف زمانی استاندارد کار استفاده می‌کند.")
                 search = st.checkbox("پژوهش از منابع مجاز در صورت نیاز", value=True)
                 web = st.checkbox("دریافت تازه از وب در محدودهٔ منابع مجاز")
                 stale = st.checkbox("استفاده از نسخهٔ ذخیره‌شدهٔ قدیمی با ذکر تاریخ")
             if st.form_submit_button("شروع حل", type="primary", icon=":material/play_arrow:", width="stretch"):
+                overrides = {}
+                if fe_limit is not None:
+                    overrides["objective_evaluations"] = int(fe_limit)
+                if compute_limit is not None:
+                    overrides["compute_seconds"] = int(compute_limit)
                 _submit(attempt, problem, files, {"search_allowed": search, "web_allowed": web,
                         "allow_stale_sources": stale, "review_formulation": review,
-                        **({"configuration_policy": "ela_de_v1"} if adaptive else {})})
+                        **({"configuration_policy": "ela_de_v1"} if adaptive else {}),
+                        **({"execution_policy": "adaptive_v1"} if adaptive_execution else {}),
+                        **({"fixed_method_requested": True} if fixed_method else {}),
+                        **({"budget_overrides": overrides} if overrides else {})})
 
 
 def _header(title, *, status=None, model=None, usage=None):

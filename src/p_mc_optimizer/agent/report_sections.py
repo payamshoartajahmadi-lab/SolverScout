@@ -684,6 +684,122 @@ def render_selector_decision(facts):
     return _section("انتخاب‌گر مبتنی بر شواهد", content)
 
 
+ADAPTIVE_PHASE_LABELS = {
+    "direct": "اجرای مستقیم", "comparison": "مقایسهٔ کوتاه", "main": "اجرای اصلی",
+    "refinement": "پالایش", "verification": "بررسی مستقل", "preflight": "پیش‌آزمون",
+    "profile": "نمونه‌گیری", "other": "سایر ابزارها", "profile_problem": "تحلیل ویژگی‌های مسئله",
+    "verify_solution": "بررسی مستقل",
+}
+ADAPTIVE_RESULT_LABELS = {
+    "REFINEMENT_NOT_ATTEMPTED": "پالایش اجرا نشده است.",
+    "REFINEMENT_UNVERIFIED": "جواب پالایش بررسی مستقل موفق ندارد.",
+    "ORIGINAL_UNVERIFIED": "برای نقطهٔ قبلی بررسی موفق ثبت نشده است.",
+    "REFINEMENT_IMPROVED": "مقدار هدف بازحساب‌شده پس از پالایش بهبود یافته است.",
+    "PREVIOUS_NOT_WORSE": "نقطهٔ قبلی با بررسی معتبر حفظ شد.",
+}
+
+
+def _adaptive_phase(phase):
+    return _text(ADAPTIVE_PHASE_LABELS.get(phase, phase))
+
+
+def _adaptive_link(row):
+    fields = [("مرحله", _adaptive_phase(row.get("phase"))),
+              ("روش تولیدکنندهٔ جواب", _routing_option(row)),
+              ("بذر", _literal(row.get("seed"))),
+              ("مقدار هدف بازحساب‌شده", _literal(row.get("objective_value"))),
+              ("مقادیر جواب", _structured_value(row.get("values"))),
+              ("ارجاع برنامه", _literal(row.get("plan_ref")) + " · " + _literal(row.get("plan_sha256"))),
+              ("ارجاع اجرا", _literal(row.get("run_ref")) + " · " + _literal(row.get("run_sha256"))),
+              ("ارجاع نامزد", _literal(row.get("candidate_ref")) + " · " + _literal(row.get("candidate_sha256"))),
+              ("ارجاع بررسی", _literal(row.get("verification_ref")) + " · " + _literal(row.get("verification_sha256")))]
+    if row.get("base_config_id") or row.get("effective_config_id"):
+        fields.extend([("تنظیم پایه", _literal(row.get("base_config_id"))),
+                       ("تنظیم مؤثر", _literal(row.get("effective_config_id")))])
+    return _table(("ویژگی", "شاهد ثبت‌شده"), ((_text(key), value) for key, value in fields))
+
+
+def render_adaptive_execution(facts):
+    """Render the common saved P7 trace for the HTML export and Streamlit."""
+    trace = facts.get("execution_trace")
+    if not trace:
+        return ""
+    content = f'<p>سیاست اجرای کار · {_literal(trace.get("execution_policy"))}</p>'
+    for row in trace.get("plans", []):
+        content += f'<h3>{_adaptive_phase(row.get("phase"))}</h3>'
+        fields = [
+            ("ارجاع برنامه و هش", _literal(row.get("ref")) + " · " + _literal(row.get("sha256"))),
+            ("ارجاع تصمیم P5", _literal(row.get("routing_decision_ref")) + " · " + _literal(row.get("routing_decision_sha256"))),
+            ("نسخهٔ صورت‌بندی", _literal(row.get("problem_revision")) + " · " + _literal(row.get("problem_sha256"))),
+            ("روش و تنظیم", _routing_option(row.get("chosen"))),
+            ("بذر", _literal(row.get("seed"))),
+            ("سهم ارزیابی تابع", _literal(row.get("quota"))),
+            ("سهم زمان (ثانیه)", _literal(row.get("seconds"))),
+            ("علت تصمیم", _structured_value(row.get("reason_code", row.get("reason_codes")))),
+        ]
+        if source := row.get("input_binding"):
+            fields += [("نقطهٔ آغاز پالایش (x0)", _structured_value(source.get("x0"))),
+                       ("ترتیب متغیرها", _structured_value(source.get("variable_order"))),
+                       ("ارجاع نامزد و بررسی آغاز", _literal(source.get("source_candidate_ref"))
+                        + " · " + _literal(source.get("source_verification_ref")))]
+        content += _table(("ویژگی پیش از اعزام", "مقدار"), ((_text(key), value) for key, value in fields))
+        if ledger := row.get("ledger"):
+            content += ("<details><summary>دفتر مصرف و رزرو پیش از تصمیم</summary>"
+                        + _table(("واحد یا پارامتر", "مقدار"), ((_literal(key), _structured_value(value))
+                                 for key, value in ledger.items())) + "</details>")
+        for outcome in trace.get("outcomes") or []:
+            if outcome.get("plan_ref") != row.get("ref") or outcome.get("plan_sha256") != row.get("sha256"):
+                continue
+            actual = outcome.get("usage") or {}
+            content += _table(("وضعیت مرحله", "FE ثبت‌شده", "شمارش FE", "زمان محاسبه (ثانیه)", "تسویه", "علت خاتمه"),
+                              [(_text(STATUS_LABELS.get(outcome.get("status"), outcome.get("status"))),
+                                _literal(actual.get("objective_evaluations")), _literal(actual.get("evaluation_accounting")),
+                                _literal(actual.get("compute_seconds")), _text({True: "قطعی", False: "مبهم"}.get(outcome.get("settled"))),
+                                _literal(outcome.get("termination_reason")))])
+            if outcome.get("run_ref") or outcome.get("verification_ref"):
+                content += ("<p>ارجاع اجرا و بررسی · " + _literal(outcome.get("run_ref"))
+                            + " · " + _literal(outcome.get("verification_ref")) + "</p>")
+            if outcome.get("base_config_id") or outcome.get("effective_config_id"):
+                content += ("<p>تنظیم پایه و مؤثر · " + _literal(outcome.get("base_config_id"))
+                            + " · " + _literal(outcome.get("effective_config_id")) + "</p>")
+    standalone = [row for row in trace.get("outcomes") or [] if not row.get("plan_ref")]
+    if standalone:
+        content += "<h3>فراخوانی‌های بدون اعزام قطعی</h3>" + _table(
+            ("وضعیت", "علت خاتمه", "ارجاع فراخوانی", "تسویه"),
+            ((_text(STATUS_LABELS.get(row.get("status"), row.get("status"))), _literal(row.get("termination_reason")),
+              _literal(row.get("invocation_id")), _text({True: "قطعی", False: "مبهم"}.get(row.get("settled"))))
+             for row in standalone))
+    if rejected := trace.get("rejections"):
+        content += "<h3>اعزام‌های ردشده</h3>" + _table(
+            ("مرحله", "علت", "ارجاع"),
+            ((_adaptive_phase(row.get("phase")), _literal(row.get("reason_code", row.get("code"))), _literal(row.get("ref")))
+             for row in rejected))
+    if book := trace.get("ledger"):
+        content += "<h3>دفتر مصرف کار</h3>" + _table(
+            ("ارزیابی معلوم", "کل ارزیابی قطعی", "ارزیابی رزرو", "شارژ نامعلوم FE", "پوشش شمارش"),
+            [tuple(_literal(book.get(key)) for key in ("known_fe", "total_fe", "reserved_fe",
+                                                       "unknown_fe_charged", "coverage"))])
+        content += _table(("مرحله", "ارزیابی معلوم", "زمان محاسبه (ثانیه)", "تعداد فراخوانی"),
+                          ((_adaptive_phase(phase), _literal(row.get("known_fe")), _literal(row.get("compute_seconds")),
+                            _literal(row.get("invocations"))) for phase, row in (book.get("phases") or {}).items()))
+        if samples := book.get("profile_breakdown"):
+            content += _table(("پیش‌آزمون FE معلوم", "نمونه‌گیری FE معلوم"),
+                              [(_literal(samples.get("preflight_known_fe")), _literal(samples.get("profile_sample_known_fe")))])
+    if binding := facts.get("result_binding"):
+        content += "<h3>پیوند بهترین جواب به بررسی</h3>"
+        outcome = binding.get("refinement_decision")
+        content += f'<p>{_text(ADAPTIVE_RESULT_LABELS.get(outcome, outcome))}</p>'
+        if selected := binding.get("selected"):
+            content += _adaptive_link(selected)
+        else:
+            content += f'<p>جواب عددی بررسی‌شده ثبت نشده است. {_literal(binding.get("reason_code"))}</p>'
+        if previous := binding.get("previous"):
+            content += "<h4>جواب معتبر پیش از پالایش</h4>" + _adaptive_link(previous)
+        if refinement := binding.get("refinement"):
+            content += "<h4>جواب بررسی‌شدهٔ پالایش</h4>" + _adaptive_link(refinement)
+    return _section("اجرای تطبیقی در بودجهٔ ثابت", content)
+
+
 def report_sections(workspace, events, facts, usage, narrative, origin, termination_reason):
     presentation = presentation_from_report(facts, usage, termination_reason)
     identity = facts.get("identity") or {}
@@ -694,4 +810,5 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
             + render_configuration_analysis(configuration_analysis_view(facts))
             + render_routing_decision(facts)
             + render_selector_decision(facts)
+            + render_adaptive_execution(facts)
             + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

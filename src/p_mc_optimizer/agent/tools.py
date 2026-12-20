@@ -18,7 +18,7 @@ from .formulations import register_problem, registered_files, require_active_pro
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 from .problems.expressions import NumericError
-from . import routing, selector_observation
+from . import adaptive_execution, routing, selector_observation
 
 COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
@@ -170,6 +170,11 @@ class ToolExecutor:
             code = getattr(e, "code", "TOOL_EXECUTION_ERROR")
             result = rejection(tool, identity, code, getattr(e, "message_fa", "اجرای ابزار با خطا متوقف شد."),
                                getattr(e, "details", {}), getattr(e, "status", "failed"))
+        if invocation.get("execution_plan_ref"):
+            # Admission is already durable. An exception without an accounted
+            # worker result cannot be treated as an unused evaluation reservation.
+            result["status"] = "outcome_unknown"
+            result["usage"]["evaluation_accounting"] = "partial"
         result["usage"]["elapsed_seconds"] = max(0.0, monotonic() - start - invocation.get("selector_observation_seconds", 0.0))
         if tool in {"run_solver", "run_python", "register_problem"}:
             self.record_rejected_route(job, invocation, result)
@@ -225,6 +230,11 @@ class ToolExecutor:
                                       {"expected_fingerprint": frozen["fingerprint"],
                                        "actual_fingerprint": observed["fingerprint"]})
             if tool == ela.TOOL:
+                if job.get("execution_policy") == "adaptive_v1":
+                    with self.repo.transaction() as conn:
+                        problem = db.get_ref(conn, job_id, args["problem_ref"], {"problem"})
+                        self.admit_execution(conn, job, invocation, args, problem, None,
+                                             self.remaining_budget(conn, job, invocation), cancelled)
                 status, data, error, usage, artifacts = ela.execute(self, job, invocation, args, cancelled)
             else:
                 status, data, error, usage, artifacts = self.compute(job, invocation, args, cancelled)
@@ -437,6 +447,14 @@ class ToolExecutor:
         return db.add_ref(conn, job, "artifact", {"storage_name": storage, "name": name, "size": len(body),
                           "media_type": media_type, "title": title}, content_digest=checksum)
 
+    def admit_execution(self, conn, job, call, args, problem, routing_ref, remaining, cancelled):
+        plan = adaptive_execution.admit(conn, job, call, args, problem, routing_ref, remaining,
+                                        cancelled=cancelled())
+        if plan is not None:
+            call["execution_plan_ref"] = plan["ref"]
+            call["execution_plan_sha256"] = plan["sha256"]
+        return plan
+
     def compute(self, job, call, args, cancelled):
         from .problems import numeric
 
@@ -446,6 +464,10 @@ class ToolExecutor:
                       "origin": "model"}
         with self.repo.transaction() as conn:
             problem = resolve_problem(conn, job, args, provenance)
+            if problem is not None and job.get("execution_policy") == "adaptive_v1":
+                # Inline registration returns a compact response without its
+                # stored digest. P7 plans always bind the canonical revision.
+                problem = db.get_ref(conn, job_id, problem["ref"], {"problem"})
             model = problem["problem"] if problem else None
             executable = is_executable(problem)
             if tool == "run_solver":
@@ -500,7 +522,7 @@ class ToolExecutor:
                     selected = {**selected, "catalog_hash": catalog["catalog_hash"]}
                 elif tool == "run_solver":
                     selected = {**selected, "parameters": args["parameters"]}
-                selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, route_problem, call=call,
+                routing_ref = selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, route_problem, call=call,
                                                 classification=route, decision="dispatch",
                                                 proposed=selected, invocation_id=call["id"], remaining=remaining,
                                                 environment=environment)
@@ -537,6 +559,7 @@ class ToolExecutor:
                     return "succeeded", data, None, {}, []
                 if target.get("problem_ref") != problem["ref"]:
                     raise db.RefError("PROBLEM_REVISION_MISMATCH", "جواب به نسخهٔ دیگری از صورت‌بندی تعلق دارد.")
+                verification_request = args
                 if executable:
                     files = executable_runtime.bound_files(conn, job_id, problem)
                     candidates = executable_runtime.verification_candidates(conn, job_id, target, problem)
@@ -557,6 +580,8 @@ class ToolExecutor:
                     assignment_input = self.assignment_input(conn, job, problem)
                     if assignment_input is not None:
                         args["assignment_input"] = assignment_input
+                if job.get("execution_policy") == "adaptive_v1":
+                    self.admit_execution(conn, job, call, verification_request, problem, None, remaining, cancelled)
             elif tool == "run_python":
                 if executable:
                     files = executable_runtime.bound_files(conn, job_id, problem, args["input_artifact_refs"])
@@ -565,9 +590,16 @@ class ToolExecutor:
                     for index, token in enumerate(args["input_artifact_refs"]):
                         artifact = db.resolve_file(conn, job_id, token, f"input_artifact_refs.{index}")
                         files[artifact["ref"]] = artifact
+            if tool in {"run_solver", "run_python"} and (
+                    job.get("execution_policy") == "adaptive_v1" or args.get("adaptive_stage") is not None):
+                self.admit_execution(conn, job, call, args, route_problem, routing_ref, remaining, cancelled)
         if tool != "verify_solution":
             seed = args.get("seed")
             args["seed"] = (job["base_seed"] + call["ordinal"]) % (2**32) if seed is None else seed
+        if call.get("execution_plan_ref") and cancelled():
+            return "cancelled", None, {"code": "EXECUTION_STOPPED", "message_fa": "کار پیش از اعزام مرحله لغو شد."}, {
+                "objective_evaluations": 0, "evaluation_accounting": "metered", "compute_seconds": 0.0}, []
+        args.pop("adaptive_stage", None)
         if tool == "run_python":
             return self.python(job, call, args, problem, files, provenance, cancelled,
                                started=started + call.get("selector_observation_seconds", 0.0))
@@ -596,6 +628,13 @@ class ToolExecutor:
                 if tool == "verify_solution":
                     data.update(problem_ref=problem["ref"], target_ref=target["ref"], invocation_id=call["id"],
                                 candidate_refs=[row["ref"] for row in candidates])
+                    if call.get("execution_plan_ref"):
+                        data.update(problem_sha256=problem["sha256"], problem_revision=problem["revision"],
+                                    execution_plan_ref=call["execution_plan_ref"],
+                                    execution_plan_sha256=call["execution_plan_sha256"])
+                        if len(data.get("candidates", [])) == len(candidates):
+                            for check, candidate in zip(data["candidates"], candidates, strict=True):
+                                check.update(candidate_ref=candidate["ref"], candidate_sha256=candidate["sha256"])
                     data["verification_ref"] = db.add_ref(conn, job_id, "verification", data)
                 else:
                     data.setdefault("seed", args["seed"])
@@ -606,6 +645,10 @@ class ToolExecutor:
                         structured_metadata = {"problem_sha256": problem["sha256"],
                                                "evaluator_seed": problem["evaluator_seed"],
                                                "optimality_evidence": ("solver_reported_optimal" if data.get("optimality_status") == "solver_reported_optimal" else "none")}
+                    if call.get("execution_plan_ref"):
+                        structured_metadata.update(problem_sha256=problem["sha256"], problem_revision=problem["revision"],
+                                                   execution_plan_ref=call["execution_plan_ref"],
+                                                   execution_plan_sha256=call["execution_plan_sha256"])
                     if data.get("implementation_id"):
                         data["solver_id"] = data["implementation_id"]
                     data = self.record_run(conn, job_id, data, problem,
@@ -630,6 +673,12 @@ class ToolExecutor:
             if executable:
                 linkage = {"run_ref": run_ref, "problem_sha256": problem["sha256"],
                            "optimality_evidence": metadata["optimality_evidence"]}
+            if metadata.get("execution_plan_ref"):
+                linkage.update(run_ref=run_ref, problem_sha256=problem["sha256"], problem_revision=problem["revision"],
+                               execution_plan_ref=metadata["execution_plan_ref"],
+                               execution_plan_sha256=metadata["execution_plan_sha256"])
+                if not executable:
+                    linkage["variable_order"] = [variable["name"] for variable in problem["problem"]["variables"]]
             candidate_refs.append(db.add_ref(conn, job, "candidate", dict(
                 item, **linkage, problem_ref=problem_ref, invocation_id=metadata["invocation_id"],
                 origin=metadata["origin"], status="unknown" if problem else "custom_unverified")))

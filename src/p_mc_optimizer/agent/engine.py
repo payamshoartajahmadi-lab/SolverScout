@@ -15,7 +15,7 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
-from . import selector_observation
+from . import adaptive_execution, selector_observation
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -139,6 +139,10 @@ class Engine:
                "fresh_documents": 0, "report": None, "question": None, "ordinal": 0}
         if payload.configuration_policy != "off":
             job["configuration_policy"] = payload.configuration_policy
+        if payload.execution_policy != "off":
+            job["execution_policy"] = payload.execution_policy
+        if payload.fixed_method_requested:
+            job["fixed_method_requested"] = True
         with self.repo.transaction() as conn:
             conn.execute("INSERT INTO agent_jobs VALUES(?,?,?)", (identity, job["status"], db.dump(job)))
             total = 0
@@ -256,6 +260,11 @@ class Engine:
                 job = db.get_job(conn, row["id"])
                 conn.execute("UPDATE agent_invocations SET status='outcome_unknown' WHERE job=? AND status='reserved'",
                              (row["id"],))
+                if job.get("execution_policy") == "adaptive_v1":
+                    for item in conn.execute(
+                        "SELECT id FROM agent_invocations WHERE job=? AND status='outcome_unknown'", (row["id"],)
+                    ).fetchall():
+                        adaptive_execution.settle(conn, job, item["id"])
                 unknown = conn.execute("SELECT 1 FROM agent_invocations WHERE job=? AND status='outcome_unknown'",
                                        (row["id"],)).fetchone()
                 self.finish(conn, job, "interrupted", "tool_outcome_unknown" if unknown else "runtime_shutdown")
@@ -306,12 +315,24 @@ class Engine:
                                      (db.dump(result), row["id"]))
                         if row["result"] is None:
                             job["active_seconds"] += elapsed
+                        adaptive_execution.settle(conn, job, row["id"])
                         continue
                 result = rejection(row["tool"], row["id"], "EXECUTION_INTERRUPTED",
                                    "پایان فعالیت قبلی تأیید شد، خروجی کامل در دسترس نیست.", status="failed")
+                unknown_time = row["reserved"]
+                unknown_active = row["reserved"]
+                managed = job.get("execution_policy") == "adaptive_v1" and bool(json.loads(row["arguments"]).get("execution_plan_ref"))
                 if row["tool"] in COMPUTE:
                     result["usage"]["evaluation_accounting"] = "unmetered"
-                    job["unknown_compute_seconds_charged"] = job.get("unknown_compute_seconds_charged", 0.) + row["reserved"]
+                    if managed and row["result"]:
+                        # The interrupted invocation may already have published
+                        # partial counts. Preserve those charges; reserve only the
+                        # unknown remainder of its existing time envelope.
+                        previous_usage = json.loads(row["result"]).get("usage") or {}
+                        result["usage"].update(previous_usage, evaluation_accounting="partial")
+                        unknown_time = max(0.0, row["reserved"] - previous_usage.get("compute_seconds", 0.0))
+                        unknown_active = max(0.0, row["reserved"] - previous_usage.get("elapsed_seconds", 0.0))
+                    job["unknown_compute_seconds_charged"] = job.get("unknown_compute_seconds_charged", 0.) + unknown_time
                 if row["tool"] == ela.TOOL:
                     ticket = job["profile_sampling"]
                     result["usage"].update(evaluation_accounting="partial",
@@ -319,7 +340,8 @@ class Engine:
                     ticket["unknown_charged"] = ela.PROFILE_FE - ticket["known_started"]
                 conn.execute("UPDATE agent_invocations SET status='failed', result=?, reserved=0 WHERE id=?",
                              (db.dump(result), row["id"]))
-                job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + row["reserved"]
+                job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + unknown_active
+                adaptive_execution.settle(conn, job, row["id"])
             job.update(status="queued", termination_reason=None, report=None, cancel_requested=False)
             db.update_job(conn, job)
             db.event(conn, identity, "resumed")
@@ -475,7 +497,8 @@ class Engine:
                              "verification_status", "backend_status", "status",
                              "source_kind", "document_sha256") if k in r}}
                            for r in refs if r["kind"] not in {"configuration_profile", "routing_decision", "routing_outcome",
-                                                               "selector_decision", "selector_outcome"}]
+                                                               "selector_decision", "selector_outcome",
+                                                               "execution_plan", "execution_outcome", "execution_rejection"}]
                 active_ref = job.get("active_problem_ref")
                 latest = next((r for r in reversed(refs) if r["kind"] == "problem"
                                and (active_ref is None or r["ref"] == active_ref)), None)
@@ -497,6 +520,13 @@ class Engine:
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
                 configuration_policy = job.get("configuration_policy", "off")
+                if job.get("execution_policy") == "adaptive_v1":
+                    state["execution_policy"] = "adaptive_v1"
+                    state["fixed_method_requested"] = job.get("fixed_method_requested", False)
+                    state["adaptive_execution"] = adaptive_execution.model_summary(conn, job)
+                    if (state["adaptive_execution"].get("stages")
+                            and state["remaining"]["model_calls"] <= 1):
+                        state["final_response_reserved"] = True
                 fe_limit = job["budget"]["objective_evaluations"]
                 if fe_limit is not None or configuration_policy == ela.POLICY:
                     state["remaining"]["objective_evaluations"] = (
@@ -562,7 +592,8 @@ class Engine:
 
             try:
                 outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(
-                    configuration_policy=configuration_policy),
+                    configuration_policy=configuration_policy, execution_policy=job.get("execution_policy", "off"),
+                    fixed_method_requested=job.get("fixed_method_requested", False)),
                     job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve,
                     on_dispatch=dispatch_started, on_response=response_received)
             except (ApiError, Deadline) as exc:
@@ -678,6 +709,7 @@ class Engine:
                 usage = self.usage(conn, job)
                 budget = job["budget"]
                 active = budget["active_seconds"] - job["active_seconds"] - job.get("unknown_active_seconds_charged", 0.)
+                protected = adaptive_execution.protected_actions(conn, job)
                 reason = None
                 if usage["unknown_compute_calls"]:
                     reason = "TOOL_OUTCOME_UNKNOWN"
@@ -685,10 +717,20 @@ class Engine:
                     reason = "EXECUTION_STOPPED"
                 elif usage["tool_invocations"] >= budget["tool_invocations"] or active <= 0:
                     reason = "BUDGET_EXHAUSTED"
+                elif protected and protected.get("error"):
+                    reason = protected["error"]
+                elif protected and usage["model_calls"] >= budget["model_calls"]:
+                    reason = "P7_FINAL_RESPONSE_RESERVED"
+                elif protected and tool not in COMPUTE and (
+                    budget["tool_invocations"] - usage["tool_invocations"] <= protected["tool_slots"]
+                    or active <= protected["active_seconds"]
+                ):
+                    reason = "P7_VERIFICATION_RESERVE_REQUIRED"
                 if reason:
                     result = rejection(tool, None, reason, "این فراخوانی ابزار برای اجرا پذیرفته نشد.")
                     conn.execute("INSERT INTO agent_unadmitted VALUES(?,?,?,?)",
                                  (identity, batch["id"], call_id, db.dump(result)))
+                    adaptive_execution.record_unadmitted(conn, job, batch["id"], call_id, tool, raw_args, reason)
                     self.tool_message(conn, identity, call_id, result)
                     continue
                 invocation_id = db.new_id()
@@ -848,6 +890,7 @@ class Engine:
                                                         "config_id": recorded_args.get("config_id")}, invocation_id=invocation_id,
                                                         remaining=remaining, reason_codes=[reason])
                         selector_observation.record_outcome(conn, identity, invocation_id, result)
+                    adaptive_execution.settle(conn, job, invocation_id)
                     clarification = clarification or routing_clarification(result)
                     self.tool_message(conn, identity, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
@@ -866,6 +909,8 @@ class Engine:
                 db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
             if reason is None:
                 limit = reserve if tool in COMPUTE else min(active, 15 if tool == "read_data" else 30)
+                if protected and tool not in COMPUTE:
+                    limit = min(limit, max(0.0, active - protected["active_seconds"]))
                 call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": reviewed_args,
                         "timeout": limit, "ordinal": ordinal, "runtime_binding": binding,
                         "catalog_configuration": catalog_configuration}
@@ -893,10 +938,12 @@ class Engine:
                     ticket = job.get("profile_sampling") or {}
                     if ticket.get("invocation_id") == invocation_id and not ticket["known_started"]:
                         job.pop("profile_sampling")
-                conn.execute("UPDATE agent_invocations SET status=?,result=?,reserved=? WHERE id=? AND status='reserved'",
-                             (result["status"], db.dump(result),
-                              reserve if result["status"] == "outcome_unknown" else 0, invocation_id))
+                conn.execute("""UPDATE agent_invocations SET status=?,result=?,
+                             reserved=CASE WHEN ?='outcome_unknown' THEN reserved ELSE 0 END
+                             WHERE id=? AND status='reserved'""",
+                             (result["status"], db.dump(result), result["status"], invocation_id))
                 selector_observation.record_outcome(conn, identity, invocation_id, result)
+                adaptive_execution.settle(conn, job, invocation_id)
                 self.tool_message(conn, identity, call_id, result)
                 db.update_job(conn, job)
                 db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status=result["status"])
@@ -1012,6 +1059,8 @@ class Engine:
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
                 **({"configuration_policy": job["configuration_policy"]} if "configuration_policy" in job else {}),
+                **({"execution_policy": job["execution_policy"],
+                    "fixed_method_requested": job.get("fixed_method_requested", False)} if "execution_policy" in job else {}),
                 "python_backend": job.get("python_backend", "docker"),
                 "model_execution_mode": job.get("model_execution_mode", "unknown_legacy"),
                 "workspace": workspace, "review_formulation": workspace["review_formulation"],

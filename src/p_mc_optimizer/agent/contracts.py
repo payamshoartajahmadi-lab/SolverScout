@@ -104,6 +104,26 @@ class RegisterProblem(Contract):
     routing_requirement: Literal["auto", "global_approximate", "global_optimality_required"] = "auto"
 
 
+class AdaptiveStage(Contract):
+    phase: Literal["comparison", "main", "refinement"]
+    basis: Literal["explicit", "comparison", "progress", "selector"] = "explicit"
+    peer_solver_id: Ref | None = None
+    peer_config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    source_candidate_ref: Ref | None = None
+
+    @model_validator(mode="after")
+    def stage_fields(self):
+        if self.phase == "comparison":
+            if self.peer_solver_id is None or self.peer_config_id is None or self.source_candidate_ref is not None:
+                raise ValueError("A comparison stage requires its exact Catalog peer and no starting candidate")
+        elif self.phase == "refinement":
+            if self.source_candidate_ref is None or self.peer_solver_id is not None or self.peer_config_id is not None:
+                raise ValueError("A refinement requires the verified source_candidate_ref")
+        elif any(value is not None for value in (self.peer_solver_id, self.peer_config_id, self.source_candidate_ref)):
+            raise ValueError("A main stage does not accept a peer or a warm start")
+        return self
+
+
 class RunSolver(ProblemInput):
     solver_id: Ref
     config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
@@ -116,6 +136,10 @@ class RunSolver(ProblemInput):
     seed: Seed | None = None
     time_limit_seconds: Positive = 30
     evaluation_limit: int | None = Field(None, ge=1, le=1000000)
+    adaptive_stage: AdaptiveStage | None = Field(
+        None, exclude_if=lambda value: value is None,
+        description="Only for the opted-in P7 policy. Omit for a direct, fixed, exact or unsupported solve."
+    )
 
     @model_validator(mode="after")
     def require_problem(self):
@@ -192,7 +216,7 @@ replace verification. Do not supply proposed_problem, values, candidates, or cla
 }
 
 
-def tool_definitions(*, configuration_policy="off"):
+def tool_definitions(*, configuration_policy="off", execution_policy="off", fixed_method_requested=False):
     definitions = []
     for name, (contract, description) in TOOLS.items():
         if name == "profile_problem" and configuration_policy == "off":
@@ -200,6 +224,9 @@ def tool_definitions(*, configuration_policy="off"):
         schema = contract.model_json_schema()
         if name == "run_solver" and configuration_policy == "off":
             schema["properties"].pop("profile_ref", None)
+        if name == "run_solver" and (execution_policy != "adaptive_v1" or fixed_method_requested):
+            schema["properties"].pop("adaptive_stage", None)
+            schema.get("$defs", {}).pop("AdaptiveStage", None)
         definitions.append({"type": "function", "function": {
             "name": name, "description": description, "parameters": schema,
         }})
@@ -252,6 +279,8 @@ class CreateJob(Contract):
     base_seed: Seed = 1405
     review_formulation: bool = False
     configuration_policy: Literal["off", "ela_de_v1"] = "off"
+    execution_policy: Literal["off", "adaptive_v1"] = "off"
+    fixed_method_requested: bool = False
 
 
 class FormulationReview(Contract):
