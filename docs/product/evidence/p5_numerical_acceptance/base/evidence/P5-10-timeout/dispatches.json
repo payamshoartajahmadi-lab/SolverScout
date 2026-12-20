@@ -1,0 +1,108 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "scipy.linprog.highs",
+    "timeout": 0.01,
+    "seed": 1405,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "constraints": [
+        {
+          "lhs": "x+y",
+          "name": "capacity",
+          "relation": "le",
+          "rhs": "4"
+        }
+      ],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "3*x+2*y",
+          "name": "f",
+          "sense": "maximize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "بیشینه‌سازی خطی با محدودیت ظرفیت",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": 0.0,
+          "name": "x",
+          "type": "real",
+          "upper": 2.0
+        },
+        {
+          "label_fa": null,
+          "lower": 0.0,
+          "name": "y",
+          "type": "real",
+          "upper": 3.0
+        }
+      ]
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "constraints": [
+        {
+          "lhs": "x+y",
+          "name": "capacity",
+          "relation": "le",
+          "rhs": "4"
+        }
+      ],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "3*x+2*y",
+          "name": "f",
+          "sense": "maximize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "بیشینه‌سازی خطی با محدودیت ظرفیت",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": 0.0,
+          "name": "x",
+          "type": "real",
+          "upper": 2.0
+        },
+        {
+          "label_fa": null,
+          "lower": 0.0,
+          "name": "y",
+          "type": "real",
+          "upper": 3.0
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <BASE_PYTHON>
+rootdir: <PRODUCT_CHECKOUT>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, langsmith-0.14.17, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/agent/p5_catalog_acceptance.py::test_p5_04_qualified_catalog_approximate_global PASSED [100%]
+
+- generated xml file: <ACCEPTANCE_ROOT>/catalog-acceptance.xml -
+============================== 1 passed in 17.96s ==============================

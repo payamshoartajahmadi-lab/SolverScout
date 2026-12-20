@@ -1,17 +1,17 @@
-# SolverScout | بازبینی توسعهٔ P5، تشخیص خانوادهٔ مسئله و انتخاب مسیر حل مجاز
+# SolverScout | گزارش نهایی بازبینی توسعهٔ P5، تشخیص خانوادهٔ مسئله و انتخاب مسیر حل مجاز
 
-**وضعیت فعلی: CODE_REVIEW_READY — NUMERICAL_ACCEPTANCE_BLOCKED**
+**وضعیت نهایی: P5 — READY_FOR_REVIEW**
 
 | دامنه | وضعیت |
 |---|---|
-| پیاده‌سازی تشخیص، مجوز اعزام، آداپتورهای ثبت‌شده و ثبت شواهد | تکمیل‌شده و قابل بازبینی کد |
-| کنترل‌های ساختاری، قرارداد و مسیر آفلاین با mock | PASS |
-| پذیرش کامل طبق P5-01 تا P5-12 | ۳ PASS، ۹ BLOCKED، صفر FAIL در موارد اجراشده |
-| نصب و بارگذاری افزونهٔ اختیاری | PASS |
-| اجرای عددی واقعی شامل آداپتورهای OR-Tools | NOT_RUN، منتظر مجوز محلی |
+| پیاده‌سازی تشخیص، مجوز اعزام، آداپتورهای ثبت‌شده و ثبت شواهد | PASS |
+| اجرای عددی اختصاصی | ۱۲ آزمون PASS، صفر FAIL |
+| پذیرش معیارهای P5-01 تا P5-12 | ۱۲/۱۲ PASS |
+| رگرسیون آفلاین کامل مخزن | ۱۴۵۷ PASS، صفر FAIL/ERROR، ۴ SKIP، ۱ deselected |
+| نصب و اجرای واقعی افزونهٔ اختیاری | PASS |
 | تماس API واقعی، اجرای Performance Matrix و ورود به P6 | صفر |
 
-در سند P5، بخش «شرط شروع و مرز تعهد» صریحاً مجوز مصرف محاسباتی، اجرای زنده یا انتشار را از خود سند جدا کرده است. مسئول فنی اجازهٔ آغاز توسعه و push این شاخه را داده است. سقف مستقل پذیرش عددی محلی در جریان کار پیشنهاد شد و تأیید آن تا زمان تهیهٔ این گزارش دریافت نشده است. بنابراین کنترل‌های مستقل انجام شدند و [طرح پذیرش عددی فریز‌شده](evidence/p5_problem_routing/numerical-acceptance-plan.json) برای اجرا آماده است. وضعیت کامل پذیرش هنوز بسته نشده است.
+پس از انتشار گزارش اولیهٔ کد، مسئول فنی در همین جلسه اجرای محلی را با سقف‌های پیشنهادی تأیید کرد. [تأیید مجوز و پیش‌پرواز](evidence/p5_numerical_acceptance/authorization-preflight.json) شامل SHA طرح فریز‌شده، هش هر شش فایل ورودی/آزمون و نسخهٔ آزموده‌شده است. هیچ‌یک از بذرها، مراجع، تلرانس‌ها یا سقف‌های طرح تغییر نکردند. سه مجموعهٔ پذیرش اختصاصی هرکدام دقیقاً یک‌بار در پوشهٔ تازه اجرا شدند. عامل آزمون از `httpx.MockTransport` و پاسخ‌های fixture استفاده کرد؛ محاسبات ثبت‌شدهٔ solver و verify واقعی و محلی بودند. نتیجه و مصرف تاریخی مرحلهٔ قبل و شواهد پیش از حل در همان commit و پوشهٔ [شواهد اولیه](evidence/p5_problem_routing) محفوظ است. [گزارش منتشرشده پیش از مجوز](https://github.com/payamshoartajahmadi-lab/SolverScout/blob/3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991/docs/product/P5_REVIEW_FA.md)
 
 ## ۱. نسخه و تفاوت با مبنای طراحی
 
@@ -20,7 +20,8 @@
 | P4 مصوب، شاخهٔ `product/p4-selection-evaluation` | `54725635c8d010e2582a093f1796284224ad2d27` |
 | مبنای طراحی سند | `ccb01f65628513927040cb5378bd5582901b24a4` |
 | گزارش محلی P3 FIX | `0d692ef22b2cbccb46b3da53b12c51125e7be3d6` |
-| کد P5 آزموده‌شده | `4a7c07bc9ef65240f7832b79c3644f3a3ed1f532` |
+| SHA کد فریز‌شدهٔ P5 | `4a7c07bc9ef65240f7832b79c3644f3a3ed1f532` |
+| HEAD آزمون عددی و رگرسیون کامل | `3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991` |
 | تحلیل‌گر پژوهشی P4/R4 برای رگرسیون مستقل | `edf02e1a298cdcc9b0a9df183772c7fecd1b2b79` |
 
 SHA-256 سند `03_P5_FA.md` برابر `f4930beb289cf581e1d10381dc7eb0fa8f30cc2e7db395ee9c076b7c996dbede` است. مبنای P4 از GitHub تأیید شد و شاخهٔ `product/p5-problem-routing` در checkout جدا از آن ایجاد شد. اختلاف کد P4 مصوب با مبنای طراحی شامل اصلاح قرارداد و پرامپت گزارش Advisor در P3.1، اصلاح ثبت خطای runner پذیرش P3، اسکریپت مستقل P4 و آزمون‌های آن‌ها بود. زیرساخت agent و فایل‌های fixture در دامنهٔ این مقایسه تغییر نکرده بودند. شواهد P3.1/P4 در تاریخچه محفوظ‌اند.
@@ -74,77 +75,107 @@ SHA-256 سند `03_P5_FA.md` برابر `f4930beb289cf581e1d10381dc7eb0fa8f30cc2
 
 این جدول بازخوانی پیش از حل است و به معنای دستیابی به جواب‌های عددی مرجع نیست. [شواهد مسیر پایه](evidence/p5_problem_routing/base-routing-examples/evidence) · [شواهد مسیر افزونه](evidence/p5_problem_routing/addon-routing-examples/evidence)
 
-## ۴. ماتریس پذیرش
 
-| معیار | کنترل آفلاین قرارداد | پذیرش کامل | شاهد و محدودیت |
-|---|---|---|---|
-| P5-01 | PASS | BLOCKED | مدل LP و پیشنهاد دقیق؛ مقدار ۱۰ و metadata واقعی انتظار اجرای عددی دارد |
-| P5-02 | PASS | BLOCKED | مدل صحیح و آمیخته، حفظ نوع؛ نقطه‌ها و سودهای ۱۶۰ و 520/3 هنوز حل نشده‌اند |
-| P5-03 | PASS | BLOCKED | شاهد همواری و SLSQP؛ مقدار هدف ۲ هنوز از حل واقعی به دست نیامده |
-| P5-04 | PASS | BLOCKED | انتخاب از زوج دقیق Catalog با mock صلاحیت؛ صلاحیت و اجرای واقعی در طرح فریز‌شده |
-| P5-05 | PASS | BLOCKED | ساخت مدل دودویی و دو snapshot هم‌نام، رد شناسهٔ تکراری و دادهٔ ناقص و بازحساب دادهٔ آزمون؛ اجرای MILP واقعی دو فایل pending |
-| P5-06 | PASS | BLOCKED | قرارداد checker، دور تکراری و هزینهٔ جهت‌دار و اعشار ناسازگار، وضعیت غیرفعال base و مجاز addon؛ دور واقعی هزینهٔ ۸۰ هنوز محاسبه نشده |
-| P5-07 | PASS | BLOCKED | قرارداد checker و کنترل عملیات/هم‌پوشانی، وضعیت افزونه؛ makespan واقعی هنوز محاسبه نشده |
-| P5-08 | PASS | PASS | LP برای قید غیرخطی رد، پرسش جهت/کران در همان job و ادامه پس از پاسخ، بدون اعزام عددی |
-| P5-09 | PASS | PASS | FE سخت، زمان و سقف درخواست مستقیم، افزونهٔ غایب، تنظیم غیرمجاز، مصرف نامعلوم؛ ردها پیش از اجرای worker |
-| P5-10 | PASS | BLOCKED | آزمون expiry پیش از آغاز worker، ثبت timeout و صفر FE؛ تفکیک واقعی infeasible/unbounded/timeout در کمپین عددی |
-| P5-11 | PASS | PASS | چند هدف، عدم انتخاب ثبت‌شدهٔ تک‌هدفه و رد فراخوانی مستقیم |
-| P5-12 | PASS | BLOCKED | تاریخچهٔ fixture ذخیره‌شده پس از راه‌اندازی دوباره در JSON/HTML/UI یکسان و صفر تماس؛ بازگشایی گزارش واقعی عددی به P5-01 وابسته |
+## ۴. ماتریس پذیرش نهایی و نتایج واقعی
 
-[CSV تمامی معیارها](evidence/p5_problem_routing/acceptance.csv) · [خلاصهٔ JSON](evidence/p5_problem_routing/summary.json) · [شواهد موردی کنترل‌های منفی و بازگشایی](evidence/p5_problem_routing/mock-probe-evidence)
+| معیار | نتیجه | شاهد |
+|---|---|---|
+| P5-01 | PASS | HiGHS LP، `x=2,y=2,f=10`، بررسی مستقل feasible، فیلدهای `mip_gap`، `objective_bound` و `nodes` تهی |
+| P5-02 | PASS | HiGHS MILP صحیح `A=2,B=2,f=160`؛ آمیخته `A=3,B=5/3,f=520/3`؛ حفظ نوع متغیر و بازحساب هر دو |
+| P5-03 | PASS | SLSQP `x=3,f=2`، converged، verified_feasible و not_proven |
+| P5-04 | PASS | صلاحیت واقعی ۳ تنظیم با ۱۸ کنترل موفق، ABC دقیق منتخب از کارت‌های مجاز؛ `x=-1,y=1,f=-1`، فاصلهٔ مرجع صفر، بررسی مستقل موفق |
+| P5-05 | PASS | دو اجرای MILP دودویی روی snapshotهای هم‌نام با هش متفاوت؛ فایل اصلی A→job2/B→job1/C→job3 و فایل جابه‌جاشده A→job1/B→job2/C→job3، هر دو هزینهٔ ۹ با بررسی مستقل فایل |
+| P5-06 | PASS | OR-Tools واقعی، دور `0→1→3→2→0` با هزینهٔ ۸۰؛ هر سه کنترل درست؛ دور تکراری رد و هزینهٔ جهتی ۶ در برابر ۱۸ |
+| P5-07 | PASS | OR-Tools CP-SAT، آخرین پایان ۵، هر شش کنترل صحیح؛ برنامهٔ ناقص و هم‌پوشان رد شدند |
+| P5-08 | PASS | LP برای قید غیرخطی رد شد؛ دو fixture کران و جهت نامشخص با پرسش فارسی در همان job ادامه یافتند و اعزام عددی نامجاز صفر بود |
+| P5-09 | PASS | FE سخت، زمان و سقف درخواست مستقیم، افزونهٔ غایب، تنظیم غیرمجاز و مصرف نامعلوم؛ ردها پیش از اجرای worker |
+| P5-10 | PASS | HiGHS برای دو مدل متفاوت infeasible و unbounded ثبت کرد؛ درخواست ۰٫۰۱ ثانیه timed_out/unknown شد و سه وضعیت متمایز ماندند |
+| P5-11 | PASS | چند هدف حفظ شد، هیچ حل‌گر ثبت‌شدهٔ اسکالر مجاز نبود و اعزام مستقیم رد شد |
+| P5-12 | PASS | گزارش واقعی P5-01 روی همان job پس از شروع مجدد در JSON و HTML یکسان و نمای Streamlit منطبق؛ صفر تماس و اعزام تازه |
 
-## ۵. آزمون‌ها، محیط و هزینه
+[CSV تمامی معیارها](evidence/p5_numerical_acceptance/acceptance-final.csv) · [جدول مصرف و جواب هر کار](evidence/p5_numerical_acceptance/numerical-results.csv) · [خلاصهٔ عددی](evidence/p5_numerical_acceptance/numerical-results.json) · [خلاصهٔ نهایی](evidence/p5_numerical_acceptance/summary-final.json)
+
+### P5-01 تا P5-03
+
+نتایج LP و MILP به ترتیب از سه مدل مستقل با نسخهٔ SciPy ۱٫۱۶٫۳ آمدند. هر سه حل‌گر وضعیت optimal گزارش کردند و مقدار هدف هر پاسخ با `verify_solution` بازحساب شد. مدل صحیح سود ۱۶۰ و مدل آمیخته سود ۱۷۳٫۳۳۳۳۳۳۳۳۳۳۳۳۳۴ داشتند؛ کران گزارش‌شدهٔ حل‌گر و مقدار هدف یکسان و MIP gap صفر بود. در LP همان fields مرتبط با MIP مقدار null دارند. SLSQP پس از ۵ ارزیابی تابع در حل و یک ارزیابی در بررسی به نقطهٔ ۳ رسید؛ `not_proven` مطابق دامنهٔ روش محلی حفظ شد. [P5-01](evidence/p5_numerical_acceptance/base/evidence/P5-01/report.json) · [P5-02 صحیح](evidence/p5_numerical_acceptance/base/evidence/P5-02-integer/report.json) · [P5-02 آمیخته](evidence/p5_numerical_acceptance/base/evidence/P5-02-mixed/report.json) · [P5-03](evidence/p5_numerical_acceptance/base/evidence/P5-03/report.json)
+
+### P5-04، انتخاب سراسری تقریبی Catalog
+
+سه تنظیم پیش از حل به‌صورت واقعی صلاحیت‌سنجی شدند. در ۱۸ کنترل، ۷۵۰۳ FE از رزرو ۹۰۰۰ FE مصرف و ۱۴۹۷ FE آزاد ماند، `charged_unknown=0` بود و هر سه کارت qualified شدند. زمان ثبت‌شدهٔ صلاحیت حدود ۱۵٫۱۶ ثانیه از حد ۱۲۰ ثانیه بود. هش هر ۱۸ تاریخچهٔ صلاحیت‌سنجی با گزارش ذخیره‌شده تطبیق داده شد. انتخاب بر پایهٔ قاعدهٔ نمونه‌گیری فریز‌شده با بذر ۱۴۰۵ از کارت‌های مجاز و مرتب‌شده صورت گرفت. روش منتخب `mealpy:swarm_based.ABC:OriginalABC` با نسخهٔ ۳٫۰٫۳، تنظیم کامل `2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6` و پارامترهای `pop_size=30, epoch=100000, n_limits=50` است. اجرای اصلی از همان زوج و catalog_hash دقیق `9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e` استفاده کرد. حل ۵۵۰۱ FE و بازحساب یک FE داشت، جمعاً ۵۵۰۲ FE از سقف ۵۵۰۲. مقدار هدف -۱ با بازحساب مستقل شدنی و فاصلهٔ صفر از مرجع ثبت شد. سطح مدرک بهینگی `not_proven` باقی ماند. [صلاحیت](evidence/p5_numerical_acceptance/catalog/P5-04/qualification.json) · [تطبیق ۱۸ هش](evidence/p5_numerical_acceptance/catalog/raw-state-integrity.json) · [تصمیم و نتیجه](evidence/p5_numerical_acceptance/catalog/P5-04/routing_decision.json) · [گزارش](evidence/p5_numerical_acceptance/catalog/P5-04/report.json)
+
+### P5-05، تخصیص دو فایل هم‌نام
+
+هش فایل اصلی `7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7` و نسخهٔ جابه‌جاشده `c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da` بود. هر دو مدل از فایل همان job، ۹ متغیر دودویی و ۶ قید مساوی یک ساختند. نگاشت واقعی در جدول بالا آمده است. بررسی‌های عبارت، قید و هزینهٔ فایل اصلی به‌طور مستقل موفق شدند. هزینهٔ هر دو ۹ بود؛ برای هر کار دو FE معلوم در بررسی و شمار نامعلوم در HiGHS ثبت شد. [شاهد فایل اصلی](evidence/p5_numerical_acceptance/base/evidence/P5-05-original/reference-check.json) · [شاهد فایل جابه‌جاشده](evidence/p5_numerical_acceptance/base/evidence/P5-05-swapped/reference-check.json)
+
+### P5-06 و P5-07، آداپتورهای اختیاری واقعی
+
+هر دو از OR-Tools ۹٫۱۰٫۴۰۶۷ استفاده کردند. TSP با `PATH_CHEAPEST_ARC` و `GREEDY_DESCENT` دور به هزینهٔ ۸۰ رساند. بذر در درخواست ۱۴۰۵ و بذر مؤثر این آداپتور null است زیرا backend مربوط پارامتر بذر اعمال‌شده ندارد. وضعیت converged بود و بهینگی اثبات نشد. در CP-SAT، J1/M1 در [۰،۳]، J1/M2 در [۳،۵]، J2/M2 در [۰،۲] و J2/M1 در [۳،۴] ثبت شد. backend optimal و بررسی مستقل با کنترل کامل مدت، تقدم و ماشین موفق بود. پایان آخر ۵ است. نتیجهٔ بهینگی از گزارش solver می‌آید؛ checker صحت برنامه را احراز می‌کند. کنترل‌های منفی روی پاسخ دستکاری‌شده و دادهٔ جهت‌دار در فایل‌های reference-check ثبت شدند. [گزارش TSP](evidence/p5_numerical_acceptance/addon/evidence/P5-06/report.json) · [کنترل TSP](evidence/p5_numerical_acceptance/addon/evidence/P5-06/reference-check.json) · [گزارش زمان‌بندی](evidence/p5_numerical_acceptance/addon/evidence/P5-07/report.json) · [کنترل زمان‌بندی](evidence/p5_numerical_acceptance/addon/evidence/P5-07/reference-check.json)
+
+### P5-08 تا P5-12، گاردها، وضعیت توقف و تاریخچه
+
+کنترل‌های P5-08، P5-09 و P5-11 در مجموعهٔ آفلاین روی همان کد فریز‌شده اجرا شده‌اند. شاهدهای اولیهٔ آن‌ها در [شواهد کنترل‌ها](evidence/p5_problem_routing/mock-probe-evidence) باقی مانده‌اند. P5-10 سه اجرای واقعی مستقل داشت. مدل ناسازگار `solver_reported_infeasible`، مدل نامحدود `solver_reported_unbounded` و اجرای سوم `COMPUTE_TIMEOUT` با backend_status=unknown و verification=no_feasible_found داشتند. سقف درخواست سوم ۰٫۰۱ ثانیه بود، worker ثبت‌شده شروع شد و نتیجهٔ معتبر تولید نکرد. compute_seconds مرحلهٔ solve با خاتمه حدود ۰٫۰۱۲۴۴ ثانیه، شامل ۰٫۰۰۱۳۳ ثانیه cleanup بود؛ compute_seconds بررسی بدون نامزد ۰٫۱۳۵۷۳ ثانیه بود. زمان کل ابزارها (elapsed_seconds) به ترتیب ۰٫۰۳۷۴۳ و ۰٫۱۵۰۷۸ ثانیه ثبت شد. شمار FE اجرای متوقف‌شده نامعلوم ثبت شد. [ناشدنی](evidence/p5_numerical_acceptance/base/evidence/P5-10-infeasible/report.json) · [نامحدود](evidence/p5_numerical_acceptance/base/evidence/P5-10-unbounded/report.json) · [توقف](evidence/p5_numerical_acceptance/base/evidence/P5-10-timeout/report.json)
+
+P5-12 روی اجرای واقعی LP کار `a4eb9978-16dc-4a80-9210-ea5e3fe010ab` بازگشایی شد. شمار تماس fixture قبل/بعد ۵، شمار اعزام عددی قبل/بعد ۲ و SHA-256 HTML `1f60d11232e9c68b7eaf16dfa457004bc64b9f796c8daa0c89607f7c4abef8ae` بود. JSON، HTML بایت‌به‌بایت و محتوای routing مشترک Streamlit تطابق داشتند. بازخوانی هیچ حل یا تماس تازه‌ای ایجاد نکرد. [رکورد بازگشایی](evidence/p5_numerical_acceptance/base/evidence/P5-01/replay.json) · [HTML واقعی نمونه](evidence/p5_numerical_acceptance/base/evidence/P5-01/report.html) · [نمای بازگشایی‌شدهٔ رابط](evidence/p5_numerical_acceptance/base/evidence/P5-01/reopened-ui-routing.html)
+
+## ۵. مصرف واقعی و محیط
+
+| مؤلفهٔ پذیرش اختصاصی | مصرف |
+|---|---:|
+| صلاحیت Catalog | ۷۵۰۳ FE معلوم / ۹۰۰۰ رزرو، ۰ مجهول شارژشده |
+| حل و بررسی Catalog | ۵۵۰۲ FE معلوم / ۵۵۰۲ سقف |
+| ۹ کار محیط پایه | ۱۳ FE معلوم (۵ حل، ۸ بررسی)، ۸ فراخوانی محاسباتی unmetered |
+| ۲ کار OR-Tools | ۰ FE ثبت‌شدهٔ معلوم، ۴ فراخوانی محاسباتی unmetered |
+| کل پذیرش اختصاصی با صلاحیت | ۱۳۰۱۸ FE معلوم |
+| شمار واقعی کامل FE در کل | نامعلوم (حسابداری partial برای ۱۲ فراخوانی) |
+| اعزام run_solver و verify_solution در ۱۲ کار | ۱۲ + ۱۲ |
+| کنترل‌های صلاحیت | ۱۸ |
+| زمان محاسبات ثبت‌شدهٔ ۱۲ کار (بدون صلاحیت) | ۵٫۶۵۸ ثانیه |
+| تماس‌های fixture مدل | ۶۴ |
+| تماس واقعی API مدل، تست اتصال واقعی، اجرای Performance Matrix | صفر |
+
+شمار معلوم FE شامل ۵۵۰۶ FE حل و ۹ FE بررسی مستقل در کارها، و ۷۵۰۳ FE صلاحیت است. مجموع FE نامعلوم HiGHS/OR-Tools و اجرای timeout به‌عنوان صفر محاسبه نشده است. زمان‌های pytest مجموعه‌ها به دلیل اجرای مستقل و هم‌زمان جمع نمی‌شوند. مصرف اختصاصی از [دفتر عددی](evidence/p5_numerical_acceptance/numerical-results.json) استخراج شد. رگرسیون کامل نیز در چارچوب مجوز آفلاین اجرا شد؛ دفتر FE جامع و قابل تفکیک از mock برای همهٔ آزمون‌های قدیمی وجود ندارد و لذا عدد تجمعی FE رگرسیون ادعا نمی‌شود.
 
 | آزمون | نتیجه | زمان | محیط |
 |---|---|---:|---|
-| مجموعهٔ آفلاین نهایی P5 + رگرسیون مرتبط P1/P3.1/P4، گزارش و UI | ۱۰۵ PASS، صفر FAIL، صفر SKIP | ۱۶٫۶۱ ثانیه | پایه |
-| کنترل‌های ساختاری/اعزام P5 در افزونه | ۳۹ PASS، صفر FAIL، صفر SKIP | ۲٫۴۳ ثانیه | addon |
-| بازاجرای ۴۵ کنترل هدفمند با ذخیرهٔ شواهد job | ۴۵ PASS، صفر FAIL | ۳٫۲۳ ثانیه | پایه |
-| جمع‌آوری پذیرش عددی صریح | ۱۲ آزمون جمع‌آوری شدند | ۰٫۳۱ ثانیه | پایه |
-| نصب و import افزونهٔ مستقل | PASS | طبق لاگ نصب | addon |
-| پذیرش عددی اختصاصی و رگرسیون کامل محصول شامل حل واقعی | BLOCKED | — | در انتظار مجوز |
+| پذیرش واقعی پایه P5 | ۹ PASS، ۲ deselected (افزونه) | ۷٫۶۷ ثانیه | پایه |
+| پذیرش واقعی افزونه P5 | ۲ PASS، ۹ deselected (پایه) | ۲٫۹۵ ثانیه | addon |
+| پذیرش واقعی Catalog | ۱ PASS | ۱۷٫۹۶ ثانیه | پایه |
+| رگرسیون کامل آفلاین مخزن با P4 ثابت | ۱۴۵۷ PASS، صفر FAIL/ERROR، ۴ SKIP، ۱ deselected | ۶۹۴٫۰۵ ثانیه (۱۱ دقیقه و ۳۴ ثانیه) | پایه |
+| کنترل‌های ساختاری قبلی P5 + رگرسیون مرتبط | ۱۰۵ PASS | ۱۶٫۶۱ ثانیه | پایه |
+| کنترل‌های قبلی ساختاری/اعزام در افزونه | ۳۹ PASS | ۲٫۴۳ ثانیه | addon |
 
-مجموعه‌ها هم‌پوشان هستند. تعدادها جمع نمی‌شوند. Python 3.12.16، macOS arm64، SciPy 1.16.3، NumPy 1.26.0، MEALPY 3.0.3 در محیط پایه موجودند. در محیط اختیاری جداگانه، بسته‌های دقیق فایل lock یعنی OR-Tools 9.10.4067، absl-py 2.5.1 و immutabledict 4.3.1 از cache نصب و import هر دو مسیر موفق شد. محیط پایه بدون تغییر و فاقد OR-Tools ماند. محیط افزونه هستهٔ وابستگی آمادهٔ پایه را صرفاً برای آزمون محلی از طریق .pth می‌خواند. نصب OR-Tools به راه‌انداز یا زمان اجرای کار اضافه نشده است.
+نسخهٔ Python 3.12.16، macOS arm64، SciPy 1.16.3، NumPy 1.26.0 و MEALPY 3.0.3 در محیط پایه و OR-Tools 9.10.4067 در محیط افزونهٔ جداگانه ثابت ماندند. نصب افزونه طبق lock انجام شده بود و محیط پایه فاقد OR-Tools است. رگرسیون با pytest و نشان `not live_provider` اجرا شد. سه آزمون Docker واقعی به دلیل DOCKER_CLI_UNAVAILABLE و یک آزمون resolver ویندوز روی macOS اجرا نشدند. آزمون علامت‌خوردهٔ live_provider نیز طبق دستور کار خارج از مجموعه بود. این موارد PASS اعلام نشده‌اند. شمار مجموعه‌های هم‌پوشان جمع نشده است.
 
-مصرف واقعی این مرحله، تماس تازهٔ LLM صفر، اجرای واقعی حل‌گر صفر، FE تازهٔ حل‌گر صفر، آزمایش پژوهشی و Performance Matrix صفر بوده است. کنترل‌های عبارت و checker روی fixtureهای مصنوعی انجام شدند. رکوردهایی که شامل نتیجه یا مصرف ساختگی آزمون هستند صریحاً به‌عنوان fixture علامت خورده‌اند. همهٔ گزارش‌ها و شواهد تاریخی به قوت خود باقی‌اند.
+[لاگ پایه](evidence/p5_numerical_acceptance/base-acceptance.log) · [لاگ افزونه](evidence/p5_numerical_acceptance/addon-acceptance.log) · [لاگ Catalog](evidence/p5_numerical_acceptance/catalog-acceptance.log) · [لاگ رگرسیون](evidence/p5_numerical_acceptance/full-offline-regression.log) · [JUnit رگرسیون](evidence/p5_numerical_acceptance/full-offline-regression.xml)
 
-[لاگ و XML پایه](evidence/p5_problem_routing/acceptance-offline.log) · [XML پایه](evidence/p5_problem_routing/acceptance-offline.xml) · [لاگ افزونه](evidence/p5_problem_routing/acceptance-addon-offline.log) · [XML افزونه](evidence/p5_problem_routing/acceptance-addon-offline.xml) · [XML هدفمند](evidence/p5_problem_routing/focused-evidence.xml) · [لاگ نصب](evidence/p5_problem_routing/addon-install.log) · [نمونهٔ HTML ذخیره‌شدهٔ آزمون](evidence/p5_problem_routing/mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/report.html)
+## ۶. فرمان بازتولید، شواهد و تحویل
 
-## ۶. بازتولید و پذیرش عددی آماده
-
-روی کامیت کد آزموده‌شده و محیط پایهٔ نصب‌شده:
+روی نسخهٔ فریز‌شده یا HEAD عددی تأییدشده و محیط پایهٔ نصب‌شده:
 
 ```sh
 export PYTHONPATH=src
 export OPENBLAS_NUM_THREADS=1
-python -B -m pytest -q -p no:cacheprovider \
-  tests/agent/test_p5_routing_classification.py \
-  tests/agent/test_p5_routing_records.py \
-  tests/agent/test_p5_structured_contracts.py \
-  tests/agent/test_p5_dispatch_guards.py
+export OMP_NUM_THREADS=1
+# checkout پاک R4 دقیقاً edf02e1a298cdcc9b0a9df183772c7fecd1b2b79
+export P4_RESEARCH_DIR=/path/to/r4-checkout
+python -B -m pytest -q -p no:cacheprovider --tb=short -r fEs -m 'not live_provider'
 ```
 
-برای رگرسیون پایهٔ ثبت‌شده، checkout پاک R4 ثابت را در متغیر `P4_RESEARCH_DIR` تعیین کنید و آزمون‌های `test_p1_config_identity.py`، `test_p1_fix_agent.py`، `test_dynamic_report_contract.py`، `test_report_html.py`، `test_agent_workspace_ui.py`، `tests/test_p31_advisor_contract.py`، `tests/test_p31_runner_failure.py` و `tests/test_p4_selection_evaluation.py` را نیز فراخوانی کنید. برای نصب افزونه در محیط جداگانه پس از نصب وابستگی‌های پایه، `python -m pip install -r requirements-agent-ortools.lock` استفاده شود.
-
-پس از مجوز صریح مصرف محلی، مجموعهٔ پذیرش عددی آماده‌شده، اجرای واقعی آداپتورها را با مدل fixture و بدون شبکه پیش می‌برد. طرح شامل بذر ۱۴۰۵، زمان حل حداکثر ۳۰ ثانیه (timeout کنترل‌شده ۰٫۰۱)، سقف SLSQP ۵۰۰ FE شامل بررسی، اجرای Catalog حداکثر ۵۵۰۲ FE و صلاحیت‌سنجی سه تنظیم با سقف رزرو ۹۰۰۰ FE و مهلت مستقل ۱۲۰ ثانیه است. جواب‌های مرجع و تلرانس‌ها فقط در وارسی آزمون ثبت شده‌اند. انتخاب در P5-04 از میان کارت‌های مجاز دقیق با قاعدهٔ نمونه‌گیری ثابت و بدون استفاده از نتیجهٔ مرجع انجام می‌شود. برای آداپتورهای فاقد شمارش کامل FE مقدار مصرف نامعلوم گزارش می‌شود. هیچ سقف یا آستانه‌ای برای موفق کردن آزمون تغییر نخواهد کرد.
+فرمان‌های پذیرش عددی زیر برای بازبینی مستقل و با مجوز و پوشهٔ شواهد تازه‌اند. در این مأموریت هر دستور دقیقاً یک‌بار اجرا شد.
 
 ```sh
-# پذیرش محلی، فقط بعد از دریافت مجوز طرح
 export P5_EVIDENCE_DIR=/path/to/new-p5-base-evidence
-python -B -m pytest -v -p no:cacheprovider \
+python -B -m pytest -vv -p no:cacheprovider --tb=short \
   tests/agent/p5_numeric_acceptance.py -k 'not native'
-python -B -m pytest -v -p no:cacheprovider \
-  tests/agent/p5_catalog_acceptance.py
-# در محیط افزونه و پوشهٔ شواهد تازه
+P5_EVIDENCE_DIR=/path/to/new-p5-catalog-evidence \
+  python -B -m pytest -vv -p no:cacheprovider --tb=short tests/agent/p5_catalog_acceptance.py
+# در Python 3.12 محیط افزونهٔ دارای lock
 P5_EVIDENCE_DIR=/path/to/new-p5-addon-evidence \
-  python -B -m pytest -v -p no:cacheprovider \
-  tests/agent/p5_numeric_acceptance.py -k native
+  python -B -m pytest -vv -p no:cacheprovider --tb=short tests/agent/p5_numeric_acceptance.py -k native
 ```
 
-اسکریپت [تهیهٔ نمونه‌های بدون حل](evidence/p5_problem_routing/prepare_routing_examples.py) نیز با `PYTHONPATH=src:tests/agent`، مسیر خروجی تازه و آرگومان `base` یا `addon`، تصمیم‌های پیش از حل را در محیط همان نصب با جلوگیری صریح از solver و model تولید می‌کند.
+همهٔ [شواهد انتشار](evidence/p5_numerical_acceptance/manifest.json) دارای SHA-256 اصل و نسخهٔ منتشرشده‌اند. رکوردهای routing، گزارش JSON و شواهد درج‌شده در HTML برای هر ۱۲ کار تطبیق داده شدند. فایل‌های کامل شواهد عددی و پایگاه‌های دادهٔ آزمون در محیط محلی باقی ماندند؛ DB، تاریخچهٔ خام پردازه و مسیرهای خصوصی دستگاه در انتشار نیامده‌اند. نمونه‌های عددی به دامنهٔ مسئله‌های تعریف‌شده در P5 محدودند. جست‌وجوی سراسری تقریبی و SLSQP ادعای تضمین سراسری ندارند. آداپتورهای unmetered زیر سقف سخت FE مجاز نیستند.
 
-## ۷. جمع‌بندی و توقف
+## ۷. جمع‌بندی
 
-دامنهٔ نرم‌افزاری قابل بازبینی کد، شواهد آفلاین، گاردهای اعزام، افزونهٔ نصب‌شده و طرح پذیرش فریز‌شده تحویل شده‌اند. تأیید کامل P5 به اجرای عددی محلیِ مصوب، ثبت واقعی جواب‌ها و رگرسیون کامل مرتبط وابسته است. در این گزارش موارد اجرا‌نشده PASS اعلام نشده‌اند. فایل [manifest](evidence/p5_problem_routing/manifest.json) هش اصل و نسخهٔ قابل انتشار شواهد انتخاب‌شده را ثبت می‌کند. مسیرهای خصوصی دستگاه و نام میزبان در مشتق عمومی لاگ‌ها حذف شده‌اند. فایل‌های SQLite خام، کلیدها و داده‌های شخصی منتشر نمی‌شوند.
-
-پس از آزمون عددی و بازبینی مستقل، شروع P6 نیازمند تصمیم جداگانهٔ مسئول فنی است.
+هر ۱۲ معیار و رگرسیون کامل در دامنهٔ نصب محلی آزموده‌شده موفق شدند. پذیرش و رگرسیون روی HEAD `3bbfd4c` اجرا شدند که کد آن با SHA فریز‌شدهٔ `4a7c07b` یکسان است. کامیت مستندات بعدی هیچ تغییری در کد یا آزمون‌ها ندارد. شاخهٔ مستقل `product/p5-problem-routing` برای بازبینی مستقل منتشر می‌شود. هیچ تغییر شاخه‌های پژوهشی، main/dev یا شاخهٔ استاد و هیچ ادغام یا انتشار Release انجام نشده است. پس از این تحویل، آغاز P6 به تصمیم جداگانهٔ مسئول فنی و نتیجهٔ بازبینی مستقل نیاز دارد.

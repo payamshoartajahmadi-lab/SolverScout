@@ -1,0 +1,106 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "scipy.linprog.highs",
+    "timeout": 30,
+    "seed": 1405,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "constraints": [
+        {
+          "lhs": "x",
+          "name": "left",
+          "relation": "ge",
+          "rhs": "1"
+        },
+        {
+          "lhs": "x",
+          "name": "right",
+          "relation": "le",
+          "rhs": "0"
+        }
+      ],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "x",
+          "name": "f",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "ناسازگار",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": null,
+          "name": "x",
+          "type": "real",
+          "upper": null
+        }
+      ]
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "constraints": [
+        {
+          "lhs": "x",
+          "name": "left",
+          "relation": "ge",
+          "rhs": "1"
+        },
+        {
+          "lhs": "x",
+          "name": "right",
+          "relation": "le",
+          "rhs": "0"
+        }
+      ],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "x",
+          "name": "f",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "ناسازگار",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": null,
+          "name": "x",
+          "type": "real",
+          "upper": null
+        }
+      ]
+    }
+  }
+]

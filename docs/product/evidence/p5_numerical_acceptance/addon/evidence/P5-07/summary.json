@@ -1,0 +1,261 @@
+{
+  "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+  "source": "actual local worker; model scripted using httpx.MockTransport",
+  "runtime": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "identity": {
+    "code_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+    "created_at": "2026-12-20T08:38:17.854214+00:00",
+    "execution_mode": "offline_fixture",
+    "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+    "model": "offline-tool-fixture",
+    "package_version": "2.3.0a2",
+    "representation": "agent.executable_problem/1",
+    "source_manifest_sha256": "df10fd9557ac22e652743b16fe1f875ef5f7b5eb86de40f67f4e17d6af23284f"
+  },
+  "solver": "ortools.cp_sat.job_shop",
+  "solver_version": "9.10.4067",
+  "effective_parameters": {
+    "max_time_in_seconds": 29.66849458300021,
+    "num_search_workers": 1,
+    "random_seed": 1405
+  },
+  "budget": {
+    "model_calls": 7,
+    "tool_invocations": 6,
+    "active_seconds": 120,
+    "compute_seconds": 65,
+    "verification_reserve_seconds": 10,
+    "per_tool_seconds": 30,
+    "model_timeout_seconds": 10
+  },
+  "usage": {
+    "active_seconds": 0.7311278320030397,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.5659038339981635,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 240,
+    "known_objective_evaluations": 0,
+    "known_output_tokens": 90,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 6,
+    "model_calls": 6,
+    "offline_model_calls": 6,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 6,
+    "search_invocations": 0,
+    "tool_invocations": 5,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 2
+  },
+  "status": "optimal",
+  "optimality_status": "solver_reported_optimal",
+  "verification": "passed",
+  "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+  "run_ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+  "verification_ref": "a327ffd0-d2e5-4787-8c02-1f66cca6cae2",
+  "inputs": [
+    {
+      "artifact_ref": "8ad39a60-797d-4572-b3b3-8834631b4ac4",
+      "name": "D05_job_shop.csv",
+      "bytes": 71,
+      "sha256": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488"
+    }
+  ],
+  "selected": {
+    "candidate": {
+      "invocation_id": "05d9aaac-3852-4e63-befe-5a2036f71b8e",
+      "kind": "candidate",
+      "optimality_evidence": "solver_reported_optimal",
+      "origin": "registered_solver",
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "ref": "09eddd1b-a996-4c2c-896c-3f52b9435beb",
+      "reported_objective_values": [
+        5
+      ],
+      "run_ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+      "sha256": "4dd3b187e55a120173ac6d243fc871359e87a819984817ab9c325327737d7c5d",
+      "solution": {
+        "tasks": [
+          {
+            "end": 3,
+            "job": "J1",
+            "machine": "M1",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 5,
+            "job": "J1",
+            "machine": "M2",
+            "operation": 2,
+            "start": 3
+          },
+          {
+            "end": 2,
+            "job": "J2",
+            "machine": "M2",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 4,
+            "job": "J2",
+            "machine": "M1",
+            "operation": 2,
+            "start": 3
+          }
+        ]
+      },
+      "status": "unknown"
+    },
+    "check": {
+      "candidate_ref": "09eddd1b-a996-4c2c-896c-3f52b9435beb",
+      "candidate_sha256": "4dd3b187e55a120173ac6d243fc871359e87a819984817ab9c325327737d7c5d",
+      "checks": [
+        {
+          "kind": "predicate",
+          "name": "all_operations",
+          "passed": true,
+          "satisfied": true
+        },
+        {
+          "kind": "predicate",
+          "name": "machine_assignment",
+          "passed": true,
+          "satisfied": true
+        },
+        {
+          "kind": "predicate",
+          "name": "durations",
+          "passed": true,
+          "satisfied": true
+        },
+        {
+          "kind": "predicate",
+          "name": "precedence",
+          "passed": true,
+          "satisfied": true
+        },
+        {
+          "kind": "predicate",
+          "name": "machine_no_overlap",
+          "passed": true,
+          "satisfied": true
+        },
+        {
+          "kind": "predicate",
+          "name": "nonnegative_integer_times",
+          "passed": true,
+          "satisfied": true
+        }
+      ],
+      "errors": [],
+      "feasible": true,
+      "metrics": {},
+      "objective_values": [
+        5
+      ],
+      "objectives": [
+        {
+          "lhs": 5.0,
+          "name": "makespan",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 5.0,
+          "threshold": 6e-08,
+          "value": 5,
+          "violation": 0.0
+        }
+      ],
+      "optimality_evidence": "solver_reported_optimal",
+      "solution": {
+        "tasks": [
+          {
+            "end": 3,
+            "job": "J1",
+            "machine": "M1",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 5,
+            "job": "J1",
+            "machine": "M2",
+            "operation": 2,
+            "start": 3
+          },
+          {
+            "end": 2,
+            "job": "J2",
+            "machine": "M2",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 4,
+            "job": "J2",
+            "machine": "M1",
+            "operation": 2,
+            "start": 3
+          }
+        ]
+      },
+      "validation_status": "passed",
+      "verification_level": "registered_checker"
+    },
+    "run": {
+      "backend_code": 4,
+      "backend_status": "optimal",
+      "candidate_refs": [
+        "09eddd1b-a996-4c2c-896c-3f52b9435beb"
+      ],
+      "evaluation_limit": null,
+      "evaluator_seed": 1405,
+      "invocation_id": "05d9aaac-3852-4e63-befe-5a2036f71b8e",
+      "kind": "run",
+      "library": "ortools",
+      "optimality_evidence": "solver_reported_optimal",
+      "optimality_status": "solver_reported_optimal",
+      "origin": "registered_solver",
+      "parameters": {
+        "max_time_in_seconds": 29.66849458300021,
+        "num_search_workers": 1,
+        "random_seed": 1405
+      },
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+      "reported_objective_values": [
+        5
+      ],
+      "requested_seed": 1405,
+      "runtime_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+      "seed": 1405,
+      "sha256": "e76de446411b71ef1e35ced6063a58d46dc56bf3dbd33934a5828485bda49102",
+      "solver_id": "ortools.cp_sat.job_shop",
+      "solver_version": "9.10.4067",
+      "status": "succeeded",
+      "termination_reason": "solver_stop",
+      "trusted": true,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.4102967919989169,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    "verification_ref": "a327ffd0-d2e5-4787-8c02-1f66cca6cae2"
+  }
+}

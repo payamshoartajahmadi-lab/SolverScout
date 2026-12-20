@@ -1,0 +1,80 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "scipy.minimize.slsqp",
+    "timeout": 30,
+    "seed": 1405,
+    "evaluation_limit": 499,
+    "problem": {
+      "assumptions": [],
+      "constraints": [],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "(x-3)**2+2",
+          "name": "f",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "تک متغیره",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": -10.0,
+          "name": "x",
+          "type": "real",
+          "upper": 10.0
+        }
+      ]
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": 495,
+    "problem": {
+      "assumptions": [],
+      "constraints": [],
+      "data_refs": [],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "(x-3)**2+2",
+          "name": "f",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.problem/1",
+      "title": "تک متغیره",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": null,
+          "lower": -10.0,
+          "name": "x",
+          "type": "real",
+          "upper": 10.0
+        }
+      ]
+    }
+  }
+]
