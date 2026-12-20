@@ -8,7 +8,7 @@ import streamlit as st
 
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
-from p_mc_optimizer.agent.report_sections import render_assignment_check, render_routing_decision
+from p_mc_optimizer.agent.report_sections import render_assignment_check, render_routing_decision, render_selector_decision
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
     registered_method_metadata,
@@ -430,6 +430,8 @@ def answer_view(report):
         st.html(analysis)
     if routing := render_routing_decision(facts):
         st.html(routing)
+    if selector := render_selector_decision(facts):
+        st.html(selector)
     _method_view(facts, report, presentation)
     usage_view(presentation["usage"])
 

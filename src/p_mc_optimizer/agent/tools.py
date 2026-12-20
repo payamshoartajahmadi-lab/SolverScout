@@ -18,7 +18,7 @@ from .formulations import register_problem, registered_files, require_active_pro
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 from .problems.expressions import NumericError
-from . import routing, routing_records
+from . import routing, selector_observation
 
 COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
@@ -157,7 +157,7 @@ class ToolExecutor:
             result = self.dispatch(job, invocation, arguments, cancelled, reserve_fetch)
             if tool in {"run_solver", "run_python", "verify_solution"}:
                 with self.repo.transaction() as conn:
-                    routing_records.record_outcome(conn, job["job_id"], identity, result)
+                    selector_observation.record_outcome(conn, job["job_id"], identity, result)
             return result
         except ValidationError as e:
             error = argument_error(tool, e)
@@ -170,12 +170,12 @@ class ToolExecutor:
             code = getattr(e, "code", "TOOL_EXECUTION_ERROR")
             result = rejection(tool, identity, code, getattr(e, "message_fa", "اجرای ابزار با خطا متوقف شد."),
                                getattr(e, "details", {}), getattr(e, "status", "failed"))
-        result["usage"]["elapsed_seconds"] = monotonic() - start
+        result["usage"]["elapsed_seconds"] = max(0.0, monotonic() - start - invocation.get("selector_observation_seconds", 0.0))
         if tool in {"run_solver", "run_python", "register_problem"}:
             self.record_rejected_route(job, invocation, result)
             if tool != "register_problem":
                 with self.repo.transaction() as conn:
-                    routing_records.record_outcome(conn, job["job_id"], identity, result)
+                    selector_observation.record_outcome(conn, job["job_id"], identity, result)
         return result
 
     def dispatch(self, job, invocation, args, cancelled, reserve_fetch):
@@ -228,7 +228,7 @@ class ToolExecutor:
                 status, data, error, usage, artifacts = ela.execute(self, job, invocation, args, cancelled)
             else:
                 status, data, error, usage, artifacts = self.compute(job, invocation, args, cancelled)
-        usage = {"elapsed_seconds": monotonic() - start, **usage}
+        usage = {"elapsed_seconds": max(0.0, monotonic() - start - invocation.get("selector_observation_seconds", 0.0)), **usage}
         return ToolResult(invocation_id=identity, tool=tool, status=status, data=data, error=error,
                           usage=ToolUsage.model_validate(usage), artifact_refs=artifacts).model_dump(mode="json")
 
@@ -326,7 +326,8 @@ class ToolExecutor:
                 configuration_profile = ela.current_summary(conn, job, requested)
             data, route, remaining, environment = self.route_snapshot(conn, job, record, call)
             if record:
-                ref = routing_records.record_decision(conn, job, record, classification=route, decision="discovery",
+                ref = selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, record, call=call,
+                                                       classification=route, decision="discovery",
                                                        invocation_id=identity, remaining=remaining, environment=environment)
                 data["routing"] = {key: route.get(key) for key in ("family", "reason_codes", "question_fa")}
                 recommendation = route.get("recommended")
@@ -367,7 +368,7 @@ class ToolExecutor:
             raise db.RefError("INVALID_CURSOR", "مکان صفحه معتبر نیست.")
         offset = int(index)
         envelope = ToolResult(invocation_id=identity, tool="list_capabilities", status="succeeded",
-                              usage=ToolUsage(elapsed_seconds=monotonic() - started)).model_dump(mode="json")
+                              usage=ToolUsage(elapsed_seconds=max(0.0, monotonic() - started - call.get("selector_observation_seconds", 0.0)))).model_dump(mode="json")
 
         def response(page):
             end = offset + len(page)
@@ -419,7 +420,8 @@ class ToolExecutor:
                     _, route, remaining, environment = self.route_snapshot(conn, job, record, call)
             except (ValueError, OSError):
                 route = {**routing.classify_problem(record), "eligible": [], "excluded": [], "recommended": None}
-            routing_records.record_decision(conn, job, record, classification=route, decision="rejected",
+            selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, record, call=call,
+                                            classification=route, decision="rejected",
                                             proposed={"solver_id": args.get("solver_id") or call["tool"],
                                                       "config_id": args.get("config_id")}, invocation_id=call["id"],
                                             remaining=remaining, environment=environment, reason_codes=[code])
@@ -489,7 +491,8 @@ class ToolExecutor:
                             raise NumericError("GLOBAL_OPTIMALITY_REQUIRED", "برای این درخواست فاصلهٔ توقف MIP باید صفر باشد.")
                         args["parameters"]["mip_rel_gap"] = 0.0
                 except NumericError as exc:
-                    routing_records.record_decision(conn, job, route_problem, classification=route, decision="rejected",
+                    selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, route_problem, call=call,
+                                                    classification=route, decision="rejected",
                                                     proposed=proposed, invocation_id=call["id"], remaining=remaining,
                                                     environment=environment, reason_codes=[exc.code])
                     return "rejected", None, {"code": exc.code, "message_fa": str(exc), "details": exc.details}, {}, []
@@ -497,7 +500,8 @@ class ToolExecutor:
                     selected = {**selected, "catalog_hash": catalog["catalog_hash"]}
                 elif tool == "run_solver":
                     selected = {**selected, "parameters": args["parameters"]}
-                routing_records.record_decision(conn, job, route_problem, classification=route, decision="dispatch",
+                selector_observation.record_decision(conn, job, self.repo.data_dir, self.artifact_path, route_problem, call=call,
+                                                classification=route, decision="dispatch",
                                                 proposed=selected, invocation_id=call["id"], remaining=remaining,
                                                 environment=environment)
                 if tool == "run_solver" and executable:
@@ -565,7 +569,8 @@ class ToolExecutor:
             seed = args.get("seed")
             args["seed"] = (job["base_seed"] + call["ordinal"]) % (2**32) if seed is None else seed
         if tool == "run_python":
-            return self.python(job, call, args, problem, files, provenance, cancelled, started=started)
+            return self.python(job, call, args, problem, files, provenance, cancelled,
+                               started=started + call.get("selector_observation_seconds", 0.0))
         if tool == "verify_solution" and executable and not registered_verification:
             status, data, error, usage, artifacts = executable_runtime.verify(
                 job, call, problem, candidates, files, self.artifact_path, self.repo.data_dir, cancelled, started,

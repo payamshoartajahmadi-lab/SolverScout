@@ -15,7 +15,7 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
-from . import routing_records
+from . import selector_observation
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -128,6 +128,7 @@ class Engine:
                "status": "queued", "termination_reason": None, "profile": profile, "source_policy": source_policy,
                "python_backend": backend, "runtime_environment": environment_snapshot(backend, self.repo.data_dir),
                "model_execution_mode": self.gateway.agent_execution_mode,
+               "selector_settings": selector_observation.freeze_settings(self.repo.data_dir),
                "review_formulation": payload.review_formulation, "review": new_review(),
                "active_problem_ref": None, "executable_tolerances": Tolerances().model_dump(mode="json"),
                "base_seed": payload.base_seed, "budget": budget.model_dump(), "created_at": utc_now(),
@@ -473,7 +474,8 @@ class Engine:
                             ("name", "title", "revision", "problem_ref", "solver_id", "config_id", "candidate_refs",
                              "verification_status", "backend_status", "status",
                              "source_kind", "document_sha256") if k in r}}
-                           for r in refs if r["kind"] not in {"configuration_profile", "routing_decision", "routing_outcome"}]
+                           for r in refs if r["kind"] not in {"configuration_profile", "routing_decision", "routing_outcome",
+                                                               "selector_decision", "selector_outcome"}]
                 active_ref = job.get("active_problem_ref")
                 latest = next((r for r in reversed(refs) if r["kind"] == "problem"
                                and (active_ref is None or r["ref"] == active_ref)), None)
@@ -840,11 +842,12 @@ class Engine:
                         remaining = {"objective_evaluations": (None if budget["objective_evaluations"] is None else
                                      max(0, budget["objective_evaluations"] - usage["known_objective_evaluations"])),
                                      "compute_seconds": reserve, "active_seconds": active}
-                        routing_records.record_decision(conn, job, record, classification=classification,
+                        selector_observation.record_decision(conn, job, self.repo.data_dir, self.executor.artifact_path, record,
+                                                        classification=classification,
                                                         decision="rejected", proposed={"solver_id": recorded_args.get("solver_id") or tool,
                                                         "config_id": recorded_args.get("config_id")}, invocation_id=invocation_id,
                                                         remaining=remaining, reason_codes=[reason])
-                        routing_records.record_outcome(conn, identity, invocation_id, result)
+                        selector_observation.record_outcome(conn, identity, invocation_id, result)
                     clarification = clarification or routing_clarification(result)
                     self.tool_message(conn, identity, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
@@ -893,7 +896,7 @@ class Engine:
                 conn.execute("UPDATE agent_invocations SET status=?,result=?,reserved=? WHERE id=? AND status='reserved'",
                              (result["status"], db.dump(result),
                               reserve if result["status"] == "outcome_unknown" else 0, invocation_id))
-                routing_records.record_outcome(conn, identity, invocation_id, result)
+                selector_observation.record_outcome(conn, identity, invocation_id, result)
                 self.tool_message(conn, identity, call_id, result)
                 db.update_job(conn, job)
                 db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status=result["status"])

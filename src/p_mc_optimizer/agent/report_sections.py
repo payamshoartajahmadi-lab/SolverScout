@@ -540,6 +540,150 @@ def render_routing_decision(facts):
     return _section("انتخاب مسیر حل", content)
 
 
+
+SELECTOR_STATUSES = {
+    "OFF": "خاموش",
+    "ABSTAINED": "خودداری از پیشنهاد",
+    "OBSERVED": "پیشنهاد ثبت‌شده در حالت مشاهده",
+    "SCORED": "دارای شاهد مقایسه‌ای",
+    "NO_HISTORY": "بدون سابقه",
+    "NOT_COMPARABLE": "فاقد سابقهٔ قابل قیاس",
+}
+SELECTOR_REASONS = {
+    "NO_AUTHORIZED_TRAINING_DATA": "دادهٔ آموزشی مجاز در دسترس نیست",
+    "SELECTOR_EVIDENCE_INVALID": "تطابق شواهد مشاهده قابل تأیید نیست",
+    "OBSERVATION_MODE_P5_ROUTE_PRESERVED": "حالت مشاهده؛ مسیر مجاز P5 حفظ شد",
+    "PROFILE_MISSING": "پروفایل قابل استفاده در این کار موجود نیست",
+    "PROFILE_STALE": "پروفایل به نسخهٔ فعلی مسئله تعلق ندارد",
+    "MODEL_UNAVAILABLE": "نسخهٔ انتخاب‌گر قابل استفاده نیست",
+    "SELECTOR_DISABLED": "انتخاب‌گر خاموش است",
+    "P5_DISPATCH_REJECTED": "درخواست اعزام طبق P5 رد شده است",
+    "EXPLICIT_METHOD_REQUEST": "روش مشخصی در درخواست ثبت شده است",
+    "P5_CLARIFICATION_REQUIRED": "صورت‌بندی به توضیح تکمیلی نیاز دارد",
+    "P5_EXACT_OPTIMALITY_REQUIRED": "تضمین بهینگی از مسیر سازگار P5 لازم است",
+    "P5_PRIORITY_METHOD": "روش اولویت‌دار P5 برقرار است",
+    "OUTSIDE_SELECTOR_SCOPE": "مسئله خارج از دامنهٔ فعلی انتخاب‌گر است",
+    "BUDGET_NOT_COMPARABLE": "بودجهٔ همان تصمیم برای مقایسه احراز نشده است",
+    "BUDGET_OR_SCOPE_NOT_COMPARABLE": "سابقهٔ متناظر با بودجه و شرایط تصمیم وجود ندارد",
+    "DIMENSION_NOT_OBSERVED": "برای این بُعد سابقهٔ معتبر وجود ندارد",
+    "ENVIRONMENT_NOT_COMPARABLE": "محیط تصمیم و شواهد آموزشی قابل قیاس نیستند",
+    "INSUFFICIENT_ELIGIBLE_OPTIONS": "کمتر از دو گزینهٔ قابل مقایسه در فهرست مجاز وجود دارد",
+    "INSUFFICIENT_INDEPENDENT_NEIGHBORS": "سه مسئلهٔ مستقل با سابقهٔ معتبر در دسترس نیستند",
+    "INSUFFICIENT_COMMON_OPTIONS": "دو گزینهٔ مشترک قابل قیاس میان همسایه‌ها یافت نشد",
+    "PROFILE_EVIDENCE_INVALID": "تطابق شواهد پروفایل احراز نشده است",
+    "SELECTOR_SETTINGS_INVALID": "تنظیمات مشاهدهٔ انتخاب‌گر معتبر نیست",
+    "SELECTOR_EVIDENCE_UNAVAILABLE": "شواهد یا نسخهٔ انتخاب‌گر در دسترس نیست",
+}
+SELECTOR_SCOPE_LABELS = {
+    "dimension": "بُعد",
+    "total_fe": "سقف کل FE",
+    "profile_fe": "FE پروفایل موجود",
+    "remaining_fe": "FE باقی‌مانده",
+    "total_seconds": "سقف کل محاسبات (ثانیه)",
+    "remaining_seconds": "زمان باقی‌مانده (ثانیه)",
+    "evaluator_version": "نسخهٔ ارزیاب",
+    "objective_sense": "جهت هدف",
+    "environment_fingerprint": "اثر انگشت محیط",
+}
+
+
+def _selector_reason(code):
+    if not code:
+        return "—"
+    text = SELECTOR_REASONS.get(code)
+    return _text(text) + " · " + _literal(code) if text else _literal(code)
+
+
+def _selector_scores(rows):
+    if not rows:
+        return "<p>امتیاز قابل استناد ثبت نشده است.</p>"
+    return _table(("روش و پیکربندی", "وضعیت سابقه", "میانگین پشیمانی نرمال‌شده", "شمار نمونه‌های پشتیبان"),
+                  ((_routing_option(row),
+                    _text(SELECTOR_STATUSES.get(row.get("status"), row.get("status"))),
+                    _literal(row.get("score")) + (" · " + _literal(row["score_exact"])
+                                                    if row.get("score_exact") is not None else ""),
+                    _literal(row.get("support_count"))) for row in rows))
+
+
+def _selector_outcome(outcome):
+    actual = outcome.get("actual") or {}
+    title = "بررسی مستقل پیوندخورده" if outcome.get("phase") == "verification" else "اجرای واقعی پیوندخورده"
+    fields = [
+        ("وضعیت", _text(STATUS_LABELS.get(outcome.get("status"), outcome.get("status")))),
+        ("روش اجراشده", _routing_option({**actual, "version": actual.get("solver_version")}) if actual else "—"),
+        ("هدف گزارش‌شده از اجرا", _structured_value(actual.get("reported_objective_values"))),
+        ("ارجاع اجرای P5", _literal(outcome.get("run_ref"))),
+        ("ارجاع شاهد نتیجهٔ P5", _literal(outcome.get("routing_outcome_ref"))),
+        ("دلیل اختلاف پیشنهاد و اجرا", _selector_reason(outcome.get("difference_reason"))),
+    ]
+    if outcome.get("error_code"):
+        fields.append(("علت خطا", _selector_reason(outcome["error_code"])))
+    if outcome.get("verification_ref"):
+        fields.extend([
+            ("ارجاع بررسی", _literal(outcome["verification_ref"])),
+            ("وضعیت بررسی", _literal(outcome.get("verification_status"))),
+        ])
+    if outcome.get("checks"):
+        fields.append(("نتیجهٔ بازحساب‌شده", _table(
+            ("نامزد", "وضعیت", "سطح بررسی", "مقدار هدف"),
+            ((_literal(row.get("candidate_ref")), _literal(row.get("validation_status", row.get("status"))),
+              _literal(row.get("verification_level")), _structured_value(row.get("objective_values")))
+             for row in outcome["checks"]))))
+    return f"<h4>{title}</h4>" + _table(("ویژگی", "مقدار"), ((_text(key), value) for key, value in fields))
+
+
+def render_selector_decision(facts):
+    """Use one view of saved evidence in the UI and standalone HTML export."""
+    record = facts.get("selector_decision") or {}
+    if not (decisions := record.get("decisions")):
+        return ""
+    content = ""
+    for index, row in enumerate(decisions, 1):
+        status = SELECTOR_STATUSES.get(row.get("status"), row.get("status"))
+        content += f"<h3>{index} · {_text(status)}</h3>"
+        if row.get("mode") == "observe":
+            content += ("<p>در حالت مشاهده، پیشنهاد تنها ثبت شد و مسیر اجرای P5 حفظ شد.</p>"
+                        if row.get("status") == "OBSERVED" else "<p>مسیر اجرای معتبر P5 حفظ شد.</p>")
+        if row.get("model_data_kind") == "synthetic_contract":
+            content += "<p>شاهد مصنوعی برای آزمون قرارداد انتخاب‌گر ثبت شده است.</p>"
+        fields = [
+            ("حالت فعالیت", _literal(row.get("mode"))),
+            ("علت وضعیت", _selector_reason(row.get("reason_code"))),
+            ("ارجاع و هش تصمیم P5", _literal(row.get("routing_decision_ref")) + " · " + _literal(row.get("routing_decision_sha256"))),
+            ("نسخه و هش سیاست انتخاب‌گر", _literal(row.get("policy_version")) + " · " + _literal(row.get("policy_sha256"))),
+            ("نسخه و هش مدل آموزش", _literal(row.get("model_version")) + " · " + _literal(row.get("model_manifest_sha256"))),
+            ("هش مجموعهٔ آموزش", _literal(row.get("training_sha256"))),
+            ("منشأ مدل", _literal(row.get("model_data_kind"))),
+            ("هویت پروفایل", _literal(row.get("profile_ref")) + " · " + _literal(row.get("profile_sha256"))),
+            ("وضعیت و علت پروفایل", _literal(row.get("profile_status")) + " · " + _selector_reason(row.get("profile_reason"))),
+            ("روش پیشنهادی شواهد", _routing_option(row.get("recommendation"))),
+            ("انتخاب مسیر P5", _routing_option(row.get("p5_proposed"))),
+            ("زمان استنتاج (ثانیه)", _literal(row.get("inference_seconds"))),
+            ("زمان کل وارسی و مشاهده (ثانیه)", _literal(row.get("observation_seconds"))),
+            ("ارزیابی تازهٔ تابع برای انتخاب‌گر", _literal(row.get("objective_evaluations"))),
+        ]
+        content += _table(("ویژگی پیش از حل", "مقدار"), ((_text(key), value) for key, value in fields))
+        if scope := row.get("scope"):
+            content += "<details><summary>دامنهٔ مقایسه</summary>" + _table(
+                ("ویژگی", "مقدار"),
+                ((_text(SELECTOR_SCOPE_LABELS.get(key, key)), _literal(value)) for key, value in scope.items())) + "</details>"
+        content += "<h4>سابقهٔ گزینه‌های مجاز Catalog</h4>" + _selector_scores(row.get("options"))
+        if ranking := row.get("ranking"):
+            content += "<h4>ترتیب پیشنهاد</h4>" + _selector_scores(ranking)
+        if len(ties := row.get("ties") or []) > 1:
+            content += "<h4>گزینه‌های هم‌امتیاز ثبت‌شده</h4>" + _selector_scores(ties)
+        if neighbors := row.get("neighbors"):
+            content += "<h4>همسایه‌ها و شواهد</h4>" + _table(
+                ("شناسهٔ مسئله", "مجذور فاصلهٔ استانداردشده", "ارجاع سطرهای مجاز"),
+                ((_literal(item.get("instance_id")), _literal(item.get("distance_squared")),
+                  _structured_value(item.get("source_refs"))) for item in neighbors))
+            content += "<p>فاصله‌ها نشان‌دهندهٔ فاصله در فضای ویژگی‌اند. امتیاز کمتر پشیمانی نرمال‌شدهٔ کمتری را نشان می‌دهد.</p>"
+        for result in record.get("outcomes") or []:
+            if result.get("decision_ref") == row.get("ref") and result.get("decision_sha256") == row.get("sha256"):
+                content += _selector_outcome(result)
+    return _section("انتخاب‌گر مبتنی بر شواهد", content)
+
+
 def report_sections(workspace, events, facts, usage, narrative, origin, termination_reason):
     presentation = presentation_from_report(facts, usage, termination_reason)
     identity = facts.get("identity") or {}
@@ -549,4 +693,5 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
     return (header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
             + render_configuration_analysis(configuration_analysis_view(facts))
             + render_routing_decision(facts)
+            + render_selector_decision(facts)
             + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

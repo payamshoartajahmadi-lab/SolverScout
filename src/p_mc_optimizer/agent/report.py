@@ -13,6 +13,7 @@ from .contracts import AgentReportSnapshot
 from .report_math import report_math
 from .report_sections import report_sections
 from .routing_records import ROUTING_KINDS, routing_decisions
+from .selector_records import SELECTOR_KINDS, selector_decisions
 from .workspace_read import answer_projection, event_rows, report_view, verification_summary, workspace_snapshot
 
 
@@ -276,7 +277,7 @@ def snapshot(conn, job, usage, final):
     from .configuration_profile import current_record
 
     identity = job["job_id"]
-    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | {"configuration_profile"}]
+    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | SELECTOR_KINDS | {"configuration_profile"}]
     for record in records:
         record.pop("storage_name", None)
     by_kind = defaultdict(list)
@@ -340,6 +341,9 @@ def snapshot(conn, job, usage, final):
     routing = routing_decisions(conn, identity)
     if routing["decisions"]:
         facts["routing_decision"] = routing
+    selector = selector_decisions(conn, identity)
+    if selector["decisions"]:
+        facts["selector_decision"] = selector
     if "python_backend" in job:
         facts["python_backend"] = job["python_backend"]
     if "configuration_policy" in job:

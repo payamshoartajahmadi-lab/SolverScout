@@ -1,6 +1,26 @@
 """Job-local checks shared by selection and the durable reservation boundary."""
+import re
+
 from p_mc_optimizer.catalog.models import canonical_json, digest
 from p_mc_optimizer.domain.models import CandidatePlan, DomainError
+
+
+def exact_catalog_pair(card):
+    """Return the P5 observation identity of one explicit Catalog configuration.
+
+    This is deliberately separate from default resolution: an unbound or
+    legacy algorithm name cannot stand in for a qualified product card.
+    """
+    if not isinstance(card, dict):
+        return None
+    implementation = card.get("implementation_id")
+    config = card.get("config_id")
+    catalog = card.get("catalog_hash")
+    if (not isinstance(implementation, str) or not implementation.startswith("mealpy:")
+            or card.get("solver_id") != implementation
+            or not all(isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value) for value in (config, catalog))):
+        return None
+    return implementation, config, catalog
 
 
 def advisor_defaults(frozen, catalog):
