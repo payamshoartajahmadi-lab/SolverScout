@@ -1,0 +1,28 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "expected_error": "P7_DISABLED",
+  "result": {
+    "artifact_refs": [],
+    "data": null,
+    "error": {
+      "code": "P7_DISABLED",
+      "details": {},
+      "message_fa": "سیاست تطبیقی برای این کار فعال نیست.",
+      "retryable": false
+    },
+    "invocation_id": "48d7cacf-fef4-4ede-aed3-17dcce5ff152",
+    "schema_version": "agent.tool_result/1",
+    "status": "rejected",
+    "tool": "run_solver",
+    "usage": {
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.0,
+      "elapsed_seconds": 0.0336414169978525,
+      "evaluation_accounting": "not_applicable",
+      "objective_evaluations": null
+    }
+  }
+}

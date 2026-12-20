@@ -1,0 +1,777 @@
+{
+  "answer_markdown": "آزمون قرارداد با داده مصنوعی.",
+  "execution_engine": "agent_v1",
+  "facts": {
+    "comparisons": [],
+    "events": [
+      {
+        "sequence": 1,
+        "time": "2026-12-20T10:11:31.261589+00:00",
+        "type": "queued"
+      },
+      {
+        "sequence": 2,
+        "time": "2026-12-20T10:11:31.263288+00:00",
+        "type": "running"
+      },
+      {
+        "call_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+        "sequence": 3,
+        "time": "2026-12-20T10:11:31.273936+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+        "sequence": 4,
+        "time": "2026-12-20T10:11:31.274878+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+        "sequence": 5,
+        "time": "2026-12-20T10:11:31.276213+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+        "sequence": 6,
+        "time": "2026-12-20T10:11:31.280168+00:00",
+        "tool": "register_problem",
+        "type": "tool_started"
+      },
+      {
+        "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+        "revision": 1,
+        "sequence": 7,
+        "time": "2026-12-20T10:11:31.281064+00:00",
+        "type": "problem_saved"
+      },
+      {
+        "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+        "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+        "review_required": false,
+        "revision": 1,
+        "sequence": 8,
+        "time": "2026-12-20T10:11:31.281073+00:00",
+        "type": "problem_registered"
+      },
+      {
+        "duration_seconds": 0.0007170420030888636,
+        "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+        "sequence": 9,
+        "status": "succeeded",
+        "time": "2026-12-20T10:11:31.281857+00:00",
+        "tool": "register_problem",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "2ffb832c-5de2-4de0-a328-76cd7e515ee0",
+        "sequence": 10,
+        "time": "2026-12-20T10:11:31.292317+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "2ffb832c-5de2-4de0-a328-76cd7e515ee0",
+        "sequence": 11,
+        "time": "2026-12-20T10:11:31.293231+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "2ffb832c-5de2-4de0-a328-76cd7e515ee0",
+        "sequence": 12,
+        "time": "2026-12-20T10:11:31.294550+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "code": "CATALOG_QUALIFICATION_REQUIRED",
+        "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+        "sequence": 13,
+        "status": "rejected",
+        "time": "2026-12-20T10:11:31.308242+00:00",
+        "tool": "run_solver",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "2fb86f48-5947-425f-b88d-9cd7c1f2ead1",
+        "sequence": 14,
+        "time": "2026-12-20T10:11:31.319217+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "2fb86f48-5947-425f-b88d-9cd7c1f2ead1",
+        "sequence": 15,
+        "time": "2026-12-20T10:11:31.320157+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "2fb86f48-5947-425f-b88d-9cd7c1f2ead1",
+        "sequence": 16,
+        "time": "2026-12-20T10:11:31.321467+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "reason": "final_answer",
+        "sequence": 17,
+        "status": "completed",
+        "time": "2026-12-20T10:11:31.323421+00:00",
+        "type": "stopped"
+      }
+    ],
+    "execution_trace": {
+      "execution_policy": "adaptive_v1",
+      "ledger": {
+        "compute_seconds": 0.0,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.9891458319944,
+        "free_compute_seconds": 180.0,
+        "free_fe": 6000,
+        "free_seconds": 180.0,
+        "known_fe": 0,
+        "model_limit": 6,
+        "model_timeout_seconds": 90,
+        "model_used": 3,
+        "models_remaining": 3,
+        "phases": {
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "run_solver": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 2,
+        "tools_remaining": 38,
+        "total_fe": 0,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "outcomes": [
+        {
+          "base_config_id": null,
+          "binding_status": "NO_RESULT",
+          "candidate_refs": [],
+          "effective_config_id": null,
+          "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+          "invocation_outcome_sha256": "bc2d6cd10c1c1a88e7ffb4adebe368d6d50e1b0d8ded8670e1150326088b80b2",
+          "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+          "kind": "execution_outcome",
+          "ledger_after": {
+            "compute_seconds": 0.0,
+            "coverage": "complete",
+            "fe_limit": 6000,
+            "free_active_seconds": 599.9925466239947,
+            "free_compute_seconds": 180.0,
+            "free_fe": 6000,
+            "free_seconds": 180.0,
+            "known_fe": 0,
+            "model_limit": 6,
+            "model_timeout_seconds": 90,
+            "model_used": 2,
+            "models_remaining": 4,
+            "phases": {
+              "register_problem": {
+                "compute_seconds": 0.0,
+                "invocations": 1,
+                "known_fe": 0
+              },
+              "run_solver": {
+                "compute_seconds": 0.0,
+                "invocations": 1,
+                "known_fe": 0
+              }
+            },
+            "profile_breakdown": {
+              "preflight_known_fe": 0,
+              "profile_sample_known_fe": 0
+            },
+            "reserved_active_seconds": 0.0,
+            "reserved_fe": 0,
+            "reserved_seconds": 0.0,
+            "tool_limit": 40,
+            "tool_used": 2,
+            "tools_remaining": 38,
+            "total_fe": 0,
+            "unknown_active_seconds_charged": 0.0,
+            "unknown_compute_seconds_charged": 0.0,
+            "unknown_fe_charged": 0,
+            "unknown_fe_unbounded": false,
+            "unresolved": []
+          },
+          "phase": "rejected",
+          "plan_ref": null,
+          "plan_sha256": null,
+          "problem_ref": null,
+          "problem_revision": null,
+          "problem_sha256": null,
+          "ref": "16f1b8c5-62d3-4dbe-8298-ba5d90b2642e",
+          "run_ref": null,
+          "run_sha256": null,
+          "schema_version": "execution_outcome.v1",
+          "seed": null,
+          "settled": true,
+          "sha256": "e46a03da11ff89309a0e37d4acabc56cf6faff597bdbd1d8f3bb04cd88fd7bae",
+          "status": "rejected",
+          "supersedes_outcome_ref": null,
+          "termination_reason": "CATALOG_QUALIFICATION_REQUIRED",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.0,
+            "elapsed_seconds": 0.0,
+            "evaluation_accounting": "not_applicable",
+            "objective_evaluations": null
+          },
+          "verification_ref": null,
+          "verification_sha256": null
+        }
+      ],
+      "plans": [],
+      "rejections": [],
+      "schema_version": "execution_trace.v1",
+      "sequence": [
+        {
+          "kind": "execution_outcome",
+          "ref": "16f1b8c5-62d3-4dbe-8298-ba5d90b2642e",
+          "sha256": "e46a03da11ff89309a0e37d4acabc56cf6faff597bdbd1d8f3bb04cd88fd7bae"
+        }
+      ]
+    },
+    "identity": {
+      "code_sha": "c785d8ef365a165f492a75c873687ef2f8829aa5",
+      "created_at": "2026-12-20T10:11:31.261103+00:00",
+      "execution_mode": "offline_fixture",
+      "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+      "model": "offline-tool-fixture",
+      "package_version": "2.3.0a2",
+      "representation": "agent.problem/1",
+      "source_manifest_sha256": "9b76f8325cff819a26ad957f7fd555ebb99663c6e6a90f57c861b3d1d8b1f606"
+    },
+    "presentation": {
+      "answer_type": "conceptual",
+      "candidate_statuses": [],
+      "checks_summary": [],
+      "feasible": null,
+      "methods": [],
+      "objective_values": [],
+      "optimality_evidence": "none",
+      "presented_candidate_ref": null,
+      "presented_configuration": null,
+      "presented_run_ref": null,
+      "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+      "representation": "agent.problem/1",
+      "solution": null,
+      "termination_reason": "final_answer",
+      "usage": {
+        "active_seconds": 0.01085416800560779,
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "cost": null,
+        "evaluation_coverage": "not_applicable",
+        "fresh_documents": 0,
+        "known_input_tokens": 120,
+        "known_objective_evaluations": 0,
+        "known_output_tokens": 45,
+        "known_solver_objective_evaluations": 0,
+        "live_api_attempts": 0,
+        "model_call_records": 3,
+        "model_calls": 3,
+        "offline_model_calls": 3,
+        "python_invocations": 0,
+        "replay_model_calls": 0,
+        "reserved_compute_seconds": 0.0,
+        "responses_received": 3,
+        "search_invocations": 0,
+        "tool_invocations": 2,
+        "unadmitted_tool_calls": 0,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_calls": 0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_model_calls": 0,
+        "unknown_token_calls": 0,
+        "unmetered_compute_calls": 0,
+        "observed_solve_callbacks": null,
+        "observed_verification_callbacks": null,
+        "total_objective_evaluations": null
+      },
+      "validation_label_fa": "جواب محاسبه‌شده‌ای برای این صورت‌بندی ثبت نشده است.",
+      "validation_status": "unavailable",
+      "verification_level": "none",
+      "verification_limit_fa": null
+    },
+    "problem": {
+      "input_bindings": [],
+      "kind": "problem",
+      "problem": {
+        "assumptions": [],
+        "constraints": [],
+        "data_refs": [],
+        "deterministic": true,
+        "objectives": [
+          {
+            "expression": "(x-1)**2+(y-2)**2",
+            "name": "f",
+            "sense": "minimize"
+          }
+        ],
+        "parameters": {},
+        "schema_version": "agent.problem/1",
+        "title": "",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variables": [
+          {
+            "label_fa": null,
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "label_fa": null,
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "provenance": {
+        "assistant_message_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+        "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+        "origin": "model",
+        "stage": "register_problem"
+      },
+      "ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+      "revision": 1,
+      "routing_requirement": "global_approximate",
+      "sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "supersedes_ref": null
+    },
+    "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+    "provider": {
+      "model": "offline-tool-fixture",
+      "revision": 1
+    },
+    "python_backend": "docker",
+    "records": [
+      {
+        "input_bindings": [],
+        "kind": "problem",
+        "problem": {
+          "assumptions": [],
+          "constraints": [],
+          "data_refs": [],
+          "deterministic": true,
+          "objectives": [
+            {
+              "expression": "(x-1)**2+(y-2)**2",
+              "name": "f",
+              "sense": "minimize"
+            }
+          ],
+          "parameters": {},
+          "schema_version": "agent.problem/1",
+          "title": "",
+          "tolerances": {
+            "constraint_atol": 1e-08,
+            "constraint_rtol": 1e-08,
+            "integrality_atol": 1e-08,
+            "objective_atol": 1e-08,
+            "objective_rtol": 1e-08
+          },
+          "variables": [
+            {
+              "label_fa": null,
+              "lower": -5.0,
+              "name": "x",
+              "type": "real",
+              "upper": 5.0
+            },
+            {
+              "label_fa": null,
+              "lower": -5.0,
+              "name": "y",
+              "type": "real",
+              "upper": 5.0
+            }
+          ]
+        },
+        "provenance": {
+          "assistant_message_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+          "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+          "origin": "model",
+          "stage": "register_problem"
+        },
+        "ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+        "revision": 1,
+        "routing_requirement": "global_approximate",
+        "sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "supersedes_ref": null
+      }
+    ],
+    "routing_decision": {
+      "decisions": [
+        {
+          "decision": "rejected",
+          "eligible": [],
+          "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "evidence": {
+            "affine_constraints": 0,
+            "affine_objectives": 0,
+            "assignment_bound": false,
+            "bounded_catalog_compatible": true,
+            "constraint_count": 0,
+            "data_refs": [],
+            "deterministic": true,
+            "distinct_finite_bound_count": 2,
+            "finite_bound_count": 2,
+            "nonaffine_expression_count": 1,
+            "nonaffine_expressions": [
+              {
+                "name": "f",
+                "reason": "UNSUPPORTED_PROBLEM_CAPABILITY"
+              }
+            ],
+            "objective_count": 1,
+            "objective_senses": [
+              "minimize"
+            ],
+            "parameter_count": 0,
+            "parameter_names": [],
+            "representation": "expression",
+            "requirement": "global_approximate",
+            "smoothness_established": true,
+            "smoothness_failures": [],
+            "variable_count": 2,
+            "variable_type_counts": {
+              "real": 2
+            }
+          },
+          "excluded": [],
+          "family": "bounded_continuous",
+          "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "hard_fe": true,
+          "input_bindings": [],
+          "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+          "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+          "kind": "routing_decision",
+          "policy_version": "routing_policy.v1",
+          "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+          "problem_revision": 1,
+          "problem_schema_version": "agent.problem/1",
+          "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+          "proposed": {
+            "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+          },
+          "question_fa": null,
+          "reason_codes": [
+            "BOUNDED_CATALOG_DOMAIN",
+            "NOT_AFFINE_MODEL",
+            "CATALOG_QUALIFICATION_REQUIRED"
+          ],
+          "recommended": null,
+          "ref": "e1069d1b-8bea-4db3-8e19-93787faf0a64",
+          "remaining_budget": {
+            "active_seconds": 599.9925466239947,
+            "compute_seconds": 10,
+            "objective_evaluations": 6000
+          },
+          "routing_requirement": "global_approximate",
+          "schema_version": "routing_decision.v1",
+          "sha256": "29da9727f5571ea96e273ca02be198fadc8a8256522bc0648457cbf0e9322926"
+        }
+      ],
+      "outcomes": [
+        {
+          "actual": null,
+          "candidate_refs": [],
+          "decision_ref": "e1069d1b-8bea-4db3-8e19-93787faf0a64",
+          "decision_sha256": "29da9727f5571ea96e273ca02be198fadc8a8256522bc0648457cbf0e9322926",
+          "error_code": "CATALOG_QUALIFICATION_REQUIRED",
+          "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+          "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+          "kind": "routing_outcome",
+          "phase": "dispatch",
+          "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+          "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+          "ref": "e3a5819a-8282-4ca4-b7ab-e69c0c50a530",
+          "run_ref": null,
+          "run_sha256": null,
+          "schema_version": "routing_outcome.v1",
+          "sha256": "4bdd08e1eb0fc4cecfee4fd714d80d1387d910133b65858a5be49c5da3eda0bb",
+          "status": "rejected",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.0,
+            "elapsed_seconds": 0.0,
+            "evaluation_accounting": "not_applicable",
+            "objective_evaluations": null
+          }
+        }
+      ],
+      "schema_version": "routing_decision.v1"
+    },
+    "selected": null,
+    "selector_decision": {
+      "decisions": [
+        {
+          "applied": false,
+          "eligible_options": [],
+          "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "excluded_options": [],
+          "family": "bounded_continuous",
+          "hard_fe": true,
+          "inference_seconds": 1.9791998056462035e-05,
+          "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+          "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+          "kind": "selector_decision",
+          "mode": "observe",
+          "model_data_kind": null,
+          "model_manifest_sha256": null,
+          "model_version": null,
+          "neighbors": [],
+          "objective_evaluations": 0,
+          "observation_seconds": 6.89999978931155e-05,
+          "options": [],
+          "p5_policy_version": "routing_policy.v1",
+          "p5_proposed": {
+            "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+          },
+          "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+          "policy_version": "selector_observe.v1",
+          "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+          "problem_revision": 1,
+          "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+          "profile_reason": "PROFILE_MISSING",
+          "profile_record_sha256": null,
+          "profile_ref": null,
+          "profile_sha256": null,
+          "profile_status": "PROFILE_MISSING",
+          "ranking": [],
+          "reason_code": "P5_DISPATCH_REJECTED",
+          "recommendation": null,
+          "ref": "2434fa42-8196-4780-8afc-bad0b8abfeec",
+          "remaining_budget": {
+            "active_seconds": 599.9925466239947,
+            "compute_seconds": 10,
+            "objective_evaluations": 6000
+          },
+          "routing_decision_ref": "e1069d1b-8bea-4db3-8e19-93787faf0a64",
+          "routing_decision_sha256": "29da9727f5571ea96e273ca02be198fadc8a8256522bc0648457cbf0e9322926",
+          "routing_requirement": "global_approximate",
+          "schema_version": "selector_decision.v1",
+          "scope": null,
+          "sha256": "a80f6c0b1929fa8e3b4226e01bd639f9988743d13281e6c40ee419c0c7c78d2a",
+          "status": "ABSTAINED",
+          "ties": [],
+          "training_sha256": null
+        }
+      ],
+      "outcomes": [
+        {
+          "decision_ref": "2434fa42-8196-4780-8afc-bad0b8abfeec",
+          "decision_sha256": "a80f6c0b1929fa8e3b4226e01bd639f9988743d13281e6c40ee419c0c7c78d2a",
+          "error_code": "CATALOG_QUALIFICATION_REQUIRED",
+          "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+          "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+          "kind": "selector_outcome",
+          "phase": "dispatch",
+          "problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+          "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+          "ref": "4e8cee46-fc8b-4a09-9c31-c5575ae314b2",
+          "routing_decision_ref": "e1069d1b-8bea-4db3-8e19-93787faf0a64",
+          "routing_decision_sha256": "29da9727f5571ea96e273ca02be198fadc8a8256522bc0648457cbf0e9322926",
+          "routing_outcome_ref": "e3a5819a-8282-4ca4-b7ab-e69c0c50a530",
+          "routing_outcome_sha256": "4bdd08e1eb0fc4cecfee4fd714d80d1387d910133b65858a5be49c5da3eda0bb",
+          "schema_version": "selector_outcome.v1",
+          "sha256": "b7e42f274e0b347af363abd1ee835381197f193fcb7420413304b6d2c3450903",
+          "status": "rejected",
+          "usage": {
+            "compute_seconds": 0.0,
+            "elapsed_seconds": 0.0,
+            "evaluation_accounting": "not_applicable",
+            "objective_evaluations": null
+          }
+        }
+      ],
+      "schema_version": "selector_decision.v1"
+    },
+    "steps": [
+      {
+        "error": null,
+        "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+        "status": "succeeded",
+        "tool": "register_problem",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.0,
+          "elapsed_seconds": 0.0007170420030888636,
+          "evaluation_accounting": "not_applicable",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "error": {
+          "code": "CATALOG_QUALIFICATION_REQUIRED",
+          "details": {
+            "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+            "field_path": "config_id",
+            "repair_hint": "list_capabilities را برای همین روش بخوان و config_id یک ردیف مجاز را کپی کن.",
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+          },
+          "message_fa": "پیکربندی در کاتالوگ تأییدشدهٔ این اجرا وجود ندارد.",
+          "retryable": false
+        },
+        "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+        "status": "rejected",
+        "tool": "run_solver",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.0,
+          "elapsed_seconds": 0.0,
+          "evaluation_accounting": "not_applicable",
+          "objective_evaluations": null
+        }
+      }
+    ],
+    "verified_candidates": [],
+    "workspace": {
+      "active_problem_ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+      "formulations": [
+        {
+          "input_bindings": [],
+          "origin": "registered_problem",
+          "problem": {
+            "assumptions": [],
+            "constraints": [],
+            "data_refs": [],
+            "deterministic": true,
+            "objectives": [
+              {
+                "expression": "(x-1)**2+(y-2)**2",
+                "name": "f",
+                "sense": "minimize"
+              }
+            ],
+            "parameters": {},
+            "schema_version": "agent.problem/1",
+            "title": "",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variables": [
+              {
+                "label_fa": null,
+                "lower": -5.0,
+                "name": "x",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "label_fa": null,
+                "lower": -5.0,
+                "name": "y",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "provenance": {
+            "assistant_message_id": "17cdad58-ad2a-4df8-804b-6a4db2ae7b92",
+            "invocation_id": "49e4742b-d894-4583-97e0-0380045aaf47",
+            "origin": "model",
+            "stage": "register_problem"
+          },
+          "ref": "3e20cd03-26ed-441e-b814-b0d61c9c36a6",
+          "registered_at": "2026-12-20T10:11:31.281031+00:00",
+          "revision": 1,
+          "routing_requirement": "global_approximate",
+          "sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+          "supersedes_ref": null
+        }
+      ],
+      "model": "offline-tool-fixture",
+      "review": {
+        "approved": null,
+        "history": [],
+        "pending": null
+      },
+      "review_formulation": false,
+      "submitted": {
+        "files": [],
+        "text": "آزمون منفی پذیرش مرحله.",
+        "time": "2026-12-20T10:11:31.261576+00:00"
+      },
+      "title": "آزمون منفی پذیرش مرحله."
+    }
+  },
+  "final": {
+    "answer_markdown": "آزمون قرارداد با داده مصنوعی.",
+    "answer_type": "conceptual",
+    "kind": "final",
+    "problem_ref": null,
+    "result_refs": [],
+    "source_refs": [],
+    "verification_refs": []
+  },
+  "job_id": "ffc897a8-1fab-4b66-8b8c-15357447b256",
+  "narrative_origin": "llm",
+  "schema_version": "agent.report/1",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "usage": {
+    "active_seconds": 0.01085416800560779,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.0,
+    "cost": null,
+    "evaluation_coverage": "not_applicable",
+    "fresh_documents": 0,
+    "known_input_tokens": 120,
+    "known_objective_evaluations": 0,
+    "known_output_tokens": 45,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 3,
+    "model_calls": 3,
+    "offline_model_calls": 3,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 3,
+    "search_invocations": 0,
+    "tool_invocations": 2,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 0
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "refinement_input.v1",
+  "source_candidate_ref": "aa147557-166b-4d27-b8a3-40b15f967aea",
+  "source_candidate_sha256": "f6306871d47b7b58ad79b68fa9c3260c003d6722ebdb47bb40463c5acdca9548",
+  "source_run_ref": "c9f953b9-1253-42ec-af1f-b65242a6f8ea",
+  "source_run_sha256": "127c42483a2e13d54c5320db36d0dda0b91c0767678dd9c9da581530d59f08b8",
+  "source_plan_ref": "718d4d1a-54dd-4cf9-b142-64f08866c50f",
+  "source_plan_sha256": "f41153ccc6e4678dbfe7d79cd69f501dac276be0f41a04fbf39721a59850c99f",
+  "source_verification_ref": "2f238cd4-3244-44fe-96c6-76b162b83b88",
+  "source_verification_sha256": "00a9d0217a3e1927ad0d73a1a3af1ca93394e2251fc5cdf3dbdbc41fc1d151ef",
+  "problem_ref": "6d0761ca-657b-40ac-94aa-0b161b0db6ec",
+  "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+  "problem_revision": 1,
+  "variable_order": [
+    "z",
+    "a"
+  ],
+  "values": {
+    "a": 2.0,
+    "z": 1.0
+  },
+  "x0": [
+    1.0,
+    2.0
+  ],
+  "effective_parameters": {
+    "maxiter": 100,
+    "ftol": 1e-06,
+    "x0": [
+      1.0,
+      2.0
+    ]
+  },
+  "objective_value": 5.0
+}
