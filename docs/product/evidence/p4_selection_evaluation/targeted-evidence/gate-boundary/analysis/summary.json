@@ -1,0 +1,310 @@
+{
+  "schema_version": "solverscout.baseline_evaluation/1",
+  "status": "COMPLETE",
+  "reason": null,
+  "data_kind": "synthetic",
+  "research_result": "NOT_EVALUATED",
+  "producer_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "files": {
+    "matrix": {
+      "name": "performance_matrix.jsonl",
+      "sha256": "31bf79f817b9eb8af87b56c28c06d51f972a197563236fc4c2f0b37f976725aa",
+      "bytes": 8776180
+    },
+    "metadata": {
+      "name": "performance_matrix.meta.json",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "name": "benchmark_research.json",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "name": "references.json",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "name": "run_performance_matrix.py",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "parsed_rows": 2880,
+  "valid_regret_rows": 2880,
+  "r1_status": "PASS",
+  "r1_errors": 0,
+  "r1_warning_count": 0,
+  "run_status_counts": {
+    "completed": 2880
+  },
+  "warnings": [],
+  "settings": {
+    "mode": "full",
+    "seed_count": 10,
+    "seeds": [
+      1405,
+      1406,
+      1407,
+      1408,
+      1409,
+      1410,
+      1411,
+      1412,
+      1413,
+      1414
+    ],
+    "solver_order": [
+      "abc.original",
+      "cma_es.mealpy",
+      "de.original",
+      "pso.original"
+    ],
+    "family_order": [
+      "sphere",
+      "rosenbrock",
+      "rastrigin",
+      "ackley"
+    ],
+    "budgets": [
+      10000,
+      20000
+    ],
+    "ela_path": "landscape_features",
+    "gate1_threshold": 0.1,
+    "target_thresholds": [
+      0.1,
+      0.01
+    ],
+    "first_fe_to_target": "N/A",
+    "first_wall_seconds_to_target": "N/A",
+    "solver_cards": {
+      "abc.original": {
+        "algorithm_id": "abc.original",
+        "config_id": "abc.default.v1",
+        "class_path": "mealpy.swarm_based.ABC.OriginalABC",
+        "library_version": "3.0.3",
+        "adapter_version": "1.0",
+        "configuration_snapshot": {
+          "epoch": 100000,
+          "pop_size": 30,
+          "n_limits": 50
+        },
+        "boundary_repair": "MEALPY FloatVar clipping",
+        "rng": "MEALPY default_rng (PCG64) and local random.Random, seeded",
+        "mode": "single",
+        "minmax": "min"
+      },
+      "cma_es.mealpy": {
+        "algorithm_id": "cma_es.mealpy",
+        "config_id": "cma_es.mealpy.default.v1",
+        "class_path": "mealpy.evolutionary_based.ES.CMA_ES",
+        "library_version": "3.0.3",
+        "adapter_version": "1.0",
+        "configuration_snapshot": {
+          "epoch": 100000,
+          "pop_size": 30
+        },
+        "boundary_repair": "MEALPY FloatVar clipping",
+        "rng": "MEALPY default_rng (PCG64) and local random.Random, seeded",
+        "mode": "single",
+        "minmax": "min"
+      },
+      "de.original": {
+        "algorithm_id": "de.original",
+        "config_id": "de.default.v1",
+        "class_path": "mealpy.evolutionary_based.DE.OriginalDE",
+        "library_version": "3.0.3",
+        "adapter_version": "1.0",
+        "configuration_snapshot": {
+          "epoch": 100000,
+          "pop_size": 30,
+          "wf": 0.7,
+          "cr": 0.9,
+          "strategy": 0
+        },
+        "boundary_repair": "MEALPY FloatVar clipping",
+        "rng": "MEALPY default_rng (PCG64) and local random.Random, seeded",
+        "mode": "single",
+        "minmax": "min"
+      },
+      "pso.original": {
+        "algorithm_id": "pso.original",
+        "config_id": "pso.default.v1",
+        "class_path": "mealpy.swarm_based.PSO.OriginalPSO",
+        "library_version": "3.0.3",
+        "adapter_version": "1.0",
+        "configuration_snapshot": {
+          "epoch": 100000,
+          "pop_size": 30,
+          "c1": 2.05,
+          "c2": 2.05,
+          "w": 0.4
+        },
+        "boundary_repair": "MEALPY uniform resampling then FloatVar clipping",
+        "rng": "MEALPY default_rng (PCG64) and local random.Random, seeded",
+        "mode": "single",
+        "minmax": "min"
+      }
+    }
+  },
+  "assumptions": {
+    "seed_aggregation": "Equal arithmetic mean of all ten recorded NR values in each cell.",
+    "sbs": "Family-held-out training mean for one budget, using only its 27 training instances.",
+    "vbs": "Minimum of the four ten-seed solver means for each held-out instance.",
+    "ties": "Select the first exact tie in the fixed solver order and retain all tied solvers.",
+    "budgets": "Evaluate and report separately.",
+    "missing_nr": "Do not evaluate the affected budget, retain all run identities and analyze the other budget independently.",
+    "failure_with_nr": "Retain observed NR, and count the run as a failure in attainment rates.",
+    "review_status": "PENDING_PROFESSOR_REVIEW"
+  },
+  "budgets": {
+    "10000": {
+      "valid_nr_count": 1440,
+      "missing_outcome_count": 0,
+      "incomplete_cell_count": 0,
+      "missing_outcomes": [],
+      "input_runs": {
+        "count": 1440,
+        "status_counts": {
+          "completed": 1440
+        },
+        "mean_charged_fe": 9950.0,
+        "mean_wall_seconds": 6.0,
+        "wall_time_count": 1440
+      },
+      "status": "EVALUATED",
+      "reason": null,
+      "gate1": "PASS",
+      "mean_gap": 0.1,
+      "mean_gap_exact": "1/10",
+      "mean_sbs_nr": 0.15,
+      "mean_vbs_nr": 0.05,
+      "selected_runs": {
+        "SBS": {
+          "count": 360,
+          "status_counts": {
+            "completed": 360
+          },
+          "mean_charged_fe": 9950.0,
+          "mean_wall_seconds": 6.0,
+          "wall_time_count": 360,
+          "hypothetical": false,
+          "target_rates": {
+            "0.10": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            },
+            "0.01": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            }
+          },
+          "first_evaluation_to_target": "N/A",
+          "first_wall_seconds_to_target": "N/A"
+        },
+        "VBS": {
+          "count": 360,
+          "status_counts": {
+            "completed": 360
+          },
+          "mean_charged_fe": 9950.0,
+          "mean_wall_seconds": 6.0,
+          "wall_time_count": 360,
+          "hypothetical": true,
+          "target_rates": {
+            "0.10": {
+              "successes": 360,
+              "total": 360,
+              "rate": 1.0
+            },
+            "0.01": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            }
+          },
+          "first_evaluation_to_target": "N/A",
+          "first_wall_seconds_to_target": "N/A"
+        }
+      }
+    },
+    "20000": {
+      "valid_nr_count": 1440,
+      "missing_outcome_count": 0,
+      "incomplete_cell_count": 0,
+      "missing_outcomes": [],
+      "input_runs": {
+        "count": 1440,
+        "status_counts": {
+          "completed": 1440
+        },
+        "mean_charged_fe": 19950.0,
+        "mean_wall_seconds": 6.0,
+        "wall_time_count": 1440
+      },
+      "status": "EVALUATED",
+      "reason": null,
+      "gate1": "FAIL",
+      "mean_gap": 0.099999,
+      "mean_gap_exact": "99999/1000000",
+      "mean_sbs_nr": 0.149999,
+      "mean_vbs_nr": 0.05,
+      "selected_runs": {
+        "SBS": {
+          "count": 360,
+          "status_counts": {
+            "completed": 360
+          },
+          "mean_charged_fe": 19950.0,
+          "mean_wall_seconds": 6.0,
+          "wall_time_count": 360,
+          "hypothetical": false,
+          "target_rates": {
+            "0.10": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            },
+            "0.01": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            }
+          },
+          "first_evaluation_to_target": "N/A",
+          "first_wall_seconds_to_target": "N/A"
+        },
+        "VBS": {
+          "count": 360,
+          "status_counts": {
+            "completed": 360
+          },
+          "mean_charged_fe": 19950.0,
+          "mean_wall_seconds": 6.0,
+          "wall_time_count": 360,
+          "hypothetical": true,
+          "target_rates": {
+            "0.10": {
+              "successes": 360,
+              "total": 360,
+              "rate": 1.0
+            },
+            "0.01": {
+              "successes": 0,
+              "total": 360,
+              "rate": 0.0
+            }
+          },
+          "first_evaluation_to_target": "N/A",
+          "first_wall_seconds_to_target": "N/A"
+        }
+      }
+    }
+  }
+}

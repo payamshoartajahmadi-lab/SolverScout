@@ -1,0 +1,55 @@
+{
+  "schema_version": "solverscout.p4.training_eligibility/1",
+  "status": "BLOCKED",
+  "training_allowed": false,
+  "data_kind": "observed",
+  "producer_commit": null,
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "product_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+  "authorization_sha256": null,
+  "domain": {
+    "families": [
+      "sphere",
+      "rosenbrock",
+      "rastrigin",
+      "ackley"
+    ],
+    "dimensions": [
+      5,
+      10,
+      20
+    ],
+    "features": [
+      "linear_model_r2",
+      "quadratic_model_r2",
+      "interaction_strength",
+      "objective_skewness",
+      "objective_excess_kurtosis",
+      "objective_correlation_mean"
+    ],
+    "budgets": [
+      10000,
+      20000
+    ]
+  },
+  "budgets": {
+    "10000": {
+      "eligible": false,
+      "reason": "MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED",
+      "deployment_eligible": false
+    },
+    "20000": {
+      "eligible": false,
+      "reason": "MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED",
+      "deployment_eligible": false
+    }
+  },
+  "official_gate2": "NOT_EVALUATED",
+  "deployment_eligible": false,
+  "training_index": null,
+  "limitations": [
+    "Only authorized offline research training; no activation in product.",
+    "Use records in each fold independently; never train with that fold's held-out family.",
+    "Solver cards are research identities; require a separately verified product implementation/config mapping."
+  ]
+}

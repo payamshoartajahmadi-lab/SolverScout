@@ -1,0 +1,17 @@
+data_kind,budget,group_type,group,instances,mean_sbs_nr,median_sbs_nr,mean_vbs_nr,median_vbs_nr,mean_gap,zero_gap_count,gate1
+synthetic,10000,budget,all,36,0.25,0.35,0.05,0.05,0.2,12,PASS
+synthetic,10000,family,sphere,9,0.25,0.35,0.05,0.05,0.2,3,
+synthetic,10000,family,rosenbrock,9,0.25,0.35,0.05,0.05,0.2,3,
+synthetic,10000,family,rastrigin,9,0.25,0.35,0.05,0.05,0.2,3,
+synthetic,10000,family,ackley,9,0.25,0.35,0.05,0.05,0.2,3,
+synthetic,10000,dimension,5,12,0.05,0.05,0.05,0.05,0.0,12,
+synthetic,10000,dimension,10,12,0.35,0.35,0.05,0.05,0.3,0,
+synthetic,10000,dimension,20,12,0.35,0.35,0.05,0.05,0.3,0,
+synthetic,20000,budget,all,36,0.149999,0.149999,0.05,0.05,0.099999,0,FAIL
+synthetic,20000,family,sphere,9,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,family,rosenbrock,9,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,family,rastrigin,9,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,family,ackley,9,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,dimension,5,12,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,dimension,10,12,0.149999,0.149999,0.05,0.05,0.099999,0,
+synthetic,20000,dimension,20,12,0.149999,0.149999,0.05,0.05,0.099999,0,

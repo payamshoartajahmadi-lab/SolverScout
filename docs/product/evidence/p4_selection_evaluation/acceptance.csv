@@ -1,0 +1,11 @@
+id,software_status,actual_result,evidence
+P4-01,PASS,Separate producer/analyzer/product SHA; five inputs hash-bound before/after,planning/initial-plan.json; p4-E2/plan.json; p4-E2/intake.json
+P4-02,PASS,"R1 accepts 2880 keys and 720 groups; duplicate key, card mutation, ELA mismatch rejected independently","p4-E2/analysis/validation.json; targeted-evidence/{duplicate,card,ela}/analysis/issues.csv"
+P4-03,PASS,8 folds and 72 baseline rows; 27 train/9 test per fold; disjoint whole families,p4-E2/analysis/folds.csv; p4-E2/analysis/baselines.csv; planning/sample-trace.json
+P4-04,PASS,Exact 1/10 passes; 99999/1000000 fails; healthy budget continues,targeted-evidence/gate-boundary/analysis/summary.json; targeted-evidence/gate-boundary/run_status.json
+P4-05,PASS,1080 keys/budget; held-out score mutation leaves same-fold decisions unchanged,p4-E2/analysis/predictions.csv; p4-E2/analysis/policy_folds.json; targeted-evidence/held-out-mutation/analysis/predictions.csv; p4-final-pytest.xml
+P4-06,PASS,Worked example gap 0.15; ratio 0.5 and mean defined 0.6; zero denominator null; numeric timeout retained; missing budget NOT_EVALUABLE,p4-final-pytest.xml; targeted-evidence/timeout-missing/analysis/policy_summary.json; targeted-evidence/timeout-missing/run_status.json
+P4-07,PASS,E/E2/F match frozen R4; observed-label artificial control has simulated Gate2 NOT_EVALUATED,"p4-{E,E2,F}/analysis/statistics.json; p4-E2/analysis/statistical_pairs.csv; p4-final-pytest.xml"
+P4-08,PASS,Known saved FE/wall/targets/statuses preserved; online overhead unknown; exploratory paths excluded,p4-E2/coverage.csv; planning/p3-product-cost-reference.json
+P4-09,PASS,"Negative F preserved, precise actual-data block for both budgets, no official result","p4-F/scientific_decision.json; p4-observed-blocked/{run_status,scientific_decision}.json; research-tests/data-intake-inventory.json"
+P4-10,PASS,"All numeric JSON/CSV outputs byte equal; input hash checks, no overwrite, input drift rejected; fixture regeneration exact",planning/reproducibility.json; p4-E2-repeat/output_hashes.json; p4-final-pytest.xml

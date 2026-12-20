@@ -1,0 +1,110 @@
+{
+  "schema_version": "solverscout.baseline_evaluation/1",
+  "status": "REJECTED",
+  "reason": "R1_VALIDATION_FAILED",
+  "data_kind": "synthetic",
+  "research_result": "NOT_EVALUATED",
+  "producer_commit": null,
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "files": {
+    "matrix": {
+      "name": "performance_matrix.jsonl",
+      "sha256": "b3c8f8cb3b2bbaa7321b7ed36b22b6573c9092d646ac765ab695fa15e8935715",
+      "bytes": 8756726
+    },
+    "metadata": {
+      "name": "performance_matrix.meta.json",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "name": "benchmark_research.json",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "name": "references.json",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "name": "run_performance_matrix.py",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "parsed_rows": 2880,
+  "valid_regret_rows": 2880,
+  "r1_status": "FAIL",
+  "r1_errors": 3,
+  "r1_warning_count": 0,
+  "run_status_counts": {
+    "completed": 2880
+  },
+  "warnings": [],
+  "settings": {
+    "mode": "full",
+    "seed_count": 10,
+    "seeds": [
+      1405,
+      1406,
+      1407,
+      1408,
+      1409,
+      1410,
+      1411,
+      1412,
+      1413,
+      1414
+    ],
+    "solver_order": [
+      "abc.original",
+      "cma_es.mealpy",
+      "de.original",
+      "pso.original"
+    ],
+    "family_order": [
+      "sphere",
+      "rosenbrock",
+      "rastrigin",
+      "ackley"
+    ],
+    "budgets": [
+      10000,
+      20000
+    ],
+    "ela_path": "landscape_features",
+    "gate1_threshold": 0.1,
+    "target_thresholds": [
+      0.1,
+      0.01
+    ],
+    "first_fe_to_target": "N/A",
+    "first_wall_seconds_to_target": "N/A"
+  },
+  "assumptions": {
+    "seed_aggregation": "Equal arithmetic mean of all ten recorded NR values in each cell.",
+    "sbs": "Family-held-out training mean for one budget, using only its 27 training instances.",
+    "vbs": "Minimum of the four ten-seed solver means for each held-out instance.",
+    "ties": "Select the first exact tie in the fixed solver order and retain all tied solvers.",
+    "budgets": "Evaluate and report separately.",
+    "missing_nr": "Do not evaluate the affected budget, retain all run identities and analyze the other budget independently.",
+    "failure_with_nr": "Retain observed NR, and count the run as a failure in attainment rates.",
+    "review_status": "PENDING_PROFESSOR_REVIEW"
+  },
+  "reason_detail": "See validation.json and issues.csv.",
+  "budgets": {
+    "10000": {
+      "status": "NOT_EVALUATED",
+      "gate1": "NOT_EVALUATED",
+      "reason": "R1_VALIDATION_FAILED",
+      "mean_gap": null
+    },
+    "20000": {
+      "status": "NOT_EVALUATED",
+      "gate1": "NOT_EVALUATED",
+      "reason": "R1_VALIDATION_FAILED",
+      "mean_gap": null
+    }
+  }
+}

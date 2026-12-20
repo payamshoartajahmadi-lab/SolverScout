@@ -1,0 +1,162 @@
+{
+  "phase": "P4",
+  "software_status": "READY_FOR_REVIEW",
+  "branch": "product/p4-selection-evaluation",
+  "product_base_commit": "a7643300ce71f30d9309308f3d7a4744cd981aaf",
+  "tested_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "professor_protocol_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+  "actual_producer_commit": null,
+  "software_acceptance": {
+    "PASS": 10,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "tests": {
+    "frozen_r1_unittest": {
+      "passed": 58,
+      "seconds": 1.878
+    },
+    "frozen_r1_r4_pytest": {
+      "passed": 136,
+      "seconds": 34.23
+    },
+    "p4_final_pytest": {
+      "passed": 19,
+      "seconds": 9.1
+    },
+    "note": "Overlapping R1 test counts are not added."
+  },
+  "scenarios": {
+    "E": {
+      "10000": {
+        "gate1": "PASS",
+        "mean_gap_exact": "1/5",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "EVALUATED",
+        "policy_reason": null,
+        "statistics_status": "EVALUATED",
+        "statistics_reason": null,
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "PASS",
+        "gate2_simulated_holm": "PASS"
+      },
+      "20000": {
+        "gate1": "FAIL",
+        "mean_gap_exact": "99999/1000000",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "SKIPPED_GATE1",
+        "policy_reason": "GATE1_FAIL",
+        "statistics_status": "SKIPPED_GATE1",
+        "statistics_reason": "GATE1_FAIL",
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "SKIPPED_GATE1",
+        "gate2_simulated_holm": "SKIPPED_GATE1"
+      }
+    },
+    "E2": {
+      "10000": {
+        "gate1": "PASS",
+        "mean_gap_exact": "1/5",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "EVALUATED",
+        "policy_reason": null,
+        "statistics_status": "EVALUATED",
+        "statistics_reason": null,
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "PASS",
+        "gate2_simulated_holm": "PASS"
+      },
+      "20000": {
+        "gate1": "PASS",
+        "mean_gap_exact": "1/5",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "EVALUATED",
+        "policy_reason": null,
+        "statistics_status": "EVALUATED",
+        "statistics_reason": null,
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "PASS",
+        "gate2_simulated_holm": "PASS"
+      }
+    },
+    "F": {
+      "10000": {
+        "gate1": "PASS",
+        "mean_gap_exact": "3/10",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "EVALUATED",
+        "policy_reason": null,
+        "statistics_status": "EVALUATED",
+        "statistics_reason": null,
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "FAIL",
+        "gate2_simulated_holm": "FAIL"
+      },
+      "20000": {
+        "gate1": "PASS",
+        "mean_gap_exact": "3/10",
+        "baseline_status": "EVALUATED",
+        "baseline_reason": null,
+        "policy_status": "EVALUATED",
+        "policy_reason": null,
+        "statistics_status": "EVALUATED",
+        "statistics_reason": null,
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "FAIL",
+        "gate2_simulated_holm": "FAIL"
+      }
+    }
+  },
+  "real_acceptance": "BLOCKED",
+  "real_computations": "NOT_RUN",
+  "actual_budgets": {
+    "10000": {
+      "gate1": "NOT_EVALUATED",
+      "mean_gap_exact": null,
+      "baseline_status": "NOT_RUN",
+      "baseline_reason": null,
+      "policy_status": "NOT_RUN",
+      "policy_reason": null,
+      "statistics_status": "NOT_RUN",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "NOT_EVALUATED",
+      "gate2_simulated_holm": "NOT_EVALUATED"
+    },
+    "20000": {
+      "gate1": "NOT_EVALUATED",
+      "mean_gap_exact": null,
+      "baseline_status": "NOT_RUN",
+      "baseline_reason": null,
+      "policy_status": "NOT_RUN",
+      "policy_reason": null,
+      "statistics_status": "NOT_RUN",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "NOT_EVALUATED",
+      "gate2_simulated_holm": "NOT_EVALUATED"
+    }
+  },
+  "scientific_result": "NOT_EVALUATED",
+  "block_reasons": [
+    "MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner",
+    "EXPECTED_PRODUCER_COMMIT_REQUIRED",
+    "EXPLICIT_ELA_PATH_REQUIRED",
+    "AUTHORIZATION_REQUIRED"
+  ],
+  "official_deployment_eligible": false,
+  "p6_training_eligible": false,
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "p5_started": false
+}

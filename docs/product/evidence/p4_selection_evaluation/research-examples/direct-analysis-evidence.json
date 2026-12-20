@@ -1,0 +1,323 @@
+{
+  "status": "PASS",
+  "reference_assertions": [
+    "D01",
+    "D02",
+    "D06",
+    "D08"
+  ],
+  "scenarios": {
+    "E": {
+      "command": [
+        "<PYTHON>",
+        "-B",
+        "<R4_CHECKOUT>/scripts/eval_policies.py",
+        "--matrix",
+        "<P4_OUTPUT>/research-examples/E/input/performance_matrix.jsonl",
+        "--metadata",
+        "<P4_OUTPUT>/research-examples/E/input/performance_matrix.meta.json",
+        "--manifest",
+        "<P4_OUTPUT>/research-examples/E/input/benchmark_research.json",
+        "--references",
+        "<P4_OUTPUT>/research-examples/E/input/references.json",
+        "--runner",
+        "<P4_OUTPUT>/research-examples/E/input/run_performance_matrix.py",
+        "--seed-count",
+        "10",
+        "--ela-path",
+        "landscape_features",
+        "--data-kind",
+        "synthetic",
+        "--expected-commit",
+        "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+        "--with-policies",
+        "--with-statistics",
+        "--output-dir",
+        "<P4_OUTPUT>/research-examples/E/analysis"
+      ],
+      "exit_code": 0,
+      "data_kind": "synthetic",
+      "input_hashes_before": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "c49a45448d037eeec7e1b32f9ebc00092f47b45761e553959e84cbe349c2dd52"
+      },
+      "input_hashes_after": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "c49a45448d037eeec7e1b32f9ebc00092f47b45761e553959e84cbe349c2dd52"
+      },
+      "output_hashes": {
+        "summary.json": "e279f81bfed34f943763d1150bb2d71de7127032e21da793b74c609d5274247a",
+        "summary.csv": "9782cbf75d631e5a60e6e05f61a9b5b43b9e10c7bc15d25df545189d681a5d81",
+        "policy_summary.json": "570ec7e1aed75b05f64e589ac39347a2bfee1b64842ba01747620699fecff48c",
+        "statistical_pairs.csv": "f43f84a6fd8048ae4bd3773adc475bcf7d74823cd3f0963b5f240c1f158ecd11",
+        "summary.md": "a0cd0560ac0d2f32637efb22e5e2e83a5b9cd2f5fd5153afc61a64479f79f533",
+        "predictions.csv": "99a1aea441f537d8f32e6d2cc64e7b215e4366101671c176e1ad3d203e943040",
+        "statistics.csv": "b768d5b25b2b7e78d59e879fbc115676cc7f6193ebef005cba138ba938ebd97b",
+        "baselines.csv": "0dfa189c31442fba1554e53af0a7453f3650ef6ad592480a326e0566a31777ef",
+        "statistics.md": "42fe2208ff44dbb375b0769ad56debdf6fd2102cc1d159821528ba6fc0d1421f",
+        "statistics.json": "688385eb63c4d76c94ce1dec070ffbe3d01608fe0d86e770b97661bd10c633e2",
+        "policy_summary.md": "0cbfa6550c65e2da1bad763f1f56df70105092497077451f02116d407a00e3a8",
+        "family_statistics.csv": "725e8f93017e5bd484e1ab3aa7c23cf932a7b3b93fdda9b357232346640b8ce0",
+        "issues.csv": "8f204292f2ca50f22fc803b431845d072bdb5008f0d556cab2219aaf458a364d",
+        "validation.json": "a062946e5da7dd8bd7860a969c6aceb0f516254f2d4fec0e0f720f82abc1a018",
+        "policy_instances.csv": "b8a4e878145c690aaa47b43faa53343940a98d34e53ae718c98ae497767bc1db",
+        "policy_folds.json": "0b5afadaf71d6ebe28621a46fc292d977421fef842d196e294cb33a643f5c42c",
+        "policy_summary.csv": "7e66fba33cb72d320ed99990d98b972e856fb0907503512f1a33463992c18702",
+        "folds.csv": "615c3a1b5914d796ce42c402da5b9c13db0f44a926adc5b01f0a438596cf09a1"
+      },
+      "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+      "official_research_result": "NOT_EVALUATED",
+      "stats_budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        },
+        "20000": {
+          "gate1": "FAIL",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "SKIPPED_GATE1",
+          "r3_reason": "GATE1_FAIL",
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "SKIPPED_GATE1",
+          "reason": "GATE1_FAIL",
+          "gate2_simulated_raw": "SKIPPED_GATE1",
+          "gate2_simulated_holm": "SKIPPED_GATE1"
+        }
+      },
+      "fresh_solver_runs": 0,
+      "fresh_objective_evaluations": 0,
+      "real_api_calls": 0
+    },
+    "E2": {
+      "command": [
+        "<PYTHON>",
+        "-B",
+        "<R4_CHECKOUT>/scripts/eval_policies.py",
+        "--matrix",
+        "<P4_OUTPUT>/research-examples/E2/input/performance_matrix.jsonl",
+        "--metadata",
+        "<P4_OUTPUT>/research-examples/E2/input/performance_matrix.meta.json",
+        "--manifest",
+        "<P4_OUTPUT>/research-examples/E2/input/benchmark_research.json",
+        "--references",
+        "<P4_OUTPUT>/research-examples/E2/input/references.json",
+        "--runner",
+        "<P4_OUTPUT>/research-examples/E2/input/run_performance_matrix.py",
+        "--seed-count",
+        "10",
+        "--ela-path",
+        "landscape_features",
+        "--data-kind",
+        "synthetic",
+        "--expected-commit",
+        "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+        "--with-policies",
+        "--with-statistics",
+        "--output-dir",
+        "<P4_OUTPUT>/research-examples/E2/analysis"
+      ],
+      "exit_code": 0,
+      "data_kind": "synthetic",
+      "input_hashes_before": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "edf4d3cc28dfefc783a9847b710c1d37a87705b428e7c73e944c939951f0579b"
+      },
+      "input_hashes_after": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "edf4d3cc28dfefc783a9847b710c1d37a87705b428e7c73e944c939951f0579b"
+      },
+      "output_hashes": {
+        "summary.json": "ed44335031b6766d585cbbb538859a259c4bb6b9be3b2dc9ab4b0354cef3dc5e",
+        "summary.csv": "10464ad4724bca5ab01b99a8325593c3ab9acaea39954fe63fa50f4a1dccca5e",
+        "policy_summary.json": "ce9403bb7ceb05d491a2b2cb9f129ddcebc1fafd62d3d982d2add61a38653432",
+        "statistical_pairs.csv": "9c14cb67716f6a39042a0a11fa1d030fc8a71fdaf43f3997fc473e8ddcb0d8c5",
+        "summary.md": "eedc83c6853f3fb35afaccf7aec1d1f4b934bab3350c911ace7b3c65048276a3",
+        "predictions.csv": "fa49a12184f1625b1e520d9cb4c41ad821fc7c5288fdabe6579970fcefd59c11",
+        "statistics.csv": "876d95660dcf9275cc8d9564c809dd0d4943759a1d8f0885ad2dcba9698d026d",
+        "baselines.csv": "5cc241575d71f09510d81396e5684036468733ba3975b32137eb303e1ddc7168",
+        "statistics.md": "4f84316c84d0eccceeaa45d9fc3738ade7c4c027ffd27339da2c47bc08bcbc59",
+        "statistics.json": "5f0db86638c8459bd2dd5ac3a4f25be580a70ca4fb69c390fb2e29884c40d15c",
+        "policy_summary.md": "70bdcb018c49191f6076640ea2482a4dc721c1bffb1edc0066cdb9d26f49dde3",
+        "family_statistics.csv": "607d94f4f0526480b3febc7bdbf799e196c867246636b1c1850b43824b7e79e9",
+        "issues.csv": "8f204292f2ca50f22fc803b431845d072bdb5008f0d556cab2219aaf458a364d",
+        "validation.json": "901365ba583185a6ea3830a79afb05e21dc53781fa51884f1e3129fc74027304",
+        "policy_instances.csv": "1a9d35867b4642b74de0cf19698bb021d3f14e5109f06d99b52316186250ccb8",
+        "policy_folds.json": "3f0de3f86b803f931e62241c01b27d82426a6bd97b4da3dfbe1bbdf0914b61bd",
+        "policy_summary.csv": "d7cff829a5487da5ce93172c9b468555e60d3cef58f54c1579a32ae76da4dcc2",
+        "folds.csv": "f1fbe8e07242ebf38889e0fc5210fa4d1a2956e42f773d51e611a827aaba1411"
+      },
+      "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+      "official_research_result": "NOT_EVALUATED",
+      "stats_budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        },
+        "20000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        }
+      },
+      "fresh_solver_runs": 0,
+      "fresh_objective_evaluations": 0,
+      "real_api_calls": 0
+    },
+    "F": {
+      "command": [
+        "<PYTHON>",
+        "-B",
+        "<R4_CHECKOUT>/scripts/eval_policies.py",
+        "--matrix",
+        "<P4_OUTPUT>/research-examples/F/input/performance_matrix.jsonl",
+        "--metadata",
+        "<P4_OUTPUT>/research-examples/F/input/performance_matrix.meta.json",
+        "--manifest",
+        "<P4_OUTPUT>/research-examples/F/input/benchmark_research.json",
+        "--references",
+        "<P4_OUTPUT>/research-examples/F/input/references.json",
+        "--runner",
+        "<P4_OUTPUT>/research-examples/F/input/run_performance_matrix.py",
+        "--seed-count",
+        "10",
+        "--ela-path",
+        "landscape_features",
+        "--data-kind",
+        "synthetic",
+        "--expected-commit",
+        "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+        "--with-policies",
+        "--with-statistics",
+        "--output-dir",
+        "<P4_OUTPUT>/research-examples/F/analysis"
+      ],
+      "exit_code": 0,
+      "data_kind": "synthetic",
+      "input_hashes_before": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de"
+      },
+      "input_hashes_after": {
+        "references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "run_performance_matrix.py": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "performance_matrix.jsonl": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de"
+      },
+      "output_hashes": {
+        "summary.json": "1d91bfbfa4ea78455db45707be6c296d3c492f1bb77d835d17d99d21076532f9",
+        "summary.csv": "bdbab2231294ac191e059e0e7ff780adb4b878ecb1f7d208d462640703298fac",
+        "policy_summary.json": "7ae239ef8369bfb3d1a53ca8e0c29f17b94ae4048209d9b16f0c51a6b1210383",
+        "statistical_pairs.csv": "aca976ae041a448ee6f323d037d97b2b2157077aebd8f7e4ee8db3026aefecd4",
+        "summary.md": "6111b16d37e22f38fd190be049f83abd593cf4e1fcd5bf950d19704ccc4ea4ac",
+        "predictions.csv": "848588f7ac747b62f56480b0a981a90833be35345ccfdf11093c8e3ee402c985",
+        "statistics.csv": "f982fd72645246d70c85a3f4c3c90d5ad2119db11e7c326844b21c84647699c6",
+        "baselines.csv": "ecb7b01ba7cfb23a06d4f7fff3a08d63662a9d849ad2b6c58d13d6e92068a704",
+        "statistics.md": "442b188798b6802b8192faf7593b9a98b304595de204f4d939f7d1ebe7374eec",
+        "statistics.json": "73b238b60635b6713d0f9a3291d7f9dfdc3afcfc06c3d6c22b591c8be352c6aa",
+        "policy_summary.md": "a4d7f22cd5ba9619f916d7944f311e3b3ab325b9d698ec542b0330a77d8f8233",
+        "family_statistics.csv": "d8d93d6ad6b9a49e66443bf9a4cb8a61ca855a74addcff531554d1b306727eb8",
+        "issues.csv": "8f204292f2ca50f22fc803b431845d072bdb5008f0d556cab2219aaf458a364d",
+        "validation.json": "be79d180dd309bfe974dd0333338286142b04368f545dbda805c921b95a4ad5e",
+        "policy_instances.csv": "08597d0cd94e60cee67c93bf781d88e1f307520449efc8d8fce18ca08c70a6f2",
+        "policy_folds.json": "5ee23ec92ffed06895cfe9101d5355deb9a4a037dfd87f4f83579bc79b0d7702",
+        "policy_summary.csv": "05350caaf06d10e84393dc77f2dde974cef87a2db24d35ef8c647394db2345ef",
+        "folds.csv": "563fa9bce35e027061c41f3f3b98cc9e065b4dc895cf7baaa6ef96ae295aedcf"
+      },
+      "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+      "official_research_result": "NOT_EVALUATED",
+      "stats_budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "FAIL",
+          "gate2_simulated_holm": "FAIL"
+        },
+        "20000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "FAIL",
+          "gate2_simulated_holm": "FAIL"
+        }
+      },
+      "fresh_solver_runs": 0,
+      "fresh_objective_evaluations": 0,
+      "real_api_calls": 0
+    }
+  }
+}

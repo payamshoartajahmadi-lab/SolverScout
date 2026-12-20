@@ -1,0 +1,61 @@
+{
+  "schema_version": "solverscout.p4.scientific_decision/1",
+  "data_kind": "synthetic",
+  "official_result": "NOT_EVALUATED",
+  "research_result": "NOT_EVALUATED",
+  "review_status": "PENDING_PROFESSOR_REVIEW",
+  "professor_review": {
+    "status": "PENDING_PROFESSOR_REVIEW",
+    "reviewed_settings": {
+      "seed_aggregation": "NOT_REVIEWED",
+      "primary_effect": "NOT_REVIEWED",
+      "wilcoxon_direction": "NOT_REVIEWED",
+      "zero_treatment": "NOT_REVIEWED",
+      "multiple_comparisons": "NOT_REVIEWED",
+      "cost_treatment": "NOT_REVIEWED"
+    }
+  },
+  "budgets": {
+    "10000": {
+      "gate1": "PASS",
+      "mean_gap_exact": "1/5",
+      "baseline_status": "EVALUATED",
+      "baseline_reason": null,
+      "policy_status": "EVALUATED",
+      "policy_reason": null,
+      "statistics_status": "EVALUATED",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS"
+    },
+    "20000": {
+      "gate1": "PASS",
+      "mean_gap_exact": "1/5",
+      "baseline_status": "EVALUATED",
+      "baseline_reason": null,
+      "policy_status": "EVALUATED",
+      "policy_reason": null,
+      "statistics_status": "EVALUATED",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS"
+    }
+  },
+  "reasons": [
+    "OFFICIAL_POLICY_DEPLOYABILITY_AND_TOTAL_COST_NOT_ESTABLISHED"
+  ],
+  "analysis_evidence": {
+    "statistics": "analysis/statistics.json",
+    "pairs": "analysis/statistical_pairs.csv"
+  },
+  "recommendation": "NO_AUTOMATIC_PRODUCT_ACTIVATION",
+  "limitations": [
+    "The synthetic label denotes software-test evidence, never measured algorithm performance.",
+    "Observed provenance and permissions are caller-attested and require independent review.",
+    "A negative Gate 1 remains a negative result for that budget; missing outcomes are not zero.",
+    "Saved outcomes and FE/wall time do not prove equal total online policy cost. No official Gate 2 issued.",
+    "Four families and overlapping LOFO training limit independent scientific generalization."
+  ]
+}

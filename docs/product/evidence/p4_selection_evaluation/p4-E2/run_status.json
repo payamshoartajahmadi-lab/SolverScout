@@ -1,0 +1,50 @@
+{
+  "schema_version": "solverscout.p4.run_status/1",
+  "status": "COMPLETE",
+  "data_kind": "synthetic",
+  "data_validation": "PASS",
+  "real_acceptance": "NOT_RUN",
+  "real_computations": "NOT_RUN",
+  "research_result": "NOT_EVALUATED",
+  "analysis_status": "COMPLETE",
+  "analyzer_invoked": true,
+  "analyzer_returncode": 0,
+  "input_binding_verified": true,
+  "analysis_outputs": "analysis/",
+  "reasons": [],
+  "budgets": {
+    "10000": {
+      "gate1": "PASS",
+      "mean_gap_exact": "1/5",
+      "baseline_status": "EVALUATED",
+      "baseline_reason": null,
+      "policy_status": "EVALUATED",
+      "policy_reason": null,
+      "statistics_status": "EVALUATED",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS"
+    },
+    "20000": {
+      "gate1": "PASS",
+      "mean_gap_exact": "1/5",
+      "baseline_status": "EVALUATED",
+      "baseline_reason": null,
+      "policy_status": "EVALUATED",
+      "policy_reason": null,
+      "statistics_status": "EVALUATED",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS"
+    }
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "plan_sha256": "fb211af97a0d49f74d9fcab20572115e01125c5d7b5dd0453c00eda429ba23d6"
+}
