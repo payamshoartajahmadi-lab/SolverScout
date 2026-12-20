@@ -12,6 +12,7 @@ from . import storage as db
 from .contracts import AgentReportSnapshot
 from .report_math import report_math
 from .report_sections import report_sections
+from .routing_records import ROUTING_KINDS, routing_decisions
 from .workspace_read import answer_projection, event_rows, report_view, verification_summary, workspace_snapshot
 
 
@@ -93,7 +94,14 @@ def check_final(conn, job, final, *, require_verification=False):
                 "repair_hint": FINAL_REF_HINTS["verification_refs"],
             })
 
-    if require_verification and final.answer_type == "computed_result":
+    active_ref = db.get_job(conn, job).get("active_problem_ref")
+    active = db.get_ref(conn, job, active_ref, {"problem"}) if active_ref else None
+    if (_requires_global_optimality(active) and final.answer_type == "computed_result"
+            and active_ref != final.problem_ref):
+        raise db.RefError("FINAL_REVISION_MISMATCH", "این نتیجه باید به نسخهٔ فعال با الزام تضمین بهینگی مربوط باشد.",
+                          {"field_path": "problem_ref", "expected": active_ref})
+    global_required = _requires_global_optimality(model)
+    if (require_verification or global_required) and final.answer_type == "computed_result":
         _, eligible = _verified_candidates(model, db.refs(conn, job, "candidate"), verifications, final, results)
         if not eligible:
             raise db.RefError("VERIFICATION_REQUIRED", "جواب عددی موفق به بررسی پذیرفته‌شدهٔ همان نامزد نیاز دارد.", {
@@ -103,6 +111,52 @@ def check_final(conn, job, final, *, require_verification=False):
                 "repair_hint": "verify_solution را برای همان candidate_ref یا run_ref اجرا کن و ارجاع بررسی موفق "
                                "را وارد کن. اگر بررسی موفق قابل ثبت نیست، partial_result را با وضعیت واقعی بفرست.",
             })
+        if global_required and not _global_optimal_candidates(model, eligible, db.refs(conn, job, "run")):
+            raise db.RefError("GLOBAL_OPTIMALITY_REQUIRED",
+                              "نتیجهٔ محاسبه‌شده به جواب بررسی‌شده از اجرای ثبت‌شده با وضعیت بهینه نیاز دارد.", {
+                "field_path": "result_refs",
+                "expected": "verified candidate of exact registered solver reporting optimality",
+                "repair_hint": "اگر حل‌گر بهینگی را گزارش نکرده یا فاصلهٔ MIP مثبت یا نامعلوم است، "
+                               "نتیجهٔ شدنی را با وضعیت partial_result و محدودیت آن گزارش کن.",
+            })
+
+
+def _requires_global_optimality(model):
+    return (model or {}).get("routing_requirement") == "global_optimality_required"
+
+
+def _global_optimal_candidates(model, eligible, runs):
+    from .problems.scipy_solver import LP, MILP
+    from .problems.structured_solver import SCHEDULING_SOLVER
+
+    model_ref, model_sha = model["ref"], model["sha256"]
+    exact_methods = {LP, MILP, SCHEDULING_SOLVER}
+
+    def certified(row, run):
+        candidate = row["candidate"]
+        if (run.get("problem_ref") != model_ref or run.get("problem_sha256", model_sha) != model_sha
+                or candidate["ref"] not in run.get("candidate_refs", ())
+                or candidate.get("invocation_id") is None
+                or candidate["invocation_id"] != run.get("invocation_id")
+                or candidate.get("run_ref", run["ref"]) != run["ref"]
+                or run.get("trusted") is not True or run.get("origin") != "registered_solver"
+                or run.get("solver_id") not in exact_methods or run.get("status") != "succeeded"
+                or run.get("optimality_status") != "solver_reported_optimal"
+                or run.get("backend_status") != "optimal"
+                or verification_summary(row["check"], candidate)["feasible"] is not True):
+            return False
+        gap = run.get("mip_gap")
+        integer_problem = any(variable.get("type") in {"integer", "binary"}
+                              for variable in model["problem"].get("variables", ()))
+        if run["solver_id"] == MILP and integer_problem:
+            return type(gap) in (int, float) and gap == 0
+        return gap is None or type(gap) in (int, float) and gap == 0
+
+    result = []
+    for row in eligible:
+        if run := next((run for run in runs if certified(row, run)), None):
+            result.append({**row, "run": run})
+    return result
 
 
 def _verified_candidates(model, candidates, verifications, final=None, result_records=()):
@@ -222,7 +276,7 @@ def snapshot(conn, job, usage, final):
     from .configuration_profile import current_record
 
     identity = job["job_id"]
-    records = [record for record in db.refs(conn, identity) if record["kind"] != "configuration_profile"]
+    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | {"configuration_profile"}]
     for record in records:
         record.pop("storage_name", None)
     by_kind = defaultdict(list)
@@ -232,16 +286,20 @@ def snapshot(conn, job, usage, final):
                or (by_kind["problem"][-1]["ref"] if by_kind["problem"] else None))
     model = next((row for row in by_kind["problem"] if row["ref"] == current), None)
     runs = [row for row in by_kind["run"] if row["problem_ref"] == current]
-    policy_final = final if job.get("require_verification_for_computed_results") else None
+    global_result = _requires_global_optimality(model) and final and final.answer_type == "computed_result"
+    policy_final = final if job.get("require_verification_for_computed_results") or global_result else None
     result_records = [row for row in records if policy_final and row["ref"] in policy_final.result_refs]
     verifications = [row for row in by_kind["verification"]
                      if not policy_final or row["ref"] in policy_final.verification_refs]
     checks_by_ref, good = _verified_candidates(model, by_kind["candidate"], verifications, policy_final, result_records)
+    if global_result:
+        good = _global_optimal_candidates(model, good, runs)
     selected = None
     if model is not None and good and len(model["problem"]["objectives"]) == 1:
         sense = model["problem"]["objectives"][0]["sense"]
         selected = (min if sense == "minimize" else max)(good, key=lambda row: row["check"]["objective_values"][0])
-        selected["run"] = next((row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
+        selected["run"] = selected.get("run") or next(
+            (row for row in runs if selected["candidate"]["ref"] in row["candidate_refs"]), None)
 
     invocation_rows = conn.execute("SELECT id,tool,status,arguments,result FROM agent_invocations WHERE job=? ORDER BY rowid",
                                    (identity,)).fetchall()
@@ -279,6 +337,9 @@ def snapshot(conn, job, usage, final):
              "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]},
              "workspace": workspace_snapshot(conn, job, active_problem_ref=current),
              "events": event_rows(conn, identity, include_invocations=False)}
+    routing = routing_decisions(conn, identity)
+    if routing["decisions"]:
+        facts["routing_decision"] = routing
     if "python_backend" in job:
         facts["python_backend"] = job["python_backend"]
     if "configuration_policy" in job:

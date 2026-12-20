@@ -6,7 +6,7 @@ from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
 from .contracts import TOOLS
-from .formulations import registered_files, require_active_problem, require_expression_solver
+from .formulations import registered_files, require_active_problem, require_expression_solver, require_solver_representation
 from .problems.executable import executable_problem_sha256, is_executable
 from .tools import argument_error, resolve_problem
 
@@ -84,7 +84,9 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
     saved = None
     if request.problem_ref:
         saved = db.get_ref(conn, identity, request.problem_ref, {"problem"})
-        if tool in {"run_solver", "profile_problem"}:
+        if tool == "run_solver":
+            require_solver_representation(saved, request.solver_id)
+        elif tool == "profile_problem":
             require_expression_solver(saved)
         require_active_problem(job, saved)
         refs = saved["problem"]["data_refs"]

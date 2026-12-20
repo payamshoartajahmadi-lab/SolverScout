@@ -40,6 +40,13 @@ class EvaluationLimit(Exception):
     """The next objective evaluation would exceed the hard FE limit."""
 
 
+def smoothness_failures(problem: AgentProblem) -> list[str]:
+    bounds = {variable.name: (variable.lower, variable.upper) for variable in problem.variables}
+    expressions = list(problem.objective_expressions)
+    expressions.extend(expression for pair in problem.constraint_expressions for expression in pair)
+    return [expression.name for expression in expressions if not expression.smooth(bounds)]
+
+
 def compatibility(problem: AgentProblem, solver: str, *, check_affine: bool = True) -> str | None:
     if not problem.deterministic or len(problem.objectives) != 1:
         return "UNSUPPORTED_PROBLEM_CAPABILITY"
@@ -50,6 +57,8 @@ def compatibility(problem: AgentProblem, solver: str, *, check_affine: bool = Tr
             _compile_linear(problem)
         except NumericError as error:
             return error.code
+    if solver == SLSQP and smoothness_failures(problem):
+        return "SMOOTHNESS_NOT_ESTABLISHED"
     return None
 
 
@@ -242,7 +251,10 @@ def solve(problem, args, deadline, telemetry):
         raise NumericError("SOLVER_NOT_REGISTERED", "روش در رجیستری ثبت نشده است.")
     reason = compatibility(problem, solver, check_affine=False)
     if reason:
-        raise NumericError(reason, "نوع متغیر، شمار هدف یا قطعیت با این روش سازگار نیست.")
+        message = ("همواری هدف و همهٔ قیود روی دامنهٔ مدل احراز نشده است."
+                   if reason == "SMOOTHNESS_NOT_ESTABLISHED"
+                   else "نوع متغیر، شمار هدف یا قطعیت با این روش سازگار نیست.")
+        raise NumericError(reason, message)
     try:
         params = PARAMETERS[solver].model_validate(args.get("parameters", {}))
     except ValidationError as error:

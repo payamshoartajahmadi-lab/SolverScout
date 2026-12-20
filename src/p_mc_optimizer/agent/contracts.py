@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag, model_val
 
 from .problems import AgentProblem
 from .problems.executable import EXECUTABLE_SCHEMA_VERSION, ExecutableProblem
+from .problems.structured_solver import AssignmentTemplate
 
 
 class Contract(BaseModel):
@@ -88,15 +89,19 @@ class ProblemInput(Contract):
 
 def problem_representation(value):
     version = value.get("schema_version") if isinstance(value, dict) else getattr(value, "schema_version", None)
+    if version == "agent.assignment_problem/1":
+        return "assignment"
     return "executable" if version == EXECUTABLE_SCHEMA_VERSION else "expression"
 
 
 class RegisterProblem(Contract):
     problem: Annotated[
-        Annotated[AgentProblem, Tag("expression")] | Annotated[ExecutableProblem, Tag("executable")],
+        Annotated[AgentProblem, Tag("expression")] | Annotated[ExecutableProblem, Tag("executable")]
+        | Annotated[AssignmentTemplate, Tag("assignment")],
         Discriminator(problem_representation),
     ]
     supersedes_ref: Ref | None = None
+    routing_requirement: Literal["auto", "global_approximate", "global_optimality_required"] = "auto"
 
 
 class RunSolver(ProblemInput):
@@ -151,8 +156,14 @@ Use schema_version agent.executable_problem/1 for structured decisions. Set dete
 an object solution_schema with additionalProperties=false and required/properties, and a Python
 evaluate(solution, ctx). Set maxItems and items on arrays and maxLength on strings. Use exact job input
 aliases and source refs. Omit supersedes_ref at first registration and pass the active problem_ref for a revision.
-For executable models pass the returned problem_ref to run_python, followed by verify_solution."""),
-    "run_solver": (RunSolver, "Run a registered numerical solver against an immutable problem. "
+For a standard square one-to-one assignment, read_data first and register agent.assignment_problem/1
+with exact artifact_ref, row_id_column, row_entity, column_entity, cost_unit, sense="minimize", one_to_one=true,
+and additional_constraints=[] only when the user confirms these semantics. Use the resulting MILP problem_ref.
+For a required global guarantee or approximate global search, set routing_requirement explicitly.
+For executable models with registered routing.tsp_cycle.v1 or scheduling.job_shop.v1, check registered solver cards;
+otherwise use the returned problem_ref in run_python. Follow the solve with verify_solution."""),
+    "run_solver": (RunSolver, "Run an eligible registered numerical solver against the active immutable problem. "
+                   "For OR-Tools routing/job-shop use the registered executable problem_ref. "
                    "For a Catalog solver, copy solver_id and config_id from the same list_capabilities row."),
     "profile_problem": (ProfileProblem, "Optionally profile the active registered expression problem before solving. "
                         "A new analysis can use 500 objective evaluations. Reuse its profile_ref and explicit solver_id "

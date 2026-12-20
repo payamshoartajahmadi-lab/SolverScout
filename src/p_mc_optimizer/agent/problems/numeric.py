@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from p_mc_optimizer.execution.supervisor import _CHILD_ENV_FIXED, _CHILD_ENV_KEYS
 
-from . import mealpy_solver, scipy_solver
+from . import mealpy_solver, scipy_solver, structured_solver
 from .expressions import NumericError
 from .models import MAX_CONSTRAINTS, MAX_VARIABLES, AgentProblem
 from .ownership import NumericOwnership, reconcile
@@ -48,6 +48,19 @@ def capabilities(problem=None, *, data_dir=None, include_catalog=True):
             },
         })
     return results
+
+
+def structured_capabilities():
+    try:
+        installed = version("ortools")
+    except PackageNotFoundError:
+        installed = None
+    reason = structured_solver.dependency_reason(installed)
+    return [{"id": solver, "kind": "registered_solver", "available": reason is None,
+             "reason_code": reason, "version": installed, "parameter_schema": params.model_json_schema(),
+             "supports": {"variables": ["structured_json"], "objectives": 1,
+                          "constraints": ["predicate"], "evaluation_accounting": "unmetered"}}
+            for solver, params in structured_solver.PARAMETERS.items()]
 
 
 def _failure(status, code, message, details=None):
@@ -96,7 +109,7 @@ def _recorded_count(path):
 
 def _execute_child(operation, model, args, start, timeout, cancelled, ownership):
     deadline = start + timeout
-    metered = operation == "verify_solution" or args.get("solver_id") == scipy_solver.SLSQP
+    metered = (operation == "verify_solution" and not args.get("registered_input")) or args.get("solver_id") == scipy_solver.SLSQP
     with TemporaryDirectory(prefix="solverscout-agent-numeric-") as temporary:
         directory = Path(temporary)
         # No request credentials, keyring paths or app secrets are passed as env.
@@ -104,7 +117,7 @@ def _execute_child(operation, model, args, start, timeout, cancelled, ownership)
         env.update(_CHILD_ENV_FIXED)
         env["PYTHONPATH"] = str(Path(__file__).resolve().parents[3])
         (directory / "request.json").write_text(json.dumps({
-            "operation": operation, "problem": model.model_dump(), "args": args, "deadline": deadline,
+            "operation": operation, "problem": model if isinstance(model, dict) else model.model_dump(), "args": args, "deadline": deadline,
             "parent_pid": os.getpid(), "parent_started": psutil.Process().create_time(),
         }, ensure_ascii=False, allow_nan=False), encoding="utf-8")
         if cancelled() or monotonic() >= deadline:
@@ -168,12 +181,31 @@ def execute(operation, problem, args, timeout, cancelled=lambda: False, *,
         if cancelled():
             return _usage(_failure("cancelled", "USER_CANCELLED", "درخواست پیش از شروع لغو شد."),
                           start, 0, "not_applicable")
-        model = AgentProblem.model_validate(problem)
+        structured = isinstance(problem, dict) and problem.get("schema_version") == "agent.executable_problem/1"
+        model = problem if structured else AgentProblem.model_validate(problem)
+        if structured:
+            if not isinstance(args.get("registered_input"), dict):
+                raise NumericError("UNSUPPORTED_PROBLEM_REPRESENTATION", "مدل اجرایی به ورودی بررسی‌شدهٔ آداپتور ثبت‌شده نیاز دارد.")
+            quota = args.get("evaluation_limit")
+            if quota is not None or args.get("hard_fe"):
+                raise NumericError("BUDGET_POLICY_INCOMPATIBLE", "این مسیر شمارش کامل ارزیابی تابع ندارد.")
+            if operation == "run_solver":
+                solver = args.get("solver_id")
+                if solver not in structured_solver.PARAMETERS:
+                    raise NumericError("SOLVER_NOT_REGISTERED", "روش ساختاری ثبت نشده است.")
+                reason = structured_solver.dependency_reason()
+                if reason:
+                    raise NumericError(reason, "افزونهٔ ثبت‌شده در محیط موجود در دسترس نیست.")
+                binding = args["registered_input"]
+                reason = structured_solver.compatibility(model, solver, checker_binding=binding["checker_binding"],
+                                                         input_path=Path(binding["path"]))
+                if reason:
+                    raise NumericError(reason, "مدل یا محیط با آداپتور ثبت‌شده سازگار نیست.")
         if invocation_id is not None:
             if data_dir is None:
                 raise ValueError("Numerical invocation ID requires a data directory")
             ownership = NumericOwnership(data_dir, invocation_id)
-        if operation == "run_solver":
+        if operation == "run_solver" and not structured:
             solver = args.get("solver_id")
             if args.get("config_id") is not None and not mealpy_solver.is_catalog_solver(solver):
                 mealpy_solver.bind_catalog_configuration(args, data_dir)

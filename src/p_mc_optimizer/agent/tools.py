@@ -1,5 +1,6 @@
 """Resolve job policy and references before invoking the agent tools."""
 from hashlib import sha256
+import json
 from pathlib import Path
 from time import monotonic
 
@@ -13,9 +14,11 @@ from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
 from . import configuration_profile as ela
-from .formulations import register_problem, require_active_problem, require_expression_solver
+from .formulations import register_problem, registered_files, require_active_problem, require_solver_representation
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
+from .problems.expressions import NumericError
+from . import routing, routing_records
 
 COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
@@ -119,6 +122,7 @@ class ToolExecutor:
                                      include_catalog=include_catalog)
         if executable:
             items = [dict(item, available=False, reason_code="UNSUPPORTED_PROBLEM_REPRESENTATION") for item in items]
+        items.extend(numeric.structured_capabilities())
         for name, (version, available) in self.library_versions(runtime).items():
             items.append({"id": name, "kind": "python_library", "version": version, "available": available,
                           "reason_code": None if available else runtime.get("reason_code") or "DEPENDENCY_UNAVAILABLE",
@@ -150,7 +154,11 @@ class ToolExecutor:
             arguments = TOOLS[tool][0].model_validate(raw).model_dump(mode="json")
             if tool != "register_problem" and raw.get("problem") is not None:
                 arguments["problem"] = raw["problem"]
-            return self.dispatch(job, invocation, arguments, cancelled, reserve_fetch)
+            result = self.dispatch(job, invocation, arguments, cancelled, reserve_fetch)
+            if tool in {"run_solver", "run_python", "verify_solution"}:
+                with self.repo.transaction() as conn:
+                    routing_records.record_outcome(conn, job["job_id"], identity, result)
+            return result
         except ValidationError as e:
             error = argument_error(tool, e)
             result = rejection(tool, identity, error.code, error.message_fa, error.details)
@@ -163,6 +171,11 @@ class ToolExecutor:
             result = rejection(tool, identity, code, getattr(e, "message_fa", "اجرای ابزار با خطا متوقف شد."),
                                getattr(e, "details", {}), getattr(e, "status", "failed"))
         result["usage"]["elapsed_seconds"] = monotonic() - start
+        if tool in {"run_solver", "run_python", "register_problem"}:
+            self.record_rejected_route(job, invocation, result)
+            if tool != "register_problem":
+                with self.repo.transaction() as conn:
+                    routing_records.record_outcome(conn, job["job_id"], identity, result)
         return result
 
     def dispatch(self, job, invocation, args, cancelled, reserve_fetch):
@@ -171,7 +184,7 @@ class ToolExecutor:
         start = monotonic()
         status, error, usage, artifacts = "succeeded", None, {}, []
         if tool == "list_capabilities":
-            return self.capabilities_page(job, args, identity, start)
+            return self.capabilities_page(job, args, invocation, start)
         if tool == "read_source":
             from .source_read import read_source
 
@@ -181,7 +194,8 @@ class ToolExecutor:
                 current = db.get_job(conn, job_id)
                 data = register_problem(conn, current, args["problem"], args["supersedes_ref"],
                                         {"assistant_message_id": invocation["message_id"], "invocation_id": identity,
-                                         "origin": "model", "stage": "register_problem"}, self.artifact_path)
+                                         "origin": "model", "stage": "register_problem"}, self.artifact_path,
+                                        routing_requirement=args["routing_requirement"])
         elif tool == "read_data":
             from .data import read_data
             with self.repo.connect() as conn:
@@ -218,21 +232,108 @@ class ToolExecutor:
         return ToolResult(invocation_id=identity, tool=tool, status=status, data=data, error=error,
                           usage=ToolUsage.model_validate(usage), artifact_refs=artifacts).model_dump(mode="json")
 
-    def capabilities_page(self, job, args, identity, started):
-        problem = None
+    def remaining_budget(self, conn, job, call=None):
+        call = call or {}
+        budget = job.get("budget", {})
+        fe_limit = budget.get("objective_evaluations")
+        rows = [json.loads(row["result"])["usage"] for row in conn.execute(
+            "SELECT result FROM agent_invocations WHERE job=? AND result IS NOT NULL", (job["job_id"],))]
+        reserved, = conn.execute("SELECT COALESCE(SUM(reserved),0) FROM agent_invocations WHERE job=? AND id!=?",
+                                 (job["job_id"], call.get("id", ""))).fetchone()
+        needs_verification = not conn.execute("SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (job["job_id"],)).fetchone()
+        known = sum(row.get("objective_evaluations") or 0 for row in rows)
+        fe_remaining = call.get("fe_remaining")
+        if fe_limit is not None:
+            available_fe = max(0, fe_limit - known)
+            fe_remaining = available_fe if fe_remaining is None else min(fe_remaining, available_fe)
+        elapsed_compute = sum(row.get("compute_seconds", 0) for row in rows)
+        verification_reserve = budget.get("verification_reserve_seconds", 10) if needs_verification and call.get("tool") != "verify_solution" else 0
+        compute_remaining = max(0, budget.get("compute_seconds", 180) - elapsed_compute - reserved
+                                - job.get("unknown_compute_seconds_charged", 0) - verification_reserve)
+        if call.get("tool") in COMPUTE:
+            compute_remaining = min(compute_remaining, call.get("timeout", compute_remaining), budget.get("per_tool_seconds", 60))
+        active_remaining = max(0, budget.get("active_seconds", 600) - job.get("active_seconds", 0)
+                               - job.get("unknown_active_seconds_charged", 0))
+        return {"objective_evaluations": fe_remaining, "compute_seconds": min(compute_remaining, active_remaining),
+                "active_seconds": active_remaining,
+                "evaluation_coverage": "partial" if any(row.get("evaluation_accounting") in {"partial", "unmetered"}
+                                                          for row in rows) else "complete"}
+
+    def registered_input(self, conn, job, problem):
+        binding = problem.get("checker_binding")
+        if not binding:
+            return None
+        files = executable_runtime.bound_files(conn, job["job_id"], problem)
+        alias = problem["problem"]["verification"]["input_alias"]
+        artifact = next((item for item in files.values() if item["alias"] == alias), None)
+        if artifact is None:
+            raise db.RefError("INVALID_CHECKER_BINDING", "فایل ثبت‌شدهٔ بررسی‌کننده یافت نشد.")
+        return {"path": str(self.artifact_path(artifact)), "sha256": artifact["sha256"], "checker_binding": binding}
+
+    def assignment_input(self, conn, job, problem):
+        binding = problem.get("assignment_binding")
+        if binding is None:
+            return None
+        from .problems.structured_solver import build_assignment_problem
+        if db.digest(binding) != problem.get("assignment_binding_sha256"):
+            raise db.RefError("ARTIFACT_SNAPSHOT_CHANGED", "هویت تخصیص ذخیره‌شده تغییر کرده است.")
+        artifact = db.resolve_file(conn, job["job_id"], binding["specification"]["artifact_ref"], "problem.data_refs")
+        path = self.artifact_path(artifact)
+        model, check_binding = build_assignment_problem(path, artifact["ref"], binding["specification"])
+        if db.digest(model) != problem["sha256"] or db.digest(problem["problem"]) != problem["sha256"] or check_binding != binding:
+            raise db.RefError("ARTIFACT_SNAPSHOT_CHANGED", "صورت‌بندی تخصیص با ماتریس هزینهٔ ثبت‌شده یکسان نیست.")
+        return {"path": str(path), "binding": binding}
+
+    def route_snapshot(self, conn, job, problem, call):
+        remaining = self.remaining_budget(conn, job, call)
+        frozen = job.get("runtime_environment")
+        backend = job.get("python_backend", "docker")
+        environment = environment_snapshot(backend, self.repo.data_dir) if call.get("tool") == "list_capabilities" or frozen is None else frozen
+        model = problem["problem"] if problem else None
+        data = self.capabilities(model, backend=backend, environment=environment)
+        changed = frozen is not None and environment["fingerprint"] != frozen["fingerprint"]
+        for item in data["items"]:
+            if changed and (item["kind"] == "registered_solver" or item["id"] == "run_python"):
+                item.update(available=False, reason_code="RUNTIME_ENVIRONMENT_CHANGED")
+            elif item["id"].startswith("ortools.") and item["kind"] == "registered_solver" and backend != "local_process":
+                item.update(available=False, reason_code="COMPUTE_RUNTIME_UNAVAILABLE")
+        registered = self.registered_input(conn, job, problem) if is_executable(problem) else None
+        if problem and problem.get("assignment_binding"):
+            self.assignment_input(conn, job, problem)
+        path = Path(registered["path"]) if registered else None
+        route = routing.route_capabilities(problem, data["items"], hard_fe=remaining["objective_evaluations"],
+                                           remaining_seconds=remaining["compute_seconds"], environment=environment,
+                                           requirement=(problem or {}).get("routing_requirement", "auto"),
+                                           structured_input_path=path)
+        if remaining["objective_evaluations"] is not None and remaining["evaluation_coverage"] == "partial":
+            forbidden = {item["solver_id"] for item in route["eligible"]}
+            route["excluded"].extend({**item, "reason_codes": ["BUDGET_POLICY_INCOMPATIBLE"]} for item in route["eligible"])
+            route["eligible"], route["recommended"] = [], None
+            route["question_fa"] = "شمار کامل ارزیابی‌های قبلی معلوم نیست. برای سقف سخت FE یک کار تازه با بودجهٔ مشخص لازم است."
+            route["items"] = [dict(item, available=False, reason_code="BUDGET_POLICY_INCOMPATIBLE")
+                              if item["id"] in forbidden else item for item in route["items"]]
+        data["items"] = route["items"]
+        return data, route, remaining, environment
+
+    def capabilities_page(self, job, args, call, started):
+        identity = call["id"]
         configuration_profile = None
-        if args["problem_ref"]:
-            with self.repo.connect() as conn:
-                problem = db.get_ref(conn, job["job_id"], args["problem_ref"], {"problem"})["problem"]
-                configuration_profile = ela.current_summary(conn, job, args["problem_ref"])
-        data = self.capabilities(problem, backend=job.get("python_backend", "docker"),
-                                 environment=job.get("runtime_environment"))
-        if job.get("budget", {}).get("objective_evaluations") is not None:
-            for item in data["items"]:
-                lacks_full_fe = (item["id"] == "run_python" or
-                                 (item["kind"] == "registered_solver" and item["evaluation_accounting"] == "unmetered"))
-                if item["available"] and lacks_full_fe:
-                    item.update(available=False, reason_code="BUDGET_POLICY_INCOMPATIBLE")
+        with self.repo.transaction() as conn:
+            requested = args["problem_ref"] or job.get("active_problem_ref")
+            record = db.get_ref(conn, job["job_id"], requested, {"problem"}) if requested else None
+            if record:
+                require_active_problem(job, record)
+                configuration_profile = ela.current_summary(conn, job, requested)
+            data, route, remaining, environment = self.route_snapshot(conn, job, record, call)
+            if record:
+                ref = routing_records.record_decision(conn, job, record, classification=route, decision="discovery",
+                                                       invocation_id=identity, remaining=remaining, environment=environment)
+                data["routing"] = {key: route.get(key) for key in ("family", "reason_codes", "question_fa")}
+                recommendation = route.get("recommended")
+                data["routing"]["recommended"] = ({key: recommendation[key] for key in ("solver_id", "config_id", "catalog_hash")
+                                                   if key in recommendation} if recommendation else None)
+                data["routing"]["decision_ref"] = ref
+        problem = record["problem"] if record else None
         if configuration_profile is not None:
             data["configuration_profile"] = configuration_profile
         if job.get("configuration_policy") == ela.POLICY:
@@ -244,9 +345,14 @@ class ToolExecutor:
                                  and _compatibility(AgentProblem.model_validate(problem)) is None)
                 except ValidationError:
                     supported = False
+            reason = None if supported else "UNSUPPORTED_PROBLEM_CAPABILITY"
+            if supported and remaining["objective_evaluations"] is not None and remaining["objective_evaluations"] < ela.MIN_FE_WITH_SOLVE:
+                reason = "PROFILE_EVALUATION_BUDGET_REQUIRED"
+            if remaining["compute_seconds"] <= 0:
+                reason = "BUDGET_EXHAUSTED"
             data["items"].append(capability_card({
-                "id": ela.TOOL, "kind": "tool", "version": "1", "available": supported,
-                "reason_code": None if supported else "UNSUPPORTED_PROBLEM_CAPABILITY",
+                "id": ela.TOOL, "kind": "tool", "version": "1", "available": reason is None,
+                "reason_code": reason,
                 "supports": {"evaluation_accounting": "metered"},
             }))
         items = sorted(data.pop("items"), key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
@@ -282,6 +388,42 @@ class ToolExecutor:
                 break
         return response(page)
 
+    def record_rejected_route(self, job, call, result):
+        if result["status"] != "rejected":
+            return
+        args = {}
+        try:
+            args = strict_json_loads(call["arguments"], limit=2 * 1024 * 1024 + 4096)
+            if not isinstance(args, dict):
+                args = {}
+        except (ValueError, KeyError):
+            pass
+        with self.repo.transaction() as conn:
+            if any(row.get("invocation_id") == call["id"] for row in db.refs(conn, job["job_id"], "routing_decision")):
+                return
+            record = None
+            ref = args.get("problem_ref") or job.get("active_problem_ref")
+            if ref:
+                try:
+                    record = db.get_ref(conn, job["job_id"], ref, {"problem"})
+                except db.RefError:
+                    pass
+            remaining = self.remaining_budget(conn, job, call)
+            environment = job.get("runtime_environment")
+            code = result["error"]["code"]
+            try:
+                if record is None:
+                    route = {**routing.classify_problem(args.get("problem"), requirement=args.get("routing_requirement", "auto")),
+                             "eligible": [], "excluded": [], "recommended": None}
+                else:
+                    _, route, remaining, environment = self.route_snapshot(conn, job, record, call)
+            except (ValueError, OSError):
+                route = {**routing.classify_problem(record), "eligible": [], "excluded": [], "recommended": None}
+            routing_records.record_decision(conn, job, record, classification=route, decision="rejected",
+                                            proposed={"solver_id": args.get("solver_id") or call["tool"],
+                                                      "config_id": args.get("config_id")}, invocation_id=call["id"],
+                                            remaining=remaining, environment=environment, reason_codes=[code])
+
     def artifact_path(self, artifact):
         path = db.file_path(self.repo, artifact["storage_name"])
         if path.stat().st_size != artifact["size"] or sha256(path.read_bytes()).hexdigest() != artifact["sha256"]:
@@ -305,7 +447,7 @@ class ToolExecutor:
             model = problem["problem"] if problem else None
             executable = is_executable(problem)
             if tool == "run_solver":
-                require_expression_solver(problem)
+                require_solver_representation(problem, args["solver_id"])
             if tool == "run_python" and args["purpose"] == "solve" and not args["problem_ref"]:
                 active_ref = job.get("active_problem_ref")
                 if active_ref and is_executable(db.get_ref(conn, job_id, active_ref, {"problem"})):
@@ -313,15 +455,66 @@ class ToolExecutor:
                                       {"field_path": "problem_ref", "expected": active_ref})
             if tool in {"run_solver", "run_python"} and problem is not None:
                 require_active_problem(job, problem)
-            if executable and tool in {"run_python", "verify_solution"}:
+            if executable and tool in {"run_solver", "run_python", "verify_solution"}:
                 if job.get("python_backend") != "local_process":
                     raise db.RefError(
                         "COMPUTE_RUNTIME_UNAVAILABLE", "محیط این نسخه از مدل اجرایی local_process است.",
                         {"expected": "local_process", "actual_type": "string", "field_path": "python_backend"},
                     )
-                if call.get("fe_remaining") is not None:
+                if self.remaining_budget(conn, job, call)["objective_evaluations"] is not None:
                     raise db.RefError("BUDGET_POLICY_INCOMPATIBLE", "حد سخت FE برای مدل اجرایی قابل تضمین نیست.")
+            registered_verification = False
+            if tool in {"run_solver", "run_python"}:
+                route_problem = problem
+                if route_problem is None and job.get("active_problem_ref"):
+                    route_problem = db.get_ref(conn, job_id, job["active_problem_ref"], {"problem"})
+                if tool == "run_solver" and args.get("evaluation_limit") is not None:
+                    explicit_fe = args["evaluation_limit"]
+                    existing_fe = call.get("fe_remaining")
+                    call["fe_remaining"] = explicit_fe if existing_fe is None else min(existing_fe, explicit_fe)
+                _, route, remaining, environment = self.route_snapshot(conn, job, route_problem, call)
+                call["timeout"] = min(call["timeout"], args["time_limit_seconds"], remaining["compute_seconds"])
+                chosen_id = args.get("solver_id") if tool == "run_solver" else "run_python"
+                catalog = call.get("catalog_configuration")
+                if tool == "run_solver" and catalog is None and chosen_id.startswith("mealpy:"):
+                    from .problems.mealpy_solver import bind_catalog_configuration
+                    catalog = bind_catalog_configuration(args, self.repo.data_dir, connection=conn)
+                    call["catalog_configuration"] = catalog
+                config_id = catalog["config_id"] if catalog else args.get("config_id")
+                proposed = {"solver_id": chosen_id, **({"config_id": config_id} if config_id else {})}
+                try:
+                    selected = routing.dispatch_option(route, chosen_id, config_id)
+                    if (chosen_id == "scipy.milp.highs" and (route_problem or {}).get("routing_requirement") == "global_optimality_required"):
+                        if args["parameters"].get("mip_rel_gap") not in (None, 0):
+                            raise NumericError("GLOBAL_OPTIMALITY_REQUIRED", "برای این درخواست فاصلهٔ توقف MIP باید صفر باشد.")
+                        args["parameters"]["mip_rel_gap"] = 0.0
+                except NumericError as exc:
+                    routing_records.record_decision(conn, job, route_problem, classification=route, decision="rejected",
+                                                    proposed=proposed, invocation_id=call["id"], remaining=remaining,
+                                                    environment=environment, reason_codes=[exc.code])
+                    return "rejected", None, {"code": exc.code, "message_fa": str(exc), "details": exc.details}, {}, []
+                if catalog:
+                    selected = {**selected, "catalog_hash": catalog["catalog_hash"]}
+                elif tool == "run_solver":
+                    selected = {**selected, "parameters": args["parameters"]}
+                routing_records.record_decision(conn, job, route_problem, classification=route, decision="dispatch",
+                                                proposed=selected, invocation_id=call["id"], remaining=remaining,
+                                                environment=environment)
+                if tool == "run_solver" and executable:
+                    args["registered_input"] = self.registered_input(conn, job, problem)
+                if remaining["objective_evaluations"] is not None:
+                    call["fe_remaining"] = remaining["objective_evaluations"]
             if tool == "verify_solution":
+                remaining = self.remaining_budget(conn, job, call)
+                call["timeout"] = min(call["timeout"], remaining["compute_seconds"])
+                if call["timeout"] <= 0:
+                    raise db.RefError("BUDGET_EXHAUSTED", "زمان بررسی مستقل باقی نمانده است.")
+                if remaining["objective_evaluations"] is not None:
+                    if remaining["evaluation_coverage"] == "partial":
+                        raise db.RefError("BUDGET_POLICY_INCOMPATIBLE", "مصرف کامل ارزیابی‌های قبلی معلوم نیست.")
+                    if remaining["objective_evaluations"] <= 0:
+                        raise db.RefError("BUDGET_EXHAUSTED", "سقف ارزیابی برای بررسی مستقل پایان یافته است.")
+                    call["fe_remaining"] = remaining["objective_evaluations"]
                 target = db.get_ref(conn, job_id, args["target_ref"], {"run", "candidate"})
                 if executable and target.get("problem_ref") != problem["ref"]:
                     raise db.RefError(
@@ -332,7 +525,7 @@ class ToolExecutor:
                 if target.get("problem_ref") is None:
                     data = {
                         "problem_ref": None, "requested_problem_ref": problem["ref"],
-                        "target_ref": target["ref"], "candidate_refs": target.get("candidate_refs", [target["ref"]]),
+                        "target_ref": target["ref"], "invocation_id": call["id"], "candidate_refs": target.get("candidate_refs", [target["ref"]]),
                         "verification_status": "verification_unavailable", "candidates": [],
                         "code": "INDEPENDENT_PROBLEM_UNAVAILABLE",
                     }
@@ -343,12 +536,23 @@ class ToolExecutor:
                 if executable:
                     files = executable_runtime.bound_files(conn, job_id, problem)
                     candidates = executable_runtime.verification_candidates(conn, job_id, target, problem)
+                    run = target if target["kind"] == "run" else db.get_ref(conn, job_id, target["run_ref"], {"run"})
+                    registered_verification = run.get("origin") == "registered_solver" and run.get("trusted") is True
+                    if registered_verification:
+                        args = {"registered_input": self.registered_input(conn, job, problem), "candidates": candidates,
+                                "problem_ref": problem["ref"], "problem_sha256": problem["sha256"],
+                                "tolerances": problem["tolerances"], "input_bindings": problem["input_bindings"],
+                                "evaluator_seed": problem["evaluator_seed"], "backend_status": run.get("backend_status"),
+                                "trusted": True}
                 else:
                     candidates = [target] if target["kind"] == "candidate" else [
                         db.get_ref(conn, job_id, ref, {"candidate"}) for ref in target["candidate_refs"]]
                     args = {"candidates": [{k: row[k] for k in ("values", "reported_objective_values") if k in row}
                                            for row in candidates],
                             "backend_status": target.get("backend_status"), "trusted": target.get("trusted", False)}
+                    assignment_input = self.assignment_input(conn, job, problem)
+                    if assignment_input is not None:
+                        args["assignment_input"] = assignment_input
             elif tool == "run_python":
                 if executable:
                     files = executable_runtime.bound_files(conn, job_id, problem, args["input_artifact_refs"])
@@ -362,7 +566,7 @@ class ToolExecutor:
             args["seed"] = (job["base_seed"] + call["ordinal"]) % (2**32) if seed is None else seed
         if tool == "run_python":
             return self.python(job, call, args, problem, files, provenance, cancelled, started=started)
-        if tool == "verify_solution" and executable:
+        if tool == "verify_solution" and executable and not registered_verification:
             status, data, error, usage, artifacts = executable_runtime.verify(
                 job, call, problem, candidates, files, self.artifact_path, self.repo.data_dir, cancelled, started,
             )
@@ -385,18 +589,26 @@ class ToolExecutor:
             data = self.sanitize(data)
             with self.repo.transaction() as conn:
                 if tool == "verify_solution":
-                    data.update(problem_ref=problem["ref"], target_ref=target["ref"],
+                    data.update(problem_ref=problem["ref"], target_ref=target["ref"], invocation_id=call["id"],
                                 candidate_refs=[row["ref"] for row in candidates])
                     data["verification_ref"] = db.add_ref(conn, job_id, "verification", data)
                 else:
                     data.setdefault("seed", args["seed"])
                     if call.get("profile_association") is not None:
                         data.update(call["profile_association"])
+                    structured_metadata = {}
+                    if executable:
+                        structured_metadata = {"problem_sha256": problem["sha256"],
+                                               "evaluator_seed": problem["evaluator_seed"],
+                                               "optimality_evidence": ("solver_reported_optimal" if data.get("optimality_status") == "solver_reported_optimal" else "none")}
+                    if data.get("implementation_id"):
+                        data["solver_id"] = data["implementation_id"]
                     data = self.record_run(conn, job_id, data, problem,
                                            {"invocation_id": call["id"], "trusted": True,
                                             "origin": "registered_solver", "status": response["status"],
                                             "usage": response.get("usage", {}),
-                                            "runtime_fingerprint": (job.get("runtime_environment") or {}).get("fingerprint")})
+                                            "runtime_fingerprint": (job.get("runtime_environment") or {}).get("fingerprint"),
+                                            **structured_metadata})
         return response["status"], data, response.get("error"), response.get("usage", {}), []
 
     def record_run(self, conn, job, data, problem, metadata):

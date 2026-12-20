@@ -15,6 +15,7 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
+from . import routing_records
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -60,6 +61,37 @@ def _parse_model_reply(raw_message):
     if body.get("kind") == "ask_user":
         return reply, AskUser.model_validate(body).model_dump(mode="json"), None
     return reply, None, Final.model_validate(body)
+
+
+def routing_clarification(result):
+    """Use precise validation evidence to request missing user information."""
+    if result.get("status") != "rejected" or result.get("tool") not in {"register_problem", "run_solver"}:
+        return None
+    error = result.get("error") or {}
+    fields = (error.get("details") or {}).get("fields", [])
+    code = error.get("code")
+    questions = []
+    if code in {"INVALID_VARIABLE_BOUNDS", "EMPTY_INTEGER_DOMAIN", "INVALID_BINARY_BOUNDS"}:
+        field = next((row.get("field", []) for row in fields if "variables" in row.get("field", [])), [])
+        index = next((part for part in field if type(part) is int), None)
+        variable = f"متغیر شمارهٔ {index + 1}" if index is not None else "متغیر موردنظر"
+        questions.append({"id": "bounds", "text_fa": f"کران پایین و بالای معتبر {variable} چیست؟"})
+    if any("sense" in row.get("field", []) for row in fields):
+        questions.append({"id": "objective_sense", "text_fa": "جهت هدف را مشخص کنید؛ کمینه‌سازی یا بیشینه‌سازی؟"})
+    semantics = {"row_entity": "سطرهای جدول نمایندهٔ چه چیزی هستند؟", "column_entity": "ستون‌های هزینه نمایندهٔ چه چیزی هستند؟",
+                 "cost_unit": "واحد هزینه چیست؟", "one_to_one": "آیا الزام انتساب دقیقاً یک‌به‌یک برقرار است؟",
+                 "row_id_column": "ستون شناسهٔ سطر کدام است؟"}
+    for key, question in semantics.items():
+        if any(key in row.get("field", []) for row in fields):
+            questions.append({"id": key, "text_fa": question})
+    if code in {"ASSIGNMENT_ROW_ID_INVALID", "ASSIGNMENT_HEADER_INVALID", "ASSIGNMENT_MATRIX_INCOMPLETE", "ASSIGNMENT_COST_INVALID"}:
+        questions.append({"id": "assignment_data", "text_fa": "جدول تخصیص دارای شناسه یا هزینهٔ نامعتبر/ناقص است. دادهٔ درست و ستون شناسه را مشخص کنید."})
+    if code == "ASSIGNMENT_EXTRA_CONSTRAINTS_UNSUPPORTED":
+        questions.append({"id": "assignment_constraints", "text_fa": "قیدهای اضافهٔ تخصیص باید حفظ شوند. آیا مدل کامل دارای این قیدها را می‌توانید مشخص کنید؟"})
+    if not questions:
+        return None
+    return AskUser(kind="ask_user", message_fa="برای انتخاب مسیر حل، صورت‌بندی یا داده به توضیح شما نیاز دارد.",
+                   questions=questions[:3]).model_dump(mode="json")
 
 
 class Engine:
@@ -441,7 +473,7 @@ class Engine:
                             ("name", "title", "revision", "problem_ref", "solver_id", "config_id", "candidate_refs",
                              "verification_status", "backend_status", "status",
                              "source_kind", "document_sha256") if k in r}}
-                           for r in refs if r["kind"] != "configuration_profile"]
+                           for r in refs if r["kind"] not in {"configuration_profile", "routing_decision", "routing_outcome"}]
                 active_ref = job.get("active_problem_ref")
                 latest = next((r for r in reversed(refs) if r["kind"] == "problem"
                                and (active_ref is None or r["ref"] == active_ref)), None)
@@ -450,7 +482,8 @@ class Engine:
                     latest_problem = {"ref": latest["ref"], "revision": latest["revision"],
                                       "problem_sha256": latest["sha256"],
                                       "representation": "executable" if is_executable(latest) else "expression",
-                                      "problem": latest["problem"] if len(db.dump(latest["problem"])) <= 8000 else None}
+                                      "problem": latest["problem"] if len(db.dump(latest["problem"])) <= 8000 else None,
+                                      "routing_requirement": latest.get("routing_requirement", "auto")}
                 state = {"job": identity, "refs": working,
                          "input_files": [db.file_metadata(r) for r in db.file_refs(conn, identity, records=refs)],
                          "latest_problem": latest_problem, "remaining": {
@@ -491,7 +524,7 @@ class Engine:
             state["runtime_fingerprint"] = initial["runtime"]["fingerprint"]
             state["capabilities"] = [{k: r[k] for k in ("id", "kind", "available", "reason_code", "installed_version")}
                                      for r in initial["items"]
-                                     if r.get("kind") in {"tool", "python_library"} or r["id"].startswith("scipy.")]
+                                     if r.get("kind") in {"tool", "python_library"} or r["id"].startswith(("scipy.", "ortools."))]
             try:
                 messages = bounded_context(history, state, job["budget"]["context_characters"])
             except ValueError:
@@ -611,6 +644,7 @@ class Engine:
         backend = job.get("python_backend", "docker")
         with self.repo.connect() as conn:
             batch = next(row for row in db.messages(conn, identity) if row["id"] == job["pending_batch"])
+        clarification = None
         for provider_call in batch["tool_calls"]:
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
@@ -657,6 +691,8 @@ class Engine:
                     continue
                 invocation_id = db.new_id()
                 reason = review_error.code if review_error is not None else None
+                if clarification is not None and tool in COMPUTE:
+                    reason = "CLARIFICATION_REQUIRED"
                 reserve = 0.0
                 executable_verification = False
                 compute_args = {}
@@ -789,6 +825,27 @@ class Engine:
                     ))
                     conn.execute("UPDATE agent_invocations SET status='rejected',result=? WHERE id=?",
                                  (db.dump(result), invocation_id))
+                    if tool in {"run_solver", "run_python", "register_problem"}:
+                        recorded_args = compute_args if isinstance(compute_args, dict) else {}
+                        record = None
+                        ref = recorded_args.get("problem_ref")
+                        ref = ref or job.get("active_problem_ref")
+                        if ref:
+                            try:
+                                record = db.get_ref(conn, identity, ref, {"problem"})
+                            except db.RefError:
+                                pass
+                        from .routing import classify_problem
+                        classification = classify_problem(record, requirement=(record or {}).get("routing_requirement", "auto"))
+                        remaining = {"objective_evaluations": (None if budget["objective_evaluations"] is None else
+                                     max(0, budget["objective_evaluations"] - usage["known_objective_evaluations"])),
+                                     "compute_seconds": reserve, "active_seconds": active}
+                        routing_records.record_decision(conn, job, record, classification=classification,
+                                                        decision="rejected", proposed={"solver_id": recorded_args.get("solver_id") or tool,
+                                                        "config_id": recorded_args.get("config_id")}, invocation_id=invocation_id,
+                                                        remaining=remaining, reason_codes=[reason])
+                        routing_records.record_outcome(conn, identity, invocation_id, result)
+                    clarification = clarification or routing_clarification(result)
                     self.tool_message(conn, identity, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
                     continue
@@ -825,6 +882,7 @@ class Engine:
                                                lambda: self.stop.is_set() or self.get(identity)["cancel_requested"],
                                                lambda: self.reserve_fetch(identity))
             result = self.sanitize(result)
+            clarification = clarification or routing_clarification(result)
             with self.repo.transaction() as conn:
                 job = db.get_job(conn, identity)
                 job["active_seconds"] += result["usage"]["elapsed_seconds"]
@@ -835,6 +893,7 @@ class Engine:
                 conn.execute("UPDATE agent_invocations SET status=?,result=?,reserved=? WHERE id=? AND status='reserved'",
                              (result["status"], db.dump(result),
                               reserve if result["status"] == "outcome_unknown" else 0, invocation_id))
+                routing_records.record_outcome(conn, identity, invocation_id, result)
                 self.tool_message(conn, identity, call_id, result)
                 db.update_job(conn, job)
                 db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status=result["status"])
@@ -845,6 +904,12 @@ class Engine:
                 self.finish(conn, job, "interrupted", "tool_outcome_unknown")
                 return "stop"
             if self.stop_if_needed(conn, job):
+                return "stop"
+            if clarification is not None:
+                db.message(conn, identity, db.new_id(), {"role": "assistant", "content": db.dump(clarification)})
+                job.update(status="waiting_user", question=clarification, last_contract_error=None, contract_repeats=0)
+                db.event(conn, identity, "waiting_user", reason="routing_clarification")
+                db.update_job(conn, job)
                 return "stop"
             db.update_job(conn, job)
         return "model"

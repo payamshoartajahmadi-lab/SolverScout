@@ -8,6 +8,7 @@ import streamlit as st
 
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
+from p_mc_optimizer.agent.report_sections import render_assignment_check, render_routing_decision
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
     registered_method_metadata,
@@ -388,7 +389,9 @@ def answer_view(report):
             model = facts.get("problem") or {}
             labels = {row["name"]: row.get("label_fa") for row in model.get("problem", {}).get("variables", [])}
             solution = presentation.get("solution") or {}
-            if presentation["representation"] == "agent.executable_problem/1":
+            if assignment := render_assignment_check(check):
+                st.html(assignment)
+            elif presentation["representation"] == "agent.executable_problem/1":
                 if route := solution.get("route"):
                     st.html(f'ترتیب مسیر {technical(" → ".join(map(str, route)))}')
                 elif tasks := solution.get("tasks"):
@@ -425,6 +428,8 @@ def answer_view(report):
             _verification_view(check)
     if analysis := render_configuration_analysis(configuration_analysis_view(facts)):
         st.html(analysis)
+    if routing := render_routing_decision(facts):
+        st.html(routing)
     _method_view(facts, report, presentation)
     usage_view(presentation["usage"])
 

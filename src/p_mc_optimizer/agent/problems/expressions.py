@@ -80,6 +80,17 @@ class Expression:
                 expression=self.name, point={}, reason=type(exc).__name__,
             ) from None
 
+    def smooth(self, bounds: dict[str, tuple[float | None, float | None]]) -> bool:
+        """Conservative structural certificate of differentiability on the stated domain."""
+        try:
+            self.affine()
+        except NumericError as error:
+            if error.code != "UNSUPPORTED_PROBLEM_CAPABILITY":
+                return False
+        else:
+            return True
+        return _smooth(self.tree, bounds)
+
 
 def compile_expression(
     text: str, name: str, variables: set[str], parameters: dict, remaining_nodes: int
@@ -235,3 +246,70 @@ def _affine(tree):
     if left[1] or right[1]:
         raise _nonlinear()
     return _checked(math.pow(left[0], right[0])), {}
+
+
+def _affine_interval(tree, bounds):
+    """Bound the affine form without evaluating the objective at any point."""
+    try:
+        constant, coefficients = _affine(tree)
+    except (ArithmeticError, ValueError):
+        return None
+    lower = upper = constant
+    for name, coefficient in coefficients.items():
+        if coefficient == 0:
+            continue
+        lo, hi = bounds[name]
+        if coefficient < 0:
+            lo, hi = hi, lo
+        lower = lower + coefficient * lo if lo is not None else -math.inf
+        upper = upper + coefficient * hi if hi is not None else math.inf
+    # Unknown overflow/cancellation cannot establish a domain condition.
+    if math.isnan(lower) or math.isnan(upper):
+        return None
+    return lower, upper
+
+
+def _positive(tree, bounds):
+    interval = _affine_interval(tree, bounds)
+    return interval is not None and interval[0] > 0
+
+
+def _nonzero(tree, bounds):
+    interval = _affine_interval(tree, bounds)
+    return interval is not None and (interval[0] > 0 or interval[1] < 0)
+
+
+def _smooth(tree, bounds):
+    kind, operand, *children = tree
+    if kind in {"literal", "variable"}:
+        return True
+    if kind == "unary":
+        return _smooth(children[0], bounds)
+    if kind == "call":
+        arguments = children[0]
+        if not all(_smooth(child, bounds) for child in arguments):
+            return False
+        if operand in {"sin", "cos", "exp"}:
+            return True
+        if operand in {"sqrt", "log"}:
+            return _positive(arguments[0], bounds)
+        if operand == "abs":
+            return _nonzero(arguments[0], bounds)
+        # A constant expression is safe if its constant-domain analysis succeeds.
+        interval = _affine_interval(tree, bounds)
+        return interval is not None and interval[0] == interval[1] and math.isfinite(interval[0])
+    left, right = children
+    if not (_smooth(left, bounds) and _smooth(right, bounds)):
+        return False
+    if operand in {ast.Add, ast.Sub, ast.Mult}:
+        return True
+    if operand is ast.Div:
+        return _nonzero(right, bounds)
+    try:
+        exponent, coefficients = _affine(right)
+    except (ArithmeticError, ValueError):
+        pass
+    else:
+        if not coefficients and float(exponent).is_integer():
+            return exponent >= 0 or _nonzero(left, bounds)
+    return _positive(left, bounds)

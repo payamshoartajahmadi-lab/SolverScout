@@ -1,5 +1,6 @@
 """Enrich existing capability entries and fingerprint the exact runtime policy."""
 from hashlib import sha256
+from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 import platform
@@ -11,6 +12,45 @@ from .compute.settings import runtime_health
 from .storage import digest
 
 LIBRARIES = (*READY_LIBRARIES, "jsonschema", "pypdf")
+
+
+def registered_dependency_reason(card, environment=None):
+    """Check the registered adapter against its pinned, importable host dependency."""
+    from .problems import mealpy_solver, scipy_solver
+
+    identity = card["id"]
+    if identity in scipy_solver.PARAMETERS:
+        library, expected = "scipy", "1.16.3"
+        api = (("scipy.optimize", {scipy_solver.LP: "linprog", scipy_solver.MILP: "milp",
+                                   scipy_solver.SLSQP: "minimize"}[identity]),)
+    elif mealpy_solver.recognizes(identity):
+        library, expected = "mealpy", mealpy_solver.MEALPY_VERSION
+        api = (("mealpy", "FloatVar"),)
+    elif identity == "ortools.routing.tsp_cycle":
+        library, expected = "ortools", "9.10.4067"
+        api = (("ortools.constraint_solver.pywrapcp", "RoutingModel"),
+               ("ortools.constraint_solver.pywrapcp", "RoutingIndexManager"))
+    elif identity == "ortools.cp_sat.job_shop":
+        library, expected = "ortools", "9.10.4067"
+        api = (("ortools.sat.python.cp_model", "CpModel"), ("ortools.sat.python.cp_model", "CpSolver"))
+    else:
+        return "SOLVER_NOT_REGISTERED"
+    try:
+        installed = version(library)
+    except PackageNotFoundError:
+        return "DEPENDENCY_UNAVAILABLE"
+    if installed != expected or card.get("version") != installed:
+        return "SOLVER_VERSION_MISMATCH"
+    frozen = (environment or {}).get("host", {}).get("libraries")
+    if frozen is not None and frozen.get(library) != installed:
+        return "RUNTIME_ENVIRONMENT_CHANGED"
+    try:
+        for module, attribute in api:
+            if not callable(getattr(import_module(module), attribute, None)):
+                return "DEPENDENCY_UNHEALTHY"
+    except (ImportError, OSError, RuntimeError, AttributeError, ValueError):
+        return "DEPENDENCY_UNHEALTHY"
+    return None
 
 
 def _installed_libraries():
@@ -73,6 +113,16 @@ def capability_card(row):
         elif identity == "scipy.minimize.slsqp":
             fields.update(problem_families=["smooth_nonlinear"], limitations=["continuous differentiable problems"],
                           documentation_source_ids=["scipy_docs"], keywords=["نامقید", "غیرخطی", "پیوسته", "SLSQP"])
+        elif identity == "ortools.routing.tsp_cycle":
+            fields.update(problem_families=["routing.tsp_cycle.v1"], decision_types=["structured_json"],
+                          limitations=["one vehicle; closed directed tour; nonnegative integer costs"],
+                          verification_support=["registered_checker"], documentation_source_ids=["ortools_docs"],
+                          keywords=["مسیر", "دور", "TSP", "routing"])
+        elif identity == "ortools.cp_sat.job_shop":
+            fields.update(problem_families=["scheduling.job_shop.v1"], decision_types=["structured_json"],
+                          limitations=["integer durations; fixed machines; makespan objective"],
+                          verification_support=["registered_checker"], documentation_source_ids=["ortools_docs"],
+                          keywords=["زمان‌بندی", "ماشین", "job shop", "CP-SAT"])
         else:
             fields.update(problem_families=["bounded_continuous"], limitations=["finite bounds", "no constraints"],
                           documentation_source_ids=["mealpy_docs"], keywords=["متاهیوریستیک", "کراندار", "metaheuristic"])

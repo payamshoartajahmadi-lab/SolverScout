@@ -39,6 +39,16 @@ def require_expression_solver(record):
                            "received": record["problem"]["schema_version"], "supported_tool": "run_python"})
 
 
+def require_solver_representation(record, solver_id):
+    if not is_executable(record):
+        return
+    from .problems.structured_solver import ROUTING_SOLVER, SCHEDULING_SOLVER
+    expected = {"routing.tsp_cycle.v1": ROUTING_SOLVER,
+                "scheduling.job_shop.v1": SCHEDULING_SOLVER}.get((record.get("checker_binding") or {}).get("id"))
+    if solver_id != expected:
+        require_expression_solver(record)
+
+
 def _data_bindings(conn, job_id, model, verify_file, *, canonical):
     files = []
     paths = {}
@@ -104,14 +114,20 @@ def _preview(record, *, review_required):
                        check_count=len(model["checks"]), checker=model["verification"]["checker_id"])
     else:
         preview.update(variable_count=len(model["variables"]), constraint_count=len(model["constraints"]))
-    tools = ["run_python", "verify_solution"] if executable else ["run_solver", "run_python", "verify_solution"]
-    return {"problem_ref": record["ref"], "revision": record["revision"], "problem_sha256": record["sha256"],
+    tools = (["run_python", "verify_solution"] if executable and not record.get("checker_binding")
+             else ["run_solver", "run_python", "verify_solution"])
+    routing = {}
+    if record.get("routing_requirement", "auto") != "auto":
+        routing["routing_requirement"] = record["routing_requirement"]
+    if record.get("assignment_binding"):
+        routing["assignment_binding"] = record["assignment_binding"]
+    return {**routing,"problem_ref": record["ref"], "revision": record["revision"], "problem_sha256": record["sha256"],
             "representation": "executable" if executable else "expression", "schema_version": model["schema_version"],
             "preview": preview, "input_bindings": record["input_bindings"],
             "review_required": review_required, "supported_execution_tools": tools}
 
 
-def register_problem(conn, job, model, supersedes_ref, provenance, verify_file):
+def register_problem(conn, job, model, supersedes_ref, provenance, verify_file, *, routing_requirement="auto"):
     job_id = job["job_id"]
     # An already applied invocation may be observed again after interruption. Its historical result
     # stays attached to that call without changing the active revision.
@@ -123,6 +139,16 @@ def register_problem(conn, job, model, supersedes_ref, provenance, verify_file):
         saved = db.get_ref(conn, job_id, event["problem_ref"], {"problem"})
         return _preview(saved, review_required=event["review_required"])
 
+    assignment = None
+    if model.get("schema_version") == "agent.assignment_problem/1":
+        from .problems.structured_solver import build_assignment_problem
+        artifact = db.resolve_file(conn, job_id, model["artifact_ref"], "problem.artifact_ref")
+        if Path(artifact["name"]).suffix.lower() != ".csv":
+            raise db.RefError("ASSIGNMENT_INPUT_FORMAT", "برای این مسیر فایل CSV کامل تخصیص لازم است.",
+                              {"field_path": "problem.artifact_ref", "expected": ".csv"})
+        model, assignment = build_assignment_problem(verify_file(artifact), artifact["ref"], model)
+        if assignment["artifact_sha256"] != artifact["sha256"]:
+            raise db.RefError("ARTIFACT_SNAPSHOT_CHANGED", "محتوای فایل هنگام ساخت مدل تخصیص تغییر کرد.")
     executable = is_executable({"problem": model})
     default_tolerances = Tolerances().model_dump(mode="json")
     if not executable and model["tolerances"] != default_tolerances:
@@ -130,6 +156,11 @@ def register_problem(conn, job, model, supersedes_ref, provenance, verify_file):
                           {"field_path": "problem.tolerances", "expected": default_tolerances})
     files, paths = _data_bindings(conn, job_id, model, verify_file, canonical=executable)
     payload = {"problem": model, "input_bindings": files, "provenance": provenance}
+    if routing_requirement != "auto":
+        payload["routing_requirement"] = routing_requirement
+    if assignment is not None:
+        payload["assignment_binding"] = assignment
+        payload["assignment_binding_sha256"] = db.digest(assignment)
     if executable:
         payload.update(source_bindings=_source_bindings(conn, job_id, model),
                        checker_binding=_checker_binding(model, files, paths),
@@ -142,7 +173,9 @@ def register_problem(conn, job, model, supersedes_ref, provenance, verify_file):
 
     active_ref = job.get("active_problem_ref")
     active = db.get_ref(conn, job_id, active_ref, {"problem"}) if active_ref else None
-    if active and checksum == active["sha256"]:
+    if (active and checksum == active["sha256"]
+            and active.get("routing_requirement", "auto") == routing_requirement
+            and active.get("assignment_binding") == assignment):
         saved = active
     else:
         if supersedes_ref != active_ref:

@@ -143,6 +143,27 @@ def _formulation(workspace, facts):
     return _section("صورت‌بندی ریاضی", content)
 
 
+def render_assignment_check(check):
+    assignment = check.get("assignment_verification") or {}
+    if not assignment:
+        return ""
+    content = "<h3>وارسی تخصیص از فایل اصلی</h3>"
+    content += _table(("سطر", "ستون", "هزینه"),
+                      ((_literal(row.get("row_id")), _literal(row.get("column_id")), _literal(row.get("cost")))
+                       for row in assignment.get("assignments") or []))
+    content += (f'<p>واحد هزینه · {_literal(assignment.get("cost_unit"))}'
+                f'<br>هدف بازحساب‌شده از فایل · {_literal(assignment.get("objective_values"))}'
+                f'<br>هش فایل بررسی‌شده · {_literal(assignment.get("artifact_sha256"))}</p>')
+    if checks := assignment.get("checks"):
+        labels = {"complete_variables": "کامل بودن متغیرها", "binary_values": "دودویی بودن جواب",
+                  "one_per_row": "دقیقاً یک تخصیص در هر سطر", "one_per_column": "دقیقاً یک تخصیص در هر ستون",
+                  "objective_matches": "تطابق هزینه با جواب گزارش‌شده"}
+        content += _table(("کنترل", "وضعیت"),
+                          ((_text(labels.get(row["name"], row["name"])), "✓ موفق" if row["passed"] else "✕ ناموفق")
+                           for row in checks))
+    return content
+
+
 def _answer(facts, presentation):
     label = f'<p><strong>{_text(presentation["validation_label_fa"])}</strong></p>'
     if presentation.get("verification_limit_fa"):
@@ -161,7 +182,9 @@ def _answer(facts, presentation):
         content += (f'<p>اجرای مولد این جواب · {_literal(presentation.get("presented_run_ref"))}'
                     f'<br>تنظیم مؤثر همین اجرا · {_literal(producing.get("effective_config_id"))}</p>')
     values = presentation.get("solution") or {}
-    if presentation["representation"] != "agent.executable_problem/1":
+    if assignment := render_assignment_check(check):
+        content += assignment
+    elif presentation["representation"] != "agent.executable_problem/1":
         content += _table(("متغیر", "مقدار جواب"), ((_literal(name), _literal(val)) for name, val in values.items()))
     elif route := values.get("route"):
         content += f'<p>ترتیب مسیر · {_literal(" → ".join(map(str, route)))}</p>'
@@ -303,6 +326,220 @@ def _usage(usage, termination_reason):
     return _section("مصرف و حدود نتیجه", content)
 
 
+
+# Both the interactive view and the HTML export render the saved routing record.
+ROUTING_FAMILIES = {
+    "linear": "برنامه‌ریزی خطی پیوسته",
+    "continuous_linear": "برنامه‌ریزی خطی پیوسته",
+    "integer_linear": "برنامه‌ریزی خطی صحیح",
+    "mixed_integer_linear": "برنامه‌ریزی خطی صحیح یا آمیخته",
+    "smooth_nonlinear": "بهینه‌سازی غیرخطی هموار",
+    "bounded_continuous": "بهینه‌سازی پیوستهٔ کراندار",
+    "assignment": "تخصیص یک‌به‌یک",
+    "assignment_one_to_one": "تخصیص یک‌به‌یک",
+    "routing.tsp_cycle.v1": "دور فروشندهٔ دوره‌گرد",
+    "scheduling.job_shop.v1": "زمان‌بندی کارگاهی",
+    "multiobjective": "مسئلهٔ چندهدفه",
+    "unknown": "خانوادهٔ مسئله هنوز مشخص نیست",
+    "unformulated": "صورت‌بندی کامل نشده است",
+    "invalid_model": "صورت‌بندی نامعتبر",
+    "executable_general": "مدل اجرایی عمومی",
+    "nondeterministic": "مدل غیرقطعی",
+    "unsupported": "خانوادهٔ خارج از مسیرهای تأییدشده",
+}
+ROUTING_DECISIONS = {
+    "discovery": "گزینه‌های سازگار پیش از حل",
+    "dispatch": "انتخاب برای اجرا",
+    "rejected": "درخواست اجرا رد شد",
+    "clarification": "نیازمند اطلاعات کاربر",
+}
+ROUTING_REASONS = {
+    "BUDGET_POLICY_INCOMPATIBLE": "شمارش کامل ارزیابی تابع با سقف سخت کار سازگار نیست",
+    "BUDGET_EXHAUSTED": "بودجهٔ باقی‌مانده کافی نیست",
+    "DEPENDENCY_UNAVAILABLE": "وابستگی لازم در محیط نصب نشده یا در دسترس نیست",
+    "RUNTIME_ENVIRONMENT_CHANGED": "محیط اجرا از زمان ثبت کار تغییر کرده است",
+    "UNSUPPORTED_PROBLEM_REPRESENTATION": "نمایش مدل با این روش سازگار نیست",
+    "SOLVER_NOT_REGISTERED": "روش ثبت‌شده در برنامه وجود ندارد",
+    "AFFINE_OBJECTIVE_AND_CONSTRAINTS": "هدف‌ها و همهٔ قیود مدل خطی‌اند",
+    "CONTINUOUS_VARIABLES": "همهٔ متغیرهای مدل حقیقی‌اند",
+    "INTEGER_DOMAIN_PRESERVED": "مدل متغیر صحیح یا دودویی دارد؛ نوع متغیر در انتخاب روش حفظ می‌شود",
+    "STRUCTURAL_SMOOTHNESS": "همواری مدل از ساختار عبارت‌ها احراز شده است",
+    "NOT_AFFINE_MODEL": "دست‌کم یک عبارت هدف یا قید غیرخطی است",
+    "BOUNDED_CATALOG_DOMAIN": "مدل تک‌هدفهٔ قطعی و حقیقی با کران متناهی و بدون قید عمومی با Catalog سازگار است",
+    "ASSIGNMENT_FILE_BOUND": "ماتریس هزینه و الزام یک‌به‌یک به فایل ثبت‌شده و مدل دودویی متصل‌اند",
+    "REGISTERED_CHECKER_BOUND": "قرارداد ساختاری با بررسی‌کنندهٔ مستقل ثبت‌شده سازگار است",
+    "MULTIPLE_OBJECTIVES_NO_SCALARIZATION": "چند هدف ثبت شده‌اند و تبدیل خودکار به یک هدف مجاز نیست",
+    "GLOBAL_OPTIMALITY_REQUIRED": "کاربر تضمین بهینگی خواسته است",
+    "GLOBAL_SEARCH_REQUIRED": "کاربر جست‌وجوی سراسری خواسته است",
+    "CATALOG_QUALIFICATION_REQUIRED": "صلاحیت همین پیکربندی احراز نشده است",
+    "ROUTE_COMPATIBLE": "مدل و محدودیت‌های ثبت‌شده با این مسیر سازگارند",
+    "FORMULATION_REQUIRED": "ابتدا اطلاعات صورت‌بندی لازم است",
+}
+ROUTING_EVIDENCE_LABELS = {
+    "objective_count": "تعداد هدف‌ها",
+    "objective_senses": "جهت هدف‌ها",
+    "variable_types": "انواع متغیر",
+    "constraint_count": "تعداد قیود",
+    "check_count": "تعداد کنترل‌ها",
+    "nonaffine_expression_count": "شمار عبارت‌های غیرخطی",
+    "parameter_names": "نام پارامترها",
+    "objective_affine": "خطی بودن هدف",
+    "constraints_affine": "خطی بودن قیود",
+    "deterministic": "قطعیت مدل",
+    "smooth": "همواری مدل",
+    "checker_id": "بررسی‌کنندهٔ ثبت‌شده",
+    "representation": "نوع نمایش مدل",
+    "variable_type_counts": "شمار هر نوع متغیر",
+    "variable_count": "تعداد متغیرها",
+    "finite_bound_count": "شمار کران‌های متناهی",
+    "distinct_finite_bound_count": "شمار کران‌های متناهی متمایز",
+    "affine_objectives": "خطی بودن هدف‌ها",
+    "affine_constraints": "خطی بودن قیود",
+    "nonaffine_expressions": "عبارت‌های غیرخطی",
+    "smoothness_established": "شاهد همواری",
+    "smoothness_failures": "عبارت‌های با همواری احرازنشده",
+    "bounded_catalog_compatible": "سازگاری ساختاری با Catalog",
+    "parameter_count": "شمار پارامترها",
+    "data_refs": "ارجاع داده‌ها",
+    "checker_bound": "اتصال به بررسی‌کننده",
+    "assignment_bound": "اتصال به قرارداد تخصیص",
+    "requirement": "خواستهٔ ثبت‌شدهٔ کاربر",
+}
+OPTIMALITY_LABELS = {
+    "solver_reported_optimal": "حل‌گر وضعیت بهینه گزارش کرده است",
+    "local_solution": "جواب محلی گزارش شده است",
+    "no_global_guarantee": "تضمین بهینگی سراسری ثبت نشده است",
+    "not_proven": "اثبات بهینگی سراسری ثبت نشده است",
+    "unknown": "بهینگی نامعلوم است",
+}
+
+
+def _structured_value(value):
+    return _literal(dumps(value, ensure_ascii=False, sort_keys=True)) if isinstance(value, (dict, list)) else _literal(value)
+
+
+def _codes(codes):
+    return "، ".join(f"{_text(ROUTING_REASONS.get(code, code))} ({_literal(code)})"
+                     if code in ROUTING_REASONS else _literal(code) for code in codes) or "—"
+
+
+def _routing_option(card):
+    if not card:
+        return "—"
+    text = _literal(card.get("solver_id"))
+    if card.get("version") is not None:
+        text += " · نسخهٔ " + _literal(card["version"])
+    for key, label in (("implementation_id", "پیاده‌سازی"), ("config_id", "پیکربندی"),
+                       ("catalog_hash", "هش کاتالوگ")):
+        if card.get(key):
+            text += f"<br>{label} · " + _literal(card[key])
+    return text
+
+
+def _routing_outcome(outcome):
+    status = STATUS_LABELS.get(outcome.get("status"), outcome.get("status"))
+    actual = outcome.get("actual") or {}
+    fields = [("وضعیت اجرا", _text(status))]
+    if actual:
+        fields.extend([
+            ("روش و نسخهٔ اجراشده", _routing_option({**actual, "version": actual.get("solver_version")})),
+            ("پارامترهای واقعی", _structured_value(actual.get("parameters"))),
+            ("وضعیت حل‌گر", _literal(actual.get("backend_status"))),
+            ("ادعای حل‌گر دربارهٔ بهینگی",
+             _text(OPTIMALITY_LABELS.get(actual.get("optimality_status"), actual.get("optimality_status")))),
+            ("علت توقف", _literal(actual.get("termination_reason"))),
+        ])
+    if actual.get("library"):
+        fields.append(("کتابخانهٔ ثبت‌شده", _literal(actual["library"])))
+    if actual.get("generated_method_metadata_recorded"):
+        fields.append(("فرادادهٔ برنامهٔ تولیدشده", "در رکورد اجرای پیوندخورده ثبت شده است"))
+    if actual.get("solver_tolerances"):
+        fields.append(("تلرانس‌های حل‌گر", _structured_value(actual["solver_tolerances"])))
+    if actual.get("mip_gap") is not None:
+        fields.append(("فاصلهٔ MIP", _literal(actual["mip_gap"])))
+    if actual.get("objective_bound") is not None:
+        fields.append(("کران هدف گزارش‌شده", _literal(actual["objective_bound"])))
+    if outcome.get("error_code"):
+        fields.append(("علت خطا", _codes([outcome["error_code"]])))
+    if outcome.get("run_ref"):
+        fields.append(("ارجاع اجرا", _literal(outcome["run_ref"])))
+    if outcome.get("candidate_refs"):
+        fields.append(("ارجاع جواب‌ها", _structured_value(outcome["candidate_refs"])))
+    if outcome.get("verification_ref"):
+        fields.extend([
+            ("ارجاع بررسی", _literal(outcome["verification_ref"])),
+            ("وضعیت بررسی", _literal(outcome.get("verification_status"))),
+        ])
+    if outcome.get("checks"):
+        fields.append(("کنترل مستقل هر جواب", _table(
+            ("جواب", "نتیجهٔ بررسی", "سطح بررسی", "مقدار هدف بازحساب‌شده"),
+            ((_literal(row["candidate_ref"]), _literal(row.get("validation_status", row.get("status"))),
+              _literal(row.get("verification_level")), _structured_value(row.get("objective_values")))
+             for row in outcome["checks"]))))
+    usage = outcome.get("usage") or {}
+    fields.extend([
+        ("مصرف ارزیابی تابع هدف", "نامعلوم" if usage.get("objective_evaluations") is None
+         and usage.get("evaluation_accounting") in ("unmetered", "partial") else _literal(usage.get("objective_evaluations"))),
+        ("شیوهٔ شمارش", _literal(usage.get("evaluation_accounting"))),
+        ("زمان محاسبه (ثانیه)", _literal(usage.get("compute_seconds"))),
+    ])
+    title = "بررسی ثبت‌شده" if outcome.get("phase") == "verification" else "نتیجهٔ اعزام"
+    return f"<h4>{title}</h4>" + _table(("ویژگی", "مقدار"), ((_text(key), value) for key, value in fields))
+
+
+def render_routing_decision(facts):
+    """Render only persisted pre-solve decisions and their separately linked outcomes."""
+    routing = facts.get("routing_decision") or {}
+    decisions = routing.get("decisions") or []
+    if not decisions:
+        return ""
+    content = ""
+    for index, row in enumerate(decisions, 1):
+        family = ROUTING_FAMILIES.get(row["family"], row["family"])
+        decision = ROUTING_DECISIONS.get(row["decision"], row["decision"])
+        content += f"<h3>{index} · {_text(decision)} · {_text(family)}</h3>"
+        content += _table(("ویژگی پیش از حل", "مقدار"), (
+            ("نسخه و هش مدل", _literal(row.get("problem_revision")) + " · " + _literal(row.get("problem_sha256"))),
+            ("نسخهٔ سیاست", _literal(row.get("policy_version"))),
+            ("اثر انگشت محیط", _literal(row.get("environment_fingerprint"))),
+            ("سقف سخت ارزیابی تابع", "دارد" if row.get("hard_fe") else "ندارد"),
+            ("بودجهٔ باقی‌مانده", _structured_value(row.get("remaining_budget"))),
+            ("روش پیشنهادی", _routing_option(row.get("recommended"))),
+            ("انتخاب عامل", _routing_option(row.get("proposed"))),
+            ("دلیل ثبت‌شده", _codes(row.get("reason_codes") or [])),
+        ))
+        if row.get("question_fa"):
+            content += f"<p>{_text(row['question_fa'])}</p>"
+        evidence = row.get("evidence") or {}
+        if isinstance(evidence, dict) and evidence:
+            content += "<h4>شاهد تشخیص خانواده</h4>" + _table(
+                ("ویژگی ساختاری", "شاهد ثبت‌شده"),
+                ((_text(ROUTING_EVIDENCE_LABELS.get(key, key)), _structured_value(value))
+                 for key, value in evidence.items()))
+        elif evidence:
+            content += f"<p>شاهد تشخیص · {_structured_value(evidence)}</p>"
+        if row.get("input_bindings"):
+            content += _table(("دادهٔ وابسته", "هش snapshot"),
+                              ((_literal(file.get("filename")), _literal(file.get("snapshot_sha256")))
+                               for file in row["input_bindings"]))
+        for key, label in (("eligible", "گزینه‌های مجاز"), ("excluded", "گزینه‌های کنارگذاشته‌شده")):
+            options = row.get(key) or []
+            content += f"<details><summary>{label} ({len(options)})</summary>"
+            if options:
+                content += _table(("روش و نسخه", "شیوهٔ شمارش", "بررسی", "دلیل"),
+                                  ((_routing_option(item), _literal(item.get("evaluation_accounting")),
+                                    _structured_value(item.get("verification_support")),
+                                    _codes(item.get("reason_codes") or [])) for item in options))
+            else:
+                content += "<p>موردی ثبت نشده است.</p>"
+            content += "</details>"
+        for outcome in routing.get("outcomes") or []:
+            if (outcome.get("decision_ref") == row.get("ref")
+                    and outcome.get("decision_sha256") == row.get("sha256")):
+                content += _routing_outcome(outcome)
+    return _section("انتخاب مسیر حل", content)
+
+
 def report_sections(workspace, events, facts, usage, narrative, origin, termination_reason):
     presentation = presentation_from_report(facts, usage, termination_reason)
     identity = facts.get("identity") or {}
@@ -311,4 +548,5 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
                            "execution_mode", "model", "representation", "created_at")),)) if identity else ""
     return (header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
             + render_configuration_analysis(configuration_analysis_view(facts))
+            + render_routing_decision(facts)
             + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

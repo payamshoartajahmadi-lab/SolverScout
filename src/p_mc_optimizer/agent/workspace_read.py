@@ -231,7 +231,8 @@ def _method(run):
     return {
         "ref": run["ref"],
         "name": declared.get("name") if generated else path,
-        "library": declared.get("library"),
+        "library": declared.get("library") if generated else (
+            run.get("library") if origin == "registered_solver" else None),
         "method_origin": origin,
         "execution_path": path,
         "backend": run.get("backend"),
@@ -279,10 +280,18 @@ def verification_summary(check, candidate=None, run=None):
         level = "registered_expression"
     else:
         validation, feasible, level = "unavailable", None, "none"
+    if assignment := check.get("assignment_verification"):
+        level = "expression_and_assignment_file"
+        assignment_feasible = assignment.get("feasible")
+        if assignment_feasible is False:
+            feasible = False
+        elif feasible is True and assignment_feasible is not True:
+            feasible = None
     optimality = (_registered_optimality(run) or check.get("optimality_evidence")
                   or run.get("optimality_evidence") or candidate.get("optimality_evidence"))
-    label = ("جواب با ارزیاب تولیدشده کنترل شد" if level == "generated_evaluator"
-             else "جواب با کنترل‌های ثبت‌شده بررسی شد") if validation == "passed" else VALIDATION_LABELS[validation]
+    success_label = {"generated_evaluator": "جواب با ارزیاب تولیدشده کنترل شد",
+                     "expression_and_assignment_file": "جواب و هزینهٔ تخصیص از روی فایل اصلی بررسی شد"}
+    label = success_label.get(level, "جواب با کنترل‌های ثبت‌شده بررسی شد") if validation == "passed" else VALIDATION_LABELS[validation]
     return {"validation_status": validation, "verification_level": level, "feasible": feasible,
             "optimality_evidence": optimality or "none", "validation_label_fa": label,
             "verification_limit_fa": EVALUATOR_LIMIT if level == "generated_evaluator" and feasible else None}
@@ -295,6 +304,8 @@ def answer_projection(model, selected, runs, candidates, checks, usage, terminat
     check = selected.get("check")
     related = [row for row in candidates if row.get("problem_ref") == current]
     runs_by_candidate = _candidate_runs(runs)
+    if candidate and selected.get("run"):
+        runs_by_candidate[candidate["ref"]] = selected["run"]
     summaries = [
         {"candidate_ref": row["ref"],
          **verification_summary(checks.get(row["ref"]), row, runs_by_candidate.get(row["ref"]))}
@@ -330,6 +341,14 @@ def presentation_from_report(facts, usage, termination_reason):
     if "presentation" in facts:
         presentation = facts["presentation"]
         runs_by_candidate = _candidate_runs(runs)
+        selected = facts.get("selected") or {}
+        selected_run = selected.get("run") or {}
+        selected_candidate = (selected.get("candidate") or {}).get("ref")
+        if selected_candidate == presentation.get("presented_candidate_ref") and selected_run.get("ref"):
+            producing = next((run for run in runs if run["ref"] == selected_run["ref"]
+                              and selected_candidate in run.get("candidate_refs", ())), None)
+            if producing:
+                runs_by_candidate[selected_candidate] = producing
         candidates = [
             dict(row, optimality_evidence=optimality) if (
                 optimality := _registered_optimality(runs_by_candidate.get(row["candidate_ref"], {}))) else row

@@ -15,7 +15,8 @@ from pydantic import ValidationError
 from .expressions import NumericError
 from .models import AgentProblem
 from .scipy_solver import EvaluationLimit, solve
-from .verification import verify
+from . import structured_solver
+from .verification import _comparison, verify
 
 
 MAX_RESULT_BYTES = 32 * 1024 * 1024
@@ -69,11 +70,43 @@ def main(directory):
         if monotonic() >= request["deadline"]:
             result = _failure("COMPUTE_TIMEOUT", "مهلت پردازهٔ عددی تمام شد.", status="timed_out")
         else:
-            problem = AgentProblem.model_validate(request["problem"])
-            if request["operation"] == "verify_solution":
-                data = verify(problem, request["args"], telemetry.begin_objective)
+            args = request["args"]
+            if request["problem"].get("schema_version") == "agent.executable_problem/1":
+                # Only a trusted registered adapter/independent checker is admitted here.
+                if request["operation"] == "verify_solution":
+                    data = structured_solver.verify(request["problem"], args)
+                else:
+                    data = structured_solver.solve(request["problem"], args, request["deadline"])
             else:
-                data = solve(problem, request["args"], request["deadline"], telemetry)
+                problem = AgentProblem.model_validate(request["problem"])
+                if request["operation"] == "verify_solution":
+                    data = verify(problem, args, telemetry.begin_objective)
+                    if (assignment := args.get("assignment_input")) and data["candidates"]:
+                        evidence = structured_solver.verify_assignment(
+                            problem.model_dump(mode="json"), assignment["binding"], args["candidates"], assignment["path"],
+                            telemetry.begin_objective,
+                        )
+                        for row, independent in zip(data["candidates"], evidence, strict=True):
+                            row["assignment_verification"] = independent
+                            if independent["status"] != "verified_feasible" or row["status"] != "verified_feasible":
+                                row["status"] = "invalid_candidate"
+                            else:
+                                actual, = independent["objective_values"]
+                                calculated, = row["objective_values"]
+                                if not _comparison(
+                                    actual, calculated, "eq", problem.tolerances.objective_atol,
+                                    problem.tolerances.objective_rtol,
+                                )["passed"]:
+                                    row["status"] = "invalid_candidate"
+                                    row["errors"].append({"code": "ASSIGNMENT_OBJECTIVE_MISMATCH",
+                                                          "message_fa": "هزینهٔ مدل با بازحساب مستقیم فایل برابر نیست."})
+                        feasible = [index for index, row in enumerate(data["candidates"]) if row["status"] == "verified_feasible"]
+                        data["verification_status"] = "verified_feasible" if feasible else "invalid_candidate"
+                        data["preferred_index"] = min(feasible, key=lambda index: data["candidates"][index]["objective_values"][0], default=None)
+                        # The independent file verifier also checks the assignment constraints and identifiers.
+                        data["verification_level"] = "expression_and_assignment_file"
+                else:
+                    data = solve(problem, args, request["deadline"], telemetry)
             backend = data.get("backend_status")
             if backend == "solver_error":
                 result = _failure("SOLVER_EXECUTION_FAILED", "حل‌گر خطای عددی گزارش کرد.")
