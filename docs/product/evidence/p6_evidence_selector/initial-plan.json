@@ -1,0 +1,18 @@
+{
+  "phase": "P6",
+  "created_at_utc": "2026-12-20T09:32:30.151151+00:00",
+  "base_sha": "47f12b157b06b4f6c49c0d32f252999a00fc045a",
+  "branch": "product/p6-evidence-selector",
+  "spec_sha256": "0fea059cf60f0bd8b324aa533271cb8c9f7e4a69b46cae8ee75e759184c4385f",
+  "pinned_analyzer_sha": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "input_sha256": {
+    "docs/product/evidence/p4_selection_evaluation/p4-observed-blocked/handoff/eligibility.json": "b744f4bb2c1215e4dd721ea520cdd40183b62421d13f6db2ca4156244de8d1fc",
+    "docs/product/evidence/p4_selection_evaluation/p4-observed-blocked/scientific_decision.json": "6f22d0ede5b475db001d3268515891e7ebe3a41e4f34da121e6129d865c33dd0",
+    "docs/product/evidence/p5_numerical_acceptance/summary-final.json": "ac53feeab4e9d096756a9fb04889392f5028347b32ce2aa40ceb286397ecfd55"
+  },
+  "real_training": "BLOCKED per approved P4 eligibility, no training_index, no actual matrix or authorization; no private history use",
+  "selection": "observe/off only; product fallback P5 unchanged, exact dimension, total and remaining comparable FE and time, exact Catalog implementation/config/hash, at least 3 independent neighbors and 2 comparable choices; no actual product artifact installed; no extrapolation",
+  "offline_reproduction": "R3 k=3 exact feature/statistics/tie contract and SHA-fixed E2 synthetic; published P4 predictions used as reference, no actual matrix generation or solver",
+  "constraints": "No model API, solver, objective FE, profile sampling, production ranking activation, research matrix run, P7 or merge. Mock replay, deterministic synthetic analysis and relevant offline regressions only.",
+  "known_prior_results": "P4 E2 synthetic references already published; P5 numerical acceptance already published. No new observed data."
+}
