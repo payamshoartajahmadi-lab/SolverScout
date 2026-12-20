@@ -195,3 +195,18 @@ def test_disabled_catalog_pair_not_replaced_by_default(tmp_path):
     store.set_configuration_availability(second, expected_disabled=False, disabled=True)
     rejected(direct(engine, job, "run_solver", {"solver_id": DE, "config_id": second, "problem_ref": ref}),
              "CATALOG_QUALIFICATION_REQUIRED")
+
+
+def test_expired_deadline_keeps_run_status_without_starting_worker(monkeypatch):
+    from time import monotonic
+    from p_mc_optimizer.agent.problems import AgentProblem, numeric
+
+    monkeypatch.setattr(numeric.subprocess, "Popen", lambda *a, **k: pytest.fail("expired deadline spawned worker"))
+    problem = AgentProblem.model_validate({"variables": [{"name": "x", "type": "real", "lower": 0}],
+                                          "objectives": [{"name": "f", "sense": "maximize", "expression": "x"}]})
+    result = numeric._execute_child("run_solver", problem, {"solver_id": "scipy.linprog.highs", "seed": 1405},
+                                    monotonic() - 1, 0.01, lambda: False, None)
+    assert result["status"] == "timed_out"
+    assert result["data"]["backend_status"] == "unknown"
+    assert result["data"]["worker_started"] is False and result["data"]["candidates"] == []
+    assert result["usage"]["objective_evaluations"] == 0
