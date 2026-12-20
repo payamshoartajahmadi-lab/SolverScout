@@ -125,6 +125,11 @@ def _execute_child(operation, model, args, start, timeout, cancelled, ownership)
                 result = _failure("cancelled", "USER_CANCELLED", "درخواست پیش از آغاز پردازه لغو شد.")
             else:
                 result = _failure("timed_out", "COMPUTE_TIMEOUT", "مهلت پیش از آغاز پردازه پایان یافت.")
+            if operation == "run_solver":
+                result["data"] = {"solver_id": args["solver_id"], "parameters": args.get("parameters", {}),
+                                  "seed": args.get("seed"), "backend_status": "unknown", "optimality_status": "unknown",
+                                  "termination_reason": result["status"], "candidates": [],
+                                  "evaluation_limit": args.get("evaluation_limit"), "worker_started": False}
             return _usage(result, start, 0, "not_applicable")
         worker = subprocess.Popen(
             [sys.executable, "-m", "p_mc_optimizer.agent.problems.worker", str(directory)],
