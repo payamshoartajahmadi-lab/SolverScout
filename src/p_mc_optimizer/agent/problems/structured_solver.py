@@ -72,7 +72,7 @@ class RoutingParameters(ContractModel):
 
 
 class SchedulingParameters(ContractModel):
-    num_search_workers: Literal[1] = 1
+    num_search_workers: Annotated[int, Field(ge=1, le=1)] = 1
 
 
 PARAMETERS = {ROUTING_SOLVER: RoutingParameters, SCHEDULING_SOLVER: SchedulingParameters}

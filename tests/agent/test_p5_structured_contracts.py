@@ -166,3 +166,13 @@ def test_native_adapter_independent_check_ignores_generated_evaluator(monkeypatc
     assert seen == [candidate["solution"]]
     assert result["validation_status"] == "passed" and result["verification_level"] == "registered_checker"
     assert result["evaluator_sha256"] is None and result["optimality_evidence"] == "none"
+
+
+def test_cp_sat_worker_count_is_strict_integer():
+    from pydantic import ValidationError
+    from p_mc_optimizer.agent.problems.structured_solver import SchedulingParameters
+
+    assert SchedulingParameters.model_validate({"num_search_workers": 1}).num_search_workers == 1
+    for invalid in (True, 1.0, 0, 2):
+        with pytest.raises(ValidationError):
+            SchedulingParameters.model_validate({"num_search_workers": invalid})
