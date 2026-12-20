@@ -1,0 +1,157 @@
+{
+  "status": "PASS",
+  "criterion": "P31-01",
+  "recorded_at": "2026-12-16T12:25:04.529203+03:30",
+  "os": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "offline_dependency_install": "PASS",
+  "cache_wheels_verified": 92,
+  "pip_check": "PASS",
+  "core_doctor": "PASS",
+  "local_index_fts5": "PASS",
+  "runtime_backend": "local_process",
+  "data_initial_state": "fresh isolated empty directory",
+  "archive_proof": "archive-verification.json",
+  "sqlite_before_first_start": {
+    "counts": {
+      "jobs": 0,
+      "agent_jobs": 0,
+      "trials": 0,
+      "trial_attempts": 0,
+      "stage_executions": 0,
+      "qualification_runs": 0,
+      "qualification_checks": 0,
+      "qualification_reports": 0,
+      "llm_calls": 0,
+      "agent_model_calls": 0,
+      "agent_invocations": 0,
+      "provider_profiles": 0
+    },
+    "sqlite_quick_check": "ok"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "startup_seconds": 4.918,
+      "instance_id": "45c77b11-47a3-4e1e-83b1-ac10030dc97f",
+      "supervisor_pid": 23409,
+      "api_status": 200,
+      "ui_health_status": 200,
+      "ui_http_status": 200,
+      "rendered_ui": {
+        "http_status": 200,
+        "observed": "حل مسئله با عامل",
+        "page_exceptions": 0,
+        "non_loopback_requests_blocked": 0
+      },
+      "ui_screenshot": "ui-cycle-1.png",
+      "ledger_during": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      },
+      "stop_output": "برنامه متوقف شد.",
+      "stop_seconds": 1.315,
+      "listener_ports_closed": true,
+      "instance_marker_removed": true,
+      "ledger_after": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      }
+    },
+    {
+      "cycle": 2,
+      "startup_seconds": 3.053,
+      "instance_id": "9ca1bee0-d85a-4b49-923d-e6191de768e4",
+      "supervisor_pid": 23433,
+      "api_status": 200,
+      "ui_health_status": 200,
+      "ui_http_status": 200,
+      "rendered_ui": {
+        "http_status": 200,
+        "observed": "حل مسئله با عامل",
+        "page_exceptions": 0,
+        "non_loopback_requests_blocked": 0
+      },
+      "ui_screenshot": "ui-cycle-2.png",
+      "ledger_during": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      },
+      "stop_output": "برنامه متوقف شد.",
+      "stop_seconds": 1.33,
+      "listener_ports_closed": true,
+      "instance_marker_removed": true,
+      "ledger_after": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      }
+    }
+  ],
+  "objective_evaluations": 0,
+  "solver_runs": 0,
+  "provider_api_calls": 0,
+  "provider_connection_tests": 0,
+  "setup_shell_script": "NOT_RUN_SOLVES_1002_FE",
+  "dependency_install_retry": {
+    "attempt_1": "strict optional pip hash mode rejected requirements.lock because the version-pinned file has no inline hashes",
+    "recovery": "recreated fresh virtualenv; used the documented no-index install and verified existing wheels separately against all 92 previous SHA-256 values",
+    "log": "install-retry.log"
+  },
+  "startup_retries": 0,
+  "startup_logs": [
+    "startup-api.log",
+    "startup-ui.log"
+  ]
+}

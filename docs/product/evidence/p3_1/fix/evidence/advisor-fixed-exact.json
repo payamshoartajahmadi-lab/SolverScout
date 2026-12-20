@@ -1,0 +1,40 @@
+{
+  "scope": "exact historical input and responses, mocked HTTP; corrected response is a counterfactual fixture",
+  "code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "historical_output_sha256": "58a28cba916f74664ae25c3ffcf2375e83e3463ffa8c9c04784a97a70e57ea32",
+  "normal_request": {
+    "request_bytes": 16912,
+    "system_message_sha256": "ca837d21d28b8730071efb9366f99340d2e5e080fe673f24d1eee8102800c63c",
+    "contains_explicit_empty_evidence_rule": true,
+    "repair": [],
+    "token_limit": 4096
+  },
+  "repair_request": {
+    "request_bytes": 20682,
+    "system_message_sha256": "6b2c572d3e605f1f4b959f6616a95044e196d86f0cdd8bc416b643ac5799c337",
+    "contains_explicit_empty_evidence_rule": true,
+    "repair": [
+      "candidates.0.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs.",
+      "candidates.1.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs.",
+      "candidates.2.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs."
+    ],
+    "token_limit": 4096
+  },
+  "first_validation": {
+    "error_code": "LLM_SCHEMA_INVALID",
+    "message_fa": "خروجی مدل با قالب یا قواعد مورد انتظار سازگار نیست.",
+    "field_errors": [
+      "candidates.0.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs.",
+      "candidates.1.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs.",
+      "candidates.2.evidence_refs/evidence_scope: Evidence is empty. Set evidence_refs=[] and evidence_scope=null. Never cite card/config IDs."
+    ],
+    "retryable": false,
+    "provider_http_status": null,
+    "retry_after": null
+  },
+  "recorded_second_output_status": "insufficient_evidence",
+  "hypothetical_corrected_schema": "ready",
+  "real_model_sends": 0,
+  "numerical_runs": 0,
+  "mocked_requests": 3
+}

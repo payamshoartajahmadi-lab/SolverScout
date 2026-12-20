@@ -1,0 +1,189 @@
+{
+  "phase": "P3.1",
+  "status": "PASS",
+  "independent_review": "PENDING",
+  "version": "2.3.0a2",
+  "branch": "fix/p3-1-advisor-evidence",
+  "tested_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "plan_sha256": "e69ffff8bab395c737f30a9a0ebda3bcf19998ad735c2bfeea88f2bc04db14c6",
+  "scenarios": {
+    "A": {
+      "status": "PASS",
+      "job_id": "1f1e552b-d6dc-4a43-999b-b51854891c25",
+      "proposal_sends": 1,
+      "repair_count": 0,
+      "qualified_configs": 4,
+      "pilot_runs": 9,
+      "main_runs": 1,
+      "selected_implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "selected_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "best_x": [
+        1.0,
+        -1.0
+      ],
+      "objective": -1.0,
+      "solution_origin": "pilot",
+      "verification": {
+        "absolute_differences": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "numeric_atol": 1e-12,
+        "numeric_rtol": 1e-10,
+        "reference_evaluation_id": "962c3b57-ae0c-4ee5-be5e-ed713156b5ce",
+        "reference_objective_raw": -1.0,
+        "repeat_objective_raw": [
+          -1.0,
+          -1.0
+        ],
+        "validation_status": "passed"
+      }
+    },
+    "B": {
+      "status": "PASS",
+      "job_id": "9820cce9-776e-4712-b99b-faff48e208fb",
+      "formulation_sha256": "a9424c93cd0bcd623544d378a382fda5741a3d1615c2e783b8a0072db0f27793",
+      "solver": "scipy.linprog.highs",
+      "parameters": {
+        "presolve": true
+      },
+      "actual_seed": 1406,
+      "base_seed": 1405,
+      "solution": {
+        "x1": 2.0,
+        "x2": 2.0
+      },
+      "objective": 10.0,
+      "verification": "verified_feasible",
+      "tool_rejections": 1,
+      "assistant_contract_feedback": 1,
+      "feedback_count": 2,
+      "actual_solve_runs": 1,
+      "verify_runs": 1
+    },
+    "C": {
+      "status": "PASS",
+      "tables_unchanged": 61,
+      "artifacts_unchanged": 46,
+      "fresh_solver_runs": 0,
+      "fresh_model_sends": 0,
+      "fresh_fe": 0
+    }
+  },
+  "consumption": {
+    "case_usage": {
+      "A": {
+        "sends": 1,
+        "prompt_tokens": 4785,
+        "completion_tokens": 840,
+        "all_tokens": 5625,
+        "estimated_usd_at_approved_rates": "0.0008985"
+      },
+      "B": {
+        "sends": 7,
+        "prompt_tokens": 53915,
+        "completion_tokens": 3205,
+        "all_tokens": 57120,
+        "estimated_usd_at_approved_rates": "0.006994"
+      }
+    },
+    "total_sends": 8,
+    "prompt_tokens": 58700,
+    "completion_tokens": 4045,
+    "all_tokens": 62745,
+    "unknown_token_calls": 0,
+    "estimated_usd_at_approved_rates": "0.0078925",
+    "actual_wallet_charge_usd": null,
+    "qualification_fe": 10004,
+    "A_fe": 5502,
+    "B_known_verification_fe": 1,
+    "total_known_fe": 15507,
+    "complete_fe": null,
+    "B_accounting": "partial",
+    "extra_connection_tests": 0,
+    "prior_campaign_sends": 2,
+    "combined_sends": 10,
+    "combined_all_tokens": 74792,
+    "combined_estimated_usd_at_approved_rates": "0.0099104",
+    "combined_known_fe": 26011
+  },
+  "raw_runner_summary": "campaign/summary.json",
+  "C_evidence": "C-history/C-history.json",
+  "remaining_presentation_issue": "B saved narrative shows raw LaTeX delimiters/commands in Streamlit; HTML MathML converts 8 math fragments, aligned block contains literal alignment markers. See C-history/C-history-B.png. This does not invalidate saved report binding and C recovery.",
+  "criteria": [
+    {
+      "id": "P31-01",
+      "status": "PASS",
+      "summary_fa": "نصب تمیز SHA دقیق، ۹۲ wheel معتبر، doctor و دو شروع/توقف با شمار فعالیت صفر",
+      "evidence": "install-exact/install-verification.json; install-exact/installed-source-proof.json"
+    },
+    {
+      "id": "P31-02",
+      "status": "PASS",
+      "summary_fa": "تأیید طرح و تعرفه در گفتگو، تطابق دقیق پروفایل و کد",
+      "evidence": "approval.json; campaign/frozen-plan.json"
+    },
+    {
+      "id": "P31-03",
+      "status": "PASS",
+      "summary_fa": "چهار تنظیم، سه روش، ۹ پایلوت و حفظ زوج منتخب",
+      "evidence": "campaign/A-qualification.json; campaign/A-report.json"
+    },
+    {
+      "id": "P31-04",
+      "status": "PASS",
+      "summary_fa": "A جواب شدنی و بازحساب -1، بررسی مستقل و گزارش",
+      "evidence": "campaign/A-report.json; campaign/A-report.html"
+    },
+    {
+      "id": "P31-05",
+      "status": "PASS",
+      "summary_fa": "صورت‌بندی واقعی B و تأیید همان هش پیش از اعزام",
+      "evidence": "campaign/B-before-review.json; B-human-approval.json; B-tool-control.json"
+    },
+    {
+      "id": "P31-06",
+      "status": "PASS",
+      "summary_fa": "LP، بررسی مستقل و گزارش متصل به همان جواب",
+      "evidence": "campaign/B-report.json; campaign/B-report.html"
+    },
+    {
+      "id": "P31-07",
+      "status": "PASS",
+      "summary_fa": "بازیابی واقعی هر دو کار از رابط تازه، صفر مصرف",
+      "evidence": "C-history/C-history.json; C-history/C-browser.json"
+    },
+    {
+      "id": "P31-08",
+      "status": "PASS",
+      "summary_fa": "تمام ارسال‌ها و مصرف معلوم، رعایت سقف و توقف",
+      "evidence": "campaign/dispatches.jsonl; summary.json"
+    },
+    {
+      "id": "P31-09",
+      "status": "PASS",
+      "summary_fa": "۱۳۹۳ آزمون آفلاین روی SHA دقیق، بازپخش F02 نیز روی همین نسخه با تطبیق هش",
+      "evidence": "references/fix-summary.json; references/regression.xml; reference-replay/replay-result.json"
+    }
+  ],
+  "installation": {
+    "status": "PASS",
+    "code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+    "source_manifest_sha256": "4d7bec01424e8657178f0f667a3d01d5b50ed0912abe023327c9e0ae7cbdb998",
+    "git_archive_sha256": "972ce69c018614a2408b9f0c3cd6110e7a5c8321edf65c3174ccfec7743fceec",
+    "verified_regular_files": 1160,
+    "wheels": 92,
+    "python": "3.12.16",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "startup_cycles": 2,
+    "new_fe": 0,
+    "new_model_sends": 0
+  },
+  "acceptance_counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  }
+}

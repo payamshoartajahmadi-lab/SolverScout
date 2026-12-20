@@ -1,0 +1,52 @@
+FFFFF.F                                                                  [100%]
+=================================== FAILURES ===================================
+____ test_replays_real_failure_shape_and_keeps_job_error_usage_and_reports _____
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:223: in test_replays_real_failure_shape_and_keeps_job_error_usage_and_reports
+    runner.main()
+scripts/p3_live_acceptance.py:469: in main
+    summary["A_job_id"] = catalog_case(state, client, address, token, profile, budget, directory)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/p3_live_acceptance.py:312: in catalog_case
+    plan = {row["algorithm_id"]: row["config_id"] for row in report["candidate_plan"]["candidates"]}
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_ test_new_catalog_id_survives_failure_before_report[True-False-P3_CATALOG_JOB_NOT_CLAIMED] _
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:247: in test_new_catalog_id_survives_failure_before_report
+    assert summary["A_job_id"] == A_JOB and summary["B_job_id"] is None
+E   AssertionError: assert (None == 'abdd3c50-87b8-4b8c-9fa3-71ba217b8a8c')
+_ test_new_catalog_id_survives_failure_before_report[False-True-P3_SYNTHETIC_RUN_FAILED] _
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:247: in test_new_catalog_id_survives_failure_before_report
+    assert summary["A_job_id"] == A_JOB and summary["B_job_id"] is None
+E   AssertionError: assert (None == 'abdd3c50-87b8-4b8c-9fa3-71ba217b8a8c')
+_______________ test_completed_job_with_null_plan_fails_cleanly ________________
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:259: in test_completed_job_with_null_plan_fails_cleanly
+    runner.main()
+scripts/p3_live_acceptance.py:469: in main
+    summary["A_job_id"] = catalog_case(state, client, address, token, profile, budget, directory)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/p3_live_acceptance.py:312: in catalog_case
+    plan = {row["algorithm_id"]: row["config_id"] for row in report["candidate_plan"]["candidates"]}
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+___________ test_completed_job_missing_de_rejected_without_key_error ___________
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:272: in test_completed_job_missing_de_rejected_without_key_error
+    runner.main()
+scripts/p3_live_acceptance.py:469: in main
+    summary["A_job_id"] = catalog_case(state, client, address, token, profile, budget, directory)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/p3_live_acceptance.py:322: in catalog_case
+    and len(plan) == 3 and plan[DE] == cards[1].config_id
+                           ^^^^^^^^
+E   KeyError: 'mealpy:evolutionary_based.DE:OriginalDE'
+______________ test_agent_id_is_persisted_before_engine_can_fail _______________
+../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py:311: in test_agent_id_is_persisted_before_engine_can_fail
+    assert summary["B_job_id"] == "synthetic-B"
+E   AssertionError: assert None == 'synthetic-B'
+=========================== short test summary info ============================
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_replays_real_failure_shape_and_keeps_job_error_usage_and_reports
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_new_catalog_id_survives_failure_before_report[True-False-P3_CATALOG_JOB_NOT_CLAIMED]
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_new_catalog_id_survives_failure_before_report[False-True-P3_SYNTHETIC_RUN_FAILED]
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_completed_job_with_null_plan_fails_cleanly
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_completed_job_missing_de_rejected_without_key_error
+FAILED ../../fix-p3-1-advisor-evidence/solverscout/tests/test_p31_runner_failure.py::test_agent_id_is_persisted_before_engine_can_fail
+6 failed, 1 passed in 0.31s
