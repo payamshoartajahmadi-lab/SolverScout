@@ -1,14 +1,20 @@
 # SolverScout Agent — University Demo
 
-**Preview 2.3.0a2.** SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
+**2.3.0 Beta 1** · Python package `2.3.0b1`
 
-The six agent tools are `list_capabilities`, `search_sources`, `read_data`, `run_solver`, `run_python`, and `verify_solution`. The interface and numerical work run on your computer. Select `local_process` to run Python without Docker in a separate process with your account's permissions. Configure the provider, tool-calling model, and API key in the interface. Available tools and libraries define which problems can be modeled, solved, and checked. An extensible tool set offers no guarantee that every problem can be solved or that every solution is globally optimal.
+[Download the preview ZIP](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/download/v2.3.0-beta.1/SolverScout-2.3.0-beta.1.zip) · [Release notes and checksum](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/tag/v2.3.0-beta.1)
+
+Extract the complete archive. Open `START_HERE_FA.html` for six saved reports, or run `python3.12 preview.py` (on Windows, use `py -3.12 preview.py`) in the folder containing the launcher. The first run installs dependencies. The preview uses a separate data folder and opens the UI on port 18571. Append `stop` to stop it.
+
+SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
+
+Agent tools include `list_capabilities`, `search_sources`, `read_data`, `run_solver`, `run_python`, and `verify_solution`. The interface and numerical work run on your computer. Select `local_process` to run Python without Docker in a separate process with your account's permissions. Configure the provider, tool-calling model, and API key in the interface. Available tools and libraries define which problems can be modeled, solved, and checked. An extensible tool set offers no guarantee that every problem can be solved or that every solution is globally optimal.
 
 [راهنمای فارسی](README_FA.md) · [P3 Fix offline installation](docs/product/P3_FIX_INSTALL_FA.md) · [P3 demo](docs/product/P3_INSTALL_DEMO_FA.md) · [Local Python](docs/agent/LOCAL_PROCESS_FA.md)
 
-## Run locally
+## Run from a source checkout
 
-Install Python 3.12. Run the scripts from the checkout or extracted ZIP directory. Run setup once for a fresh installation. The installation folder holds the program, and the per-user data folder holds settings, sources, and run history.
+Install Python 3.12. Run the scripts from the repository root. The setup script includes a local numerical smoke test. Run setup once for a fresh installation. The installation folder holds the program, and the per-user data folder holds settings, sources, and run history.
 
 On macOS:
 
