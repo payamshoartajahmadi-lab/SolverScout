@@ -179,9 +179,8 @@ def _problem_model(attempt, job_id, job):
         return
     if item.get("frozen"):
         revision = item["revision"]
-        source = revision["spec"]["objective"]["source"]
-        st.code(source.get("expression") or source.get("function_id"), language=None)
-        st.dataframe(revision["spec"]["variables"], hide_index=True)
+        from p_mc_optimizer.reporting.catalog_result import catalog_formulation_html
+        st.html(catalog_formulation_html(revision["spec"]))
         with st.expander("جزئیات مدل و منشأ فیلدها"):
             st.json(revision, expanded=False)
         return
@@ -314,6 +313,13 @@ def _monitor(attempt, job, model_repair):
         st.caption(POLICY_LABELS.get(job.get("policy", {}).get("selection_policy"), "اجرای بهینه‌سازی"))
     _stage_tracker(job, stage)
     with st.container(key="run-status"):
+        analysis = job.get("configuration_analysis_status")
+        if analysis == "running":
+            st.caption("ویژگی‌های مسئله از نمونه‌های همین اجرا استخراج می‌شوند.")
+        elif analysis == "completed":
+            st.caption("پیشنهاد پیکربندی برای همین اجرا ثبت شد.")
+        elif analysis == "failed":
+            st.caption("تحلیل پیکربندی متوقف شد. جزئیات در رویدادهای همین اجرا ثبت شده‌اند.")
         if job.get("cancel_requested"):
             st.warning("درخواست لغو ثبت شد. وضعیت پس از توقف عددی به‌روزرسانی می‌شود.")
         elif state == "running" and stage == "research":

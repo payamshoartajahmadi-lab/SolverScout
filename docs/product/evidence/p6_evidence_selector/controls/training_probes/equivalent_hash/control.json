@@ -1,0 +1,60 @@
+{
+  "data_kind": "synthetic_contract",
+  "fold": {
+    "test_family": "sphere",
+    "fold_id": "10000|sphere",
+    "seeds": [
+      1405,
+      1406,
+      1407,
+      1408,
+      1409,
+      1410,
+      1411,
+      1412,
+      1413,
+      1414
+    ],
+    "train_ids": [
+      "rosenbrock_0",
+      "rosenbrock_1",
+      "rosenbrock_2",
+      "rosenbrock_3",
+      "rosenbrock_4",
+      "rosenbrock_5",
+      "rosenbrock_6",
+      "rosenbrock_7",
+      "rosenbrock_8",
+      "rastrigin_0",
+      "rastrigin_1",
+      "rastrigin_2",
+      "rastrigin_3",
+      "rastrigin_4",
+      "rastrigin_5",
+      "rastrigin_6",
+      "rastrigin_7",
+      "rastrigin_8",
+      "ackley_0",
+      "ackley_1",
+      "ackley_2",
+      "ackley_3",
+      "ackley_4",
+      "ackley_5",
+      "ackley_6",
+      "ackley_7",
+      "ackley_8"
+    ],
+    "test_ids": [
+      "sphere_0",
+      "sphere_1",
+      "sphere_2",
+      "sphere_3",
+      "sphere_4",
+      "sphere_5",
+      "sphere_6",
+      "sphere_7",
+      "sphere_8"
+    ]
+  },
+  "reason": "TRAIN_TEST_LEAKAGE"
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="3" failures="0" skipped="0" tests="3" time="1.404" timestamp="2026-12-03T12:41:59.986744+03:30" hostname="Payams-Mac-Mini.local"><testcase classname="" name="tests.test_numeric" time="0.000"><error message="collection failure">import file mismatch:
+imported module 'test_numeric' has this __file__ attribute:
+  /Users/payam/projects/uni_projects/solverscout-single-agent/tests/agent/test_numeric.py
+which is not the same as the test file we want to collect:
+  /Users/payam/projects/uni_projects/solverscout-single-agent/tests/test_numeric.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules</error></testcase><testcase classname="" name="tests.test_numeric_compatibility" time="0.000"><error message="collection failure">ImportError while importing test module '/Users/payam/projects/uni_projects/solverscout-single-agent/tests/test_numeric_compatibility.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_numeric_compatibility.py:21: in &lt;module&gt;
+    from test_numeric import hang
+E   ImportError: cannot import name 'hang' from 'test_numeric' (/Users/payam/projects/uni_projects/solverscout-single-agent/tests/agent/test_numeric.py)</error></testcase><testcase classname="" name="tests.test_runtime_numeric_ipc" time="0.000"><error message="collection failure">ImportError while importing test module '/Users/payam/projects/uni_projects/solverscout-single-agent/tests/test_runtime_numeric_ipc.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_runtime_numeric_ipc.py:12: in &lt;module&gt;
+    from test_numeric import request
+E   ImportError: cannot import name 'request' from 'test_numeric' (/Users/payam/projects/uni_projects/solverscout-single-agent/tests/agent/test_numeric.py)</error></testcase></testsuite></testsuites>

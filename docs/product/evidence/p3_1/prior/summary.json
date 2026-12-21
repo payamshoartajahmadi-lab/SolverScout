@@ -1,0 +1,126 @@
+{
+  "phase": "P3.1",
+  "status": "FAIL",
+  "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "plan_sha256": "1124ce443258064d29086593641c32050aa48251a50855d3b2296f1d18e40ccc",
+  "version": "2.3.0a2",
+  "preflight": "PASS",
+  "scenarios": {
+    "A": {
+      "status": "FAIL",
+      "job_id": "abdd3c50-87b8-4b8c-9fa3-71ba217b8a8c",
+      "stage": "advisor",
+      "formulation": "min x1*x2, -1 <= x1,x2 <= 1",
+      "error": "RESEARCH_EVIDENCE_INSUFFICIENT",
+      "first_attempt": "LLM_SCHEMA_INVALID",
+      "final_advisor_status": "insufficient_evidence",
+      "qualified_configs": 4,
+      "pilot_runs": 0,
+      "main_runs": 0,
+      "verification_runs": 0,
+      "solution": null,
+      "objective": null,
+      "best_unverified_profile_sample": -0.8380300304217253,
+      "configuration_profile_status": "completed"
+    },
+    "B": {
+      "status": "NOT_RUN",
+      "reason": "A_FAILED"
+    },
+    "C": {
+      "status": "NOT_RUN",
+      "reason": "A_FAILED"
+    }
+  },
+  "consumption": {
+    "A_sends": 2,
+    "B_sends": 0,
+    "total_sends": 2,
+    "max_total_sends": 10,
+    "prompt_tokens": 10014,
+    "completion_tokens": 2033,
+    "all_tokens": 12047,
+    "unknown_token_calls": 0,
+    "http_200_responses": 2,
+    "estimated_usd_at_approved_rates": "0.0020179",
+    "actual_wallet_charge_usd": null,
+    "qualification_fe": 10004,
+    "A_preflight_fe": 8,
+    "A_profile_fe": 492,
+    "A_pilot_fe": 0,
+    "A_main_fe": 0,
+    "A_verify_fe": 0,
+    "total_known_fe": 10504,
+    "unknown_fe": 0,
+    "extra_connection_tests": 0,
+    "new_model_sends_after_failure": 0,
+    "new_solver_runs_after_failure": 0
+  },
+  "raw_runner_exit_code": 1,
+  "raw_runner_summary": "campaign/summary.json",
+  "raw_runner_error": "TypeError: candidate_plan=None indexed at scripts/p3_live_acceptance.py:312",
+  "raw_runner_A_job_id_missing": true,
+  "raw_runner_stopped_by": null,
+  "independent_review": "NOT_REVIEWED_YET",
+  "acceptance_status_counts": {
+    "PASS": 4,
+    "FAIL": 2,
+    "NOT_RUN": 3
+  },
+  "criteria": [
+    {
+      "id": "P31-01",
+      "status": "PASS",
+      "finding_fa": "شاهد پیش‌پرواز روی همین SHA؛ نصب و دو راه‌اندازی",
+      "evidence": "preflight-reference/install-verification.json"
+    },
+    {
+      "id": "P31-02",
+      "status": "PASS",
+      "finding_fa": "تعرفه و طرح توسط کاربر تأیید و تطبیق دقیق قبل از شروع ثبت شد",
+      "evidence": "approval.json; pre-run-plan.json; campaign/frozen-plan.json"
+    },
+    {
+      "id": "P31-03",
+      "status": "FAIL",
+      "finding_fa": "هر چهار پیکربندی صلاحیت یافتند؛ مشاور هیچ نامزد اجرایی معتبر نهایی نداد و ۹ پایلوت آغاز نشدند",
+      "evidence": "campaign/A-qualification.json; campaign/A-report.json; advisor-attempts.json"
+    },
+    {
+      "id": "P31-04",
+      "status": "FAIL",
+      "finding_fa": "A با وضعیت failed پایان یافت و جواب، اجرای اصلی و بررسی مستقل وجود ندارد",
+      "evidence": "campaign/A-report.json; campaign/A-report.html"
+    },
+    {
+      "id": "P31-05",
+      "status": "NOT_RUN",
+      "finding_fa": "B به علت شکست A آغاز نشد",
+      "evidence": "campaign/summary.json"
+    },
+    {
+      "id": "P31-06",
+      "status": "NOT_RUN",
+      "finding_fa": "حل و بررسی B آغاز نشد",
+      "evidence": "campaign/summary.json"
+    },
+    {
+      "id": "P31-07",
+      "status": "NOT_RUN",
+      "finding_fa": "C نیازمند پایان موفق A و B بود",
+      "evidence": "campaign/summary.json"
+    },
+    {
+      "id": "P31-08",
+      "status": "PASS",
+      "finding_fa": "دو رزرو و دو پاسخ معلوم با گزارش A و شمار summary تطبیق دارند؛ سقف‌ها و توقف رعایت شدند. شناسهٔ کار ناموفق در summary خام تهی است.",
+      "evidence": "campaign/dispatches.jsonl; campaign/summary.json; summary.json"
+    },
+    {
+      "id": "P31-09",
+      "status": "PASS",
+      "finding_fa": "شاهد ۲۶ آزمون متمرکز و بازنمایش آفلاین روی همین SHA؛ بازخوانی خطای واقعی با validator",
+      "evidence": "preflight-reference/targeted.xml; preflight-reference/historical-replay-result.json; offline-failure-diagnosis.json"
+    }
+  ]
+}

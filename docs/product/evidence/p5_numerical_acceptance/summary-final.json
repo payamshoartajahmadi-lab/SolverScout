@@ -1,0 +1,82 @@
+{
+  "phase": "P5",
+  "status": "READY_FOR_REVIEW",
+  "branch": "product/p5-problem-routing",
+  "base_sha": "54725635c8d010e2582a093f1796284224ad2d27",
+  "frozen_code_sha": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "tested_head_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+  "actual_acceptance": {
+    "PASS": 12,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "dedicated_suites": {
+    "base": {
+      "passed": 9,
+      "seconds": 7.67
+    },
+    "addon": {
+      "passed": 2,
+      "seconds": 2.95
+    },
+    "catalog": {
+      "passed": 1,
+      "seconds": 17.96
+    }
+  },
+  "regression": {
+    "status": "PASS",
+    "tested_head": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+    "frozen_code": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+    "tests_selected": 1461,
+    "passed": 1457,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 4,
+    "deselected": 1,
+    "deselected_reason": "live_provider marker explicitly excluded",
+    "duration_seconds": 694.05,
+    "skipped_tests": [
+      {
+        "case": "tests.agent.test_container_runtime::test_real_docker_smoke_and_egress_policy",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "case": "tests.agent.test_container_runtime::test_real_docker_stops_entire_container[timed_out]",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "case": "tests.agent.test_container_runtime::test_real_docker_stops_entire_container[cancelled]",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "case": "tests.test_v2_research::test_windows_isolated_dns_resolves_localhost_without_external_network",
+        "reason": "Windows resolver environment regression"
+      }
+    ],
+    "research_dir_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 P4_RESEARCH_DIR=<clean pinned R4> python -B -m pytest -q -p no:cacheprovider --tb=short -r fEs -m \"not live_provider\" --junitxml=<new path>",
+    "real_api_calls_authorized": false,
+    "note": "No dedicated numerical cases rerun in default regression; aggregate regression FE not measured, fixture and real tests coexist."
+  },
+  "dedicated_consumption": {
+    "actual_solver_job_attempts": 12,
+    "actual_verify_tool_attempts": 12,
+    "qualification_checks": 18,
+    "known_job_fe": 5515,
+    "known_solver_job_fe": 5506,
+    "known_verify_job_fe": 9,
+    "known_qualification_fe": 7503,
+    "known_total_fe": 13018,
+    "complete_total_fe": null,
+    "unmetered_compute_calls": 12,
+    "fixture_model_calls": 64,
+    "real_api_calls": 0,
+    "job_compute_seconds": 5.65795187299409,
+    "performance_matrix_runs": 0,
+    "dedicated_attempts_repeated": 0
+  },
+  "authorization": "APPROVED",
+  "no_numerical_retries": true,
+  "p6_started": false
+}

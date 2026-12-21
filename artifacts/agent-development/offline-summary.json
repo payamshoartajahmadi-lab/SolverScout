@@ -1,0 +1,19 @@
+{
+  "scope": "full offline regression; real model test excluded by repository marker",
+  "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "command": "PYTHONPATH=src python -m pytest -ra --junitxml=artifacts/agent-development/offline-junit.xml",
+  "passed": 1058,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "deselected": 1,
+  "duration_seconds": 551.494,
+  "skip_reasons": [
+    "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+    "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+    "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+    "Windows resolver environment regression"
+  ],
+  "junit": "offline-junit.xml",
+  "log": "offline-pytest.log"
+}

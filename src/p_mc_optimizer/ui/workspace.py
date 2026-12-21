@@ -10,9 +10,9 @@ LIBRARY = "library"
 SETTINGS = "settings"
 
 _DESTINATIONS = (
-    (PROBLEM, "حل مسئله", ":material/target:"),
+    (PROBLEM, "مسئلهٔ جدید", ":material/add:"),
     (RUNS, "اجراهای من", ":material/layers:"),
-    (LIBRARY, "منابع و الگوریتم‌ها", ":material/menu_book:"),
+    (LIBRARY, "منابع و ابزارها", ":material/menu_book:"),
     (SETTINGS, "تنظیمات", ":material/settings:"),
 )
 
@@ -26,8 +26,13 @@ def navigate(page: str) -> None:
 
 def _select_destination(page: str) -> None:
     st.session_state["workspace-menu"] = False
-    if page == RUNS:
+    if page == PROBLEM:
+        from p_mc_optimizer.ui.agent import reset_agent_draft
+
+        reset_agent_draft()
+    elif page == RUNS:
         st.session_state.pop("job_id", None)
+        st.query_params.pop("agent_job", None)
     navigate(page)
 
 

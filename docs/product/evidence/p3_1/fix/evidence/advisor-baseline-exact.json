@@ -1,0 +1,40 @@
+{
+  "scope": "exact historical input and responses, mocked HTTP; corrected response is a counterfactual fixture",
+  "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "historical_output_sha256": "58a28cba916f74664ae25c3ffcf2375e83e3463ffa8c9c04784a97a70e57ea32",
+  "normal_request": {
+    "request_bytes": 15928,
+    "system_message_sha256": "fbd4ae8a52c15678ed234d0f54fc91387ac6fd3ede598980bbd37eada07adc03",
+    "contains_explicit_empty_evidence_rule": false,
+    "repair": [],
+    "token_limit": 4096
+  },
+  "repair_request": {
+    "request_bytes": 19368,
+    "system_message_sha256": "2471e09c149fe868473a79d7a6d3116a05b60e77e30a938ec088d1342f436c3b",
+    "contains_explicit_empty_evidence_rule": false,
+    "repair": [
+      "candidates.0: value_error",
+      "candidates.1: value_error",
+      "candidates.2: value_error"
+    ],
+    "token_limit": 4096
+  },
+  "first_validation": {
+    "error_code": "LLM_SCHEMA_INVALID",
+    "message_fa": "خروجی مدل با قالب یا قواعد مورد انتظار سازگار نیست.",
+    "field_errors": [
+      "candidates.0: value_error",
+      "candidates.1: value_error",
+      "candidates.2: value_error"
+    ],
+    "retryable": false,
+    "provider_http_status": null,
+    "retry_after": null
+  },
+  "recorded_second_output_status": "insufficient_evidence",
+  "hypothetical_corrected_schema": "ready",
+  "real_model_sends": 0,
+  "numerical_runs": 0,
+  "mocked_requests": 3
+}

@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "started_at_utc": "2026-12-04T12:33:39.599635+00:00",
+  "branch": "feature/single-agent-tools",
+  "tested_sha": "7592774cfbc60ed056a901e34cf30ea9726ad249",
+  "source_manifest_sha256": "4407f3739e6613e22270998a9edea4b0f4e61f796e30afbfed02f233d85c7dba",
+  "launcher": "run_server.py with branch venv and independent data",
+  "browser": "Playwright Chromium (dedicated Browser skill absent)",
+  "python": "Python 3.12.16",
+  "url": "http://127.0.0.1:57675/",
+  "first_launch": {
+    "page_heading": true,
+    "html_status": 200,
+    "viewport": {
+      "width": 1280,
+      "height": 960
+    },
+    "initial_docker": true,
+    "selected_local_and_saved": true,
+    "persisted_after_reload": true,
+    "local_ready": true,
+    "same_user_and_isolation_copy": true,
+    "framework_exceptions": 0,
+    "title": "SolverScout | بهینه‌ساز محلی",
+    "browser_errors": [],
+    "screenshot": "browser-select.png"
+  },
+  "saved_setting": {
+    "backend": "local_process"
+  },
+  "first_stop": "برنامه متوقف شد.",
+  "new_instance_after_stop": true,
+  "second_launch": {
+    "page_heading": true,
+    "html_status": 200,
+    "viewport": {
+      "width": 1280,
+      "height": 960
+    },
+    "persisted_after_process_restart": true,
+    "local_ready": true,
+    "same_user_and_isolation_copy": true,
+    "framework_exceptions": 0,
+    "title": "SolverScout | بهینه‌ساز محلی",
+    "browser_errors": [],
+    "screenshot": "browser-restart.png"
+  },
+  "model_sends": 0,
+  "unchanged_code_during_check": true,
+  "final_stop": "برنامه متوقف شد.",
+  "completed_at_utc": "2026-12-04T12:33:50.576863+00:00",
+  "checkout_description": "Settings UI tested against working-tree implementation based on tested_sha. Final committed regression is recorded in pytest-junit.xml."
+}

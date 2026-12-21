@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/payam/projects/uni_projects/solverscout-single-agent
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.5, langsmith-0.14.17, anyio-4.16.0
+collected 1063 items / 1 deselected / 1062 selected
+
+tests/agent/test_agent_numeric.py ............                           [  1%]
+tests/agent/test_campaign.py ....                                        [  1%]
+tests/agent/test_container_runtime.py .....sss                           [  2%]
+tests/agent/test_data.py ......                                          [  2%]
+tests/agent/test_engine.py ....                                          [  3%]
+tests/agent/test_recovery.py .F                                          [  3%]
+tests/agent/test_sources.py ...                                          [  3%]
+tests/test_benchmarks.py ..                                              [  3%]
+tests/test_budget_policy.py .........................
+
+=================================== FAILURES ===================================
+___________________ test_model_send_cap_and_computation_lock ___________________
+
+tmp_path = PosixPath('/private/var/folders/jk/16clbx4937d2m7sz26hjft280000gn/T/pytest-of-payam/pytest-15/test_model_send_cap_and_comput0')
+
+    def test_model_send_cap_and_computation_lock(tmp_path):
+        provider_sends = []
+    
+        def model(body):
+            provider_sends.append(body)
+            return reply(calls=[tool("once", "list_capabilities", {"limit": 1})])
+    
+        engine, client = setup(tmp_path, model)
+        job = start(client, "آزمون سقف مدل", budget_overrides={"model_calls": 1})
+        lock_outcome = []
+    
+        def another_worker():
+            try:
+                with computation_lock(engine.repo):
+                    lock_outcome.append("acquired")
+            except Timeout:
+                lock_outcome.append("blocked")
+    
+        with computation_lock(engine.repo):
+            competing = Thread(target=another_worker)
+            competing.start()
+            competing.join(timeout=2)
+            assert not competing.is_alive()
+            assert lock_outcome == ["blocked"]
+            assert engine.run_one()
+    
+        result = checked(client.get(f"/agent/jobs/{job}/report"))
+        assert result["termination_reason"] == "budget_exhausted", result
+        assert result["usage"]["model_calls"] == 1
+        assert result["usage"]["tool_invocations"] == 1
+        assert len(provider_sends) == 1
+        assert client.post(f"/agent/jobs/{job}/resume").status_code == 409
+        second_job = start(client, "کار بعدی در صف")
+>       assert not engine.run_one()
+E       assert not True
+E        +  where True = run_one()
+E        +    where run_one = <p_mc_optimizer.agent.engine.Engine object at 0x1396552b0>.run_one
+
+tests/agent/test_recovery.py:126: AssertionError
+- generated xml file: /Users/payam/projects/uni_projects/solverscout-single-agent/artifacts/agent-development/offline-junit.xml -
+=========================== short test summary info ============================
+SKIPPED [1] tests/agent/test_container_runtime.py:131: BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)
+SKIPPED [2] tests/agent/test_container_runtime.py:177: BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)
+FAILED tests/agent/test_recovery.py::test_model_send_cap_and_computation_lock
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/Users/payam/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/selectors.py:415: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+============ 1 failed, 62 passed, 3 skipped, 1 deselected in 39.54s ============

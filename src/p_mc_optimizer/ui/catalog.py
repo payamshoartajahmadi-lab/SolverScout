@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from math import ceil
 from urllib.parse import urlencode
 from uuid import uuid4
@@ -9,6 +10,7 @@ from uuid import uuid4
 import streamlit as st
 
 CATALOG_ROUTE = "/catalog/implementations"
+CONFIGURATIONS_ROUTE = "/catalog/configurations"
 STATUSES = {
     "discovered": "کشف‌شده",
     "needs_configuration": "نیازمند پیکربندی",
@@ -24,6 +26,85 @@ def _catalog_counts(result):
     columns[0].metric("کشف‌شده", result.get("discovered_count", 0))
     columns[1].metric("تأییدشده", result.get("qualified_count", 0))
     columns[2].metric("غیرفعال", result.get("counts", {}).get("disabled", 0))
+    if "qualified_configuration_count" in result:
+        st.caption(f"پیکربندی‌های تأییدشده · {result['qualified_configuration_count']}")
+
+
+def configuration_label(row):
+    label = row["class_name"]
+    config = row.get("configuration")
+    if not config:
+        return label
+    parameters = {item["name"]: item["value"] for item in config.get("parameters", [])}
+    name = "pop_size" if "pop_size" in parameters else next(iter(parameters), None)
+    details = [label]
+    if name is not None:
+        details.append(f"{name}={parameters[name]}")
+    details.append(row["config_id"][:8])
+    if row.get("is_default"):
+        details.append("پیش‌فرض")
+    return " · ".join(details)
+
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("نام پارامتر تکراری است.")
+    return obj
+
+
+def _configuration_panel(attempt, implementations):
+    if not implementations:
+        return ()
+    methods = {row["implementation_id"]: row for row in implementations}
+    st.subheader("پیکربندی‌های یک روش")
+    implementation = st.selectbox("پیاده‌سازی", methods, index=None, format_func=lambda key: methods[key]["class_name"])
+    if implementation is None:
+        return ()
+    with st.form(f"register-configuration:{implementation}", clear_on_submit=False):
+        text = st.text_area("پارامترهای جایگزین (JSON)", "{}", max_chars=4096, placeholder='{"pop_size": 40}')
+        if st.form_submit_button("ثبت پیکربندی"):
+            try:
+                overrides = json.loads(text, object_pairs_hook=_unique_object)
+                if not isinstance(overrides, dict) or not all(
+                    value is None or type(value) in (bool, int, float, str) for value in overrides.values()
+                ):
+                    raise ValueError("پارامترها باید مقادیر سادهٔ یک شیء JSON باشند.")
+                json.dumps(overrides, allow_nan=False)
+            except ValueError as error:
+                st.error(f"پارامترها نامعتبرند. {error}")
+            else:
+                if attempt("POST", CONFIGURATIONS_ROUTE, {
+                    "implementation_id": implementation, "overrides": overrides,
+                }) is not None:
+                    st.success("پیکربندی ثبت شد. وضعیت تأیید را در فهرست ببینید.")
+
+    params = {"implementation_id": implementation, "limit": 25}
+    page = attempt("GET", f"{CONFIGURATIONS_ROUTE}?{urlencode(params)}")
+    if not page:
+        return ()
+    if page["total"] > params["limit"]:
+        index = st.number_input("صفحهٔ پیکربندی‌ها", 1, ceil(page["total"] / params["limit"]),
+                                key=f"configuration-page:{implementation}:{page['total']}")
+        if index > 1:
+            params["offset"] = (index - 1) * params["limit"]
+            page = attempt("GET", f"{CONFIGURATIONS_ROUTE}?{urlencode(params)}")
+    items = (page or {}).get("items", ())
+    for row in items:
+        config_id = row["config_id"]
+        disabled = row["disabled"]
+        status = ("ثبت‌شده، در انتظار تأیید" if row["status"] == "discovered" and not row.get("is_default")
+                  else STATUSES.get(row["status"], row["status"]))
+        with st.expander(f"{configuration_label(row)} · {status}"):
+            st.text(config_id)
+            st.json(row["configuration"], expanded=False)
+            if row.get("implementation_disabled"):
+                st.caption("پیاده‌سازی غیرفعال است.")
+            if st.button("فعال‌کردن" if disabled else "غیرفعال‌کردن", key=f"config-availability:{config_id}"):
+                if attempt("PUT", f"{CONFIGURATIONS_ROUTE}/{config_id}/availability",
+                           {"expected_disabled": disabled, "disabled": not disabled}) is not None:
+                    st.rerun()
+    return items
 
 
 def _qualification_monitor(attempt, batch_id):
@@ -54,17 +135,19 @@ def _qualification_monitor(attempt, batch_id):
     monitor()
 
 
-def _qualification_actions(attempt, result):
+def _qualification_actions(attempt, result, configurations=()):
     scope = st.selectbox("نوع تأیید", ["base", "budget_horizon.v1"], format_func=lambda value: {
         "base": "تأیید سازگاری پایه", "budget_horizon.v1": "آزمون تنظیم اجرا با بودجه",
     }[value])
     adapted = scope == "budget_horizon.v1"
+    explicit = {row["config_id"]: row for row in configurations}
     options = {
         row["config_id"]: row
-        for row in result.get("suggested_configurations", [])
+        for row in [*result.get("suggested_configurations", []), *configurations]
         if row.get("config_id") and (
             row.get("status") == "qualified" and row.get("budget_policy_status") == "NUMERIC_POLICY_QUALIFICATION_REQUIRED"
-            if adapted else row.get("status") not in {"qualified", "disabled"}
+            if adapted else row.get("status") in {"discovered", "rejected"}
+            or row.get("status") == "qualified" and row["config_id"] in explicit
         )
     }
     st.subheader("آزمون سازگاری پیکربندی‌ها")
@@ -72,7 +155,8 @@ def _qualification_actions(attempt, result):
     if options:
         selected = st.multiselect(
             "پیکربندی‌ها", list(options), key=f"qualification-configs:{scope}:{result.get('catalog_hash')}",
-            format_func=lambda config_id: options[config_id]["class_name"],
+            format_func=lambda config_id: configuration_label(options[config_id]),
+            max_selections=8,
         )
         seconds = 300 if adapted else st.number_input("سقف زمان آزمون (ثانیه)", 1, 120, 120)
         quota = result.get("budget_policy_fe_per_config" if adapted else "qualification_fe_per_config",
@@ -158,4 +242,5 @@ def catalog_page(attempt):
                         st.json(item["budget_policy_qualification"], expanded=False)
     elif page is not None:
         st.info("الگوریتمی با این فیلترها پیدا نشد.")
-    _qualification_actions(attempt, result)
+    configs = _configuration_panel(attempt, (page or {}).get("items", ()))
+    _qualification_actions(attempt, result, configs)

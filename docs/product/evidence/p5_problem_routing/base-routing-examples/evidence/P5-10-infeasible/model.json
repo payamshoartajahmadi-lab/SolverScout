@@ -1,0 +1,59 @@
+{
+  "ref": "2e9b3e5d-0ded-46b9-a5da-88b0c0af518a",
+  "kind": "problem",
+  "sha256": "22660aac12e9d1ab1f99f99932e1624999ce87dc60478e5c3458fcf891669836",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [
+      {
+        "lhs": "x",
+        "name": "l",
+        "relation": "ge",
+        "rhs": "1"
+      },
+      {
+        "lhs": "x",
+        "name": "u",
+        "relation": "le",
+        "rhs": "0"
+      }
+    ],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "x",
+        "name": "f",
+        "sense": "minimize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": null,
+        "name": "x",
+        "type": "real",
+        "upper": null
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "3a2b6a33-840d-49cd-bdde-326f8a529a83",
+    "invocation_id": "51abb21c-ee7f-4bb3-baa4-432440275dcd",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

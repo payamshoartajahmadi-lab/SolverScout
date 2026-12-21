@@ -1,0 +1,485 @@
+{
+  "$defs": {
+    "LandscapeEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "interaction_strength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Interaction Strength"
+        },
+        "quadratic_model_r2": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quadratic Model R2"
+        },
+        "linear_model_r2": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Linear Model R2"
+        },
+        "quadratic_r2_gain": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quadratic R2 Gain"
+        }
+      },
+      "required": [
+        "interaction_strength",
+        "quadratic_model_r2",
+        "linear_model_r2",
+        "quadratic_r2_gain"
+      ],
+      "title": "LandscapeEvidence",
+      "type": "object"
+    },
+    "LandscapeFeatures": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "ela.v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sample_count": {
+          "title": "Sample Count",
+          "type": "integer"
+        },
+        "dimension": {
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "valid": {
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "objective_skewness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objective Skewness"
+        },
+        "objective_excess_kurtosis": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objective Excess Kurtosis"
+        },
+        "objective_coefficient_of_variation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objective Coefficient Of Variation"
+        },
+        "linear_model_r2": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Linear Model R2"
+        },
+        "quadratic_model_r2": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quadratic Model R2"
+        },
+        "quadratic_r2_gain": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quadratic R2 Gain"
+        },
+        "objective_correlation_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objective Correlation Mean"
+        },
+        "objective_correlation_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Objective Correlation Max"
+        },
+        "variable_correlation_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Variable Correlation Mean"
+        },
+        "variable_correlation_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Variable Correlation Max"
+        },
+        "interaction_strength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Interaction Strength"
+        },
+        "feature_status": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "input",
+              "objective_distribution",
+              "variable_spread",
+              "linear_model",
+              "quadratic_model",
+              "objective_correlations",
+              "variable_correlations"
+            ]
+          },
+          "title": "Feature Status",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "sample_count",
+        "dimension",
+        "valid",
+        "objective_skewness",
+        "objective_excess_kurtosis",
+        "objective_coefficient_of_variation",
+        "linear_model_r2",
+        "quadratic_model_r2",
+        "quadratic_r2_gain",
+        "objective_correlation_mean",
+        "objective_correlation_max",
+        "variable_correlation_mean",
+        "variable_correlation_max",
+        "interaction_strength",
+        "feature_status"
+      ],
+      "title": "LandscapeFeatures",
+      "type": "object"
+    },
+    "LandscapeIndicators": {
+      "additionalProperties": false,
+      "properties": {
+        "variable_interaction": {
+          "enum": [
+            "unknown",
+            "low",
+            "moderate",
+            "high"
+          ],
+          "title": "Variable Interaction",
+          "type": "string"
+        },
+        "quadratic_approximation": {
+          "enum": [
+            "unknown",
+            "weak",
+            "moderate",
+            "strong"
+          ],
+          "title": "Quadratic Approximation",
+          "type": "string"
+        },
+        "nonlinearity": {
+          "enum": [
+            "unknown",
+            "low",
+            "moderate",
+            "high"
+          ],
+          "title": "Nonlinearity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variable_interaction",
+        "quadratic_approximation",
+        "nonlinearity"
+      ],
+      "title": "LandscapeIndicators",
+      "type": "object"
+    },
+    "LandscapeInterpretation": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "indicators": {
+          "$ref": "#/$defs/LandscapeIndicators"
+        },
+        "evidence": {
+          "$ref": "#/$defs/LandscapeEvidence"
+        }
+      },
+      "required": [
+        "schema_version",
+        "indicators",
+        "evidence"
+      ],
+      "title": "LandscapeInterpretation",
+      "type": "object"
+    },
+    "ProfileSource": {
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "execution_id": {
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "history_artifact_id": {
+          "title": "History Artifact Id",
+          "type": "string"
+        },
+        "history_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "History Sha256",
+          "type": "string"
+        },
+        "sampling_seed": {
+          "exclusiveMaximum": 4294967296,
+          "minimum": 0,
+          "title": "Sampling Seed",
+          "type": "integer"
+        },
+        "expected_count": {
+          "const": 492,
+          "title": "Expected Count",
+          "type": "integer"
+        },
+        "preflight_evaluations": {
+          "const": 8,
+          "default": 8,
+          "title": "Preflight Evaluations",
+          "type": "integer"
+        },
+        "problem_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Problem Ref"
+        },
+        "problem_revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Problem Revision"
+        },
+        "problem_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Problem Sha256"
+        }
+      },
+      "required": [
+        "job_id",
+        "execution_id",
+        "history_artifact_id",
+        "history_sha256",
+        "sampling_seed",
+        "expected_count"
+      ],
+      "title": "ProfileSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scientific_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scientific Sha256",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "configuration_profile.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "profile_ref": {
+      "title": "Profile Ref",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ProfileSource"
+    },
+    "problem_revision_id": {
+      "title": "Problem Revision Id",
+      "type": "string"
+    },
+    "problem_math_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Problem Math Hash",
+      "type": "string"
+    },
+    "evaluation_contract_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Evaluation Contract Hash",
+      "type": "string"
+    },
+    "evaluator_version": {
+      "const": "1.0",
+      "title": "Evaluator Version",
+      "type": "string"
+    },
+    "objective_sense": {
+      "enum": [
+        "minimize",
+        "maximize"
+      ],
+      "title": "Objective Sense",
+      "type": "string"
+    },
+    "sample_evaluations": {
+      "const": 492,
+      "title": "Sample Evaluations",
+      "type": "integer"
+    },
+    "extraction_evaluations": {
+      "const": 0,
+      "title": "Extraction Evaluations",
+      "type": "integer"
+    },
+    "extraction_seconds": {
+      "ge": 0,
+      "title": "Extraction Seconds",
+      "type": "number"
+    },
+    "landscape_features": {
+      "$ref": "#/$defs/LandscapeFeatures"
+    },
+    "landscape_interpretation": {
+      "$ref": "#/$defs/LandscapeInterpretation"
+    }
+  },
+  "required": [
+    "scientific_sha256",
+    "sha256",
+    "schema_version",
+    "profile_ref",
+    "source",
+    "problem_revision_id",
+    "problem_math_hash",
+    "evaluation_contract_hash",
+    "evaluator_version",
+    "objective_sense",
+    "sample_evaluations",
+    "extraction_evaluations",
+    "extraction_seconds",
+    "landscape_features",
+    "landscape_interpretation"
+  ],
+  "title": "ConfigurationProfile",
+  "type": "object"
+}

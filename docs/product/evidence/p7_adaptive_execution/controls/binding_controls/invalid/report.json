@@ -1,0 +1,1594 @@
+{
+  "answer_markdown": "نمونهٔ مصنوعی",
+  "execution_engine": "agent_v1",
+  "facts": {
+    "comparisons": [
+      {
+        "criterion": "median_original_objective",
+        "evaluation_limit": 32,
+        "nonrankable_run_refs": [
+          "150a6679-0610-426a-84e0-83e2ef389c02",
+          "87c6499b-f42b-4c1a-b0a0-b6c343d134bb"
+        ],
+        "reason": "همهٔ اجراها با بذرهای منطبق و خروجی معتبر پایان نیافتند.",
+        "run_refs": [
+          "150a6679-0610-426a-84e0-83e2ef389c02",
+          "87c6499b-f42b-4c1a-b0a0-b6c343d134bb"
+        ],
+        "seeds_by_solver": {
+          "mealpy:evolutionary_based.DE:OriginalDE": [
+            1405
+          ],
+          "scipy.minimize.slsqp": [
+            1405
+          ]
+        },
+        "status": "partial",
+        "tie_atol": 1e-12
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "time": "2026-12-20T10:11:34.493711+00:00",
+        "type": "queued"
+      }
+    ],
+    "execution_trace": {
+      "execution_policy": "adaptive_v1",
+      "ledger": {
+        "compute_seconds": 0.4,
+        "coverage": "complete",
+        "fe_limit": 1000,
+        "free_active_seconds": 600.0,
+        "free_compute_seconds": 179.6,
+        "free_fe": 934,
+        "free_seconds": 179.6,
+        "known_fe": 66,
+        "model_limit": 20,
+        "model_timeout_seconds": 90,
+        "model_used": 0,
+        "models_remaining": 20,
+        "phases": {
+          "main": {
+            "compute_seconds": 0.1,
+            "invocations": 1,
+            "known_fe": 32
+          },
+          "refinement": {
+            "compute_seconds": 0.1,
+            "invocations": 1,
+            "known_fe": 32
+          },
+          "verification": {
+            "compute_seconds": 0.2,
+            "invocations": 2,
+            "known_fe": 2
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 4,
+        "tools_remaining": 36,
+        "total_fe": 66,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "outcomes": [
+        {
+          "candidate_refs": [
+            "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+          ],
+          "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_outcome",
+          "phase": "main",
+          "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "2d6b5201-003a-47a9-844b-c9f8ba2c24c3",
+          "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+          "run_sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+          "schema_version": "execution_outcome.v1",
+          "settled": true,
+          "sha256": "81dd969bc5541a36738fb87b688e588c75f22f30b5ea8af1bcb9d8c67c527d16",
+          "status": "succeeded",
+          "termination_reason": "evaluation_budget",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.1,
+            "elapsed_seconds": 0.1,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 32
+          }
+        },
+        {
+          "candidate_refs": [
+            "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+          ],
+          "invocation_id": "e7c5f3e1-5f07-4538-bf8e-3db898ffcc2a",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_outcome",
+          "phase": "verification",
+          "plan_ref": "12b2c8fc-f758-4de2-a1b3-c6c27c335205",
+          "plan_sha256": "6eb93e4818ed6ca3ba9846c73b63f61b5d109ce61f09aa783f25c866fc744154",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "6de0f1aa-406d-4608-ab73-b8ba7a75aedd",
+          "schema_version": "execution_outcome.v1",
+          "settled": true,
+          "sha256": "fdb61f3be8dc2d7cd6fd653b6aba1319ea70ee5a375cf6041bd89a0da1227e62",
+          "status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.1,
+            "elapsed_seconds": 0.1,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+          "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456"
+        },
+        {
+          "candidate_refs": [
+            "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3"
+          ],
+          "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_outcome",
+          "phase": "refinement",
+          "plan_ref": "d27836c1-1f50-45ba-bed4-3112686f53ea",
+          "plan_sha256": "3a25797615bd09b3f2db5fa397f199c7aa37c97ba45b7fc98e34f1dcfb8f7b5a",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "d24304a1-d2b3-4bff-806e-75ba979f43bd",
+          "run_ref": "87c6499b-f42b-4c1a-b0a0-b6c343d134bb",
+          "run_sha256": "c64c4fcb9c9077ba8895090ddb02a03fdc5025fb4a9026ef80b717a39ea20b6a",
+          "schema_version": "execution_outcome.v1",
+          "settled": true,
+          "sha256": "56c39cd4aba6baf9dfb542d390654101148558608474addb5fa69d6847a9ab88",
+          "status": "succeeded",
+          "termination_reason": "evaluation_budget",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.1,
+            "elapsed_seconds": 0.1,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 32
+          }
+        },
+        {
+          "candidate_refs": [
+            "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3"
+          ],
+          "invocation_id": "5fa16add-8785-4d08-964a-cb6d22e71ccb",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_outcome",
+          "phase": "verification",
+          "plan_ref": "d97024ff-44b3-4039-8676-619e640af1a4",
+          "plan_sha256": "6ff16ff2b6c3801998ced86b6199739110d4d7717e05db04b8e1f28d98e47280",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "fba6b042-c657-4407-af94-d5763df9cbae",
+          "schema_version": "execution_outcome.v1",
+          "settled": true,
+          "sha256": "17a78a71c11a631ae6786b2f1c23290a865980176f7b285ae547a19c7351a5db",
+          "status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.1,
+            "elapsed_seconds": 0.1,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "verification_ref": "854d3372-87e2-4da8-9d0d-a6bc0491b025",
+          "verification_sha256": "e89224620c1dc7c387da44820d23a772af82a9b48d67899ecc56f96d1d32c38e"
+        }
+      ],
+      "plans": [
+        {
+          "chosen": {
+            "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "evaluation_accounting": "metered",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -5.0,
+                "name": "z",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "lower": -5.0,
+                "name": "a",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "input_binding": null,
+          "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_plan",
+          "ledger": {},
+          "phase": "main",
+          "prior_plan_ref": null,
+          "prior_plan_sha256": null,
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "quota": 32,
+          "ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "routing_decision_ref": "cab491bc-c8dd-4fff-8d02-755901a924a9",
+          "routing_decision_sha256": "09738b54f36b97baae7c3a63ede2afa4929c6ef3a3b8ea2755895cc8b701bc3a",
+          "schema_version": "execution_plan.v1",
+          "seconds": 2,
+          "seed": 1405,
+          "sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05"
+        },
+        {
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -5.0,
+                "name": "z",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "lower": -5.0,
+                "name": "a",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "invocation_id": "e7c5f3e1-5f07-4538-bf8e-3db898ffcc2a",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_plan",
+          "phase": "verification",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "quota": 1,
+          "ref": "12b2c8fc-f758-4de2-a1b3-c6c27c335205",
+          "schema_version": "execution_plan.v1",
+          "seconds": 2,
+          "sha256": "6eb93e4818ed6ca3ba9846c73b63f61b5d109ce61f09aa783f25c866fc744154"
+        },
+        {
+          "chosen": {
+            "evaluation_accounting": "metered",
+            "solver_id": "scipy.minimize.slsqp",
+            "version": "1.16.3"
+          },
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -5.0,
+                "name": "z",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "lower": -5.0,
+                "name": "a",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "input_binding": {
+            "effective_parameters": {
+              "ftol": 1e-06,
+              "maxiter": 100,
+              "x0": [
+                1.0,
+                2.0
+              ]
+            },
+            "objective_value": 5.0,
+            "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+            "problem_revision": 1,
+            "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+            "schema_version": "refinement_input.v1",
+            "source_candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+            "source_candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+            "source_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+            "source_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+            "source_run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+            "source_run_sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+            "source_verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+            "source_verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456",
+            "values": {
+              "a": 2.0,
+              "z": 1.0
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "x0": [
+              1.0,
+              2.0
+            ]
+          },
+          "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_plan",
+          "ledger": {},
+          "phase": "refinement",
+          "prior_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "prior_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "quota": 32,
+          "ref": "d27836c1-1f50-45ba-bed4-3112686f53ea",
+          "routing_decision_ref": "7650a4e0-9c6b-449e-9250-41a8d120a978",
+          "routing_decision_sha256": "6ff888b7a5eabb1d9ab4701846d35da30b7263aad98d2a9c0a691c9570d9dac3",
+          "schema_version": "execution_plan.v1",
+          "seconds": 2,
+          "seed": 1405,
+          "sha256": "3a25797615bd09b3f2db5fa397f199c7aa37c97ba45b7fc98e34f1dcfb8f7b5a"
+        },
+        {
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -5.0,
+                "name": "z",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "lower": -5.0,
+                "name": "a",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "invocation_id": "5fa16add-8785-4d08-964a-cb6d22e71ccb",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "execution_plan",
+          "phase": "verification",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "quota": 1,
+          "ref": "d97024ff-44b3-4039-8676-619e640af1a4",
+          "schema_version": "execution_plan.v1",
+          "seconds": 2,
+          "sha256": "6ff16ff2b6c3801998ced86b6199739110d4d7717e05db04b8e1f28d98e47280"
+        }
+      ],
+      "rejections": [],
+      "schema_version": "execution_trace.v1",
+      "sequence": [
+        {
+          "kind": "execution_plan",
+          "ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "2d6b5201-003a-47a9-844b-c9f8ba2c24c3",
+          "sha256": "81dd969bc5541a36738fb87b688e588c75f22f30b5ea8af1bcb9d8c67c527d16"
+        },
+        {
+          "kind": "execution_plan",
+          "ref": "12b2c8fc-f758-4de2-a1b3-c6c27c335205",
+          "sha256": "6eb93e4818ed6ca3ba9846c73b63f61b5d109ce61f09aa783f25c866fc744154"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "6de0f1aa-406d-4608-ab73-b8ba7a75aedd",
+          "sha256": "fdb61f3be8dc2d7cd6fd653b6aba1319ea70ee5a375cf6041bd89a0da1227e62"
+        },
+        {
+          "kind": "execution_plan",
+          "ref": "d27836c1-1f50-45ba-bed4-3112686f53ea",
+          "sha256": "3a25797615bd09b3f2db5fa397f199c7aa37c97ba45b7fc98e34f1dcfb8f7b5a"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "d24304a1-d2b3-4bff-806e-75ba979f43bd",
+          "sha256": "56c39cd4aba6baf9dfb542d390654101148558608474addb5fa69d6847a9ab88"
+        },
+        {
+          "kind": "execution_plan",
+          "ref": "d97024ff-44b3-4039-8676-619e640af1a4",
+          "sha256": "6ff16ff2b6c3801998ced86b6199739110d4d7717e05db04b8e1f28d98e47280"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "fba6b042-c657-4407-af94-d5763df9cbae",
+          "sha256": "17a78a71c11a631ae6786b2f1c23290a865980176f7b285ae547a19c7351a5db"
+        }
+      ]
+    },
+    "identity": {
+      "code_sha": "c785d8ef365a165f492a75c873687ef2f8829aa5",
+      "created_at": "2026-12-20T10:11:34.493281+00:00",
+      "execution_mode": "unknown_legacy",
+      "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+      "model": "offline-tool-fixture",
+      "package_version": "2.3.0a2",
+      "representation": "agent.problem/1",
+      "source_manifest_sha256": "9b76f8325cff819a26ad957f7fd555ebb99663c6e6a90f57c861b3d1d8b1f606"
+    },
+    "presentation": {
+      "answer_type": "computed_result",
+      "candidate_statuses": [
+        {
+          "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+          "feasible": true,
+          "optimality_evidence": "none",
+          "validation_label_fa": "جواب با کنترل‌های ثبت‌شده بررسی شد",
+          "validation_status": "passed",
+          "verification_level": "registered_expression",
+          "verification_limit_fa": null
+        },
+        {
+          "candidate_ref": "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3",
+          "feasible": null,
+          "optimality_evidence": "none",
+          "validation_label_fa": "جواب محاسبه شد؛ بررسی کافی ثبت نشده است",
+          "validation_status": "unavailable",
+          "verification_level": "none",
+          "verification_limit_fa": null
+        }
+      ],
+      "checks_summary": [
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": -5.0,
+          "variable": "z"
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 5.0,
+          "variable": "z"
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": -5.0,
+          "variable": "a"
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 5.0,
+          "variable": "a"
+        }
+      ],
+      "feasible": true,
+      "methods": [
+        {
+          "ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+          "name": "mealpy:evolutionary_based.DE:OriginalDE",
+          "library": null,
+          "method_origin": "registered_solver",
+          "execution_path": "mealpy:evolutionary_based.DE:OriginalDE",
+          "backend": null,
+          "status": "succeeded",
+          "objective_values": [
+            5.0
+          ],
+          "compute_seconds": null,
+          "solve_code_sha256": null,
+          "helper_version": null,
+          "runtime_fingerprint": null,
+          "solver_version": "3.0.3",
+          "parameters": {
+            "pop_size": 30
+          }
+        },
+        {
+          "ref": "87c6499b-f42b-4c1a-b0a0-b6c343d134bb",
+          "name": "scipy.minimize.slsqp",
+          "library": null,
+          "method_origin": "registered_solver",
+          "execution_path": "scipy.minimize.slsqp",
+          "backend": null,
+          "status": "succeeded",
+          "objective_values": [
+            8.0
+          ],
+          "compute_seconds": null,
+          "solve_code_sha256": null,
+          "helper_version": null,
+          "runtime_fingerprint": null,
+          "solver_version": "1.16.3",
+          "parameters": {
+            "ftol": 1e-06,
+            "maxiter": 100,
+            "x0": [
+              1.0,
+              2.0
+            ]
+          }
+        }
+      ],
+      "objective_values": [
+        5.0
+      ],
+      "optimality_evidence": "none",
+      "presented_candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+      "presented_configuration": null,
+      "presented_run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+      "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+      "representation": "agent.problem/1",
+      "solution": {
+        "a": 2.0,
+        "z": 1.0
+      },
+      "termination_reason": "final_answer",
+      "usage": {
+        "active_seconds": 0.0,
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.4,
+        "cost": null,
+        "evaluation_coverage": "complete",
+        "fresh_documents": 0,
+        "known_input_tokens": 0,
+        "known_objective_evaluations": 66,
+        "known_output_tokens": 0,
+        "known_solver_objective_evaluations": 64,
+        "live_api_attempts": 0,
+        "model_call_records": 0,
+        "model_calls": 0,
+        "offline_model_calls": 0,
+        "python_invocations": 0,
+        "replay_model_calls": 0,
+        "reserved_compute_seconds": 0.0,
+        "responses_received": 0,
+        "search_invocations": 0,
+        "tool_invocations": 4,
+        "unadmitted_tool_calls": 0,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_calls": 0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_model_calls": 0,
+        "unknown_token_calls": 0,
+        "unmetered_compute_calls": 0,
+        "observed_solve_callbacks": null,
+        "observed_verification_callbacks": null,
+        "total_objective_evaluations": 66
+      },
+      "validation_label_fa": "جواب با کنترل‌های ثبت‌شده بررسی شد",
+      "validation_status": "passed",
+      "verification_level": "registered_expression",
+      "verification_limit_fa": null
+    },
+    "problem": {
+      "input_bindings": [],
+      "kind": "problem",
+      "problem": {
+        "assumptions": [],
+        "constraints": [],
+        "data_refs": [],
+        "deterministic": true,
+        "objectives": [
+          {
+            "expression": "z**2+a**2",
+            "name": "f",
+            "sense": "minimize"
+          }
+        ],
+        "parameters": {},
+        "schema_version": "agent.problem/1",
+        "title": "Synthetic bound-point fixture",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variables": [
+          {
+            "label_fa": null,
+            "lower": -5.0,
+            "name": "z",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "label_fa": null,
+            "lower": -5.0,
+            "name": "a",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+      "revision": 1,
+      "routing_requirement": "global_approximate",
+      "sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8"
+    },
+    "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+    "provider": {
+      "model": "offline-tool-fixture",
+      "revision": 1
+    },
+    "python_backend": "docker",
+    "records": [
+      {
+        "input_bindings": [],
+        "kind": "problem",
+        "problem": {
+          "assumptions": [],
+          "constraints": [],
+          "data_refs": [],
+          "deterministic": true,
+          "objectives": [
+            {
+              "expression": "z**2+a**2",
+              "name": "f",
+              "sense": "minimize"
+            }
+          ],
+          "parameters": {},
+          "schema_version": "agent.problem/1",
+          "title": "Synthetic bound-point fixture",
+          "tolerances": {
+            "constraint_atol": 1e-08,
+            "constraint_rtol": 1e-08,
+            "integrality_atol": 1e-08,
+            "objective_atol": 1e-08,
+            "objective_rtol": 1e-08
+          },
+          "variables": [
+            {
+              "label_fa": null,
+              "lower": -5.0,
+              "name": "z",
+              "type": "real",
+              "upper": 5.0
+            },
+            {
+              "label_fa": null,
+              "lower": -5.0,
+              "name": "a",
+              "type": "real",
+              "upper": 5.0
+            }
+          ]
+        },
+        "ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "revision": 1,
+        "routing_requirement": "global_approximate",
+        "sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8"
+      },
+      {
+        "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+        "reported_objective_values": [
+          5.0
+        ],
+        "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+        "status": "unknown",
+        "values": {
+          "a": 2.0,
+          "z": 1.0
+        },
+        "variable_order": [
+          "z",
+          "a"
+        ]
+      },
+      {
+        "backend_status": "best_found",
+        "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "candidate_refs": [
+          "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+        ],
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_limit": 32,
+        "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+        "kind": "run",
+        "origin": "registered_solver",
+        "parameters": {
+          "pop_size": 30
+        },
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "reported_objective_values": [
+          5.0
+        ],
+        "seed": 1405,
+        "sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "solver_version": "3.0.3",
+        "status": "succeeded",
+        "trusted": true
+      },
+      {
+        "candidate_refs": [
+          "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+            "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+            "constraints": [],
+            "domains": [
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": -5.0,
+                "variable": "z"
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 5.0,
+                "variable": "z"
+              },
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": -5.0,
+                "variable": "a"
+              },
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 5.0,
+                "variable": "a"
+              }
+            ],
+            "errors": [],
+            "objective_values": [
+              5.0
+            ],
+            "status": "verified_feasible",
+            "values": {
+              "a": 2.0,
+              "z": 1.0
+            }
+          }
+        ],
+        "execution_plan_ref": "12b2c8fc-f758-4de2-a1b3-c6c27c335205",
+        "execution_plan_sha256": "6eb93e4818ed6ca3ba9846c73b63f61b5d109ce61f09aa783f25c866fc744154",
+        "invocation_id": "e7c5f3e1-5f07-4538-bf8e-3db898ffcc2a",
+        "kind": "verification",
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+        "sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456",
+        "target_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "verification_status": "verified_feasible"
+      },
+      {
+        "execution_plan_ref": "d27836c1-1f50-45ba-bed4-3112686f53ea",
+        "execution_plan_sha256": "3a25797615bd09b3f2db5fa397f199c7aa37c97ba45b7fc98e34f1dcfb8f7b5a",
+        "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3",
+        "reported_objective_values": [
+          8.0
+        ],
+        "run_ref": "87c6499b-f42b-4c1a-b0a0-b6c343d134bb",
+        "sha256": "4cfc791c090ca4bb4b73607580a4f960ecc3ba9d92c57a9ed1c00b587bcfe3d5",
+        "status": "unknown",
+        "values": {
+          "a": 2.0,
+          "z": 2.0
+        },
+        "variable_order": [
+          "z",
+          "a"
+        ]
+      },
+      {
+        "backend_status": "best_found",
+        "base_config_id": null,
+        "candidate_refs": [
+          "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3"
+        ],
+        "catalog_hash": null,
+        "config_id": null,
+        "effective_config_id": null,
+        "evaluation_limit": 32,
+        "execution_plan_ref": "d27836c1-1f50-45ba-bed4-3112686f53ea",
+        "execution_plan_sha256": "3a25797615bd09b3f2db5fa397f199c7aa37c97ba45b7fc98e34f1dcfb8f7b5a",
+        "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+        "kind": "run",
+        "origin": "registered_solver",
+        "parameters": {
+          "ftol": 1e-06,
+          "maxiter": 100,
+          "x0": [
+            1.0,
+            2.0
+          ]
+        },
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "87c6499b-f42b-4c1a-b0a0-b6c343d134bb",
+        "reported_objective_values": [
+          8.0
+        ],
+        "seed": 1405,
+        "sha256": "c64c4fcb9c9077ba8895090ddb02a03fdc5025fb4a9026ef80b717a39ea20b6a",
+        "solver_id": "scipy.minimize.slsqp",
+        "solver_version": "1.16.3",
+        "status": "succeeded",
+        "trusted": true
+      },
+      {
+        "candidate_refs": [
+          "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3"
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "875e7a4a-4f47-4c8c-b32d-6d8feeb878b3",
+            "candidate_sha256": "4cfc791c090ca4bb4b73607580a4f960ecc3ba9d92c57a9ed1c00b587bcfe3d5",
+            "constraints": [],
+            "domains": [
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": false,
+                "relation": "ge",
+                "rhs": -5.0,
+                "variable": "z"
+              },
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": false,
+                "relation": "le",
+                "rhs": 5.0,
+                "variable": "z"
+              },
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": false,
+                "relation": "ge",
+                "rhs": -5.0,
+                "variable": "a"
+              },
+              {
+                "kind": "bound",
+                "lhs": 2.0,
+                "passed": false,
+                "relation": "le",
+                "rhs": 5.0,
+                "variable": "a"
+              }
+            ],
+            "errors": [],
+            "objective_values": [
+              8.0
+            ],
+            "status": "invalid_candidate",
+            "values": {
+              "a": 2.0,
+              "z": 2.0
+            }
+          }
+        ],
+        "execution_plan_ref": "d97024ff-44b3-4039-8676-619e640af1a4",
+        "execution_plan_sha256": "6ff16ff2b6c3801998ced86b6199739110d4d7717e05db04b8e1f28d98e47280",
+        "invocation_id": "5fa16add-8785-4d08-964a-cb6d22e71ccb",
+        "kind": "verification",
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "854d3372-87e2-4da8-9d0d-a6bc0491b025",
+        "sha256": "e89224620c1dc7c387da44820d23a772af82a9b48d67899ecc56f96d1d32c38e",
+        "target_ref": "87c6499b-f42b-4c1a-b0a0-b6c343d134bb",
+        "verification_status": "invalid_candidate"
+      }
+    ],
+    "result_binding": {
+      "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+      "objective_sense": "minimize",
+      "previous": {
+        "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+        "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "objective_value": 5.0,
+        "phase": "main",
+        "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "run_sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+        "seed": 1405,
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "values": {
+          "a": 2.0,
+          "z": 1.0
+        },
+        "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+        "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456",
+        "version": "3.0.3"
+      },
+      "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+      "problem_revision": 1,
+      "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+      "reason_code": null,
+      "refinement": null,
+      "refinement_decision": "REFINEMENT_UNVERIFIED",
+      "schema_version": "result_binding.v1",
+      "selected": {
+        "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+        "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "objective_value": 5.0,
+        "phase": "main",
+        "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "run_sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+        "seed": 1405,
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "values": {
+          "a": 2.0,
+          "z": 1.0
+        },
+        "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+        "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456",
+        "version": "3.0.3"
+      },
+      "status": "VERIFIED",
+      "verified": [
+        {
+          "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+          "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "objective_value": 5.0,
+          "phase": "main",
+          "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+          "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+          "run_sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+          "seed": 1405,
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "values": {
+            "a": 2.0,
+            "z": 1.0
+          },
+          "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+          "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456",
+          "version": "3.0.3"
+        }
+      ]
+    },
+    "routing_decision": {
+      "decisions": [
+        {
+          "decision": "dispatch",
+          "eligible": [
+            {
+              "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "evaluation_accounting": "metered",
+              "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+              "parameters": {
+                "pop_size": 30
+              },
+              "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+              "version": "3.0.3"
+            }
+          ],
+          "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "evidence": {},
+          "excluded": [],
+          "family": "bounded_continuous",
+          "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "hard_fe": true,
+          "input_bindings": [],
+          "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "routing_decision",
+          "policy_version": "routing_policy.v1",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_schema_version": "agent.problem/1",
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "proposed": {
+            "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "evaluation_accounting": "metered",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          "question_fa": null,
+          "reason_codes": [],
+          "recommended": null,
+          "ref": "cab491bc-c8dd-4fff-8d02-755901a924a9",
+          "remaining_budget": {},
+          "routing_requirement": "global_approximate",
+          "schema_version": "routing_decision.v1",
+          "sha256": "09738b54f36b97baae7c3a63ede2afa4929c6ef3a3b8ea2755895cc8b701bc3a"
+        },
+        {
+          "decision": "dispatch",
+          "eligible": [
+            {
+              "evaluation_accounting": "metered",
+              "solver_id": "scipy.minimize.slsqp",
+              "version": "1.16.3"
+            }
+          ],
+          "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "evidence": {},
+          "excluded": [],
+          "family": "bounded_continuous",
+          "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+          "hard_fe": true,
+          "input_bindings": [],
+          "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+          "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+          "kind": "routing_decision",
+          "policy_version": "routing_policy.v1",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_schema_version": "agent.problem/1",
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "proposed": {
+            "evaluation_accounting": "metered",
+            "solver_id": "scipy.minimize.slsqp",
+            "version": "1.16.3"
+          },
+          "question_fa": null,
+          "reason_codes": [],
+          "recommended": null,
+          "ref": "7650a4e0-9c6b-449e-9250-41a8d120a978",
+          "remaining_budget": {},
+          "routing_requirement": "global_approximate",
+          "schema_version": "routing_decision.v1",
+          "sha256": "6ff888b7a5eabb1d9ab4701846d35da30b7263aad98d2a9c0a691c9570d9dac3"
+        }
+      ],
+      "outcomes": [],
+      "schema_version": "routing_decision.v1"
+    },
+    "selected": {
+      "candidate": {
+        "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+        "reported_objective_values": [
+          5.0
+        ],
+        "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+        "status": "unknown",
+        "values": {
+          "a": 2.0,
+          "z": 1.0
+        },
+        "variable_order": [
+          "z",
+          "a"
+        ]
+      },
+      "check": {
+        "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+        "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+        "constraints": [],
+        "domains": [
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": -5.0,
+            "variable": "z"
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 5.0,
+            "variable": "z"
+          },
+          {
+            "kind": "bound",
+            "lhs": 2.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": -5.0,
+            "variable": "a"
+          },
+          {
+            "kind": "bound",
+            "lhs": 2.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 5.0,
+            "variable": "a"
+          }
+        ],
+        "errors": [],
+        "objective_values": [
+          5.0
+        ],
+        "status": "verified_feasible",
+        "values": {
+          "a": 2.0,
+          "z": 1.0
+        }
+      },
+      "phase": "main",
+      "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+      "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+      "run": {
+        "backend_status": "best_found",
+        "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "candidate_refs": [
+          "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+        ],
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_limit": 32,
+        "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+        "kind": "run",
+        "origin": "registered_solver",
+        "parameters": {
+          "pop_size": 30
+        },
+        "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+        "problem_revision": 1,
+        "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+        "ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+        "reported_objective_values": [
+          5.0
+        ],
+        "seed": 1405,
+        "sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "solver_version": "3.0.3",
+        "status": "succeeded",
+        "trusted": true
+      },
+      "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+      "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456"
+    },
+    "steps": [
+      {
+        "error": null,
+        "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+        "status": "succeeded",
+        "tool": "run_solver",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.1,
+          "elapsed_seconds": 0.1,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 32
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "e7c5f3e1-5f07-4538-bf8e-3db898ffcc2a",
+        "status": "succeeded",
+        "tool": "verify_solution",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.1,
+          "elapsed_seconds": 0.1,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 1
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "16973419-6a85-495a-ad9c-c5882e271d07",
+        "status": "succeeded",
+        "tool": "run_solver",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.1,
+          "elapsed_seconds": 0.1,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 32
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "5fa16add-8785-4d08-964a-cb6d22e71ccb",
+        "status": "succeeded",
+        "tool": "verify_solution",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.1,
+          "elapsed_seconds": 0.1,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 1
+        }
+      }
+    ],
+    "verified_candidates": [
+      {
+        "candidate": {
+          "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+          "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+          "kind": "candidate",
+          "origin": "registered_solver",
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+          "reported_objective_values": [
+            5.0
+          ],
+          "run_ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+          "sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+          "status": "unknown",
+          "values": {
+            "a": 2.0,
+            "z": 1.0
+          },
+          "variable_order": [
+            "z",
+            "a"
+          ]
+        },
+        "check": {
+          "candidate_ref": "6ce5b832-26e5-4365-a21f-f82d3c8a2e88",
+          "candidate_sha256": "2e1bae87cc5b632711e58871024aba3b3af46a1d32a5a4c00aaab6b1eb36d2bb",
+          "constraints": [],
+          "domains": [
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": -5.0,
+              "variable": "z"
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 5.0,
+              "variable": "z"
+            },
+            {
+              "kind": "bound",
+              "lhs": 2.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": -5.0,
+              "variable": "a"
+            },
+            {
+              "kind": "bound",
+              "lhs": 2.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 5.0,
+              "variable": "a"
+            }
+          ],
+          "errors": [],
+          "objective_values": [
+            5.0
+          ],
+          "status": "verified_feasible",
+          "values": {
+            "a": 2.0,
+            "z": 1.0
+          }
+        },
+        "phase": "main",
+        "plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+        "plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+        "run": {
+          "backend_status": "best_found",
+          "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "candidate_refs": [
+            "6ce5b832-26e5-4365-a21f-f82d3c8a2e88"
+          ],
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_limit": 32,
+          "execution_plan_ref": "7e6e95bb-5cc7-4352-889f-0d214948fbac",
+          "execution_plan_sha256": "da2e4451c0e4d54ea351c19eee5ac1771fa2482d35ddf20c2f21fdde835acd05",
+          "invocation_id": "f1cc4bf5-6831-4f1f-84c5-e1b85e1f2e2f",
+          "kind": "run",
+          "origin": "registered_solver",
+          "parameters": {
+            "pop_size": 30
+          },
+          "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "problem_revision": 1,
+          "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+          "ref": "150a6679-0610-426a-84e0-83e2ef389c02",
+          "reported_objective_values": [
+            5.0
+          ],
+          "seed": 1405,
+          "sha256": "70297ce2823812ad83c49b2aed48f254b36b5088dcbcc1465bdf4bc9e71d6d27",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "solver_version": "3.0.3",
+          "status": "succeeded",
+          "trusted": true
+        },
+        "verification_ref": "15737ddb-c9a8-4a7d-ba87-8bc116c712a4",
+        "verification_sha256": "45b8929f1b459f4d59215da47a7dec24613c6748a343009ecd0a519cad5e5456"
+      }
+    ],
+    "workspace": {
+      "active_problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+      "formulations": [
+        {
+          "input_bindings": [],
+          "origin": "unknown",
+          "problem": {
+            "assumptions": [],
+            "constraints": [],
+            "data_refs": [],
+            "deterministic": true,
+            "objectives": [
+              {
+                "expression": "z**2+a**2",
+                "name": "f",
+                "sense": "minimize"
+              }
+            ],
+            "parameters": {},
+            "schema_version": "agent.problem/1",
+            "title": "Synthetic bound-point fixture",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variables": [
+              {
+                "label_fa": null,
+                "lower": -5.0,
+                "name": "z",
+                "type": "real",
+                "upper": 5.0
+              },
+              {
+                "label_fa": null,
+                "lower": -5.0,
+                "name": "a",
+                "type": "real",
+                "upper": 5.0
+              }
+            ]
+          },
+          "ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+          "registered_at": "2026-12-20T10:11:34.495369+00:00",
+          "revision": 1,
+          "routing_requirement": "global_approximate",
+          "sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8"
+        }
+      ],
+      "model": "offline-tool-fixture",
+      "review": {
+        "approved": null,
+        "history": [],
+        "pending": null
+      },
+      "review_formulation": false,
+      "submitted": {
+        "files": [],
+        "text": "نمونهٔ قراردادی مصنوعی",
+        "time": "2026-12-20T10:11:34.493698+00:00"
+      },
+      "title": "نمونهٔ قراردادی مصنوعی"
+    }
+  },
+  "final": {
+    "answer_markdown": "نمونهٔ مصنوعی",
+    "answer_type": "computed_result",
+    "kind": "final",
+    "problem_ref": "090ed04b-9b33-4f0c-bd91-9eacfcead873",
+    "result_refs": [
+      "150a6679-0610-426a-84e0-83e2ef389c02"
+    ],
+    "source_refs": [],
+    "verification_refs": [
+      "15737ddb-c9a8-4a7d-ba87-8bc116c712a4"
+    ]
+  },
+  "job_id": "29c256b6-0746-40e5-9271-96eb495a4ff1",
+  "narrative_origin": "llm",
+  "schema_version": "agent.report/1",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "usage": {
+    "active_seconds": 0.0,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.4,
+    "cost": null,
+    "evaluation_coverage": "complete",
+    "fresh_documents": 0,
+    "known_input_tokens": 0,
+    "known_objective_evaluations": 66,
+    "known_output_tokens": 0,
+    "known_solver_objective_evaluations": 64,
+    "live_api_attempts": 0,
+    "model_call_records": 0,
+    "model_calls": 0,
+    "offline_model_calls": 0,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 0,
+    "search_invocations": 0,
+    "tool_invocations": 4,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 0
+  }
+}

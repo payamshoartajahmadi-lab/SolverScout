@@ -1,0 +1,170 @@
+{
+  "mode": "installed_engine_real_solver_and_verifier_with_httpx_mock_provider",
+  "solver_integration_status": "PASS",
+  "job_id": "25dfe89a-3903-43e5-9efb-092b2a0701e7",
+  "mock_model_sends": 3,
+  "real_model_sends": 0,
+  "usage": {
+    "active_seconds": 0.3869938320003712,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.37720729200009373,
+    "cost": null,
+    "evaluation_coverage": "complete",
+    "fresh_documents": 0,
+    "known_input_tokens": 0,
+    "known_objective_evaluations": 6,
+    "known_output_tokens": 0,
+    "known_solver_objective_evaluations": 5,
+    "model_calls": 3,
+    "python_invocations": 0,
+    "reserved_compute_seconds": 0.0,
+    "search_invocations": 0,
+    "tool_invocations": 2,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_token_calls": 3,
+    "unmetered_compute_calls": 0
+  },
+  "selected": {
+    "candidate": {
+      "invocation_id": "9130973c-345b-4cda-a67c-0d4e3136bedc",
+      "kind": "candidate",
+      "origin": "registered_solver",
+      "problem_ref": "c3dcdae6-2e02-48d0-af1c-afc8dd2ec442",
+      "ref": "75c2da99-2711-4a47-b2e6-c447f5ab1153",
+      "reported_objective_values": [
+        1.232595164407831e-32
+      ],
+      "sha256": "839d7227ac5475c2ad6a0d281368e1f1786ab06f19f8488599919cf3246ade14",
+      "status": "unknown",
+      "values": {
+        "x": 0.5000000000000001
+      }
+    },
+    "check": {
+      "constraints": [],
+      "domains": [
+        {
+          "kind": "bound",
+          "lhs": 0.5000000000000001,
+          "passed": true,
+          "relation": "ge",
+          "rhs": -2.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "x",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.5000000000000001,
+          "passed": true,
+          "relation": "le",
+          "rhs": 2.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "x",
+          "violation": 0.0
+        }
+      ],
+      "errors": [],
+      "failed_constraint_count": 0,
+      "max_constraint_violation": 0.0,
+      "objective_values": [
+        1.232595164407831e-32
+      ],
+      "objectives": [
+        {
+          "lhs": 1.232595164407831e-32,
+          "name": "f",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.232595164407831e-32,
+          "threshold": 1e-08,
+          "value": 1.232595164407831e-32,
+          "violation": 0.0
+        }
+      ],
+      "status": "verified_feasible",
+      "values": {
+        "x": 0.5000000000000001
+      }
+    },
+    "run": {
+      "backend_code": 0,
+      "backend_message": "Optimization terminated successfully",
+      "backend_status": "converged",
+      "candidate_refs": [
+        "75c2da99-2711-4a47-b2e6-c447f5ab1153"
+      ],
+      "evaluation_limit": null,
+      "invocation_id": "9130973c-345b-4cda-a67c-0d4e3136bedc",
+      "iterations": 2,
+      "kind": "run",
+      "mip_gap": null,
+      "nodes": null,
+      "objective_bound": null,
+      "objective_evaluations": 5,
+      "optimality_status": "not_proven",
+      "origin": "registered_solver",
+      "parameters": {
+        "ftol": 1e-06,
+        "maxiter": 100,
+        "x0": null
+      },
+      "problem_ref": "c3dcdae6-2e02-48d0-af1c-afc8dd2ec442",
+      "ref": "65556785-57de-4e5d-9bfb-8b08f574d158",
+      "reported_objective_values": [
+        1.232595164407831e-32
+      ],
+      "seed": 1405,
+      "sha256": "1269ba1390a2fa583df02fcc29bc05992b754122fb568c6da8d3546477a2c602",
+      "solver_id": "scipy.minimize.slsqp",
+      "solver_tolerances": {
+        "ftol": 1e-06
+      },
+      "solver_version": "1.16.3",
+      "status": "succeeded",
+      "termination_reason": "solver_stop",
+      "trusted": true,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2710646670002461,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 5
+      },
+      "x0": [
+        0.0
+      ]
+    },
+    "verification_ref": "b32276c8-d5df-4cff-81ad-ae6f3bde4d99"
+  },
+  "steps": [
+    {
+      "error": null,
+      "invocation_id": "9130973c-345b-4cda-a67c-0d4e3136bedc",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2710646670002461,
+        "elapsed_seconds": 0.27365254100004677,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 5
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "33cf669e-f8d1-41f3-9a9a-76f7962a69ff",
+      "status": "succeeded",
+      "tool": "verify_solution",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.10614262499984761,
+        "elapsed_seconds": 0.10842970799967588,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      }
+    }
+  ]
+}

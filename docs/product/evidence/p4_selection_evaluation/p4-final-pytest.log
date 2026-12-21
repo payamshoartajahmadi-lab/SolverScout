@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON>
+rootdir: <PRODUCT_CHECKOUT>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, langsmith-0.14.17, anyio-4.16.0
+collecting ... collected 19 items
+
+tests/test_p4_selection_evaluation.py::test_p4_01_exact_product_analyzer_and_producer_provenance PASSED [  5%]
+tests/test_p4_selection_evaluation.py::test_p4_02_invalid_data_rejected_before_policy_evaluation[duplicate-DUPLICATE_KEY] PASSED [ 10%]
+tests/test_p4_selection_evaluation.py::test_p4_02_invalid_data_rejected_before_policy_evaluation[card-solver_card_contract_mismatch] PASSED [ 15%]
+tests/test_p4_selection_evaluation.py::test_p4_02_invalid_data_rejected_before_policy_evaluation[ela-ela_group_mismatch] PASSED [ 21%]
+tests/test_p4_selection_evaluation.py::test_p4_03_lofo_all_eight_folds_exclude_whole_test_families PASSED [ 26%]
+tests/test_p4_selection_evaluation.py::test_p4_04_exact_gate_boundary_and_independent_budget PASSED [ 31%]
+tests/test_p4_selection_evaluation.py::test_p4_05_decisions_reference_matching_stored_runs PASSED [ 36%]
+tests/test_p4_selection_evaluation.py::test_p4_05_held_out_scores_do_not_leak_into_same_fold PASSED [ 42%]
+tests/test_p4_selection_evaluation.py::test_p4_06_two_instance_fraction_and_zero_gap_on_frozen_analyzer PASSED [ 47%]
+tests/test_p4_selection_evaluation.py::test_p4_06_numeric_timeout_and_missing_retained_independently PASSED [ 52%]
+tests/test_p4_selection_evaluation.py::test_p4_07_e2_paired_statistics_match_literal_reference PASSED [ 57%]
+tests/test_p4_selection_evaluation.py::test_p4_08_only_cost_comparable_recorded_replays PASSED [ 63%]
+tests/test_p4_selection_evaluation.py::test_p4_09_absent_or_unauthorized_observed_matrix_is_blocked PASSED [ 68%]
+tests/test_p4_selection_evaluation.py::test_p4_07_observed_label_never_authorizes_gate2_or_deployment PASSED [ 73%]
+tests/test_p4_selection_evaluation.py::test_p4_09_authorized_training_handoff_excludes_held_out_family PASSED [ 78%]
+tests/test_p4_selection_evaluation.py::test_p4_09_authorization_bound_to_input_bytes PASSED [ 84%]
+tests/test_p4_selection_evaluation.py::test_p4_09_gate2_negative_result_remains_visible PASSED [ 89%]
+tests/test_p4_selection_evaluation.py::test_p4_10_repeat_outputs_and_refuse_overwrite PASSED [ 94%]
+tests/test_p4_selection_evaluation.py::test_p4_10_detects_changed_metadata_after_genuine_analyzer_run PASSED [100%]
+
+- generated xml file: <P4_OUTPUT>/p4-final-pytest.xml -
+============================== 19 passed in 9.10s ==============================

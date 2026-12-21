@@ -111,10 +111,12 @@ def _validate_context_fields(value, *, depth: int = 0) -> None:
 class LLMGateway:
     """Provider access goes through this singleton in the API process."""
 
-    def __init__(self, repo, *, transport: httpx.BaseTransport | None = None, internal_token: str | None = None):
+    def __init__(self, repo, *, transport: httpx.BaseTransport | None = None, internal_token: str | None = None,
+                 campaign_guard=None):
         freeze_prompt_bundle()
         self.repo = repo
         self._transport = transport
+        self._campaign_guard = campaign_guard
         self._broker = CredentialBroker(internal_token=internal_token)
         self._profile_lock = RLock()
         self.reconcile()
@@ -335,6 +337,55 @@ class LLMGateway:
                 self._ready_key(conn, snapshot)
             return snapshot.model_dump(mode="json")
 
+    def agent_profile(self, profile_id=None):
+        """Bind the model and credential generation without copying its key."""
+        with self._profile_lock, self.repo.connect() as conn:
+            row = self._active_row(conn) if profile_id is None else conn.execute(
+                "SELECT * FROM provider_profiles WHERE profile_id=? ORDER BY revision DESC LIMIT 1",
+                (profile_id,),
+            ).fetchone()
+            if row is None:
+                raise _config_required()
+            snapshot = self._snapshot(row)
+            credential = self._check_credential(conn, snapshot)
+            if not self._read_key(credential):
+                raise _config_required()
+            test = self._latest_test(conn, snapshot, credential["generation"])
+            return {"profile_id": snapshot.profile_id, "revision": snapshot.revision,
+                    "model": snapshot.model, "credential_generation": credential["generation"],
+                    "legacy_connection_test_status": self._test_status(test)[0]}
+
+    @property
+    def agent_execution_mode(self):
+        if isinstance(self._transport, httpx.MockTransport):
+            return "offline_fixture"
+        if self._transport is None or type(self._transport) is httpx.HTTPTransport:
+            return "live_api"
+        return "unknown_legacy"
+
+    def agent_chat(self, binding, messages, tools, output_tokens, timeout, before_send, *,
+                   on_dispatch=None, on_response=None):
+        from p_mc_optimizer.llm.agent_provider import send_once
+
+        with self._profile_lock, self.repo.connect() as conn:
+            row = self._profile_row(conn, binding["profile_id"], binding["revision"])
+            if row is None:
+                raise _config_required()
+            snapshot = self._snapshot(row)
+            credential = self._check_credential(conn, snapshot)
+            if credential["generation"] != binding["credential_generation"]:
+                raise _stale()
+            key = self._read_key(credential)
+            if not key:
+                raise _config_required()
+        sanitized = self._broker.sanitize(messages, extra_key=key)
+        return send_once(snapshot, key, sanitized, tools, output_tokens,
+                         min(timeout, snapshot.request_timeout_seconds),
+                         transport=self._transport,
+                         sanitize=lambda value: self._broker.sanitize(value, extra_key=key),
+                         before_send=before_send, execution_mode=self.agent_execution_mode,
+                         on_dispatch=on_dispatch, on_response=on_response)
+
     def _ready_key(self, conn, snapshot: ProviderSnapshot):
         credential = self._check_credential(conn, snapshot)
         key = self._read_key(credential)
@@ -467,6 +518,8 @@ class LLMGateway:
                 if previous["request_hash"] != request_hash:
                     raise _idempotency_conflict()
                 return self._test_result(previous)
+            if self._campaign_guard is not None:
+                self._campaign_guard(None, None)
             latest = self._latest_test(conn, snapshot, credential["generation"])
             if latest is not None:
                 _check_retry_after(latest["error"])
@@ -598,6 +651,8 @@ class LLMGateway:
             producer = _from_json(job["workflow"]).get("runtime:invocation_producers", {}).get(invocation_id)
             prepared = prepare_provider_request(snapshot, invocation.schema_id, context, producer=producer,
                                                 report_generation_policy_version=self._narrative_policy_version(job) if narrative_v3 else "1.0")
+            if self._campaign_guard is not None:
+                self._campaign_guard(job_id, invocation_id)
             call_id = self._reserve(
                 conn, job_id=job_id, role=role, purpose="job_role",
                 invocation_id=invocation_id, test_key=None, request_hash=request_hash,

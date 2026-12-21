@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "archive": "p_mc_optimizer-2.1.0rc3.zip",
+  "size_bytes": 1430690,
+  "sha256": "a69defad4a0ce02dd88173e7f14e893dda118609897614c51c0f7829f442dbd9",
+  "package_commit": "e59dad4f1bfd5737394f412c73a5718c7b9318fc",
+  "tested_commit": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "different_test_files": [
+    "tests/agent/test_recovery.py"
+  ],
+  "member_count": 422,
+  "manifest_file_count": 421,
+  "checks": {
+    "zip_crc": true,
+    "sidecar": true,
+    "unique_member_names": true,
+    "manifest_covers_archive": true,
+    "manifest_commit_version": true,
+    "packaged_vs_tested_source_identical": true,
+    "manifest_member_hash_and_size": true,
+    "required_package_paths": true,
+    "no_unsafe_or_private_members": true,
+    "no_secret_pattern_matches": true,
+    "public_snapshot_hashes_match": true,
+    "all_members_match_git_blobs_or_confirmed_in_tree_link_targets": true
+  },
+  "findings": {
+    "missing_member_paths": [],
+    "forbidden_member_paths": [],
+    "secret_pattern_member_paths": {},
+    "git_blob_mismatch_paths": []
+  },
+  "audit_scope": "ZIP CRC and hashes, Git provenance, required contents, path and secret-pattern checks. No credential values inspected.",
+  "dereferenced_prompt_symlinks": [
+    {
+      "archive_member": "prompts/advisor.v1.txt",
+      "tracked_target": "src/p_mc_optimizer/llm/prompts/advisor.v1.txt"
+    },
+    {
+      "archive_member": "prompts/connection_test.v1.txt",
+      "tracked_target": "src/p_mc_optimizer/llm/prompts/connection_test.v1.txt"
+    },
+    {
+      "archive_member": "prompts/explainer.v1.txt",
+      "tracked_target": "src/p_mc_optimizer/llm/prompts/explainer.v1.txt"
+    },
+    {
+      "archive_member": "prompts/formulator.v1.txt",
+      "tracked_target": "src/p_mc_optimizer/llm/prompts/formulator.v1.txt"
+    },
+    {
+      "archive_member": "prompts/repair.v1.txt",
+      "tracked_target": "src/p_mc_optimizer/llm/prompts/repair.v1.txt"
+    }
+  ],
+  "historical_observations": {
+    "legacy_prompt_checksum_list": "Two pre-existing mismatches in baseline checksum list; archived prompt bytes equal tracked source and baseline. ZIP manifest has current verified hashes.",
+    "base_sha": "92d1e2bee678faaef4f110cb9c972081f7e4b24e",
+    "rows": [
+      {
+        "path": "prompts/explainer.v1.txt",
+        "historical_listed_sha256": "801bde0c0b9579683b695296ce74ced5f6b2f5d3c0e8be17c901e22df0edf57a",
+        "archived_sha256": "109242e0382d0f482616294712e0370fb2af46d4ff9fd5032bacecd8398b91de",
+        "matches_spec_base_prompt": true
+      },
+      {
+        "path": "prompts/formulator.v1.txt",
+        "historical_listed_sha256": "ac9ce8bc778deaeb8935ab7801c9f97fa2ab94d14dbe9b1666fc09a0fe1aafcc",
+        "archived_sha256": "aebd5418e96757b9e618f75e780b3c420a87b65a68687c6dcd923bbcca20a830",
+        "matches_spec_base_prompt": true
+      }
+    ]
+  }
+}

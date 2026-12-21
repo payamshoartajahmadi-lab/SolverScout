@@ -10,6 +10,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from itertools import islice
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -19,9 +20,14 @@ from .migrations import migrate
 
 TERMINAL_JOB = frozenset({"completed", "failed", "cancelled"})
 TERMINAL_EXECUTION = frozenset({"completed", "failed", "timed_out", "cancelled", "unknown_outcome"})
+MAX_VERIFICATION_HISTORY_BYTES = 64 * 1024
 UNKNOWN_EXECUTION = {
     "error_code": "UNKNOWN_EXECUTION_OUTCOME",
     "message_fa": "فرایند عددی پیش از ثبت نتیجه متوقف شد. سهم نامعلوم محفوظ است.",
+}
+OUTCOME_IDENTITY_ERROR = {
+    "error_code": "NUMERIC_OUTCOME_IDENTITY_MISMATCH",
+    "message_fa": "نتیجهٔ عددی به همان کار، مرحله و اجرای رزروشده تعلق ندارد.",
 }
 JOB_JSON = {"input", "policy", "llm_profile", "error", "workflow", "completion_input", "answers"}
 JOB_BOOL = {"partial_result", "cancel_requested"}
@@ -50,6 +56,24 @@ def as_json(value):
     return value.model_dump(mode="json") if hasattr(value, "model_dump") else value
 
 
+def execution_slot(executions, phase, algorithm_id=None, replicate_index=0):
+    """Find a logical slot before checking the configuration of its existing reservation."""
+    return next((row for row in executions if row["phase"] == phase and (
+        phase == "main" or algorithm_id is None or (
+            (row.get("request") or {}).get("algorithm_id") == algorithm_id
+            and (row.get("request") or {}).get("replicate_index") == replicate_index
+        )
+    )), None)
+
+
+def require_matching_replay(prior, quota, request):
+    transient = {"trial_id", "attempt_id", "idempotency_key", "deadline_seconds"}
+    previous = {key: value for key, value in (prior.get("request") or {}).items() if key not in transient}
+    current = {key: value for key, value in (request or {}).items() if key not in transient}
+    if prior["evaluation_quota"] != quota or json_text(previous) != json_text(current):
+        raise ApiError(409, "IDEMPOTENCY_CONFLICT", "مشخصات اجرای قبلی با درخواست یکسان نیست.")
+
+
 def uuid4_text(value: str | UUID | None = None) -> str:
     result = uuid4() if value is None else UUID(str(value))
     if result.version != 4:
@@ -63,6 +87,56 @@ def missing_job() -> ApiError:
 
 def invalid_state() -> ApiError:
     return ApiError(409, "INVALID_JOB_STATE", "این عملیات در وضعیت فعلی اجرا مجاز نیست.")
+
+
+class OutcomeIdentityError(ApiError):
+    def __init__(self, execution):
+        super().__init__(409, **OUTCOME_IDENTITY_ERROR)
+        self.execution = execution
+
+
+def require_outcome_identity(item, outcome, problem_math_hash):
+    from p_mc_optimizer.domain.models import EVALUATOR_VERSION, EvaluationRecord
+
+    identity = {key: item[key] for key in ("job_id", "execution_id", "phase")}
+    best = outcome.get("best")
+    # Recovery and the original stage ledger had compact outcomes with no result identity.
+    compact_recovery = (
+        outcome.get("execution_status") == "unknown_outcome"
+        and outcome.get("error") in (UNKNOWN_EXECUTION, OUTCOME_IDENTITY_ERROR)
+        and outcome.keys() <= {"execution_status", "termination_reason", "started_evaluations", "history_complete", "error"}
+        and outcome.get("history_complete") is False
+    )
+    compact_stage = item["trial_id"] is None and outcome.keys() <= {
+        "execution_status", "termination_reason", "started_evaluations", "known_started",
+        "history_complete", "history_sha256", "history_artifact_id", "error",
+    }
+    if not (compact_recovery or compact_stage) and any(outcome.get(key) != value for key, value in identity.items()):
+        raise OutcomeIdentityError(item)
+    if item["execution_status"] != "running" and (
+        outcome.get("execution_status") != item["execution_status"]
+        or outcome.get("started_evaluations", outcome.get("known_started")) != item["known_started"]
+    ):
+        raise OutcomeIdentityError(item)
+    if best is None:
+        return
+    try:
+        observation = EvaluationRecord.model_validate(best)
+    except ValueError as exc:
+        raise OutcomeIdentityError(item) from exc
+    request = item["request"] or {}
+    origin = {**identity, **{key: item[key] for key in ("trial_id", "attempt_id", "stage_execution_id")},
+              "problem_math_hash": problem_math_hash, "evaluator_version": request.get("evaluator_version", EVALUATOR_VERSION)}
+    if (any(getattr(observation, key) != value for key, value in origin.items())
+            or observation.status != "successful" or observation.sequence > item["known_started"]):
+        raise OutcomeIdentityError(item)
+
+
+def best_observation(rows):
+    """Use the same order and tie handling for dispatch, persistence and reports."""
+    observations = [(row["outcome"]["best"], row) for row in rows
+                    if row["phase"] != "verification" and (row.get("outcome") or {}).get("best")]
+    return min(observations, key=lambda pair: pair[0]["score_for_minimization"], default=(None, None))
 
 
 class Repository:
@@ -94,6 +168,38 @@ class Repository:
             except BaseException:
                 connection.rollback()
                 raise
+
+    @contextmanager
+    def execution_transaction(self):
+        """Settle a rejected numeric result before surfacing its identity error."""
+        failure = None
+        with self.transaction() as connection:
+            try:
+                yield connection
+            except OutcomeIdentityError as exc:
+                item = exc.execution
+                job = self.job_row(connection, item["job_id"])
+                if job["job_status"] == "running":
+                    for row in self.execution_rows(connection, item["job_id"]):
+                        if row["execution_status"] == "running":
+                            self._finish(connection, row, {
+                                "execution_status": "unknown_outcome", "termination_reason": "execution_error",
+                                "started_evaluations": row["known_started"],
+                                "history_complete": False, "error": OUTCOME_IDENTITY_ERROR,
+                            })
+                    self.write_job(connection, item["job_id"], {
+                        "job_status": "cancelled" if job["cancel_requested"] else "failed",
+                        "termination_reason": "cancelled" if job["cancel_requested"] else "execution_error",
+                        "solution_status": "validation_incomplete", "partial_result": True,
+                        "explanation_status": "not_requested", "error": OUTCOME_IDENTITY_ERROR,
+                        "owner_id": None, "lease_expires_at": None,
+                    })
+                    self.write_event(connection, item["job_id"], "execution_identity_rejected",
+                                     {"execution_id": item["execution_id"], "phase": item["phase"]})
+                    self.write_diagnostic_report(connection, item["job_id"])
+                failure = exc
+        if failure is not None:
+            raise failure
 
     @staticmethod
     def job_row(connection, job_id) -> sqlite3.Row:
@@ -265,6 +371,206 @@ class Repository:
             workflow = json.loads(row["workflow"])
             workflow[key] = as_json(value)
             connection.execute("UPDATE jobs SET workflow=? WHERE job_id=?", (json_text(workflow), str(job_id)))
+
+    def store_configuration_analysis(self, job_id, value, *, worker_id):
+        """Publish the start marker and immutable result before any adaptive dispatch."""
+        from p_mc_optimizer.domain.models import DomainError
+
+        with self.transaction() as connection:
+            row = self.job_row(connection, job_id)
+            self.check_worker(row, worker_id)
+            workflow = json.loads(row["workflow"])
+            previous = workflow.get("configuration_analysis") or {}
+            status = value["status"]
+            if status == "running":
+                allowed = not previous and not self._configuration_analysis_started(connection, job_id)
+            else:
+                allowed = status in {"completed", "failed"} and previous.get("status") == "running"
+            if not allowed:
+                raise DomainError("CONFIGURATION_DECISION_INVALID", "وضعیت ثبت تصمیم تطبیقی این کار سازگار نیست.")
+            if status == "completed" and row["cancel_requested"]:
+                status = "failed"
+                value = {"status": status, "reason": "cancelled", "elapsed_seconds": value["elapsed_seconds"]}
+            workflow["configuration_analysis"] = value
+            connection.execute("UPDATE jobs SET workflow=? WHERE job_id=?", (json_text(workflow), str(job_id)))
+            evidence = {key: value[key] for key in ("elapsed_seconds", "reason") if key in value}
+            if status == "completed":
+                evidence.update(profile_sha256=value["profile"]["sha256"], decision_sha256=value["decision"]["sha256"])
+            self.write_event(connection, job_id, {
+                "running": "configuration_analysis_started",
+                "completed": "configuration_decision_frozen",
+                "failed": "configuration_analysis_stopped",
+            }[status], evidence)
+            return status
+
+    @staticmethod
+    def _configuration_analysis_started(connection, job_id):
+        return connection.execute(
+            "SELECT 1 FROM events WHERE job_id=? AND event_type='configuration_analysis_started' LIMIT 1",
+            (job_id,),
+        ).fetchone() is not None
+
+    @staticmethod
+    def _require_configuration_record(connection, job_id, analysis):
+        from p_mc_optimizer.domain.models import DomainError
+
+        row = connection.execute(
+            "SELECT payload FROM events WHERE job_id=? AND event_type='configuration_decision_frozen' LIMIT 1",
+            (job_id,),
+        ).fetchone()
+        try:
+            if not row or analysis["status"] != "completed" or json.loads(row["payload"]) != {
+                "elapsed_seconds": analysis["elapsed_seconds"],
+                "profile_sha256": analysis["profile"]["sha256"], "decision_sha256": analysis["decision"]["sha256"],
+            }:
+                raise ValueError("configuration analysis is incomplete")
+        except (KeyError, TypeError, ValueError) as error:
+            raise DomainError("CONFIGURATION_DECISION_INVALID", "رکورد تثبیت تصمیم تطبیقی این کار سازگار نیست.") from error
+
+    def _configuration_sample(self, connection, job, revision, policy):
+        from p_mc_optimizer.domain.models import DomainError
+
+        rows = self.execution_rows(connection, job["job_id"])
+        profile = execution_slot(rows, "profile")
+        preflight = execution_slot(rows, "preflight")
+        if (revision is None or not profile or not preflight
+                or profile["execution_status"] != "completed" or preflight["execution_status"] != "completed"
+                or profile["known_started"] != policy["profile_evaluations"]
+                or preflight["known_started"] != policy["preflight_evaluations"]):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "سابقهٔ نمونه‌برداری این کار کامل نیست.")
+        self._validate_stored_outcome(connection, profile, revision["problem_math_hash"])
+        artifact = self._execution_history(connection, profile, profile["history_artifact_id"])
+        if not artifact or artifact["sha256"] != profile["outcome"].get("history_sha256"):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "فایل سابقهٔ نمونه‌برداری با این اجرا مطابقت ندارد.")
+        path = (self.data_dir / artifact["relative_path"]).resolve()
+        if (not path.is_relative_to(self.data_dir / "artifacts" / job["job_id"])
+                or not path.is_file() or not 0 < artifact["size"] <= 2 * 1024 * 1024):
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "مسیر یا اندازهٔ فایل نمونه‌برداری معتبر نیست.")
+        try:
+            with path.open("rb") as history:
+                content = history.read(artifact["size"] + 1)
+        except OSError as error:
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "خواندن فایل نمونه‌برداری این کار ممکن نیست.") from error
+        if len(content) != artifact["size"] or hashlib.sha256(content).hexdigest() != artifact["sha256"]:
+            raise DomainError("CONFIGURATION_PROFILE_INVALID", "اندازه یا هش نمونه‌های همین اجرا یکسان نیست.")
+        return profile, content
+
+    def configuration_sample(self, job_id):
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            job = self.job_row(connection, job_id)
+            return self._configuration_sample(
+                connection, job, self._execution_revision(connection, job), json.loads(job["policy"]),
+            )
+
+    def catalog_configuration(self, job_id, *, allow_pending=False):
+        """Read a frozen recommendation and qualify its references in one snapshot."""
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            job = self.job_row(connection, job_id)
+            return self._catalog_configuration(connection, job, allow_pending=allow_pending)
+
+    def _catalog_configuration(self, connection, job, *, allow_pending=False):
+        from p_mc_optimizer.catalog.selection_binding import configuration_policy, effective_defaults
+        from p_mc_optimizer.domain.models import DomainError
+
+        policy = json.loads(job["policy"])
+        job_id = job["job_id"]
+        snapshot = connection.execute(
+            "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
+        ).fetchone()
+        if snapshot is None:
+            raise DomainError("CONFIGURATION_DECISION_INVALID", "snapshot پیکربندی این کار در دسترس نیست.")
+        frozen = json.loads(snapshot["payload"])
+        if configuration_policy(policy, frozen) == "off":
+            return None
+        workflow = json.loads(job["workflow"])
+        analysis = workflow.get("configuration_analysis")
+        if allow_pending and analysis is None and not self._configuration_analysis_started(connection, job_id):
+            return None
+        self._require_configuration_record(connection, job_id, analysis)
+        revision = self._execution_revision(connection, job)
+        profile, _ = self._configuration_sample(connection, job, revision, policy)
+        mapping = effective_defaults(frozen, frozen["catalog"], workflow, policy,
+                                     profile_stage=profile, revision=json.loads(revision["payload"]))
+        return analysis | {"mapping": mapping}
+
+    def catalog_configuration_report(self, job_id, rows):
+        """Read report evidence without dispatching or consulting the live Catalog."""
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            return self._catalog_configuration_report(connection, self.job_row(connection, job_id), rows)
+
+    def _catalog_configuration_report(self, connection, job, rows):
+        from p_mc_optimizer.domain.models import finite_real
+
+        if json.loads(job["policy"]).get("configuration_policy", "off") == "off":
+            return {}, {}
+
+        analysis = json.loads(job["workflow"]).get("configuration_analysis")
+        marker = connection.execute(
+            "SELECT event_type, payload FROM events WHERE job_id=? AND event_type IN "
+            "('configuration_analysis_started', 'configuration_analysis_stopped', 'configuration_decision_frozen') "
+            "ORDER BY sequence DESC LIMIT 1", (job["job_id"],),
+        ).fetchone()
+        fields, elapsed = self._reported_analysis(connection, job, analysis, marker)
+        known_elapsed = elapsed or 0.0
+        has_unknown = elapsed is None
+        for row in rows:
+            try:
+                seconds = finite_real((row["outcome"] or {}).get("elapsed_compute_seconds"))
+                if seconds < 0:
+                    raise ValueError("negative elapsed time")
+            except ValueError:
+                has_unknown = True
+            else:
+                known_elapsed += seconds
+                has_unknown |= row["execution_status"] in {"running", "unknown_outcome"}
+        return fields, {
+            "elapsed_configuration_seconds": elapsed,
+            "known_elapsed_compute_seconds": known_elapsed,
+            "elapsed_compute_seconds": None if has_unknown else known_elapsed,
+        }
+
+    def _reported_analysis(self, connection, job, analysis, marker):
+        """Project reviewable status and elapsed time from the durable analysis events."""
+        from p_mc_optimizer.domain.models import DomainError, finite_real
+
+        if marker is None and analysis is None:
+            return {"configuration_status": "not_computed"}, 0.0
+        elapsed = None
+        try:
+            event_type = marker["event_type"]
+            payload = json.loads(marker["payload"])
+            if event_type != "configuration_analysis_started":
+                seconds = finite_real(payload["elapsed_seconds"])
+                if seconds < 0:
+                    raise ValueError("negative elapsed time")
+                elapsed = seconds
+            status = analysis["status"]
+            if event_type == "configuration_analysis_started" and status == "running":
+                return {"configuration_status": "interrupted", "configuration_reason": "interrupted"}, None
+            if elapsed != finite_real(analysis["elapsed_seconds"]):
+                raise ValueError("analysis elapsed time does not match the recorded event")
+            if (event_type == "configuration_analysis_stopped" and status == "failed"
+                    and isinstance(payload.get("reason"), str) and payload["reason"]
+                    and payload["reason"] == analysis.get("reason")):
+                return {"configuration_status": "failed", "configuration_reason": payload["reason"]}, elapsed
+            if event_type == "configuration_decision_frozen" and status == "completed":
+                approved = self._catalog_configuration(connection, job)
+                return {
+                    "configuration_status": "completed",
+                    "configuration_profile": approved["profile"],
+                    "configuration_decision": approved["decision"],
+                }, elapsed
+            raise ValueError("analysis metadata does not match the recorded event")
+        except DomainError as error:
+            reason = error.code
+        except OutcomeIdentityError:
+            reason = "CONFIGURATION_PROFILE_INVALID"
+        except (AttributeError, KeyError, TypeError, ValueError, OSError):
+            reason = "CONFIGURATION_DECISION_INVALID"
+        return {"configuration_status": "invalid", "configuration_reason": reason}, elapsed
 
     def claim_job(self, worker_id, lease_seconds=30, *, job_id=None) -> dict | None:
         with self.transaction() as connection:
@@ -479,10 +785,119 @@ class Repository:
                     result[key] = json.loads(result[key])
         return results
 
-    def list_executions(self, job_id) -> list[dict]:
+    def list_executions(self, job_id, *, for_report=False) -> list[dict]:
         with self.connect() as connection:
-            self.job_row(connection, job_id)
-            return self.execution_rows(connection, job_id)
+            job = self.job_row(connection, job_id)
+            return self._report_execution_rows(connection, job) if for_report else self.execution_rows(connection, job_id)
+
+    @staticmethod
+    def _execution_revision(connection, job):
+        return connection.execute(
+            "SELECT problem_math_hash,evaluation_contract_hash,payload FROM problem_revisions WHERE problem_revision_id=?",
+            (job["problem_revision_id"],),
+        ).fetchone()
+
+    def _report_execution_rows(self, connection, job):
+        revision = self._execution_revision(connection, job)
+        problem_math_hash = revision["problem_math_hash"] if revision else None
+        rows = self.execution_rows(connection, job["job_id"])
+        for row in rows:
+            try:
+                self._validate_stored_outcome(connection, row, problem_math_hash)
+            except OutcomeIdentityError:
+                row["outcome"] = {"error": OUTCOME_IDENTITY_ERROR}
+                row["history_artifact_id"] = None
+        return rows
+
+    def _validate_stored_outcome(self, connection, item, problem_math_hash):
+        outcome = item["outcome"]
+        if item["execution_status"] == "running" and outcome is None:
+            return
+        if item["execution_status"] == "running" or not isinstance(outcome, dict):
+            raise OutcomeIdentityError(item)
+        require_outcome_identity(item, outcome, problem_math_hash)
+        if outcome.get("history_artifact_id") != item["history_artifact_id"]:
+            raise OutcomeIdentityError(item)
+        self._check_verification(connection, item, outcome, problem_math_hash)
+        if outcome.get("best") is not None:
+            artifact = self._execution_history(connection, item, item["history_artifact_id"])
+            self._validate_best_history(item, outcome, artifact)
+
+    def _check_verification(self, connection, item, outcome, problem_math_hash):
+        if item["phase"] != "verification" or outcome.get("validation") is None:
+            return
+        from p_mc_optimizer.domain.models import EvaluationRecord, ValidationResult, VERIFICATION_EVALUATIONS
+        from p_mc_optimizer.profiling.stages import validation_for_reference
+
+        try:
+            claim = ValidationResult.model_validate(outcome["validation"])
+            if claim.validation_status != "passed":
+                return
+            n = VERIFICATION_EVALUATIONS
+            if (outcome.get("execution_status") != "completed" or not outcome.get("history_complete")
+                    or item["evaluation_quota"] != n or item["known_started"] != n
+                    or any(item[key] != 0 for key in ("reserved_active", "charged_unknown", "unused"))
+                    or outcome.get("started_evaluations") != n or outcome.get("successful_evaluations") != n
+                    or outcome.get("failed_evaluations") != 0 or outcome.get("best") is not None):
+                raise OutcomeIdentityError(item)
+            sources = [r for r in self.execution_rows(connection, item["job_id"]) if r["phase"] != "verification"]
+            for source in sources:
+                self._validate_stored_outcome(connection, source, problem_math_hash)
+            best, _ = best_observation(sources)
+            reference = EvaluationRecord.model_validate(best)
+            artifact = self._execution_history(connection, item, outcome.get("history_artifact_id"))
+            if (not artifact or artifact["sha256"] != outcome.get("history_sha256")
+                    or type(artifact["size"]) is not int
+                    or not 0 < artifact["size"] <= MAX_VERIFICATION_HISTORY_BYTES):
+                raise OutcomeIdentityError(item)
+            path = (self.data_dir / artifact["relative_path"]).resolve()
+            if not path.is_relative_to(self.data_dir / "artifacts" / item["job_id"]) or not path.is_file():
+                raise OutcomeIdentityError(item)
+            # Read only the size recorded for these two evaluations and a possible trailing byte.
+            with path.open("rb") as history:
+                data = history.read(artifact["size"] + 1)
+            if len(data) != artifact["size"] or hashlib.sha256(data).hexdigest() != artifact["sha256"]:
+                raise OutcomeIdentityError(item)
+            lines = data.splitlines()
+            if len(lines) != n:
+                raise OutcomeIdentityError(item)
+            records = [EvaluationRecord.model_validate_json(line) for line in lines]
+            seen = {reference.evaluation_id}
+            for index, record in enumerate(records, 1):
+                if (record.sequence != index or record.evaluation_id in seen
+                        or record.status != "successful" or record.evaluation_kind != "objective"
+                        or record.job_id != item["job_id"] or record.phase != "verification"
+                        or record.execution_id != item["execution_id"] or record.problem_math_hash != problem_math_hash
+                        or record.evaluator_version != reference.evaluator_version or record.x != reference.x):
+                    raise OutcomeIdentityError(item)
+                seen.add(record.evaluation_id)
+            if claim != validation_for_reference(reference, records, "completed"):
+                raise OutcomeIdentityError(item)
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, OverflowError) as exc:
+            raise OutcomeIdentityError(item) from exc
+
+    @staticmethod
+    def _execution_history(connection, item, artifact_id):
+        return connection.execute(
+            "SELECT * FROM artifacts WHERE artifact_id=? AND job_id=? AND kind='evaluation_history' AND status='ready'",
+            (artifact_id, item["job_id"]),
+        ).fetchone()
+
+    def _validate_best_history(self, item, outcome, artifact):
+        """Check the selected evaluation against the matching durable history record."""
+        best = outcome["best"]
+        if not artifact or (outcome.get("history_complete") and outcome.get("history_sha256") != artifact["sha256"]):
+            raise OutcomeIdentityError(item)
+        path = (self.data_dir / artifact["relative_path"]).resolve()
+        if not path.is_relative_to(self.data_dir / "artifacts" / item["job_id"]):
+            raise OutcomeIdentityError(item)
+        try:
+            with path.open(encoding="utf-8") as history:
+                record = json.loads(next(islice(history, best["sequence"] - 1, None)))
+        except (OSError, ValueError, StopIteration) as exc:
+            raise OutcomeIdentityError(item) from exc
+        if record != best:
+            raise OutcomeIdentityError(item)
 
     def list_trials(self, job_id) -> list[dict]:
         return [
@@ -491,6 +906,63 @@ class Repository:
             }}
             for item in self.list_executions(job_id) if item["trial_id"] is not None
         ]
+
+    def _validate_catalog_reservation(self, connection, job, request, policy):
+        from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
+        from p_mc_optimizer.catalog.adapter import seed_identity
+        from p_mc_optimizer.catalog.models import digest
+        from p_mc_optimizer.catalog.selection_binding import candidate_pairs, configuration_policy, require_selected_pair
+        from p_mc_optimizer.domain.models import DomainError, EVALUATOR_VERSION
+        from p_mc_optimizer.selection.policies import derive_seed
+
+        saved = connection.execute(
+            "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job["job_id"],),
+        ).fetchone()
+        frozen = json.loads(saved["payload"]) if saved is not None else {}
+        catalog = frozen.get("catalog", {})
+        validate_job_numeric_trial(request, frozen.get("numeric_execution"), catalog)
+        adaptive = configuration_policy(policy, frozen) != "off"
+        pair = (request["implementation_id"], request["config_id"])
+        card = next((card for card in catalog.get("cards", ())
+                     if (card["implementation_id"], card["config_id"]) == pair), None)
+        if (card is None or request["catalog_hash"] != catalog.get("catalog_hash")
+                or catalog["catalog_hash"] != digest(catalog["cards"])):
+            raise DomainError("CATALOG_QUALIFICATION_REQUIRED", "زوج درخواست در snapshot تثبیت‌شدهٔ همین اجرا نیست.")
+        configuration = {entry["name"]: entry["value"] for entry in card["configuration"]["parameters"]}
+        frozen_fields = ("library_version", "adapter_version", "seed_identity")
+        if (json_text(configuration) != json_text(request["configuration_snapshot"])
+                or any(request[key] != card[key] for key in frozen_fields)):
+            raise DomainError("SOLVER_CONFIGURATION_MISMATCH", "پارامترهای درخواست با پیکربندی تثبیت‌شده یکسان نیست.")
+        revision = self._execution_revision(connection, job)
+        identity = seed_identity(pair[0])
+        if (revision is None
+                or any(revision[key] != request[key] for key in ("problem_math_hash", "evaluation_contract_hash"))
+                or request["evaluator_version"] != EVALUATOR_VERSION
+                or request["seed_identity"] != identity
+                or request["seed"] != derive_seed(policy["master_seed"], request["problem_math_hash"],
+                                                  request["phase"], identity, request["replicate_index"])):
+            raise DomainError("PLAN_VALIDATION_ERROR", "نسخهٔ مسئله، ارزیاب یا بذر Trial با اجرای تثبیت‌شده سازگار نیست.")
+        fixed = policy["selection_policy"] == "catalog_fixed"
+        if fixed and pair != (policy["fixed_implementation_id"], policy["fixed_config_id"]):
+            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با انتخاب ثابت این کار یکسان نیست.")
+        workflow = json.loads(job["workflow"])
+        if not fixed or workflow.get("candidate_plan") is not None:
+            revision_payload = json.loads(revision["payload"])
+            dimension = len(revision_payload["spec"]["variables"])
+            sample = None
+            if adaptive:
+                self._require_configuration_record(connection, job["job_id"], workflow.get("configuration_analysis"))
+                sample, _ = self._configuration_sample(connection, job, revision, policy)
+            if pair not in candidate_pairs(workflow, policy, frozen, dimension=dimension,
+                                            profile_stage=sample, revision=revision_payload):
+                raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی Trial با برنامهٔ نامزدهای ثبت‌شده سازگار نیست.")
+        if request["phase"] == "main":
+            row = connection.execute(
+                "SELECT payload FROM decisions WHERE job_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
+                (job["job_id"],),
+            ).fetchone()
+            decision = json.loads(row["payload"]) if row else None
+            require_selected_pair(policy, decision, pair, request["phase"])
 
     def start_execution(
         self, job_id, phase, quota, deadline_seconds, *, trial_request=None,
@@ -502,7 +974,7 @@ class Repository:
             raise ValueError("Invalid execution quota or deadline")
         request = as_json(trial_request)
         job_id = str(job_id)
-        with self.transaction() as connection:
+        with self.execution_transaction() as connection:
             job = self.job_row(connection, job_id)
             self.check_worker(job, worker_id)
             if job["job_status"] != "running":
@@ -520,37 +992,28 @@ class Repository:
                 expected_quota = policy[QUOTAS[phase]]
             if quota != expected_quota:
                 raise ValueError("Execution quota does not match frozen policy")
+            if request is not None and policy.get("policy_version") in {"2.0", "2.1"} and request.get(
+                    "schema_version") not in {"2.0", "2.1"}:
+                raise ApiError(409, "PLAN_VALIDATION_ERROR", "Trial ساده مجوز اجرای این کاتالوگ را ندارد.")
 
             executions = self.execution_rows(connection, job_id)
             if request is None:
-                prior = next((item for item in executions if item["phase"] == phase), None)
+                prior = execution_slot(executions, phase)
             else:
                 if (str(request["job_id"]) != job_id or request["phase"] != phase
                     or request["evaluation_quota"] != quota
                     or str(request["problem_revision_id"]) != job["problem_revision_id"]
                     or request["deadline_seconds"] != deadline_seconds):
                     raise ValueError("Trial request does not match its reservation")
-                prior = next((item for item in executions if item["phase"] == phase
-                    and (phase == "main" or (
-                        item["request"]["algorithm_id"] == request["algorithm_id"]
-                        and item["request"]["replicate_index"] == request["replicate_index"]
-                    ))), None)
-                if prior is not None:
-                    runtime_fields = {"trial_id", "attempt_id", "idempotency_key", "deadline_seconds"}
-                    previous_shape = {key: value for key, value in prior["request"].items() if key not in runtime_fields}
-                    current_shape = {key: value for key, value in request.items() if key not in runtime_fields}
-                    if previous_shape != current_shape:
-                        raise ApiError(409, "IDEMPOTENCY_CONFLICT", "مشخصات اجرای قبلی با درخواست یکسان نیست.")
+                prior = execution_slot(executions, phase, request["algorithm_id"], request["replicate_index"])
             if prior is not None:
-                return {**prior, "created": False}
+                require_matching_replay(prior, quota, request)
             if request is not None and request.get("schema_version") in {"2.0", "2.1"}:
-                from p_mc_optimizer.catalog.budget_policy import validate_job_numeric_trial
-
-                frozen = connection.execute(
-                    "SELECT payload FROM job_v2_snapshots WHERE job_id=?", (job_id,),
-                ).fetchone()
-                payload = json.loads(frozen["payload"]) if frozen is not None else {}
-                validate_job_numeric_trial(request, payload.get("numeric_execution"), payload.get("catalog", {}))
+                self._validate_catalog_reservation(connection, job, request, policy)
+            if prior is not None:
+                revision = self._execution_revision(connection, job)
+                self._validate_stored_outcome(connection, prior, revision["problem_math_hash"])
+                return {**prior, "created": False}
             if any(item["execution_status"] == "running" for item in executions):
                 raise ApiError(409, "EXECUTION_ALREADY_RUNNING", "یک فرایند عددی از قبل در حال اجرا است.")
             if phase == "pilot":
@@ -559,6 +1022,9 @@ class Repository:
                 algorithms = {item["request"]["algorithm_id"] for item in executions if item["phase"] == "pilot"}
                 if len(algorithms | {request["algorithm_id"]}) > policy["pilot_candidate_count"]:
                     raise ValueError("Pilot candidate count exceeds frozen policy")
+                if any(item["phase"] == "pilot" and item["request"]["algorithm_id"] == request["algorithm_id"]
+                       and item["request"]["config_id"] != request["config_id"] for item in executions):
+                    raise ApiError(409, "IDEMPOTENCY_CONFLICT", "پیکربندی تکرارهای پایلوت یک روش باید ثابت بماند.")
             if sum(item["evaluation_quota"] for item in executions) + quota > policy["max_objective_evaluations"]:
                 raise ValueError("Frozen evaluation budget exceeded")
 
@@ -642,19 +1108,26 @@ class Repository:
 
     def finish_execution(self, execution_id, outcome, *, worker_id=None) -> dict:
         outcome = as_json(outcome)
-        with self.transaction() as connection:
+        with self.execution_transaction() as connection:
             _, _, job_id = self._execution_pointer(connection, execution_id)
             self.check_worker(self.job_row(connection, job_id), worker_id)
             item = next(item for item in self.execution_rows(connection, job_id)
                         if item["execution_id"] == str(execution_id))
             if item["execution_status"] == "running":
                 self._finish(connection, item, outcome)
-            elif json_text(item["outcome"]) != json_text(outcome):
-                raise ApiError(409, "IDEMPOTENCY_CONFLICT", "نتیجهٔ اجرای عددی قبلاً ثبت شده است.")
+            else:
+                if json_text(item["outcome"]) != json_text(outcome):
+                    raise ApiError(409, "IDEMPOTENCY_CONFLICT", "نتیجهٔ اجرای عددی قبلاً ثبت شده است.")
+                revision = self._execution_revision(connection, self.job_row(connection, job_id))
+                self._validate_stored_outcome(connection, item, revision["problem_math_hash"])
             return next(item for item in self.execution_rows(connection, job_id)
                         if item["execution_id"] == str(execution_id))
 
     def _finish(self, connection, item, outcome) -> None:
+        job = self.job_row(connection, item["job_id"])
+        revision = self._execution_revision(connection, job)
+        require_outcome_identity(item, outcome, revision["problem_math_hash"] if revision else None)
+        self._check_verification(connection, item, outcome, revision["problem_math_hash"] if revision else None)
         status = outcome["execution_status"]
         if status not in TERMINAL_EXECUTION:
             raise ValueError("Invalid terminal execution status")
@@ -663,10 +1136,7 @@ class Repository:
         artifact_id = outcome.get("history_artifact_id")
         artifact = None
         if artifact_id is not None:
-            artifact = connection.execute(
-                "SELECT * FROM artifacts WHERE artifact_id=? AND job_id=?",
-                (str(artifact_id), item["job_id"]),
-            ).fetchone()
+            artifact = self._execution_history(connection, item, str(artifact_id))
             if artifact is None:
                 raise ValueError("History artifact must be ready and belong to the execution job")
         if status == "completed":
@@ -674,6 +1144,8 @@ class Repository:
                 raise ValueError("Completed execution requires a complete history artifact")
             if outcome.get("history_sha256") != artifact["sha256"]:
                 raise ValueError("History artifact hash differs from the execution result")
+        if outcome.get("best") is not None:
+            self._validate_best_history(item, outcome, artifact)
         unknown = item["reserved_active"] if status == "unknown_outcome" else 0
         unused = item["reserved_active"] - unknown
         table, identity = ("stage_executions", "stage_execution_id") if item["trial_id"] is None else (
@@ -765,6 +1237,28 @@ class Repository:
             raise ApiError(409, "ARTIFACT_NOT_READY", "فایل گزارش در دسترس نیست.")
         return path
 
+    def check_report_verification(self, job_id, report, *, worker_id=None):
+        """Check the durable verification again before exporting a confirmed draft."""
+        if report["solution_status"] != "valid_best_found":
+            return
+        with self.execution_transaction() as connection:
+            job = self.job_row(connection, job_id)
+            self.check_worker(job, worker_id)
+            rows = self._report_execution_rows(connection, job)
+            best, origin = best_observation(rows)
+            stage = execution_slot(rows, "verification")
+            validation = ((stage or {}).get("outcome") or {}).get("validation")
+            reported_origin = report.get("solution_origin") or {}
+            if (best is None or not validation or validation["validation_status"] != "passed"
+                    or report.get("verification") != validation
+                    or report.get("best_evaluation_id") != best["evaluation_id"]
+                    or report.get("best_x") != best["x"] or report.get("objective_raw") != best["objective_raw"]
+                    or reported_origin.get("evaluation_id") != best["evaluation_id"]
+                    or reported_origin.get("execution_id") != origin["execution_id"]):
+                raise OutcomeIdentityError(stage or origin or {
+                    "job_id": job["job_id"], "phase": "verification", "execution_id": None,
+                })
+
     def publish_report(self, job_id, report, artifact_ids, *, worker_id=None, **job_status_fields) -> dict:
         job_id = str(job_id)
         report = as_json(report)
@@ -804,10 +1298,12 @@ class Repository:
 
     def write_diagnostic_report(self, connection, job_id) -> None:
         """Publish bounded, known evidence when the worker cannot finish the pipeline."""
-        from p_mc_optimizer.reporting import CLAIM_FA, TRIAL_COLUMNS, csv_bytes, html_bytes, json_bytes
+        from p_mc_optimizer.reporting import CLAIM_FA, csv_bytes, html_bytes, json_bytes, trial_report_csv
+        from p_mc_optimizer.reporting.configuration import catalog_execution_configuration, selected_catalog_configuration
 
-        job = self.job_snapshot(connection, self.job_row(connection, job_id))
-        rows = self.execution_rows(connection, job_id)
+        raw_job = self.job_row(connection, job_id)
+        job = self.job_snapshot(connection, raw_job)
+        rows = self._report_execution_rows(connection, raw_job)
         revision_row = connection.execute(
             "SELECT payload FROM problem_revisions WHERE problem_revision_id=?", (job["problem_revision_id"],)
         ).fetchone()
@@ -817,11 +1313,10 @@ class Repository:
             (job_id,),
         ).fetchone()
         decision = json.loads(decision_row["payload"]) if decision_row else None
-        prior_best = [
-            (row["outcome"]["best"], row) for row in rows
-            if row["phase"] != "verification" and (row["outcome"] or {}).get("best") is not None
-        ]
-        best, origin = min(prior_best, key=lambda item: item[0]["score_for_minimization"]) if prior_best else (None, None)
+        best, origin = best_observation(rows)
+        identity_failure = (job["error"] or {}).get("error_code") == OUTCOME_IDENTITY_ERROR["error_code"]
+        if identity_failure:
+            origin = None
         trials = []
         for row in rows:
             if row["request"] is None:
@@ -829,7 +1324,7 @@ class Repository:
             outcome = row["outcome"] or {}
             observed = outcome.get("best") or {}
             trials.append({
-                **row["request"], **outcome,
+                **row["request"], **outcome, **catalog_execution_configuration(row),
                 "execution_status": row["execution_status"], "started_evaluations": row["known_started"],
                 "charged_unknown": row["charged_unknown"], "objective_raw": observed.get("objective_raw"),
                 "score_for_minimization": observed.get("score_for_minimization"),
@@ -845,11 +1340,20 @@ class Repository:
             if job["job_status"] == "cancelled" else
             "اجرای عددی قطع شد. سهم نامعلوم در حساب بودجه حفظ شده است."
         )
-        known_elapsed = sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0) for row in rows)
-        has_unknown = any(row["execution_status"] == "unknown_outcome" for row in rows)
+        if identity_failure:
+            summary = OUTCOME_IDENTITY_ERROR["message_fa"]
+        configuration_fields, compute_timing = self._catalog_configuration_report(connection, raw_job, rows)
+        if not compute_timing:
+            known_elapsed = sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0) for row in rows)
+            has_unknown = any(row["execution_status"] == "unknown_outcome" for row in rows)
+            compute_timing = {
+                "elapsed_compute_seconds": None if has_unknown else known_elapsed,
+                "known_elapsed_compute_seconds": known_elapsed,
+            }
         wall_elapsed = (datetime.fromisoformat(job["updated_at"]) - datetime.fromisoformat(job["created_at"])).total_seconds()
         report = {
             "schema_version": "1.0", "job_id": job_id, **status_fields,
+            **configuration_fields,
             "input": job["input"], "problem_revision": revision, "policy": job["policy"],
             "problem_math_hash": (revision or {}).get("problem_math_hash"),
             "evaluation_contract_hash": (revision or {}).get("evaluation_contract_hash"),
@@ -871,8 +1375,7 @@ class Repository:
             "llm_calls": [value for key, value in job["workflow"].items() if key.startswith("call:")],
             "cost_estimate": None, "timing": {
                 "elapsed_wall_seconds": max(0.0, wall_elapsed),
-                "elapsed_compute_seconds": None if has_unknown else known_elapsed,
-                "known_elapsed_compute_seconds": known_elapsed,
+                **compute_timing,
             },
             "explanation": {"source": "template", "summary_fa": summary, "limitations_fa": [CLAIM_FA]},
         }
@@ -889,14 +1392,17 @@ class Repository:
                 "research_error": workflow.get("research_error"),
                 "advisor_plan_v2": workflow.get("advisor_plan_v2"), "requested_selection_policy": policy,
                 "effective_selection_policy": workflow.get("effective_selection_policy", policy),
+                "selected_configuration": selected_catalog_configuration(decision, rows),
             })
+            if report["solution_origin"] is not None:
+                report["solution_origin"].update(catalog_execution_configuration(origin))
             research_exports = [("research_json", json_bytes(research), ".json"),
                                 ("sources_csv", csv_bytes(research.get("documents", []),
                                   ("source_id", "requested_url", "final_url", "fetch_status")), ".csv")]
         exports = [
             ("report_json", json_bytes(report), ".json"),
             ("report_html", html_bytes(report), ".html"),
-            ("trials_csv", csv_bytes(trials, TRIAL_COLUMNS), ".csv"),
+            ("trials_csv", trial_report_csv(report), ".csv"),
             *research_exports,
         ]
         artifacts = []

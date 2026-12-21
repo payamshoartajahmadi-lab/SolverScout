@@ -1,0 +1,6 @@
+scope,fold_id,budget,run_key,reason,detail
+bundle,,10000,,P4_TRAINING_BLOCKED,"MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED"
+bundle,,20000,,P4_TRAINING_BLOCKED,"MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED"
+bundle,,,,AUTHORIZATION_REQUIRED,P4 handoff has no bound training authorization
+bundle,,,,TRAINING_INDEX_REQUIRED,P4 handoff did not issue an index
+bundle,,,,P4_TRAINING_BLOCKED,Actual P4 handoff is not eligible

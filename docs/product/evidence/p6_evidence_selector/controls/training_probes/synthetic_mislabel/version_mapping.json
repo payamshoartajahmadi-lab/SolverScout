@@ -1,0 +1,27 @@
+{
+  "schema_version": "solverscout.p6.version_mapping_report/1",
+  "status": "BLOCKED",
+  "rows": {},
+  "data_kind": "observed",
+  "source_matrix_sha256": null,
+  "mapping_contract": "selector_mapping.v1 with reviewed exact CatalogSnapshot, research card and effective parameters; no name-only matching",
+  "scope_evidence_contract": {
+    "manifest": "solverscout.p6.reviewed_scope/1",
+    "ledger": "solverscout.p6.predecision_ledger/1",
+    "requires": [
+      "separate reviewed authorization",
+      "matrix and mapping hashes",
+      "one P4 training fold",
+      "run key and owning job",
+      "problem/profile hash",
+      "predecision UTC timestamp",
+      "complete FE and time scope",
+      "ledger SHA-256"
+    ]
+  },
+  "product_candidate": {
+    "status": "BLOCKED",
+    "reason": "NO_AUTHORIZED_COMPARABLE_PRODUCT_DATA"
+  },
+  "reason": "P4 source lacks per-run timestamp and selection-time ledger; cannot infer comparable product scope from total final costs"
+}

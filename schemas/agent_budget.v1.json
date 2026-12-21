@@ -1,0 +1,105 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "model_calls": {
+      "default": 20,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Model Calls",
+      "type": "integer"
+    },
+    "tool_invocations": {
+      "default": 40,
+      "maximum": 200,
+      "minimum": 1,
+      "title": "Tool Invocations",
+      "type": "integer"
+    },
+    "search_invocations": {
+      "default": 4,
+      "maximum": 40,
+      "minimum": 1,
+      "title": "Search Invocations",
+      "type": "integer"
+    },
+    "fresh_documents": {
+      "default": 8,
+      "maximum": 80,
+      "minimum": 1,
+      "title": "Fresh Documents",
+      "type": "integer"
+    },
+    "python_invocations": {
+      "default": 8,
+      "maximum": 40,
+      "minimum": 1,
+      "title": "Python Invocations",
+      "type": "integer"
+    },
+    "output_tokens": {
+      "default": 4096,
+      "maximum": 8192,
+      "minimum": 1,
+      "title": "Output Tokens",
+      "type": "integer"
+    },
+    "context_characters": {
+      "default": 64000,
+      "maximum": 64000,
+      "minimum": 1000,
+      "title": "Context Characters",
+      "type": "integer"
+    },
+    "active_seconds": {
+      "default": 600,
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "title": "Active Seconds",
+      "type": "number"
+    },
+    "compute_seconds": {
+      "default": 180,
+      "exclusiveMinimum": 0,
+      "maximum": 1800,
+      "title": "Compute Seconds",
+      "type": "number"
+    },
+    "verification_reserve_seconds": {
+      "default": 10,
+      "exclusiveMinimum": 0,
+      "maximum": 180,
+      "title": "Verification Reserve Seconds",
+      "type": "number"
+    },
+    "per_tool_seconds": {
+      "default": 60,
+      "exclusiveMinimum": 0,
+      "maximum": 60,
+      "title": "Per Tool Seconds",
+      "type": "number"
+    },
+    "model_timeout_seconds": {
+      "default": 90,
+      "exclusiveMinimum": 0,
+      "maximum": 90,
+      "title": "Model Timeout Seconds",
+      "type": "number"
+    },
+    "objective_evaluations": {
+      "anyOf": [
+        {
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Objective Evaluations"
+    }
+  },
+  "title": "Budget",
+  "type": "object"
+}

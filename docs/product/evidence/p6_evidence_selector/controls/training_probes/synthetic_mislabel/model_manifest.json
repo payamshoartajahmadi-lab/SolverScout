@@ -1,0 +1,61 @@
+{
+  "schema_version": "solverscout.p6.training_manifest/1",
+  "policy_version": "selector_observe.v1",
+  "data_kind": "observed",
+  "status": "BLOCKED",
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "training_status": "NOT_RUN",
+  "dataset_sha256": null,
+  "model_version": null,
+  "provenance": {},
+  "p4_eligibility": null,
+  "mapped_product_pairs": {},
+  "actual_training_authorized": false,
+  "research_replay_authorized": false,
+  "scientific_gate2": "NOT_EVALUATED",
+  "product_candidate": {
+    "status": "BLOCKED",
+    "reason": "NO_AUTHORIZED_COMPARABLE_PRODUCT_DATA"
+  },
+  "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+  "product": {
+    "commit": "f474a629a959c07c666026c744b648b09218ea0a",
+    "dirty": false
+  },
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "environment": null,
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "files": {
+    "activation.json": {
+      "status": "READ",
+      "sha256": "255c0fdc386df8121edf232159e44e1e55d8b70af28667b93500dfff107fb64a",
+      "bytes": 1052
+    },
+    "coverage.csv": {
+      "status": "READ",
+      "sha256": "7047beae91a0766aec6a8a67579049100664b667bbbef1b157538e309473d5ad",
+      "bytes": 237
+    },
+    "exclusions.csv": {
+      "status": "READ",
+      "sha256": "80562fdfc201764d5487e38b7d4f3b282196411497101441ff48a8505d76e3e3",
+      "bytes": 118
+    },
+    "training_plan.json": {
+      "status": "READ",
+      "sha256": "a022bda36963a1747f5c0984278e445d931e51ed73c20b07f3877f4dcb27ea1a",
+      "bytes": 1227
+    },
+    "version_mapping.json": {
+      "status": "READ",
+      "sha256": "e10429f0da57395aa193bb6dffe8b74714ff82593e090547373b4eafb299df40",
+      "bytes": 978
+    }
+  }
+}

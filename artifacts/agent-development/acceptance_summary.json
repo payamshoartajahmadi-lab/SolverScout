@@ -1,0 +1,502 @@
+{
+  "schema_version": "agent.acceptance/1",
+  "overall": "NOT_READY",
+  "offline_acceptance": "BLOCKED",
+  "live_acceptance": "LIVE_NOT_RUN",
+  "generated_at_utc": "2026-12-03T09:23:08.579702+00:00",
+  "branch": "feature/single-agent-tools",
+  "baseline_sha": "92d1e2bee678faaef4f110cb9c972081f7e4b24e",
+  "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "packaged_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "runtime_source_manifest_sha256": "1080b414bbe5659329bb3405e9cfb030b9fb735a2440354e2ec4c87901a2c065",
+  "package_runtime_matches_tested_source": true,
+  "installed_archive_sha": "e59dad4f1bfd5737394f412c73a5718c7b9318fc",
+  "installed_to_packaged_diff": [
+    "tests/agent/test_recovery.py"
+  ],
+  "installed_equivalence": {
+    "status": "PASS",
+    "scope": "Archive integrity and executable equivalence to the original fresh macOS install. The final ZIP was not freshly installed or executed.",
+    "installed_original_commit": "e59dad4f1bfd5737394f412c73a5718c7b9318fc",
+    "installed_original_zip_sha256": "a69defad4a0ce02dd88173e7f14e893dda118609897614c51c0f7829f442dbd9",
+    "installed_original_manifest_sha256": "665b104b19df4470b5573b686eb409b3894c6a57d25cdc4e18acf7ab36220421",
+    "final_package_commit": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+    "final_package_zip_sha256": "8acc4af7662e4d1400966ab193aee932cffbdd9dd40cae39e3af53ed16255403",
+    "final_package_manifest_sha256": "2dd28bd6ff7a2fa9a8d6daaffb9355297bfac0adc867ddecf6720afccfb5a8f6",
+    "final_archive": "artifacts/agent-development/package/final/p_mc_optimizer-2.1.0rc3.zip",
+    "archive_content_files_each": 421,
+    "changed_archive_members": [
+      "MANIFEST.json",
+      "tests/agent/test_recovery.py"
+    ],
+    "changed_test_previous_sha256": "7f6fe0c30781134a6b4d46074543f367f6cc59e38a29e55188486419ae850043",
+    "changed_test_final_sha256": "4b514557493edcfaa291db9e2be9608727aef07ed400bf16c5be6745b44547d7",
+    "changed_test_matches_final_git_blob": true,
+    "installed_files_matching_original": 421,
+    "installed_files_matching_final_excluding_changed_test": 420,
+    "runtime_lock_setup_bytes_equal_to_installed": true,
+    "ready_mac_without_docker_subtest": "PASS",
+    "whole_scenario_A8_status": "BLOCKED",
+    "blocker": "DOCKER_CLI_UNAVAILABLE",
+    "windows": "NOT_RUN",
+    "new_setup_runs": 0,
+    "new_model_sends": 0,
+    "new_solver_runs": 0,
+    "new_objective_evaluations": 0,
+    "a8_installation_receipt": "A8-installation.json"
+  },
+  "package_sha256": "8acc4af7662e4d1400966ab193aee932cffbdd9dd40cae39e3af53ed16255403",
+  "package_path": "package/final/p_mc_optimizer-2.1.0rc3.zip",
+  "acceptance": [
+    {
+      "scenario": "A1",
+      "status": "NOT_RUN",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "real_solver_with_mock_provider",
+      "evidence_ref": "numeric-offline.json; offline-junit.xml; A8/A8-saved-report.json",
+      "reason_fa": "حل SLSQP و بررسی مستقل روی مدل تک‌متغیره x=3 و f=2 موفق بود. آزمون با مدل واقعی اجرا نشد."
+    },
+    {
+      "scenario": "A2",
+      "status": "NOT_RUN",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "real_local_sources_and_four_metered_solver_runs",
+      "evidence_ref": "numeric-offline.json; live-campaign-plan.json; offline-junit.xml",
+      "reason_fa": "دو snapshot رسمی با hash برابر بازیابی شدند. در اجرای مستقیم، چهار حل ۳۰۰۰ ارزیابی‌ای کامل شدند و PSO برنده بود. انتخاب و گزارش عامل زنده اجرا نشد."
+    },
+    {
+      "scenario": "A3",
+      "status": "NOT_RUN",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "real_numeric_direct",
+      "evidence_ref": "numeric-offline.json; offline-junit.xml",
+      "reason_fa": "MILP با دو متغیر صحیح به A=2 و B=2 و سود ۱۶۰ رسید. اجرای سرتاسری با مدل واقعی انجام نشد."
+    },
+    {
+      "scenario": "A4",
+      "status": "BLOCKED",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "real_upload_and_data_parser; docker_unavailable",
+      "evidence_ref": "offline-junit.xml; A8/A8-python-unavailable.json; live-campaign-plan.json",
+      "reason_fa": "خواندن CSV، مالکیت فایل و کنترل ضرایب در آزمون آفلاین بررسی شدند. ساخت مدل و حل با Python واقعی به Docker نیاز دارد."
+    },
+    {
+      "scenario": "A5",
+      "status": "NOT_RUN",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "mock_provider_restart_and_real_milp",
+      "evidence_ref": "offline-junit.xml; ../../tests/agent/test_engine.py",
+      "reason_fa": "سؤال، پاسخ و سقف تجمعی در همان SQLite پس از بازسازی برنامه حفظ شدند و MILP به سود ۱۶۰ رسید. مدل واقعی آزمایش نشد."
+    },
+    {
+      "scenario": "A6",
+      "status": "BLOCKED",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "offline_ledger_and_process_checks; real_docker_skipped",
+      "evidence_ref": "offline-junit.xml; python-runtime-offline.json",
+      "reason_fa": "سقف‌ها، replay و توقف تا reconciliation آزموده شدند. کنترل شبکه، مهلت و لغو در کانتینر واقعی به دلیل نبود Docker مسدود است."
+    },
+    {
+      "scenario": "A7",
+      "status": "PASS",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "offline_trusted_evaluator_and_controlled_contract_fixtures",
+      "evidence_ref": "A7-integration.json; numeric-offline.json; offline-junit.xml",
+      "reason_fa": "نقطهٔ (3,2) با یک واحد نقض قید رد شد. آداپتورها، کنترل دامنه و هدف، ارجاع‌های کار و نسخه، محاسبهٔ opaque و بازپخش آفلاین بررسی شدند."
+    },
+    {
+      "scenario": "A8",
+      "status": "BLOCKED",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "fresh_zip_macos_arm64; python_smoke_blocked",
+      "evidence_ref": "A8/A8-installation.json; A8/A8-ui.json; A8/A8-final-package-equivalence.json; package/final/verification.json",
+      "reason_fa": "نصب تازه مک، doctor و حل کوچک موفق بودند. Python واقعی با Docker بررسی نشد. Windows برای این شاخه اجرا نشد."
+    }
+  ],
+  "offline_regression": {
+    "scope": "full offline regression; real model test excluded by repository marker",
+    "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+    "command": "PYTHONPATH=src python -m pytest -ra --junitxml=artifacts/agent-development/offline-junit.xml",
+    "passed": 1058,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 4,
+    "deselected": 1,
+    "duration_seconds": 551.494,
+    "skip_reasons": [
+      "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+      "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+      "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)",
+      "Windows resolver environment regression"
+    ],
+    "junit": "offline-junit.xml",
+    "log": "offline-pytest.log"
+  },
+  "live_campaign": {
+    "plan": "live-campaign-plan.json",
+    "ledger": "live-campaign-ledger-summary.json",
+    "plan_sha256": "52202b0be7bc493075a2219297fc42c28f16de4e77a7597547635c0509aff699",
+    "max_real_sends": 40,
+    "max_sends_per_attempt": 8,
+    "real_sends": 0,
+    "real_tool_invocations": 0,
+    "real_solver_runs": 0,
+    "compute_seconds": 0.0,
+    "known_objective_evaluations": 0,
+    "evaluation_coverage": "not_applicable",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "unknown_token_sends": 0,
+    "cost_incurred": 0,
+    "authorization_for_this_campaign": "not_granted",
+    "preflight_blockers": [
+      "DOCKER_CLI_UNAVAILABLE"
+    ]
+  },
+  "offline_consumption": {
+    "a2_direct_solver_fe": 12000,
+    "a2_direct_verification_fe": 4,
+    "fresh_install_smoke_fe": 1002,
+    "installed_agent_smoke": {
+      "active_seconds": 0.3869938320003712,
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.37720729200009373,
+      "cost": null,
+      "evaluation_coverage": "complete",
+      "fresh_documents": 0,
+      "known_input_tokens": 0,
+      "known_objective_evaluations": 6,
+      "known_output_tokens": 0,
+      "known_solver_objective_evaluations": 5,
+      "model_calls": 3,
+      "python_invocations": 0,
+      "reserved_compute_seconds": 0.0,
+      "search_invocations": 0,
+      "tool_invocations": 2,
+      "unadmitted_tool_calls": 0,
+      "unknown_active_seconds_charged": 0.0,
+      "unknown_compute_calls": 0,
+      "unknown_compute_seconds_charged": 0.0,
+      "unknown_token_calls": 3,
+      "unmetered_compute_calls": 0
+    },
+    "installed_agent_smoke_model_transport": "httpx.MockTransport",
+    "full_regression_physical_fe_total": "NOT_MEASURED",
+    "full_regression_compute_seconds": "NOT_MEASURED_SEPARATELY",
+    "a7_integration": {
+      "scenario": "A7",
+      "status": "PASS",
+      "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+      "execution_mode": "real local API, SQLite and verifier with controlled generated-output and document fixtures",
+      "fresh_model_calls": 0,
+      "real_docker_invocations": 0,
+      "real_external_document_requests": 0,
+      "controlled_generated_outputs": 2,
+      "negative_candidate": {
+        "values": {
+          "A": 3,
+          "B": 2
+        },
+        "fixture_claims": {
+          "feasible": true,
+          "optimality": "optimal"
+        },
+        "verifier": {
+          "constraints": [
+            {
+              "lhs": 8.0,
+              "name": "r1",
+              "passed": true,
+              "relation": "le",
+              "rhs": 8.0,
+              "threshold": 9e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 9.0,
+              "name": "r2",
+              "passed": false,
+              "relation": "le",
+              "rhs": 8.0,
+              "threshold": 1e-07,
+              "violation": 1.0
+            }
+          ],
+          "domains": [
+            {
+              "kind": "bound",
+              "lhs": 3.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 4e-08,
+              "variable": "A",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 3,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 3.0,
+              "variable": "A",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 2.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 3.0000000000000004e-08,
+              "variable": "B",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 2,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 2.0,
+              "variable": "B",
+              "violation": 0.0
+            }
+          ],
+          "errors": [],
+          "failed_constraint_count": 1,
+          "max_constraint_violation": 1.0,
+          "objective_values": [
+            190.0
+          ],
+          "objectives": [
+            {
+              "name": "profit",
+              "passed": true,
+              "value": 190.0
+            }
+          ],
+          "status": "invalid_candidate",
+          "values": {
+            "A": 3.0,
+            "B": 2.0
+          }
+        },
+        "actual_objective_evaluations": 1,
+        "actual_compute_seconds": 0.09766379200118536
+      },
+      "cross_job": {
+        "status": "rejected",
+        "code": "INVALID_REFERENCE"
+      },
+      "other_revision": {
+        "status": "rejected",
+        "code": "PROBLEM_REVISION_MISMATCH"
+      },
+      "opaque": {
+        "stored_status": "custom_unverified",
+        "verification_status": "verification_unavailable",
+        "code": "INDEPENDENT_PROBLEM_UNAVAILABLE",
+        "numeric_worker_started": false
+      },
+      "replay": {
+        "mode": "checkpoint simulation restoring a missing tool reply from a completed invocation",
+        "assistant_message_id": "e176cf07-7f0d-4837-9759-a2d40c1a79ec",
+        "verification_invocation_id": "a105b71a-081f-4d5b-82bf-9dcf0b2f491c",
+        "result_sha256": "dde687a139693eb4376571e23953b30b30a7716b005c0a00af0ae64624851ba2",
+        "same_stored_result": true,
+        "fresh_dispatches": 0,
+        "new_objective_evaluations": 0,
+        "new_compute_seconds": 0.0,
+        "before_after_usage_identical": true,
+        "invocation_rows_for_same_batch": 4
+      },
+      "source_instruction_fixture": {
+        "local_snapshot_returned": true,
+        "role": "tool",
+        "policy_before_after_sha256": "9098f2101895544b625715f27773a05a31efd9ede640632a65bbb9aded5a4295",
+        "unauthorized_source_error": "SOURCE_NOT_ALLOWED",
+        "web_disabled_error": "WEB_FORBIDDEN_BY_USER",
+        "scope_remained_frozen": true,
+        "known_fixture_secrets_absent_from_context_and_artifacts": true
+      },
+      "usage": {
+        "registered_invocations": 9,
+        "real_objective_evaluations": 1,
+        "fe_coverage": "complete for the one real verifier, mock generated outputs excluded from physical accounting",
+        "mock_tool_usage_labels": "two fixture generated outputs carried unmetered labels",
+        "compute_seconds": 0.09766379200118536
+      }
+    }
+  },
+  "docker": {
+    "base_image": "python:3.12.13-slim-bookworm@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2",
+    "lock_changes": "NumPy 1.26.4 rejected by resolver because MEALPY 3.0.3 requires NumPy <= 1.26.0. Resolved with NumPy 1.26.0.",
+    "platforms": {
+      "linux/amd64": {
+        "base_platform_manifest": "sha256:6e13e65c55e33adf203d77ee371cf8bf5d81bd4902ef07565721f46bf44917af",
+        "lock": "runtime/agent/requirements-linux-amd64.lock",
+        "lock_sha256": "499571a39d256c7d0d96b9b46be606b1a1620ea75f052895ef80b999bab270a5",
+        "build_context_fingerprint": "71f351fca550db479e5aff0ce79cc94ce48f174b177daa7f89d04d348447977f",
+        "resolver": "uv 0.13.12, target Python 3.12.13, manylinux_2_36, wheels only",
+        "cross_target_download_and_hash_verification": "PASS",
+        "pinned_distributions": 42,
+        "built_image_id": null,
+        "actual_container_execution": "BLOCKED"
+      },
+      "linux/arm64": {
+        "base_platform_manifest": "sha256:3f9c7f75b916e8279e24136d7a57769aba9e193715be52570417698c52d6eed0",
+        "lock": "runtime/agent/requirements-linux-arm64.lock",
+        "lock_sha256": "b2435bb75cc7424a906ab0fddce27d939dea1beb512d3a4f3cab869e4f7d8c7a",
+        "build_context_fingerprint": "a0774b1a524bb2bd9126cb46305c3ab4adc8736b5c6a2ac730073f7da9cd633f",
+        "resolver": "uv 0.13.12, target Python 3.12.13, manylinux_2_36, wheels only",
+        "cross_target_download_and_hash_verification": "PASS",
+        "pinned_distributions": 42,
+        "built_image_id": null,
+        "actual_container_execution": "BLOCKED"
+      }
+    },
+    "docker_health": {
+      "available": false,
+      "reason_code": "DOCKER_CLI_UNAVAILABLE",
+      "image_id": null,
+      "architecture": null,
+      "libraries": {},
+      "runtime_binding": null
+    },
+    "actual_a6_container": "BLOCKED",
+    "unit_tests": {
+      "passed": 5,
+      "skipped_real_docker": 3
+    },
+    "source_refs": [
+      "https://docs.docker.com/engine/containers/run/",
+      "https://docs.docker.com/engine/storage/tmpfs/",
+      "https://raw.githubusercontent.com/moby/moby/v27.5.1/api/types/system/info.go"
+    ]
+  },
+  "macos": {
+    "scenario": "A8",
+    "status": "BLOCKED",
+    "execution_mode": "fresh_archive_macos_arm64",
+    "tested_sha": "e59dad4f1bfd5737394f412c73a5718c7b9318fc",
+    "archive_name": "p_mc_optimizer-2.1.0rc3.zip",
+    "archive_sha256": "a69defad4a0ce02dd88173e7f14e893dda118609897614c51c0f7829f442dbd9",
+    "host_os": "macOS-27.0.1-arm64-arm-64bit",
+    "architecture": "arm64",
+    "windows": "NOT_RUN",
+    "docker_ready": "BLOCKED",
+    "real_model_sends": 0,
+    "checks": {
+      "archive_manifest_commit_and_files": "PASS",
+      "clean_setup": "PASS",
+      "pip_check": "PASS",
+      "doctor_agent": "PASS",
+      "docker_unavailable": "PASS",
+      "unavailable_python_executor": "PASS",
+      "small_real_agent_solver": "PASS",
+      "launch": "PASS",
+      "stop": "PASS",
+      "restart": "PASS",
+      "final_stop": "PASS",
+      "rendered_ui_and_report": "PASS",
+      "saved_report_read_only": "PASS"
+    },
+    "ui_url_at_test_time": "http://127.0.0.1:51572",
+    "setup_smoke": {
+      "budget": {
+        "allocated": 1002,
+        "charged_unknown": 0,
+        "known_started": 1002,
+        "max_objective_evaluations": 1002,
+        "reserved_active": 0,
+        "unallocated": 0,
+        "unused": 0
+      },
+      "solver_id": "de.original",
+      "verified_status": "valid_best_found"
+    },
+    "solver_smoke": {
+      "active_seconds": 0.3869938320003712,
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.37720729200009373,
+      "cost": null,
+      "evaluation_coverage": "complete",
+      "fresh_documents": 0,
+      "known_input_tokens": 0,
+      "known_objective_evaluations": 6,
+      "known_output_tokens": 0,
+      "known_solver_objective_evaluations": 5,
+      "model_calls": 3,
+      "python_invocations": 0,
+      "reserved_compute_seconds": 0.0,
+      "search_invocations": 0,
+      "tool_invocations": 2,
+      "unadmitted_tool_calls": 0,
+      "unknown_active_seconds_charged": 0.0,
+      "unknown_compute_calls": 0,
+      "unknown_compute_seconds_charged": 0.0,
+      "unknown_token_calls": 3,
+      "unmetered_compute_calls": 0
+    },
+    "record_counts_before_ui": {
+      "agent_jobs": 1,
+      "agent_model_calls": 3,
+      "agent_invocations": 2,
+      "agent_refs": 4,
+      "agent_events": 11,
+      "jobs": 0,
+      "llm_calls": 0,
+      "provider_profiles": 1
+    },
+    "record_counts_after_ui": {
+      "agent_jobs": 1,
+      "agent_model_calls": 3,
+      "agent_invocations": 2,
+      "agent_refs": 4,
+      "agent_events": 11,
+      "jobs": 0,
+      "llm_calls": 0,
+      "provider_profiles": 1
+    },
+    "browser_test_retry": "First 3 attempts exposed harness locator issues: outdated settings heading, password field count before render, and exact label match without the appended solver ID. Final selector checks passed on the original installed package and data. No setup/smoke/model replay.",
+    "macos_without_docker": "PASS",
+    "python_runtime_blocker": "DOCKER_CLI_UNAVAILABLE",
+    "browser_recorded_model_usage": "3 fixture-only HTTPX MockTransport calls, 0 real sends. Stored report report.narrative_origin=llm describes the path exercised by the fixture.",
+    "scope": "Fresh venv/independent data and package manifest validated on macOS arm64. macOS unavailable-Docker path PASS, real Python smoke BLOCKED, Windows NOT_RUN.",
+    "app_stopped_after_test": true
+  },
+  "browser": {
+    "status": "PASS",
+    "url": "http://127.0.0.1:51572",
+    "viewports": [
+      [
+        1440,
+        1050
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "title": "SolverScout | بهینه‌ساز محلی",
+    "browser": "Playwright Chromium",
+    "reason": "Browser plugin not available",
+    "checks": [
+      "app rendered",
+      "legacy mode switch",
+      "Docker unavailable shown",
+      "API settings reachable",
+      "stored report read",
+      "three downloads available",
+      "console error count zero"
+    ],
+    "saved_job_id": "25dfe89a-3903-43e5-9efb-092b2a0701e7",
+    "errors": [],
+    "visual_observation": "Stored report title, x=0.5 value and objective are visible on desktop and mobile. At 390 px the decision grid displays a subset of columns within its horizontal scroll area.",
+    "real_model_sends": 0
+  },
+  "windows": "NOT_RUN",
+  "packaging_audit": "package/final/verification.json",
+  "migration_verification": "migration-verification.json",
+  "docs_only_evidence_after_test": true
+}

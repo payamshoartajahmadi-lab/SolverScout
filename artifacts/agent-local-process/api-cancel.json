@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "tested_at_utc": "2026-12-04T12:35:16.633541+00:00",
+  "mode": "actual macOS local Python subprocess and child, offline MockTransport provider",
+  "backend": "local_process",
+  "http_cancel_status": 202,
+  "cancel_request_status": "running",
+  "job_status": "cancelled",
+  "termination_reason": "user_cancelled",
+  "invocation_status": "cancelled",
+  "invocation_error_code": "PYTHON_CANCELLED",
+  "owned_pids_observed_alive": {
+    "script": 10229,
+    "child": 10230
+  },
+  "owned_pid_identities_confirmed_gone": [
+    "script",
+    "child"
+  ],
+  "model_requests_mocked": 1,
+  "live_model_requests": 0,
+  "usage": {
+    "active_seconds": 0.11898491699957958,
+    "cleanup_seconds": 0.008376499999940279,
+    "compute_seconds": 0.11618799999996554,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 40,
+    "known_objective_evaluations": 0,
+    "known_output_tokens": 15,
+    "known_solver_objective_evaluations": 0,
+    "model_calls": 1,
+    "python_invocations": 1,
+    "reserved_compute_seconds": 0.0,
+    "search_invocations": 0,
+    "tool_invocations": 1,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 1
+  },
+  "raw_cancel_to_confirmation_seconds": 0.0717369999993025,
+  "elapsed_seconds": 1.134083665999242
+}

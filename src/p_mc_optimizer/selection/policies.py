@@ -190,6 +190,8 @@ def rank_pilots(
         raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی با snapshot اجرا یکسان نیست.")
     grouped = {algorithm: [] for algorithm in configurations}
     for trial, result in pilots:
+        if v2 and configurations.get(trial.algorithm_id) != trial.config_id:
+            raise DomainError("PLAN_VALIDATION_ERROR", "نتیجهٔ پایلوت به پیکربندی نامزد ثبت‌شده تعلق ندارد.")
         if trial.algorithm_id in grouped:
             grouped[trial.algorithm_id].append((trial, result))
 

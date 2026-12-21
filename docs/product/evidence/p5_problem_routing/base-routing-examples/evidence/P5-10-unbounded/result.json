@@ -1,0 +1,14 @@
+{
+  "evidence_kind": "pre_solve_only",
+  "family": "linear",
+  "recommendation": {
+    "solver_id": "scipy.linprog.highs"
+  },
+  "reason_codes": [
+    "AFFINE_OBJECTIVE_AND_CONSTRAINTS",
+    "CONTINUOUS_VARIABLES"
+  ],
+  "solver_executions": 0,
+  "model_api_calls": 0,
+  "catalog_qualification": "not_used"
+}

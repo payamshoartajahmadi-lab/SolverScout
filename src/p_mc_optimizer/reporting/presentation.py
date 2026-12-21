@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html import escape
 import ipaddress
+import json
 import math
 import re
 from statistics import median
@@ -301,7 +302,9 @@ def catalog_selection_view(report):
     nominated = list(dict.fromkeys(row.get('implementation_id') or row.get('algorithm_id')
                                   for row in plan.get('candidates') or []
                                   if row.get('implementation_id') or row.get('algorithm_id')))
-    counts = {name: _valid_count(frozen.get(name)) for name in ('discovered_count', 'qualified_count', 'eligible_count')}
+    counts = {name: _valid_count(frozen.get(name)) for name in (
+        'discovered_count', 'qualified_count', 'qualified_configuration_count', 'eligible_count',
+    )}
     counts['sent_count'] = _valid_count(frozen.get('sent_count')) if isinstance(report.get('catalog_selection_summary'), dict) else (len(sent) if sent is not None else None)
     counts['nominated_count'] = len(nominated) if isinstance(plan.get('candidates'), list) else None
     return {**counts, 'sent': [{'implementation_id': value, 'label': method_display_name(value)} for value in sent or []],
@@ -428,6 +431,15 @@ def build_report_view_model(report):
                                   'برای این اجرا متن تأییدشدهٔ مدل در دسترس نیست؛ گزارش خودکار از داده‌های ثبت‌شده نمایش داده می‌شود.'),
                 rationale_details=_proposal_details(evidence, report) if version == '1.1' else [],
                 show_proposal_details=version == '1.1' and any(s['evidence_id']=='report:proposal' for s in evidence.get('sources',[])))
+    if report.get("selected_configuration") or (report.get("solution_origin") or {}).get("catalog_hash"):
+        view["selected_configuration"] = report.get("selected_configuration")
+        view["solution_origin"] = report.get("solution_origin")
+    from p_mc_optimizer.reporting.landscape import configuration_analysis_view
+    if configuration_view := configuration_analysis_view(report):
+        view["configuration_analysis"] = configuration_view
+    if read_error is None and narrative.get("evidence_status") == "valid":
+        from p_mc_optimizer.reporting.catalog_result import catalog_result_html
+        view["catalog_result_html"] = catalog_result_html(report, include_formulation=False)
     if version == '1.1':
         view['origin_phase'] = facts.get('solution.origin_phase',{}).get('display_text','ثبت نشده')
     view['technical'].update(
@@ -452,9 +464,24 @@ def build_report_view_model(report):
     return view
 
 
+def catalog_configuration_html(selected, origin):
+    """Present only the saved configuration records for the choice and solution origin."""
+    sections = []
+    for label, record in (("پیکربندی منتخب", selected), ("پیکربندی مولد جواب", origin)):
+        if not isinstance(record, dict) or not record.get("config_id"):
+            continue
+        data = {key: record[key] for key in (
+            "implementation_id", "config_id", "catalog_hash", "phase", "execution_id", "trial_id",
+            "parameters", "effective_config_hash", "effective_parameters",
+        ) if record.get(key) is not None}
+        encoded = escape(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True), quote=True)
+        sections.append(f'<details><summary>{label}</summary><pre dir="ltr">{encoded}</pre></details>')
+    return "".join(sections)
+
 
 def render_view_model_html(vm):
     """Trusted layout plus escaped plain text; shared verbatim by Streamlit and export."""
+    from p_mc_optimizer.reporting.landscape import render_configuration_analysis
     e = lambda value: escape(str(value if value is not None else "ثبت نشده"), quote=True)
     ltr = lambda value: '<bdi dir="ltr">' + e(value) + '</bdi>'
     out = ['<div class="narrative-v3" dir="rtl">', '<style>.narrative-v3{font-size:16px;line-height:1.8;overflow-wrap:anywhere;max-width:100%;min-width:0}.narrative-v3 p{white-space:pre-wrap}.narrative-v3 section{margin:1rem 0;padding:1rem;border:1px solid #8893a955;border-radius:12px;min-width:0}.narrative-v3 .table-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}.narrative-v3 table{border-collapse:collapse;min-width:680px;width:100%}.narrative-v3 th,.narrative-v3 td{padding:.6rem;text-align:start;border-bottom:1px solid #8893a955}.narrative-v3 td bdi{white-space:nowrap}.narrative-v3 bdi[dir=ltr],.narrative-v3 code{direction:ltr;unicode-bidi:isolate;overflow-wrap:normal;word-break:normal}.narrative-v3 a{overflow-wrap:anywhere}.narrative-v3 details{max-width:100%;padding:.75rem;margin-block:.75rem;border-radius:10px}.narrative-v3 summary{cursor:pointer;font-weight:650}.narrative-v3 pre{white-space:pre-wrap;overflow-wrap:anywhere}.narrative-v3 h2{font-size:1.3rem;line-height:1.55;margin:.3rem 0 .8rem}.narrative-v3 h3{font-size:1.1rem;line-height:1.6;margin:.2rem 0 .6rem}.narrative-v3 .math-line{overflow-x:auto;direction:ltr;text-align:left;white-space:nowrap}.narrative-v3 [data-block=progress]{overflow-x:auto;max-width:100%}.narrative-v3 [data-block=progress] figure{min-width:620px}.narrative-v3 svg{font-size:16px}.narrative-v3 svg text{fill:#C7CDDA}.narrative-v3 svg polyline{stroke:#FDA481}.narrative-v3 .source-summary{font-size:.93em}.narrative-v3 .count-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.25rem 1rem}</style>']
@@ -467,7 +494,10 @@ def render_view_model_html(vm):
         out.append('<p>نقطهٔ تأییدشده: ' + ltr(vm['best_x_display']) + '</p><p>مقدار تابع: ' + ltr(vm['objective_display']) + '</p>')
     else:
         out.append('<p>جواب تأییدشده‌ای برای این اجرا ثبت نشده است.</p>')
-    out.append('<p>روش منتخب: ' + e(vm['selected_method']) + '</p><p>منشأ جواب: ' + e(vm['origin_phase']) + '، ' + e(vm['origin_method']) + '</p></section>')
+    out.append('<p>روش منتخب: ' + e(vm['selected_method']) + '</p><p>منشأ جواب: ' + e(vm['origin_phase']) + '، ' + e(vm['origin_method']) + '</p>')
+    out.append(catalog_configuration_html(vm.get("selected_configuration"), vm.get("solution_origin")))
+    out.append("</section>")
+    out.append(render_configuration_analysis(vm.get("configuration_analysis")))
     out.append('<details data-block="problem"><summary>مدل مسئله و کران‌ها</summary><p>' + e(vm['problem']['sense']) + '</p><p class="math-line">' + ltr(vm['problem']['expression']) + '</p>')
     for v in vm['problem']['variables']:
         out.append('<p class="math-line">' + ltr(v['lower'] + ' ≤ ' + str(v['name']) + ' ≤ ' + v['upper']) + '</p>')
@@ -475,7 +505,8 @@ def render_view_model_html(vm):
     selection = vm['catalog_selection']
     if selection['sent_count'] is not None or selection['nominated_count'] is not None:
         out.append('<section data-block="candidate-selection"><h2>از گزینه‌های مدل تا نامزدهای آزمایش</h2><div class="count-grid">')
-        for field, label in [('discovered_count', 'روش‌های کشف‌شده در نصب'), ('qualified_count', 'پیکربندی‌های تأییدشدهٔ محیط'),
+        for field, label in [('discovered_count', 'روش‌های کشف‌شده در نصب'), ('qualified_count', 'روش‌های تأییدشدهٔ محیط'),
+                             ('qualified_configuration_count', 'پیکربندی‌های تأییدشدهٔ محیط'),
                              ('eligible_count', 'روش‌های واجد شرایط مسئله'), ('sent_count', 'کارت‌های واقعاً ارسال‌شده به مدل'),
                              ('nominated_count', 'نامزدهای پیشنهادی')]:
             out.append('<p>' + label + ': ' + ltr(format_value(selection[field])) + '</p>')
@@ -536,6 +567,8 @@ def render_view_model_html(vm):
     else:
         out.append('<p>تاریخچهٔ کافی برای نمودار در این گزارش ثبت نشده است.</p>')
     out.append('</section>')
+    if details := vm.get("catalog_result_html"):
+        out.append(details)
     if vm.get('show_proposal_details'):
         out.append('<details data-block="proposal-rationales"><summary>دلایل ثبت‌شده پیشنهاد</summary><p>متن کامل دلایلِ رکورد پیشنهاد؛ این قسمت دادهٔ ثبت‌شده است و خلاصهٔ تازهٔ سرور نیست.</p>')
         for item in vm['rationale_details']:

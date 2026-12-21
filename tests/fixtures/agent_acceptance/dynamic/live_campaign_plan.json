@@ -1,0 +1,16 @@
+{
+  "status": "DRAFT_NOT_RUN",
+  "aggregate_api_attempts": 32,
+  "cases": {
+    "L01": {"case": "D01", "model_calls": 8, "review_formulation": true},
+    "L02": {"case": "D06", "model_calls": 12, "review_formulation": false},
+    "L03": {"case": "D04", "model_calls": 12, "review_formulation": false}
+  },
+  "seed": 1405,
+  "budget": {
+    "active_seconds": 600, "compute_seconds": 120, "per_tool_seconds": 60,
+    "verification_reserve_seconds": 10, "model_timeout_seconds": 90, "objective_evaluations": null,
+    "tool_invocations": 40, "search_invocations": 4, "fresh_documents": 8,
+    "python_invocations": 8, "output_tokens": 4096, "context_characters": 64000
+  }
+}

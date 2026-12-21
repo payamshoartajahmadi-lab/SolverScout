@@ -1,0 +1,32 @@
+{
+  "phase": "P4",
+  "basis": "Approved P3.1 published head",
+  "product_base_sha": "a7643300ce71f30d9309308f3d7a4744cd981aaf",
+  "research_analyzer_sha": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "professor_protocol_sha": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+  "spec_sha256": "d4c933bbdb3ef0a88a4dd96b46678bea30fdf9ac0a4b2c3e041381c2fe670b9c",
+  "protocol_sha256": "e9fe3b3ef696d201f622a17f377128736931458056ec8df25d8c876dde2a8922",
+  "created_at_utc": "2026-12-20T07:16:46.902815+00:00",
+  "prior_results_seen": "Published R2/R3/R4 synthetic reference outputs and prior P3.1 product campaign data were already known before P4. No real performance matrix scores have been read during P4 initiation.",
+  "policy_settings": {
+    "budgets": [
+      10000,
+      20000
+    ],
+    "seed_count": 10,
+    "family_split": "LOFO four families, training 27 test 9",
+    "tie_rule": "pinned R2 order",
+    "target_thresholds": [
+      0.1,
+      0.01
+    ],
+    "gate1_threshold": 0.1,
+    "gate2_ratio_threshold": 0.3,
+    "min_pairs": 30,
+    "wilcoxon_alpha": 0.05,
+    "statistical_configuration": "pinned R4, professor decision still pending unless documented"
+  },
+  "scope": "saved evidence only; R1-R4 pinned analyzer; synthetic fixtures clearly tagged; no solver/FE/matrix generation/model; no contract/product changes",
+  "data_intake": "pending inventory; observed input must have provenance and authorization; absent independently recorded as BLOCKED",
+  "decision": "No deployable policy or scientific result authorized by this plan; keep Gate 1/2 observed decisions pending real input and professor interpretation."
+}

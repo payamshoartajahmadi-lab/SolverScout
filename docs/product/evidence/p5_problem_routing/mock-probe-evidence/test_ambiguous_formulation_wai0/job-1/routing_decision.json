@@ -1,0 +1,120 @@
+{
+  "schema_version": "routing_decision.v1",
+  "decisions": [
+    {
+      "ref": "f565f195-c4e0-4490-ad4a-80b7f101b094",
+      "kind": "routing_decision",
+      "sha256": "d674dd27f7fdb000098e40f06671ab2d8704778b5929ac624c2129c82d26e475",
+      "decision": "rejected",
+      "eligible": [],
+      "environment_fingerprint": "d690a366cf9c652d386e38282c326ec58024ec43efae9757130dbc0de38507cd",
+      "evidence": {
+        "issues": [
+          {
+            "field": [
+              "variables",
+              0
+            ],
+            "reason": "INVALID_VARIABLE_BOUNDS"
+          }
+        ],
+        "requirement": "auto"
+      },
+      "excluded": [],
+      "family": "invalid_model",
+      "frozen_environment_fingerprint": "d690a366cf9c652d386e38282c326ec58024ec43efae9757130dbc0de38507cd",
+      "hard_fe": false,
+      "input_bindings": [],
+      "invocation_id": "4152540a-5fb5-4918-ad31-91a88fb120ee",
+      "job_id": "c0d54f00-18aa-444d-a39b-a9e4816b21ac",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": null,
+      "problem_revision": null,
+      "problem_schema_version": null,
+      "problem_sha256": null,
+      "proposed": {
+        "solver_id": "register_problem"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "INVALID_VARIABLE_BOUNDS"
+      ],
+      "recommended": null,
+      "remaining_budget": {
+        "active_seconds": 599.9956309169993,
+        "compute_seconds": 170.0,
+        "evaluation_coverage": "complete",
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    },
+    {
+      "ref": "1059c8a1-3128-4d38-a6a6-0fa98e8ddfc1",
+      "kind": "routing_decision",
+      "sha256": "d7e4a386eaad1906c3e264f10b51f4da44d22b61d2017c11d9671818ce39524f",
+      "decision": "rejected",
+      "eligible": [],
+      "environment_fingerprint": "d690a366cf9c652d386e38282c326ec58024ec43efae9757130dbc0de38507cd",
+      "evidence": {
+        "requirement": "auto"
+      },
+      "excluded": [],
+      "family": "unformulated",
+      "frozen_environment_fingerprint": "d690a366cf9c652d386e38282c326ec58024ec43efae9757130dbc0de38507cd",
+      "hard_fe": false,
+      "input_bindings": [],
+      "invocation_id": "25357448-9b49-40a9-98fd-98a8c35e79ca",
+      "job_id": "c0d54f00-18aa-444d-a39b-a9e4816b21ac",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": null,
+      "problem_revision": null,
+      "problem_schema_version": null,
+      "problem_sha256": null,
+      "proposed": {
+        "solver_id": "run_solver"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "FORMULATION_REQUIRED",
+        "CLARIFICATION_REQUIRED"
+      ],
+      "recommended": null,
+      "remaining_budget": {
+        "active_seconds": 599.995522666999,
+        "compute_seconds": 0.0,
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    }
+  ],
+  "outcomes": [
+    {
+      "ref": "468afcf6-2dd7-46b2-acd7-67f4e2136ba3",
+      "kind": "routing_outcome",
+      "sha256": "ad281dca50d21b53681e12eebad3cc8e430c078029dc5f003c09c709858dfc70",
+      "actual": null,
+      "candidate_refs": [],
+      "decision_ref": "1059c8a1-3128-4d38-a6a6-0fa98e8ddfc1",
+      "decision_sha256": "d7e4a386eaad1906c3e264f10b51f4da44d22b61d2017c11d9671818ce39524f",
+      "error_code": "CLARIFICATION_REQUIRED",
+      "invocation_id": "25357448-9b49-40a9-98fd-98a8c35e79ca",
+      "job_id": "c0d54f00-18aa-444d-a39b-a9e4816b21ac",
+      "phase": "dispatch",
+      "problem_ref": null,
+      "problem_sha256": null,
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "routing_outcome.v1",
+      "status": "rejected",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    }
+  ]
+}

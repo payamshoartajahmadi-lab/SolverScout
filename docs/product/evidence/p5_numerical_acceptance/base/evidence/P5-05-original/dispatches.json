@@ -1,0 +1,310 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "scipy.milp.highs",
+    "timeout": 30,
+    "seed": 1405,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [
+        "worker → job; one-to-one; units"
+      ],
+      "constraints": [
+        {
+          "lhs": "((x_0_0+x_0_1)+x_0_2)",
+          "name": "row_0",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_1_0+x_1_1)+x_1_2)",
+          "name": "row_1",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_2_0+x_2_1)+x_2_2)",
+          "name": "row_2",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_0+x_1_0)+x_2_0)",
+          "name": "column_0",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_1+x_1_1)+x_2_1)",
+          "name": "column_1",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_2+x_1_2)+x_2_2)",
+          "name": "column_2",
+          "relation": "eq",
+          "rhs": "1"
+        }
+      ],
+      "data_refs": [
+        "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+      ],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+          "name": "cost",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {
+        "costs": [
+          [
+            9.0,
+            2.0,
+            7.0
+          ],
+          [
+            6.0,
+            4.0,
+            3.0
+          ],
+          [
+            5.0,
+            8.0,
+            1.0
+          ]
+        ]
+      },
+      "schema_version": "agent.problem/1",
+      "title": "Assignment",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": "A → job1",
+          "lower": 0.0,
+          "name": "x_0_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "A → job2",
+          "lower": 0.0,
+          "name": "x_0_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "A → job3",
+          "lower": 0.0,
+          "name": "x_0_2",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job1",
+          "lower": 0.0,
+          "name": "x_1_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job2",
+          "lower": 0.0,
+          "name": "x_1_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job3",
+          "lower": 0.0,
+          "name": "x_1_2",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job1",
+          "lower": 0.0,
+          "name": "x_2_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job2",
+          "lower": 0.0,
+          "name": "x_2_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job3",
+          "lower": 0.0,
+          "name": "x_2_2",
+          "type": "binary",
+          "upper": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [
+        "worker → job; one-to-one; units"
+      ],
+      "constraints": [
+        {
+          "lhs": "((x_0_0+x_0_1)+x_0_2)",
+          "name": "row_0",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_1_0+x_1_1)+x_1_2)",
+          "name": "row_1",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_2_0+x_2_1)+x_2_2)",
+          "name": "row_2",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_0+x_1_0)+x_2_0)",
+          "name": "column_0",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_1+x_1_1)+x_2_1)",
+          "name": "column_1",
+          "relation": "eq",
+          "rhs": "1"
+        },
+        {
+          "lhs": "((x_0_2+x_1_2)+x_2_2)",
+          "name": "column_2",
+          "relation": "eq",
+          "rhs": "1"
+        }
+      ],
+      "data_refs": [
+        "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+      ],
+      "deterministic": true,
+      "objectives": [
+        {
+          "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+          "name": "cost",
+          "sense": "minimize"
+        }
+      ],
+      "parameters": {
+        "costs": [
+          [
+            9.0,
+            2.0,
+            7.0
+          ],
+          [
+            6.0,
+            4.0,
+            3.0
+          ],
+          [
+            5.0,
+            8.0,
+            1.0
+          ]
+        ]
+      },
+      "schema_version": "agent.problem/1",
+      "title": "Assignment",
+      "tolerances": {
+        "constraint_atol": 1e-08,
+        "constraint_rtol": 1e-08,
+        "integrality_atol": 1e-08,
+        "objective_atol": 1e-08,
+        "objective_rtol": 1e-08
+      },
+      "variables": [
+        {
+          "label_fa": "A → job1",
+          "lower": 0.0,
+          "name": "x_0_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "A → job2",
+          "lower": 0.0,
+          "name": "x_0_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "A → job3",
+          "lower": 0.0,
+          "name": "x_0_2",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job1",
+          "lower": 0.0,
+          "name": "x_1_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job2",
+          "lower": 0.0,
+          "name": "x_1_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "B → job3",
+          "lower": 0.0,
+          "name": "x_1_2",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job1",
+          "lower": 0.0,
+          "name": "x_2_0",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job2",
+          "lower": 0.0,
+          "name": "x_2_1",
+          "type": "binary",
+          "upper": 1.0
+        },
+        {
+          "label_fa": "C → job3",
+          "lower": 0.0,
+          "name": "x_2_2",
+          "type": "binary",
+          "upper": 1.0
+        }
+      ]
+    }
+  }
+]

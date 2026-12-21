@@ -1,0 +1,37 @@
+{
+  "evidence_kind": "offline_fixture",
+  "job_id": "3bd0e6c8-4d04-46f6-9ad6-4efaee538e83",
+  "status": "queued",
+  "questions": [],
+  "events": [
+    {
+      "type": "queued"
+    },
+    {
+      "problem_ref": "03e0ddb7-a74f-41fa-ae63-ac6e7e8e466d",
+      "revision": 1,
+      "type": "problem_saved"
+    },
+    {
+      "invocation_id": "1f87bb99-35a0-4b8f-9dc2-bdc85cf1c699",
+      "problem_ref": "03e0ddb7-a74f-41fa-ae63-ac6e7e8e466d",
+      "review_required": false,
+      "revision": 1,
+      "type": "problem_registered"
+    }
+  ],
+  "tool_results": [
+    {
+      "tool": "run_solver",
+      "status": "succeeded",
+      "usage": {
+        "compute_seconds": 0,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      },
+      "error": null
+    }
+  ],
+  "actual_solver_executions": 0,
+  "actual_model_api_calls": 0
+}

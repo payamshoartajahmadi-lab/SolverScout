@@ -1,0 +1,46 @@
+{
+  "data_kind": "synthetic",
+  "operational_enabled": false,
+  "controls": {
+    "boundary": {
+      "status": "EVALUATED",
+      "relative_improvement": "0.01",
+      "switch_considerable": false
+    },
+    "below": {
+      "status": "EVALUATED",
+      "relative_improvement": "0.009",
+      "switch_considerable": true
+    },
+    "above": {
+      "status": "EVALUATED",
+      "relative_improvement": "0.011",
+      "switch_considerable": false
+    },
+    "incomplete": {
+      "status": "NOT_EVALUABLE",
+      "relative_improvement": null,
+      "switch_considerable": false
+    },
+    "nonfinite": {
+      "status": "NOT_EVALUABLE",
+      "relative_improvement": null,
+      "switch_considerable": false
+    },
+    "max_boundary": {
+      "status": "EVALUATED",
+      "relative_improvement": "0.01",
+      "switch_considerable": false
+    },
+    "max_below": {
+      "status": "EVALUATED",
+      "relative_improvement": "0.009",
+      "switch_considerable": true
+    },
+    "invalid_history": {
+      "status": "NOT_EVALUABLE",
+      "relative_improvement": null,
+      "switch_considerable": false
+    }
+  }
+}

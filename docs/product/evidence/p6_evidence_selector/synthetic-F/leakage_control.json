@@ -1,0 +1,89 @@
+{
+  "data_kind": "synthetic_contract_probe_on_immutable_records",
+  "decision_key": "sphere_10d_0|10000|1405|ela_knn",
+  "mutation": "Only one held-out NR changed in a disposable in-memory row",
+  "before": {
+    "solver_id": "pso.original",
+    "status": "SELECTED",
+    "reason": null,
+    "evidence": {
+      "active_values": {
+        "linear_model_r2": 0.5
+      },
+      "imputed_features": {},
+      "neighbors": [
+        {
+          "instance_id": "ackley_10d_0",
+          "distance_squared": 0.0
+        },
+        {
+          "instance_id": "ackley_10d_1",
+          "distance_squared": 0.0
+        },
+        {
+          "instance_id": "ackley_10d_2",
+          "distance_squared": 0.0
+        }
+      ],
+      "scores": {
+        "abc.original": 0.35,
+        "cma_es.mealpy": 0.35,
+        "de.original": 0.35,
+        "pso.original": 0.05
+      },
+      "scores_exact": {
+        "abc.original": "7/20",
+        "cma_es.mealpy": "7/20",
+        "de.original": "7/20",
+        "pso.original": "1/20"
+      },
+      "solver_ties": [
+        "pso.original"
+      ]
+    }
+  },
+  "after": {
+    "solver_id": "pso.original",
+    "status": "SELECTED",
+    "reason": null,
+    "evidence": {
+      "active_values": {
+        "linear_model_r2": 0.5
+      },
+      "imputed_features": {},
+      "neighbors": [
+        {
+          "instance_id": "ackley_10d_0",
+          "distance_squared": 0.0
+        },
+        {
+          "instance_id": "ackley_10d_1",
+          "distance_squared": 0.0
+        },
+        {
+          "instance_id": "ackley_10d_2",
+          "distance_squared": 0.0
+        }
+      ],
+      "scores": {
+        "abc.original": 0.35,
+        "cma_es.mealpy": 0.35,
+        "de.original": 0.35,
+        "pso.original": 0.05
+      },
+      "scores_exact": {
+        "abc.original": "7/20",
+        "cma_es.mealpy": "7/20",
+        "de.original": "7/20",
+        "pso.original": "1/20"
+      },
+      "solver_ties": [
+        "pso.original"
+      ]
+    }
+  },
+  "features_sha256": "7932fc293e7ac63a3ad5e78cdec9342f133ad7e25a96bdb93fe2322eb64c38b0",
+  "training_sha256_before": "1755db3d669d4a93b2522d2b4d35be240db2968f63e0888d48ceb8f870fe348b",
+  "training_sha256_after": "1755db3d669d4a93b2522d2b4d35be240db2968f63e0888d48ceb8f870fe348b",
+  "unchanged": true
+}

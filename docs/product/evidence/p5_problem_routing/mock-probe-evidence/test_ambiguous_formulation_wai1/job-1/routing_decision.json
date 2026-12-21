@@ -1,0 +1,122 @@
+{
+  "schema_version": "routing_decision.v1",
+  "decisions": [
+    {
+      "ref": "0d968cc4-d0d1-423d-b972-0274b6b6b84e",
+      "kind": "routing_decision",
+      "sha256": "28ce5956eaabcc9c0d0bd80d031bcc785d2295771faa9a98a11392cb11628fd9",
+      "decision": "rejected",
+      "eligible": [],
+      "environment_fingerprint": "61b004fc3fce9f06979a1b1c1d61a224a1e790814736d52a66fcc6b68c290a61",
+      "evidence": {
+        "issues": [
+          {
+            "field": [
+              "objectives",
+              0,
+              "sense"
+            ],
+            "reason": "missing"
+          }
+        ],
+        "requirement": "auto"
+      },
+      "excluded": [],
+      "family": "invalid_model",
+      "frozen_environment_fingerprint": "61b004fc3fce9f06979a1b1c1d61a224a1e790814736d52a66fcc6b68c290a61",
+      "hard_fe": false,
+      "input_bindings": [],
+      "invocation_id": "5e9deffa-0e93-4857-84b6-e84209a0bc58",
+      "job_id": "0e7154e1-bc39-44e4-845e-a459c783cf5c",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": null,
+      "problem_revision": null,
+      "problem_schema_version": null,
+      "problem_sha256": null,
+      "proposed": {
+        "solver_id": "register_problem"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "missing",
+        "INVALID_TOOL_ARGUMENTS"
+      ],
+      "recommended": null,
+      "remaining_budget": {
+        "active_seconds": 599.9966279580003,
+        "compute_seconds": 170.0,
+        "evaluation_coverage": "complete",
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    },
+    {
+      "ref": "7e966c60-d260-483e-9897-a2b5400370cc",
+      "kind": "routing_decision",
+      "sha256": "a0b4fc2b5f7ae711e11912cbe43f018f2f23dc34595fc91e0c168e837516e4a8",
+      "decision": "rejected",
+      "eligible": [],
+      "environment_fingerprint": "61b004fc3fce9f06979a1b1c1d61a224a1e790814736d52a66fcc6b68c290a61",
+      "evidence": {
+        "requirement": "auto"
+      },
+      "excluded": [],
+      "family": "unformulated",
+      "frozen_environment_fingerprint": "61b004fc3fce9f06979a1b1c1d61a224a1e790814736d52a66fcc6b68c290a61",
+      "hard_fe": false,
+      "input_bindings": [],
+      "invocation_id": "14ec8f07-e151-481f-9953-78967e9bdc77",
+      "job_id": "0e7154e1-bc39-44e4-845e-a459c783cf5c",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": null,
+      "problem_revision": null,
+      "problem_schema_version": null,
+      "problem_sha256": null,
+      "proposed": {
+        "solver_id": "run_solver"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "FORMULATION_REQUIRED",
+        "CLARIFICATION_REQUIRED"
+      ],
+      "recommended": null,
+      "remaining_budget": {
+        "active_seconds": 599.9965162499993,
+        "compute_seconds": 0.0,
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    }
+  ],
+  "outcomes": [
+    {
+      "ref": "d2b43c05-c51b-4bf5-a045-49ec69aa3d0c",
+      "kind": "routing_outcome",
+      "sha256": "3086be9371e47e6307dbedc238941137ac57f24d9ef52a4b67c95c6cb007263f",
+      "actual": null,
+      "candidate_refs": [],
+      "decision_ref": "7e966c60-d260-483e-9897-a2b5400370cc",
+      "decision_sha256": "a0b4fc2b5f7ae711e11912cbe43f018f2f23dc34595fc91e0c168e837516e4a8",
+      "error_code": "CLARIFICATION_REQUIRED",
+      "invocation_id": "14ec8f07-e151-481f-9953-78967e9bdc77",
+      "job_id": "0e7154e1-bc39-44e4-845e-a459c783cf5c",
+      "phase": "dispatch",
+      "problem_ref": null,
+      "problem_sha256": null,
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "routing_outcome.v1",
+      "status": "rejected",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    }
+  ]
+}

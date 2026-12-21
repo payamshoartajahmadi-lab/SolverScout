@@ -16,14 +16,19 @@ from uuid import uuid4
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
-from p_mc_optimizer.domain.models import ExecutionPolicy, JobPhase, ProblemInput, ProblemRevision
+from p_mc_optimizer.domain.models import DomainError, ExecutionPolicy, JobPhase, ProblemInput, ProblemRevision
 from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.llm.client import REPAIRABLE_ERROR_CODES, invoke_role
 from p_mc_optimizer.llm.storage import job_call_metadata
+from p_mc_optimizer.persistence.repository import (
+    OUTCOME_IDENTITY_ERROR, OutcomeIdentityError, best_observation, execution_slot,
+    require_matching_replay, require_outcome_identity,
+)
 from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.reporting import (
-    TRIAL_COLUMNS, add_progress, csv_bytes, evaluation_records, html_bytes, json_bytes, template_explanation,
+    add_progress, evaluation_records, html_bytes, json_bytes, template_explanation, trial_report_csv,
 )
+from p_mc_optimizer.reporting.configuration import catalog_execution_configuration, selected_catalog_configuration
 from p_mc_optimizer.selection.policies import (
     SelectionContext, SelectionPolicy, derive_seed, validate_plan,
 )
@@ -282,11 +287,14 @@ class Workflow:
             return self.stop(code, "تابع یا قرارداد ارزیابی مسئله معتبر نیست.", reason="validation_error")
         self.repo.freeze_problem(self.job_id, _model(revision), worker_id=self.worker_id)
 
-    def _time_left(self, phase):
-        elapsed = sum(
+    def _elapsed_compute_seconds(self, rows):
+        return sum(
             (row.get("outcome") or {}).get("elapsed_compute_seconds", 0)
-            for row in self.repo.list_executions(self.job_id)
+            for row in rows
         )
+
+    def _time_left(self, phase):
+        elapsed = self._elapsed_compute_seconds(self.repo.list_executions(self.job_id))
         policy = self.policy
         if phase == "verification":
             return min(policy.verification_time_reserve_seconds, policy.max_compute_seconds - elapsed)
@@ -295,23 +303,33 @@ class Workflow:
     def seed_identity(self, algorithm_id):
         return algorithm_id or "none"
 
-    def build_trial(self, revision, **fields):
-        return trial_request(revision, **fields)
+    def build_trial(self, revision, *, config_id=None, **fields):
+        trial = trial_request(revision, **fields)
+        if config_id is not None and config_id != trial.config_id:
+            raise DomainError("PLAN_VALIDATION_ERROR", "پیکربندی با روش ثبت‌شده سازگار نیست.")
+        return trial
 
-    def _execute(self, phase, quota, *, algorithm_id=None, replicate_index=0, reference=None):
-        from p_mc_optimizer.domain.models import ExecutionRequest, ExecutionResult
+    def replayed_result(self, row):
+        from p_mc_optimizer.domain.models import ExecutionResult
+
+        outcome = row["outcome"]
+        if outcome is None:
+            return None
+        if outcome == {"error": OUTCOME_IDENTITY_ERROR}:
+            raise OutcomeIdentityError(row)
+        require_outcome_identity(row, outcome, self.revision.problem_math_hash)
+        if outcome["execution_status"] == "unknown_outcome" and "execution_id" not in outcome:
+            error = outcome["error"]
+            raise DomainError(error["error_code"], error["message_fa"])
+        return ExecutionResult.model_validate(outcome)
+
+    def _execute(self, phase, quota, *, algorithm_id=None, config_id=None, replicate_index=0, reference=None):
+        from p_mc_optimizer.domain.models import ExecutionRequest
 
         revision = self.revision
-        rows = self.repo.list_executions(self.job_id)
-        for row in rows:
-            trial = row.get("request") or {}
-            if (row["phase"] == phase and trial.get("algorithm_id") == algorithm_id and
-                    trial.get("replicate_index", 0) == replicate_index):
-                if row["outcome"]:
-                    return ExecutionResult.model_validate(row["outcome"])
-                return None
-        deadline = self._time_left(phase)
-        if deadline <= 0 or self.cancelled(immediate=True) or self.shutdown():
+        prior = execution_slot(self.repo.list_executions(self.job_id), phase, algorithm_id, replicate_index)
+        deadline = prior["deadline_seconds"] if prior is not None else self._time_left(phase)
+        if prior is None and (deadline <= 0 or self.cancelled(immediate=True) or self.shutdown()):
             return None
         seed = derive_seed(self.policy.master_seed, revision.problem_math_hash,
                            phase, self.seed_identity(algorithm_id), replicate_index)
@@ -320,13 +338,15 @@ class Workflow:
         if algorithm_id is not None:
             trial = self.build_trial(
                 revision, job_id=self.job_id, trial_id=str(uuid4()), attempt_id=execution_id,
-                idempotency_key=str(uuid4()), algorithm_id=algorithm_id, seed=seed, phase=phase,
+                idempotency_key=str(uuid4()), algorithm_id=algorithm_id, config_id=config_id, seed=seed, phase=phase,
                 replicate_index=replicate_index, evaluation_quota=quota, deadline_seconds=deadline,
             )
+        if prior is not None:
+            require_matching_replay(prior, quota, _model(trial))
         row = self.repo.start_execution(self.job_id, phase, quota, deadline, trial_request=_model(trial),
                                         execution_id=execution_id, worker_id=self.worker_id)
         if not row["created"]:
-            return ExecutionResult.model_validate(row["outcome"]) if row["outcome"] else None
+            return self.replayed_result(row)
         request = ExecutionRequest(
             job_id=self.job_id, execution_id=execution_id, phase=phase, revision=revision,
             seed=seed, evaluation_quota=quota, deadline_seconds=deadline, trial=trial,
@@ -449,21 +469,21 @@ class Workflow:
         for row in sorted(self.workflow["candidate_plan"]["candidates"], key=lambda row: row["algorithm_id"]):
             for replicate in range(self.policy.pilot_repeats):
                 result = self._execute("pilot", self.policy.pilot_evaluations,
-                                       algorithm_id=row["algorithm_id"], replicate_index=replicate)
+                                       algorithm_id=row["algorithm_id"], config_id=row["config_id"],
+                                       replicate_index=replicate)
                 failure = self._search_error(result)
                 if failure:
                     return failure
 
     def select_solver(self):
-        from p_mc_optimizer.domain.models import CandidatePlan, ExecutionResult, TrialRequest
+        from p_mc_optimizer.domain.models import CandidatePlan, TrialRequest
         self.phase("selecting")
         if self.repo.get_decision(self.job_id):
             return
         policy = self.policy
         plan = CandidatePlan.model_validate(self.workflow["candidate_plan"])
-        results = [(TrialRequest.model_validate(row["request"]),
-                    ExecutionResult.model_validate(row["outcome"]))
-                   for row in self.repo.list_executions(self.job_id)
+        results = [(TrialRequest.model_validate(row["request"]), self.replayed_result(row))
+                   for row in self.repo.list_executions(self.job_id, for_report=True)
                    if row["phase"] == "pilot" and row["outcome"]]
         context = SelectionContext(policy, self.revision, plan, self.workflow["proposal_source"])
         decision = SELECTION.decide(results, context)
@@ -472,22 +492,25 @@ class Workflow:
     def run_main_trial(self):
         self.phase("solving")
         decision = self.repo.get_decision(self.job_id)
+        if decision is None:
+            raise DomainError("PLAN_VALIDATION_ERROR", "تصمیم اجرای اصلی ثبت نشده است.")
         algorithm = decision.get("selected_algorithm_id")
+        config_id = decision.get("selected_config_id")
+        if self.policy.policy_version in {"2.0", "2.1"} and (algorithm is None) != (config_id is None):
+            raise DomainError("PLAN_VALIDATION_ERROR", "روش و پیکربندی تصمیم اجرای اصلی باید با هم ثبت شده باشند.")
         if algorithm is None:
             self.keep("stop", {"status": "completed", "reason": "insufficient_evidence", "error": None})
             self.event("stage_skipped", stage="main", reason="insufficient_evidence")
             return
-        result = self._execute("main", self.policy.main_evaluations, algorithm_id=algorithm)
+        result = self._execute("main", self.policy.main_evaluations, algorithm_id=algorithm, config_id=config_id)
         failure = self._search_error(result)
         if failure:
             return failure
         self.keep("stop", {"status": "completed", "reason": result.termination_reason,
                            "error": _model(result.error)})
 
-    def _best(self):
-        observations = [(row["outcome"]["best"], row) for row in self.repo.list_executions(self.job_id)
-                        if row["phase"] != "verification" and (row.get("outcome") or {}).get("best")]
-        return min(observations, key=lambda pair: pair[0]["score_for_minimization"], default=(None, None))
+    def _best(self, rows):
+        return best_observation(rows)
 
     def can_verify(self, stop):
         return stop.get("status") not in {"failed", "cancelled"}
@@ -496,7 +519,10 @@ class Workflow:
         from p_mc_optimizer.domain.models import EvaluationRecord
 
         self.phase("verifying")
-        best, _ = self._best()
+        rows = self.repo.list_executions(self.job_id, for_report=True)
+        if any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows):
+            return self.stop(OUTCOME_IDENTITY_ERROR["error_code"], OUTCOME_IDENTITY_ERROR["message_fa"])
+        best, _ = self._best(rows)
         stop = self.workflow.get("stop") or {}
         if not best or not self.can_verify(stop):
             self.event("stage_skipped", stage="verification", reason="no_verifiable_candidate")
@@ -536,11 +562,20 @@ class Workflow:
         self.phase("reporting")
         job = self.job
         wf = job["workflow"]
-        rows = self.repo.list_executions(self.job_id)
-        best, origin_row = self._best()
+        rows = self.repo.list_executions(self.job_id, for_report=True)
+        best, origin_row = self._best(rows)
         decision = self.repo.get_decision(self.job_id) or {}
-        verification = wf.get("verification")
+        stage = execution_slot(rows, "verification")
+        verification = ((stage or {}).get("outcome") or {}).get("validation")
         stop = wf.get("stop") or {}
+        cached = wf.get("verification")
+        unbacked = (isinstance(cached, dict)
+                    and (cached.get("validation_status") or cached.get("status")) == "passed"
+                    and verification is None)
+        binding_failed = unbacked or any(row["outcome"] == {"error": OUTCOME_IDENTITY_ERROR} for row in rows)
+        if binding_failed:
+            verification = None
+            stop = {"status": "failed", "reason": "execution_error", "error": OUTCOME_IDENTITY_ERROR}
         verification_status = (verification or {}).get("validation_status") or (verification or {}).get("status")
         job_status = stop.get("status", "completed")
         if self.cancelled(immediate=True):
@@ -557,11 +592,15 @@ class Workflow:
         else:
             solution_status = "validation_incomplete"
         confirmed = best if solution_status == "valid_best_found" else None
-        origins = None if best is None else {
+        origins = None if best is None or binding_failed else {
             "phase": origin_row["phase"], "execution_id": origin_row["execution_id"],
             "trial_id": origin_row["trial_id"], "algorithm_id": (origin_row.get("request") or {}).get("algorithm_id"),
             "evaluation_id": best["evaluation_id"],
         }
+        catalog_policy = self.policy.policy_version in {"2.0", "2.1"}
+        selected_configuration = selected_catalog_configuration(decision, rows) if catalog_policy else None
+        if origins is not None and catalog_policy:
+            origins.update(catalog_execution_configuration(origin_row))
         trials = []
         histories = []
         for row in rows:
@@ -570,7 +609,8 @@ class Workflow:
                 numeric = (row["request"] or {}).get("numeric_execution")
                 effective = dict((parameter["name"], parameter["value"]) for parameter in
                                  numeric["effective_configuration"]["parameters"]) if numeric else {}
-                trials.append({**row["request"], **outcome,
+                provenance = catalog_execution_configuration(row)
+                trials.append({**row["request"], **outcome, **provenance,
                                **({"policy_id": numeric["policy_id"],
                                    "effective_config_hash": numeric["effective_config_hash"],
                                    "effective_epoch": effective.get("epoch"),
@@ -590,8 +630,14 @@ class Workflow:
         partial = (solution_status != "valid_best_found" or job_status != "completed" or bool(stop.get("error"))
                    or stop.get("reason") in {"insufficient_evidence", "time_budget"})
         revision = _model(self.revision)
+        if job["policy"].get("configuration_policy", "off") != "off":
+            configuration_fields, compute_timing = self.repo.catalog_configuration_report(self.job_id, rows)
+        else:
+            configuration_fields = {}
+            compute_timing = {"elapsed_compute_seconds": self._elapsed_compute_seconds(rows)}
         self.report = {
             "schema_version": "1.0", "job_id": self.job_id, "job_status": job_status, "phase": "reporting",
+            **configuration_fields,
             "input": job["input"], "problem_revision": revision, "policy": job["policy"],
             "problem_math_hash": (revision or {}).get("problem_math_hash"),
             "evaluation_contract_hash": (revision or {}).get("evaluation_contract_hash"),
@@ -601,6 +647,7 @@ class Workflow:
             "selection_status": decision.get("selection_status", "not_reached"),
             "selected_algorithm_id": decision.get("selected_algorithm_id"),
             "selected_config_id": decision.get("selected_config_id"),
+            **({"selected_configuration": selected_configuration} if catalog_policy else {}),
             "solution_origin": origins, "best_evaluation_id": confirmed["evaluation_id"] if confirmed else None,
             "best_x": confirmed["x"] if confirmed else None,
             "objective_raw": confirmed["objective_raw"] if confirmed else None,
@@ -616,8 +663,7 @@ class Workflow:
             "llm_profile": {key: value for key, value in (job.get("llm_profile") or {}).items()
                             if key not in {"credential_ref", "credential_generation"}} or None,
             "llm_calls": calls, "cost_estimate": None,
-            "timing": {"elapsed_compute_seconds": sum((row["outcome"] or {}).get("elapsed_compute_seconds", 0)
-                                                       for row in rows),
+            "timing": {**compute_timing,
                        "elapsed_wall_seconds": _seconds_since(job.get("created_at")),
                        "elapsed_user_wait_seconds": self.user_wait_seconds(),
                        "elapsed_llm_seconds": sum(call.get("elapsed_seconds", 0) or 0 for call in calls)},
@@ -797,11 +843,12 @@ class Workflow:
         report = self.report
         from p_mc_optimizer.runtime_provenance import report_runtime_provenance
 
+        self.repo.check_report_verification(self.job_id, report, worker_id=self.worker_id)
         report["runtime_provenance"] = report_runtime_provenance(self.repo, self.job_id)
         artifacts = [
             self.repo.save_artifact(self.job_id, "report_json", json_bytes(report), suffix=".json", worker_id=self.worker_id),
             self.repo.save_artifact(self.job_id, "report_html", html_bytes(report), suffix=".html", worker_id=self.worker_id),
-            self.repo.save_artifact(self.job_id, "trials_csv", csv_bytes(report["trials"], TRIAL_COLUMNS),
+            self.repo.save_artifact(self.job_id, "trials_csv", trial_report_csv(report),
                                     suffix=".csv", worker_id=self.worker_id),
         ]
         artifacts.extend(self.additional_artifacts(report))

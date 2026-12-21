@@ -1,0 +1,243 @@
+{
+  "phase": "P6",
+  "status": "READY_FOR_REVIEW",
+  "scope": "software_acceptance_only",
+  "base_sha": "47f12b157b06b4f6c49c0d32f252999a00fc045a",
+  "code_tested_sha": "f474a629a959c07c666026c744b648b09218ea0a",
+  "branch": "product/p6-evidence-selector",
+  "pinned_r4_sha": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "spec_sha256": "0fea059cf60f0bd8b324aa533271cb8c9f7e4a69b46cae8ee75e759184c4385f",
+  "software_acceptance": [
+    {
+      "id": "P6-01",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-02",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-03",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-04",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-05",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-06",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-07",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-08",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-09",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-10",
+      "status": "PASS"
+    },
+    {
+      "id": "P6-11",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "tests": {
+    "product_offline_and_p4": {
+      "tests": 155,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 155,
+      "seconds": 30.229,
+      "classname_counts": {
+        "tests.agent.test_agent_workspace_ui": 1,
+        "tests.agent.test_dynamic_report_contract": 5,
+        "tests.agent.test_p1_config_identity": 7,
+        "tests.agent.test_p1_fix_agent": 9,
+        "tests.agent.test_p2_configuration_profile": 14,
+        "tests.agent.test_p2_fix_active_profile": 2,
+        "tests.agent.test_p5_dispatch_guards": 9,
+        "tests.agent.test_p5_routing_classification": 16,
+        "tests.agent.test_p5_routing_records": 6,
+        "tests.agent.test_p5_structured_contracts": 14,
+        "tests.agent.test_p6_observation_integration": 3,
+        "tests.agent.test_p6_selector_records": 4,
+        "tests.agent.test_report_html": 5,
+        "tests.test_p31_advisor_contract": 7,
+        "tests.test_p31_runner_failure": 7,
+        "tests.test_p4_selection_evaluation": 19,
+        "tests.test_p6_selector_core": 17,
+        "tests.test_p6_selector_training": 10
+      }
+    },
+    "p6_new": 34,
+    "previous_product_mock_and_P4": 121,
+    "frozen_R1_R4_pure": {
+      "tests": 133,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 133,
+      "seconds": 33.637,
+      "classname_counts": {
+        "tests.test_eval_policies": 20,
+        "tests.test_offline_policies": 27,
+        "tests.test_paired_statistics": 28,
+        "tests.test_validate_performance_matrix.ValidatePerformanceMatrixTests": 58
+      }
+    }
+  },
+  "offline_intakes": {
+    "synthetic-E2": {
+      "intake_status": "SYNTHETIC_CONTRACT_COMPLETE",
+      "exit_code": 0,
+      "coverage": [
+        {
+          "budget": "10000",
+          "data_kind": "synthetic_contract",
+          "status": "SYNTHETIC_CONTRACT_COMPLETE",
+          "source_rows": "1440",
+          "matched_seed_groups": "360",
+          "folds": "4",
+          "heldout_decisions": "360",
+          "exact_r3_matches": "360",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        },
+        {
+          "budget": "20000",
+          "data_kind": "synthetic_contract",
+          "status": "SYNTHETIC_CONTRACT_COMPLETE",
+          "source_rows": "1440",
+          "matched_seed_groups": "360",
+          "folds": "4",
+          "heldout_decisions": "360",
+          "exact_r3_matches": "360",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        }
+      ],
+      "dataset_sha256": "6b7a9391bafb66f363ed6503b97a23f84b6494b16b845ba147dc111db0f2b084",
+      "model_product_loadable": false,
+      "activation": "BLOCKED",
+      "official_gate2": "NOT_EVALUATED"
+    },
+    "synthetic-F": {
+      "intake_status": "SYNTHETIC_CONTRACT_COMPLETE",
+      "exit_code": 0,
+      "coverage": [
+        {
+          "budget": "10000",
+          "data_kind": "synthetic_contract",
+          "status": "SYNTHETIC_CONTRACT_COMPLETE",
+          "source_rows": "1440",
+          "matched_seed_groups": "360",
+          "folds": "4",
+          "heldout_decisions": "360",
+          "exact_r3_matches": "360",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        },
+        {
+          "budget": "20000",
+          "data_kind": "synthetic_contract",
+          "status": "SYNTHETIC_CONTRACT_COMPLETE",
+          "source_rows": "1440",
+          "matched_seed_groups": "360",
+          "folds": "4",
+          "heldout_decisions": "360",
+          "exact_r3_matches": "360",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        }
+      ],
+      "dataset_sha256": "342ff504f3b4115ad827810beb3fb291782c92f013d8604acf1ee1b065225281",
+      "model_product_loadable": false,
+      "activation": "BLOCKED",
+      "official_gate2": "NOT_EVALUATED"
+    },
+    "observed-blocked": {
+      "intake_status": "BLOCKED",
+      "exit_code": 2,
+      "coverage": [
+        {
+          "budget": "10000",
+          "data_kind": "observed",
+          "status": "BLOCKED",
+          "source_rows": "0",
+          "matched_seed_groups": "0",
+          "folds": "0",
+          "heldout_decisions": "0",
+          "exact_r3_matches": "0",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        },
+        {
+          "budget": "20000",
+          "data_kind": "observed",
+          "status": "BLOCKED",
+          "source_rows": "0",
+          "matched_seed_groups": "0",
+          "folds": "0",
+          "heldout_decisions": "0",
+          "exact_r3_matches": "0",
+          "mismatches": "0",
+          "mapped_product_pairs": "0",
+          "product_comparable": "False"
+        }
+      ],
+      "dataset_sha256": null,
+      "model_product_loadable": false,
+      "activation": "BLOCKED",
+      "official_gate2": "NOT_EVALUATED"
+    }
+  },
+  "observed_training": "BLOCKED",
+  "observed_scientific_evaluation": "NOT_EVALUATED",
+  "authorized_product_model_installed": false,
+  "automatic_activation": "BLOCKED",
+  "actual_consumption": {
+    "new_solver_runs": 0,
+    "new_objective_evaluations": 0,
+    "new_profile_samples": 0,
+    "real_llm_calls": 0,
+    "performance_matrix_runs": 0
+  },
+  "full_product_numerical_regression": "NOT_RUN_P6_ZERO_COMPUTE_SCOPE",
+  "historical_P5_numerical_evidence_preserved": true,
+  "fixture_replay": {
+    "data_kind": "synthetic_contract_fixture",
+    "model_calls_per_mock_path": 6,
+    "mock_ledger_FE_per_path": 1001,
+    "same_solver_seed_configuration_allocation_and_ledger": true
+  },
+  "limitations": [
+    "No authorized observed matrix/index; actual P4 scientific evaluation remains NOT_EVALUATED.",
+    "No reviewed exact research-product mapping or complete observed predecision time/FE/timestamp ledgers.",
+    "Observed candidate serialization checked with a mock loader; actual loader exercised with an explicitly synthetic temporary mock-authorization contract only.",
+    "Product integration replays inject a synthetic recommendation; no actual product model available or installed.",
+    "Legacy catalog workflow without a P5 routing decision is unaffected; observation operates on Agent P5 routing records."
+  ]
+}

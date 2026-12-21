@@ -1,0 +1,150 @@
+{
+  "schema_version": "solverscout.p5.numerical_acceptance_plan/1",
+  "prepared_at_utc": "2026-12-20T08:29:44.121740+00:00",
+  "spec_sha256": "f4930beb289cf581e1d10381dc7eb0fa8f30cc2e7db395ee9c076b7c996dbede",
+  "product_base": "54725635c8d010e2582a093f1796284224ad2d27",
+  "frozen_code": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "authorization": {
+    "status": "PENDING_EXPLICIT_LOCAL_NUMERICAL_APPROVAL",
+    "source": "P5 scope states document alone authorizes no computation/live execution/publication; user authorized phase and push; separate local budget confirmation requested."
+  },
+  "provider": "httpx.MockTransport fixture only; no real contact, no connection check, no search",
+  "scenarios": [
+    {
+      "id": "P5-01",
+      "reference": {
+        "x": 2,
+        "y": 2,
+        "objective": 10
+      },
+      "solver": "scipy.linprog.highs",
+      "max_seconds": 30,
+      "tolerance": 1e-08
+    },
+    {
+      "id": "P5-02-integer",
+      "reference": {
+        "A": 2,
+        "B": 2,
+        "objective": 160
+      },
+      "solver": "scipy.milp.highs",
+      "max_seconds": 30,
+      "tolerance": 1e-07
+    },
+    {
+      "id": "P5-02-mixed",
+      "reference": {
+        "A": 3,
+        "B": "5/3",
+        "objective": "520/3"
+      },
+      "solver": "scipy.milp.highs",
+      "max_seconds": 30,
+      "tolerance": 1e-07
+    },
+    {
+      "id": "P5-03",
+      "reference": {
+        "x": 3,
+        "objective": 2
+      },
+      "solver": "scipy.minimize.slsqp",
+      "max_seconds": 30,
+      "max_total_fe": 500,
+      "max_solve_fe": 499,
+      "point_atol": 0.0001,
+      "objective_atol": 1e-08
+    },
+    {
+      "id": "P5-04",
+      "reference": -1,
+      "proof_scope": "feasible/recomputed/gap recorded; approximate global only",
+      "max_seconds": 30,
+      "qualification_max_seconds": 120,
+      "midrun_qualification_ceiling_fe": 9000,
+      "job_ceiling_fe": 5502,
+      "solve_ceiling_fe": 5501,
+      "selection": "fixed seed chooses among sorted qualified cards; no oracle or forced winner"
+    },
+    {
+      "id": "P5-05-original",
+      "reference": {
+        "pairs": {
+          "A": "job2",
+          "B": "job1",
+          "C": "job3"
+        },
+        "cost": 9
+      },
+      "solver": "scipy.milp.highs",
+      "max_seconds": 30
+    },
+    {
+      "id": "P5-05-swapped",
+      "reference": {
+        "pairs": {
+          "A": "job1",
+          "B": "job2",
+          "C": "job3"
+        },
+        "cost": 9
+      },
+      "solver": "scipy.milp.highs",
+      "max_seconds": 30
+    },
+    {
+      "id": "P5-06",
+      "reference": 80,
+      "solver": "ortools.routing.tsp_cycle",
+      "max_seconds": 30,
+      "environment": "addon"
+    },
+    {
+      "id": "P5-07",
+      "reference": 5,
+      "solver": "ortools.cp_sat.job_shop",
+      "max_seconds": 30,
+      "environment": "addon"
+    },
+    {
+      "id": "P5-10-infeasible",
+      "expected_backend": "infeasible",
+      "solver": "scipy.linprog.highs",
+      "max_seconds": 30
+    },
+    {
+      "id": "P5-10-unbounded",
+      "expected_backend": "unbounded",
+      "solver": "scipy.linprog.highs",
+      "max_seconds": 30
+    },
+    {
+      "id": "P5-10-timeout",
+      "expected_status": "timed_out",
+      "expected_backend": "unknown",
+      "solver": "scipy.linprog.highs",
+      "max_seconds": 0.01
+    }
+  ],
+  "seed": 1405,
+  "base_env": "Python 3.12.16 SciPy 1.16.3 NumPy 1.26.0 MEALPY 3.0.3; no OR-Tools",
+  "addon_env": "separate local venv, original core packages read through .pth; OR-Tools 9.10.4067, absl-py 2.5.1, immutabledict 4.3.1",
+  "verification": "Every admitted test uses independent verify_solution and source checker where applicable, max 30s per tool; LP/MILP/OR-Tools objective evaluation count unknown, no hard FE fiction.",
+  "suite_hashes": {
+    "tests/fixtures/agent_acceptance/assignment_costs.csv": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+    "tests/fixtures/agent_acceptance/dynamic/D04_tsp.json": "68f13b8844893bb9ce69253b920ccefabb37333eecd6e841489bda3c444fdf23",
+    "tests/fixtures/agent_acceptance/dynamic/D05_job_shop.csv": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488",
+    "tests/agent/p5_numeric_acceptance.py": "3f794a248ddedb377d2e7c1ed5d5b12e5a1430bdd78942cfb8dcc7858a24f034",
+    "tests/agent/p5_catalog_acceptance.py": "78d1cc546a445cee1e9b227132575e78a25da7c392414140aa888b1a979b13b7",
+    "requirements-agent-ortools.lock": "d98806896834474c1152a570ad76ac4fade358b2f6da2b943fd34fa6b249c3f9"
+  },
+  "testing": {
+    "reuse_saved_results": true,
+    "fresh_solver_runs": 0,
+    "fresh_objective_evaluations": 0,
+    "real_api_calls": 0,
+    "actual_numerical_status": "NOT_RUN"
+  },
+  "stop": "No API, no new matrix, no auto retry or changed acceptance thresholds; preserve any attempts if later approved."
+}

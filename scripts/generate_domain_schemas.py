@@ -9,12 +9,14 @@ from p_mc_optimizer.domain.models import (
 )
 from p_mc_optimizer.llm.narrative_models import NarrativeDraftV3, NarrativeReviewV1, ReportEvidenceV3, ReviewerContextV1_1
 from p_mc_optimizer.llm.models import provider_schema
+from p_mc_optimizer.profiling.configuration import ConfigurationDecision, ConfigurationProfile
 from p_mc_optimizer.reporting import json_bytes
 from p_mc_optimizer.research.contracts import (
     AdvisorPlanV2, CreateJobV2, EvidencePassage, ExecutionPolicyInputV2, ResearchOutcome,
     ResearchQueryPlan, ResearchSnapshot, SearchHit, SearchProblemProfile, SearchProfile,
     SearchRequest, SourceDocument, SourceRule, SourceSnapshot,
 )
+from p_mc_optimizer.research.contracts_v21 import CreateJobV21, ExecutionPolicyInputV21
 
 SCHEMAS = {
     "create_job": CreateJob,
@@ -54,6 +56,11 @@ if __name__ == "__main__":
         for name, model in contracts.items():
             (root / f"{name}.v{version}.json").write_bytes(json_bytes(model.model_json_schema()) + b"\n")
 
+    for name, model in {
+        "create_job.v2.1": CreateJobV21, "execution_policy_input.v2.1": ExecutionPolicyInputV21,
+        "configuration_profile.v1": ConfigurationProfile, "configuration_decision.v1": ConfigurationDecision,
+    }.items():
+        (root / f"{name}.json").write_bytes(json_bytes(model.model_json_schema()) + b"\n")
 
     for name, model in {"explainer.v3": NarrativeDraftV3, "narrative_review.v1": NarrativeReviewV1, "report_evidence.v3": ReportEvidenceV3,
                         "narrative_review_context.v1.1": ReviewerContextV1_1}.items():

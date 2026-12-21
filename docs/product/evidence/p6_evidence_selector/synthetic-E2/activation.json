@@ -1,0 +1,40 @@
+{
+  "schema_version": "solverscout.p6.activation/1",
+  "status": "BLOCKED",
+  "mode": "observe_only",
+  "scientific_gate2": "NOT_EVALUATED",
+  "data_kind": "synthetic_contract",
+  "product_loadable": false,
+  "reasons": [
+    "SCIENTIFIC_AND_COMPARABLE_PRODUCT_COST_APPROVAL_REQUIRED",
+    "SEPARATE_OWNER_ACTIVATION_REQUIRED",
+    "SYNTHETIC_CONTRACT_ONLY",
+    "SYNTHETIC_CONTRACT_ONLY"
+  ],
+  "automatic_activation": false,
+  "p4_synthetic_negative_control_F": {
+    "data_kind": "synthetic",
+    "official_result": "NOT_EVALUATED",
+    "source_sha256": "b64916bbe6319074010783123438d3aae0b709d396dfcb4275c63f74d7048a9c",
+    "budgets": {
+      "10000": {
+        "gate1": "PASS",
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "FAIL",
+        "gate2_simulated_holm": "FAIL"
+      },
+      "20000": {
+        "gate1": "PASS",
+        "gate2": "NOT_EVALUATED",
+        "gate2_simulated_raw": "FAIL",
+        "gate2_simulated_holm": "FAIL"
+      }
+    }
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  }
+}

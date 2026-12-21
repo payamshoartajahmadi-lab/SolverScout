@@ -173,6 +173,16 @@ def source_settings(attempt):
     revision = snapshot["revision"]
     rows = snapshot["sources"]
     st.caption(f"نسخهٔ فهرست · {revision} | منابع فعال · {sum(bool(row['enabled']) for row in rows)}")
+    from p_mc_optimizer.agent.sources import initial_source_rules
+
+    existing = {row["source_id"] for row in rows}
+    presets = {rule.source_id: rule for rule in initial_source_rules() if rule.source_id not in existing}
+    if presets:
+        with st.expander("افزودن منابع رسمی"):
+            choices = st.multiselect("مستندات", list(presets), format_func=lambda key: presets[key].label)
+            if st.button("افزودن و فعال‌کردن منابع انتخابی", disabled=not choices):
+                additions = [presets[key].model_dump(mode="json") | {"enabled": True} for key in choices]
+                _save_sources(attempt, revision, rows + additions)
     st.caption("مسیرها را در هر سطر به صورت آرایهٔ JSON وارد کنید. نمونه: [\"/thieu1995/mealpy\"].")
     fields = ["source_id", "label", "hostname", "path_prefixes", "source_kind", "include_subdomains", "enabled"]
     display_rows = [

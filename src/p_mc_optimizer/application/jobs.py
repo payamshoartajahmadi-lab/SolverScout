@@ -53,6 +53,9 @@ def public_job(job: dict) -> dict:
     public = {key: value for key, value in job.items() if key not in INTERNAL_JOB_FIELDS}
     if job["policy"]["policy_version"] == "2.1":
         public["source_sync_run_id"] = job["workflow"].get("source_sync_run_id")
+    if job["policy"].get("configuration_policy") == "ela_de_v1":
+        analysis = (job.get("workflow") or {}).get("configuration_analysis") or {}
+        public["configuration_analysis_status"] = analysis.get("status")
     return public
 
 
@@ -74,12 +77,16 @@ class ApplicationService:
             raise ApiError(422, "INVALID_SCHEMA", "سربرگ Idempotency-Key معتبر الزامی است.")
         idempotency_key = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
         payload = request.model_dump(mode="json")
+        if payload["policy"].get("configuration_policy") == "off":
+            payload["policy"].pop("configuration_policy")
         request_hash = hashlib.sha256(json_text(payload).encode("utf-8")).hexdigest()
         policy_type = {"1.0": ExecutionPolicy, "2.0": ExecutionPolicyV2, "2.1": ExecutionPolicyV21}[
             request.policy.policy_version
         ]
         v2 = policy_type is not ExecutionPolicy
         policy = policy_type.from_input(request.policy).model_dump(mode="json")
+        if policy.get("configuration_policy") == "off":
+            policy.pop("configuration_policy")
         with self.repo.connect() as connection:
             connection.execute("BEGIN")
             existing = self._idempotent_job(connection, idempotency_key, request_hash)

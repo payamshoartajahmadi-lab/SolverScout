@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:51572",
+  "viewports": [
+    [
+      1440,
+      1050
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "title": "SolverScout | بهینه‌ساز محلی",
+  "browser": "Playwright Chromium",
+  "reason": "Browser plugin not available",
+  "checks": [
+    "app rendered",
+    "legacy mode switch",
+    "Docker unavailable shown",
+    "API settings reachable",
+    "stored report read",
+    "three downloads available",
+    "console error count zero"
+  ],
+  "saved_job_id": "25dfe89a-3903-43e5-9efb-092b2a0701e7",
+  "errors": [],
+  "visual_observation": "Stored report title, x=0.5 value and objective are visible on desktop and mobile. At 390 px the decision grid displays a subset of columns within its horizontal scroll area.",
+  "real_model_sends": 0
+}

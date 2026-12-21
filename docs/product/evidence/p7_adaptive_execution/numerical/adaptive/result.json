@@ -1,0 +1,145 @@
+{
+  "scenario": "adaptive",
+  "data_kind": "synthetic_local_product_acceptance",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "fixture_model_calls": 9,
+  "live_api_attempts": 0,
+  "known_fe": 1605,
+  "evaluation_coverage": "complete",
+  "compute_seconds": 2.8888149580052414,
+  "active_seconds": 3.2279914960054157,
+  "wall_seconds": 3.6129753749992233,
+  "tools": 8,
+  "numeric_runs": 4,
+  "profile_fe": 0,
+  "new_qualification_fe": 0,
+  "verified_objective": 1.7389260511732316e-08,
+  "selected_run_ref": "fef600aa-40e1-48be-b95e-e1cf01c7c1b1",
+  "selected_method": "mealpy:evolutionary_based.DE:OriginalDE",
+  "steps": [
+    {
+      "error": null,
+      "invocation_id": "920d96cc-beda-4504-b55d-54a3e26d80df",
+      "status": "succeeded",
+      "tool": "register_problem",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0004636250014300458,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "3246e7f9-d435-4b22-969b-489f5ec1a189",
+      "status": "succeeded",
+      "tool": "list_capabilities",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.041450082000665134,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "catalog_configuration": {
+        "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "selection_origin": "explicit"
+      },
+      "error": null,
+      "invocation_id": "8706c23d-fb51-4421-b87b-40696bd1bf13",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.7710804170019401,
+        "elapsed_seconds": 0.8163248739983828,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 250
+      }
+    },
+    {
+      "catalog_configuration": {
+        "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "selection_origin": "explicit"
+      },
+      "error": null,
+      "invocation_id": "5a2919d5-b6b3-4071-8482-479df1464a13",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.7545234160024847,
+        "elapsed_seconds": 0.7999319570008083,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 250
+      }
+    },
+    {
+      "catalog_configuration": {
+        "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "selection_origin": "explicit"
+      },
+      "error": null,
+      "invocation_id": "ce99926c-7ba6-4199-9576-803db85b8fbe",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.8391347500000848,
+        "elapsed_seconds": 0.9295486670016544,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1100
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "8e8286ea-11b0-4e97-a6a3-4880b98dcdee",
+      "status": "succeeded",
+      "tool": "verify_solution",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.1357662500013248,
+        "elapsed_seconds": 0.15291862500089337,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "25b6b5e4-6c42-4209-8eb9-1093ca6bf517",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2594330419997277,
+        "elapsed_seconds": 0.31242904199825716,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 3
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "94d9ac9e-a119-490a-9170-67b7289e91f1",
+      "status": "succeeded",
+      "tool": "verify_solution",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.12887708299967926,
+        "elapsed_seconds": 0.14653262499996345,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      }
+    }
+  ],
+  "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0"
+}

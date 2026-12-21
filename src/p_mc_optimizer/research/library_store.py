@@ -215,6 +215,13 @@ class LibraryStore:
             return None
         return self.load_text(version["text_sha256"])
 
+    def saved_observation(self, observation_id):
+        """Load stored metadata by its immutable identity, without resolving the latest document."""
+        with self.connect() as conn:
+            row = conn.execute("SELECT payload FROM library_observations WHERE observation_id=?",
+                               (observation_id,)).fetchone()
+        return json.loads(row["payload"]) if row is not None else None
+
     def _storage_limit(self, conn):
         row = conn.execute("SELECT payload FROM library_settings WHERE key='storage_limit_bytes'").fetchone()
         return json.loads(row["payload"]) if row else DEFAULT_STORAGE_LIMIT

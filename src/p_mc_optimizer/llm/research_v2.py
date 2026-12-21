@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator, model_serializer
 
 from p_mc_optimizer.domain.models import ContractModel, DomainError, ProblemInput, ProblemProfile
 from p_mc_optimizer.llm.formulation import RoleOutputError
@@ -22,7 +22,40 @@ class PlannerContext(ContractModel):
     repair: Repair | None = None
 
 
-class AdvisorContextV2(ContractModel):
+def require_distinct_implementations(cards):
+    implementations = [card.get("implementation_id") for card in cards]
+    if any(not isinstance(name, str) or not name for name in implementations):
+        raise ValueError("Each card must identify its implementation.")
+    if len(implementations) != len(set(implementations)):
+        raise ValueError("A shortlist may provide only one configuration per implementation.")
+
+
+def advisor_card_pairs(cards):
+    require_distinct_implementations(cards)
+    if any(not isinstance(card.get("config_id"), str) or not card["config_id"] for card in cards):
+        raise ValueError("Advisor cards must identify both the implementation and its configuration.")
+    return {card["implementation_id"]: (card["implementation_id"], card["config_id"]) for card in cards}
+
+
+class ConfigurationAdvisorProfile(ContractModel):
+    schema_version: Literal["configuration_profile.v1"]
+    sample_count: Annotated[int, Field(ge=0, le=492)]
+    landscape_features: dict[str, Any]
+    landscape_interpretation: dict[str, Any]
+
+
+class _ConfigurationAdvisorContext(ContractModel):
+    configuration_profile: ConfigurationAdvisorProfile | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_missing_configuration_profile(self, serialize):
+        body = serialize(self)
+        if self.configuration_profile is None:
+            body.pop("configuration_profile", None)
+        return body
+
+
+class AdvisorContextV2(_ConfigurationAdvisorContext):
     problem: ProblemInput
     profile: ProblemProfile
     solver_cards: Annotated[list[dict[str, Any]], Field(min_length=3, max_length=20)]
@@ -30,6 +63,12 @@ class AdvisorContextV2(ContractModel):
     candidate_count: Literal[3]
     require_web: bool
     repair: Repair | None = None
+
+    @field_validator("solver_cards")
+    @classmethod
+    def unique_representatives(cls, cards):
+        advisor_card_pairs(cards)
+        return cards
 
 
 class PlannerCard(ContractModel):
@@ -40,6 +79,7 @@ class PlannerCard(ContractModel):
 
 
 def planner_cards(cards):
+    require_distinct_implementations(cards)
     result = []
     for card in cards:
         name = card["implementation_id"].rsplit(":", 1)[-1]
@@ -57,7 +97,7 @@ class PlannerContextV21(PlannerContext):
     solver_cards: Annotated[list[PlannerCard], Field(min_length=3, max_length=20)]
 
 
-class AdvisorContextV21(ContractModel):
+class AdvisorContextV21(_ConfigurationAdvisorContext):
     problem: ProblemInput
     profile: ProblemProfile
     solver_cards: Annotated[list[dict[str, Any]], Field(min_length=3, max_length=20)]
@@ -66,6 +106,12 @@ class AdvisorContextV21(ContractModel):
     require_evidence: bool
     library_snapshot_id: str | None
     repair: Repair | None = None
+
+    @field_validator("solver_cards")
+    @classmethod
+    def unique_representatives(cls, cards):
+        advisor_card_pairs(cards)
+        return cards
 
 
 SCHEMAS = {
@@ -92,8 +138,7 @@ def validate_output(schema_id, output, context):
                 raise ValueError("Implementation-evidence queries must together cover every supplied qualified card; "
                                  "missing implementation_ids: " + ", ".join(sorted(missing)))
         return
-    cards = {row["implementation_id"]: (row["implementation_id"], row["config_id"])
-             for row in context.solver_cards}
+    cards = advisor_card_pairs(context.solver_cards)
     passages = {row.evidence_id: row.text for row in context.evidence}
     is_library = isinstance(context, AdvisorContextV21)
     require_evidence = context.require_evidence if is_library else context.require_web
@@ -101,10 +146,7 @@ def validate_output(schema_id, output, context):
         try:
             output.validate_references(cards, passages.keys(), require_evidence=require_evidence)
         except DomainError as error:
-            detail = str(error)
-            if error.code == "IMPLEMENTATION_MAPPING_INVALID":
-                detail += " Set card_ref to implementation_id. Copy config_id from the same solver card."
-            raise RoleOutputError(detail) from None
+            raise RoleOutputError(str(error)) from None
     else:
         output.validate_references(cards, passages.keys(), require_web=require_evidence)
     def cites_variant(variant, refs):
@@ -115,21 +157,24 @@ def validate_output(schema_id, output, context):
         from p_mc_optimizer.research.library_retrieval import alias_present
 
         aliases = {card.implementation_id: card.aliases for card in planner_cards(context.solver_cards)}
-    for candidate in output.candidates:
+    for index, candidate in enumerate(output.candidates):
         variant = candidate.implementation_id.rsplit(":", 1)[-1]
         if candidate.evidence_scope == "method_level" and not cites_variant(variant, candidate.evidence_refs):
-            raise ValueError("Method-level evidence must identify the exact implementation variant")
+            raise RoleOutputError(f"candidates.{index}.evidence_scope/evidence_refs: "
+                                  "For method_level cite supplied passages naming the exact implementation variant.")
         if is_library and require_evidence:
             if candidate.evidence_scope == "family_level" and not any(
                 alias_present(passages[ref], alias)
                 for ref in candidate.evidence_refs for alias in aliases[candidate.implementation_id]
             ):
-                raise ValueError("Family-level evidence must identify the proposed family")
-    for finding in output.research_findings:
+                raise RoleOutputError(f"candidates.{index}.evidence_scope/evidence_refs: "
+                                      "For family_level cite supplied passages naming the proposed family or class.")
+    for index, finding in enumerate(output.research_findings):
         match = finding.implementation_match
         if match is None:
             continue
         variant = match.implementation_id.rsplit(":", 1)[-1]
         refs = {ref for claim in finding.claims for ref in claim.evidence_refs}
         if finding.variant != variant or not cites_variant(variant, refs):
-            raise ValueError("Research finding must cite the exact implementation variant to claim a match")
+            raise RoleOutputError(f"research_findings.{index}.implementation_match: "
+                                  "Cite the exact implementation variant or omit the implementation match.")

@@ -1,0 +1,550 @@
+{
+  "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+  "source": "actual local worker; model scripted using httpx.MockTransport",
+  "runtime": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "identity": {
+    "code_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+    "created_at": "2026-12-20T08:38:05.444614+00:00",
+    "execution_mode": "offline_fixture",
+    "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+    "model": "offline-tool-fixture",
+    "package_version": "2.3.0a2",
+    "representation": "agent.problem/1",
+    "source_manifest_sha256": "df10fd9557ac22e652743b16fe1f875ef5f7b5eb86de40f67f4e17d6af23284f"
+  },
+  "solver": "scipy.milp.highs",
+  "solver_version": "1.16.3",
+  "effective_parameters": {
+    "mip_rel_gap": null,
+    "presolve": true
+  },
+  "budget": {
+    "model_calls": 7,
+    "tool_invocations": 6,
+    "active_seconds": 120,
+    "compute_seconds": 65,
+    "verification_reserve_seconds": 10,
+    "per_tool_seconds": 30,
+    "model_timeout_seconds": 10
+  },
+  "usage": {
+    "active_seconds": 0.5591654609997931,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.42773729100008495,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 240,
+    "known_objective_evaluations": 2,
+    "known_output_tokens": 90,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 6,
+    "model_calls": 6,
+    "offline_model_calls": 6,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 6,
+    "search_invocations": 0,
+    "tool_invocations": 5,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 1
+  },
+  "status": "optimal",
+  "optimality_status": "solver_reported_optimal",
+  "verification": "verified_feasible",
+  "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+  "run_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+  "verification_ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d",
+  "inputs": [
+    {
+      "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+      "name": "assignment_costs.csv",
+      "bytes": 46,
+      "sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+    },
+    {
+      "artifact_ref": "286cca32-ba2a-4ba9-a18a-277cac2decdf",
+      "name": "assignment_costs.csv",
+      "bytes": 46,
+      "sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da"
+    }
+  ],
+  "selected": {
+    "candidate": {
+      "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+      "kind": "candidate",
+      "origin": "registered_solver",
+      "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+      "ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+      "reported_objective_values": [
+        9.0
+      ],
+      "sha256": "451f8823e3bd2575320417e28b37bb13eda922e70a86b6e1cc35237a3f3b519f",
+      "status": "unknown",
+      "values": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": -0.0,
+        "x_1_2": 0.0,
+        "x_2_0": -0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      }
+    },
+    "check": {
+      "assignment_verification": {
+        "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+        "assignments": [
+          {
+            "column_id": "job2",
+            "cost": 2.0,
+            "row_id": "A"
+          },
+          {
+            "column_id": "job1",
+            "cost": 6.0,
+            "row_id": "B"
+          },
+          {
+            "column_id": "job3",
+            "cost": 1.0,
+            "row_id": "C"
+          }
+        ],
+        "checks": [
+          {
+            "name": "complete_variables",
+            "passed": true
+          },
+          {
+            "name": "binary_values",
+            "passed": true
+          },
+          {
+            "name": "one_per_row",
+            "passed": true
+          },
+          {
+            "name": "one_per_column",
+            "passed": true
+          },
+          {
+            "name": "objective_matches",
+            "passed": true
+          }
+        ],
+        "cost_unit": "units",
+        "feasible": true,
+        "objective_values": [
+          9.0
+        ],
+        "status": "verified_feasible",
+        "validation_status": "passed",
+        "verification_level": "registered_assignment"
+      },
+      "constraints": [
+        {
+          "lhs": 1.0,
+          "name": "row_0",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "row_1",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "row_2",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_0",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_1",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_2",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        }
+      ],
+      "domains": [
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_2_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_2_2",
+          "violation": 0.0
+        }
+      ],
+      "errors": [],
+      "failed_constraint_count": 0,
+      "max_constraint_violation": 0.0,
+      "objective_values": [
+        9.0
+      ],
+      "objectives": [
+        {
+          "lhs": 9.0,
+          "name": "cost",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 9.0,
+          "threshold": 1e-07,
+          "value": 9.0,
+          "violation": 0.0
+        }
+      ],
+      "status": "verified_feasible",
+      "values": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": 0.0,
+        "x_1_2": 0.0,
+        "x_2_0": 0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      }
+    },
+    "run": {
+      "backend_code": 0,
+      "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "backend_status": "optimal",
+      "candidate_refs": [
+        "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+      ],
+      "evaluation_limit": null,
+      "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+      "iterations": null,
+      "kind": "run",
+      "mip_gap": 0.0,
+      "nodes": 1,
+      "objective_bound": 9.0,
+      "optimality_status": "solver_reported_optimal",
+      "origin": "registered_solver",
+      "parameters": {
+        "mip_rel_gap": null,
+        "presolve": true
+      },
+      "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+      "ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+      "reported_objective_values": [
+        9.0
+      ],
+      "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+      "seed": 1405,
+      "sha256": "0493f609d65ff9d57c76e22761dd702a57b989fa0a279728975a7b0623dbcb31",
+      "solver_id": "scipy.milp.highs",
+      "solver_tolerances": {
+        "mip_rel_gap": 0.0001
+      },
+      "solver_version": "1.16.3",
+      "status": "succeeded",
+      "termination_reason": "solver_stop",
+      "trusted": true,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2960853330005193,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    "verification_ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d"
+  }
+}

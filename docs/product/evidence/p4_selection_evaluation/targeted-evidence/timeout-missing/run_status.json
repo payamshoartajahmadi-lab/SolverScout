@@ -1,0 +1,52 @@
+{
+  "schema_version": "solverscout.p4.run_status/1",
+  "status": "PARTIAL",
+  "data_kind": "synthetic",
+  "data_validation": "PASS",
+  "real_acceptance": "NOT_RUN",
+  "real_computations": "NOT_RUN",
+  "research_result": "NOT_EVALUATED",
+  "analysis_status": "PARTIAL",
+  "analyzer_invoked": true,
+  "analyzer_returncode": 1,
+  "input_binding_verified": true,
+  "analysis_outputs": "analysis/",
+  "reasons": [
+    "INCOMPLETE_NUMERIC_ANALYSIS"
+  ],
+  "budgets": {
+    "10000": {
+      "gate1": "PASS",
+      "mean_gap_exact": "1/5",
+      "baseline_status": "EVALUATED",
+      "baseline_reason": null,
+      "policy_status": "EVALUATED",
+      "policy_reason": null,
+      "statistics_status": "EVALUATED",
+      "statistics_reason": null,
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS"
+    },
+    "20000": {
+      "gate1": "NOT_EVALUABLE",
+      "mean_gap_exact": null,
+      "baseline_status": "NOT_EVALUABLE",
+      "baseline_reason": "MISSING_NUMERIC_OUTCOME",
+      "policy_status": "NOT_EVALUABLE",
+      "policy_reason": "MISSING_NUMERIC_OUTCOME",
+      "statistics_status": "NOT_EVALUABLE",
+      "statistics_reason": "MISSING_NUMERIC_OUTCOME",
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "NOT_EVALUABLE",
+      "gate2_simulated_holm": "NOT_EVALUABLE"
+    }
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "plan_sha256": "94e9b3cf66f1c21e395921d13baa5ae7b1784e164885bbdbf93c2cf8f341fd4a"
+}

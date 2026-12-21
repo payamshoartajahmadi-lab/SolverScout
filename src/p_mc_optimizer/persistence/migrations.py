@@ -149,12 +149,44 @@ def require_idle_state(connection, version: int):
     active = connection.execute(
         "SELECT COUNT(*) FROM qualification_runs WHERE status='running'"
     ).fetchone()[0] if has_qualifications else 0
-    if blocked_jobs or unresolved or active:
+    tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    agent_active = 0
+    if "agent_jobs" in tables:
+        agent_active += connection.execute(
+            """SELECT COUNT(*) FROM agent_jobs
+               WHERE status IN ('queued','running','waiting_user','waiting_review')"""
+        ).fetchone()[0]
+    if "agent_invocations" in tables:
+        agent_active += connection.execute(
+            "SELECT COUNT(*) FROM agent_invocations WHERE status IN ('reserved','outcome_unknown')"
+        ).fetchone()[0]
+    if "agent_model_calls" in tables:
+        agent_active += connection.execute(
+            "SELECT COUNT(*) FROM agent_model_calls WHERE status='reserved'"
+        ).fetchone()[0]
+    if blocked_jobs or unresolved or active or agent_active:
         jobs = ", ".join(f"{row['job_id']} ({row['job_status']})" for row in blocked_jobs)
         raise MigrationError(
             f"MIGRATION_PENDING_V{version}: resolve jobs in v{version} first: {jobs or 'none'}; "
-            f"unreconciled executions: {unresolved}; pending qualifications: {active}"
+            f"unreconciled executions: {unresolved}; pending qualifications: {active}; "
+            f"pending agent records: {agent_active}"
         )
+
+
+def install_v6_features(connection):
+    columns = {row[1]: row for row in connection.execute("PRAGMA table_info(solver_configurations)")}
+    for name in ("registered", "disabled"):
+        if name not in columns:
+            connection.execute(f"""ALTER TABLE solver_configurations ADD COLUMN {name}
+                                INTEGER NOT NULL DEFAULT 0 CHECK({name} IN (0,1))""")
+        elif columns[name][2:5] != ("INTEGER", 1, "0"):
+            raise MigrationError(f"Incompatible solver_configurations.{name} column")
+    authorization = {row[1]: row for row in connection.execute("PRAGMA table_info(qualification_runs)")}
+    for name in ("base_environment", "binding_hash", "failure_code"):
+        if name not in authorization:
+            connection.execute(f"ALTER TABLE qualification_runs ADD COLUMN {name} TEXT")
+        elif authorization[name][2:5] != ("TEXT", 0, None):
+            raise MigrationError(f"Incompatible qualification_runs.{name} column")
 
 
 def extend_job_phases(connection):
@@ -173,6 +205,7 @@ def extend_job_phases(connection):
 
 def migrate(path: Path, connect, *, allow_upgrade: bool):
     from p_mc_optimizer.llm.storage import LLM_SCHEMA
+    from p_mc_optimizer.agent.storage import SCHEMA as AGENT_SCHEMA
 
     with connect() as connection:
         if connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION:
@@ -185,7 +218,7 @@ def migrate(path: Path, connect, *, allow_upgrade: bool):
             if version == SCHEMA_VERSION:
                 connection.rollback()
                 return
-            if version not in (0, 1, 2, 3):
+            if version not in (0, 1, 2, 3, 4, 5):
                 raise MigrationError(f"Unsupported state.sqlite3 schema version {version}")
             if version:
                 if not allow_upgrade:
@@ -209,7 +242,11 @@ def migrate(path: Path, connect, *, allow_upgrade: bool):
                 if not v2_features_ready(connection):
                     install_v2_features(connection)
                 install_v3_features(connection)
-            install_v4_features(connection)
+            if version < 4:
+                install_v4_features(connection)
+            if version < 6:
+                install_v6_features(connection)
+            execute_sql(connection, AGENT_SCHEMA)
             if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise MigrationError("Migration would leave invalid foreign keys")
             connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")

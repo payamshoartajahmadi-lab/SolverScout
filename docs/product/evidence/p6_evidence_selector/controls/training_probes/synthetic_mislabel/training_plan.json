@@ -1,0 +1,46 @@
+{
+  "schema_version": "solverscout.p6.intake_plan/1",
+  "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+  "data_kind": "observed",
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "product": {
+    "commit": "f474a629a959c07c666026c744b648b09218ea0a",
+    "dirty": false
+  },
+  "policy_version": "selector_observe.v1",
+  "features": [
+    "linear_model_r2",
+    "quadratic_model_r2",
+    "interaction_strength",
+    "objective_skewness",
+    "objective_excess_kurtosis",
+    "objective_correlation_mean"
+  ],
+  "k": 3,
+  "seeds": [
+    1405,
+    1406,
+    1407,
+    1408,
+    1409,
+    1410,
+    1411,
+    1412,
+    1413,
+    1414
+  ],
+  "budgets": [
+    10000,
+    20000
+  ],
+  "deduplication": "source hash + fold + run key; reject conflicting aliases and equivalent problem IDs",
+  "cutoff_scope": "Immutable P4 snapshot/authorization and matrix metadata; per-run timestamps absent from frozen R1 contract",
+  "history_scope": "No product private history read; future temporal holdout requires an independent authorized timestamped source",
+  "product_activation": "BLOCKED",
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  }
+}

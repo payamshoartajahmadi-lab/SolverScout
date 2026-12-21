@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "unchanged_fields": [
+    "agent_budget",
+    "agent_tools",
+    "campaign_seconds",
+    "catalog_policy",
+    "catalog_qualification",
+    "cost_at_operator_rates_usd",
+    "inputs_sha256",
+    "max_input_planning_units",
+    "max_request_seconds",
+    "max_requested_output_tokens",
+    "profile",
+    "rates_and_ceiling_usd",
+    "sends",
+    "status",
+    "stop_policy"
+  ],
+  "changed_fields": {
+    "code_sha": {
+      "previous": "ccb01f65628513927040cb5378bd5582901b24a4",
+      "current": "f024400e3fe22ab685363dd5b9446ffa420b174e"
+    },
+    "plan_sha256": {
+      "previous": "1124ce443258064d29086593641c32050aa48251a50855d3b2296f1d18e40ccc",
+      "current": "e69ffff8bab395c737f30a9a0ebda3bcf19998ad735c2bfeea88f2bc04db14c6"
+    },
+    "runner_sha256": {
+      "previous": "7856cde31f6a3394b2f35004ff710c4348909420eddd1a6bce79f56e4b74059e",
+      "current": "8e60fbddd12aae240aaeaadef9ddba3a00fae6ae6aefe250ccad4772b3907e62"
+    },
+    "source_manifest_sha256": {
+      "previous": "4b063c9fc53dd9cc3ad8807ffa3cbb66f5d8c81ddd211070a29b1a10ec1a7f94",
+      "current": "4d7bec01424e8657178f0f667a3d01d5b50ed0912abe023327c9e0ae7cbdb998"
+    }
+  },
+  "profile_matches": true,
+  "budget_matches": true,
+  "example_inputs_match": true,
+  "approval": "PENDING",
+  "campaign_directory_exists": false,
+  "real_model_sends": 0
+}

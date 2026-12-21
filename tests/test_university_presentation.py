@@ -72,6 +72,27 @@ def test_old_three_card_record_is_explicitly_limited_without_inventing_inventory
     assert catalog_selection_view(report)['sent_count'] is None
 
 
+@pytest.mark.parametrize("recorded,shown", [({}, "ثبت نشده"), (
+    {"qualified_configuration_count": 4}, "4",
+), ({"qualified_configuration_count": 0}, "0")])
+def test_catalog_separates_qualified_method_and_configuration_counts(recorded, shown, monkeypatch):
+    from p_mc_optimizer.ui import results
+
+    report = fixture()
+    report["catalog_selection_summary"] = {"qualified_count": 3, "sent_count": 3, **recorded}
+    report = prepare(report)
+    original = deepcopy(report)
+    body = render_view_model_html(build_report_view_model(report))
+    assert 'روش‌های تأییدشدهٔ محیط: <bdi dir="ltr">3</bdi>' in body
+    assert f'پیکربندی‌های تأییدشدهٔ محیط: <bdi dir="ltr">{shown}</bdi>' in body
+    assert body in html_bytes(report).decode()
+    captured = []
+    monkeypatch.setattr(results, "st", SimpleNamespace(markdown=lambda text, **kwargs: captured.append(text)))
+    results._summary(report, {"job_status": "completed"}, report["best_x"], report["objective_raw"], True, "readonly")
+    assert captured == [body]
+    assert report == original
+
+
 def test_usage_requires_complete_recorded_counts_and_unknown_cost_stays_unknown():
     calls = [
         {'role': 'explainer', 'status': 'succeeded', 'usage': {'prompt_tokens': 15, 'completion_tokens': 7, 'total_tokens': 22},

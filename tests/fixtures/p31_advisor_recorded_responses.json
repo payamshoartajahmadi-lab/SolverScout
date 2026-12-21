@@ -1,0 +1,81 @@
+{
+  "provenance": {
+    "case": "P3.1 live A, preserved provider responses",
+    "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+    "plan_sha256": "1124ce443258064d29086593641c32050aa48251a50855d3b2296f1d18e40ccc",
+    "source_file": "SolverScout-P3.1-Live/advisor-attempts.json",
+    "source_sha256": "ae2a9f6884b2134be9938e5fa311a2300003c79ceaa1ea41a6db8671184b288b",
+    "model": "gpt-6-luna",
+    "scope": "Original parsed sanitized responses and public contract observations only. No provider credentials or private data. Replayed responses are fixtures, not a fresh model test."
+  },
+  "require_web": false,
+  "evidence": [],
+  "solver_cards": [
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+      "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b"
+    }
+  ],
+  "first_response": {
+    "candidates": [
+      {
+        "card_ref": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "evidence_refs": [
+          "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+        ],
+        "evidence_scope": null,
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "rationale_fa": "این پیاده‌سازی پیوسته و تک‌هدفه برای بُعد ۲ واجد شرایط است و گزارش آن سازگاری با بودجهٔ ۵۰۰ ارزیابی را تأیید می‌کند. به‌عنوان گزینه‌ای از خانوادهٔ تفاضلی، در کنار دو پیاده‌سازی با سازوکارهای متفاوت تنوع ایجاد می‌کند؛ این انتخاب به‌معنای برتری عددی نیست."
+      },
+      {
+        "card_ref": "mealpy:swarm_based.ABC:OriginalABC",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "evidence_refs": [
+          "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+        ],
+        "evidence_scope": null,
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "rationale_fa": "گزارش صلاحیت این پیاده‌سازی برای مسئلهٔ پیوستهٔ تک‌هدفه، بُعد ۲ و بودجهٔ ۵۰۰ ارزیابی وضعیت واجد شرایط را ثبت کرده است. انتخاب آن در کنار DE و PSO تنوع روشی فراهم می‌کند، بدون ادعای برتری عددی."
+      },
+      {
+        "card_ref": "mealpy:swarm_based.PSO:OriginalPSO",
+        "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+        "evidence_refs": [
+          "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b"
+        ],
+        "evidence_scope": null,
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "rationale_fa": "این پیاده‌سازی برای بُعد ۲ و اجرای پیوستهٔ تک‌هدفه واجد شرایط است و گزارش، سازگاری با بودجهٔ ۵۰۰ ارزیابی را نشان می‌دهد. سنجه‌های مکمل چشم‌انداز، برهم‌کنش و تقریب درجه‌دو در نمونه را مطرح می‌کنند؛ از آن‌ها دربارهٔ جدایی‌پذیری یا برتری عددی نتیجه‌گیری نمی‌شود."
+      }
+    ],
+    "reason_codes": [],
+    "research_findings": [],
+    "schema_version": "2.0",
+    "status": "ready",
+    "uncertainty_notes": "require_web خاموش است و شواهد بیرونی ارائه نشده است. سنجه‌های چشم‌انداز تخمینی و مبتنی بر نمونه‌اند؛ تقریب درجه‌دو درون‌نمونه‌ای، به‌تنهایی، ویژگی‌های کلی تابع یا برندهٔ عددی را اثبات نمی‌کند."
+  },
+  "second_response": {
+    "candidates": [],
+    "reason_codes": [
+      "no_evidence_refs"
+    ],
+    "research_findings": [],
+    "schema_version": "2.0",
+    "status": "insufficient_evidence",
+    "uncertainty_notes": "سه کارت واجد شرایط‌اند، اما فهرست شواهد ارائه‌شده خالی است و بنابراین شناسهٔ شواهد معتبری برای ارجاع در نامزدها وجود ندارد. از این رو نامزدی انتخاب نشده است."
+  },
+  "historical_first_error": [
+    "candidates.0: value_error",
+    "candidates.1: value_error",
+    "candidates.2: value_error"
+  ]
+}
