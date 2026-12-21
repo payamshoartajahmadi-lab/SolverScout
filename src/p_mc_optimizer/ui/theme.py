@@ -294,7 +294,7 @@ button[kind="primaryFormSubmit"]:not(:disabled):hover {{ filter: brightness(1.08
     min-width: 0;
 }}
 :is(.st-key-agent-draft, .st-key-agent-original, .st-key-agent-formulation, .st-key-agent-review-actions,
-    .st-key-agent-answer, .st-key-agent-report) {{
+    .st-key-agent-explanation, .st-key-agent-answer, .st-key-agent-report) {{
     min-width: 0;
     background: {SURFACE};
     border-radius: 0.65rem;

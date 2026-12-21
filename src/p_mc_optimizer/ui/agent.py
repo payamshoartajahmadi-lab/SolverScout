@@ -360,7 +360,6 @@ def _controls(attempt, identity, job):
 
 def show_report(report, *, workspace, events):
     with st.container(border=True, key="agent-report"):
-        st.subheader("گزارش ذخیره‌شده")
         explanation_view(report)
         filename = f'agent-report-{report["job_id"][:8]}'
         with st.container(horizontal=True):
@@ -418,7 +417,9 @@ def show_job(attempt, identity, current):
                     limit = job.get("budget", {}).get("model_calls")
                     if limit is not None:
                         label_value("سقف ارسال مدل همین اجرا", limit)
-                tabs = st.tabs(VIEW_TABS, key=f"agent-tabs-{identity}", on_change="rerun")
+                tab_state = "report" if report else "active"
+                tabs = st.tabs(VIEW_TABS, key=f"agent-tabs-{identity}-{tab_state}", on_change="rerun",
+                               default="گزارش" if report else "مسئله و مدل")
                 if tabs[0].open:
                     with tabs[0]:
                         _problem_view(attempt, identity, job, workspace)
