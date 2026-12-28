@@ -1,0 +1,69 @@
+{
+  "data_kind": "simulated_contracts",
+  "paired_control": {
+    "rows": [
+      {
+        "adaptive_gap": 1,
+        "delta": -1,
+        "fixed_gap": 2,
+        "outcome": "win"
+      },
+      {
+        "adaptive_gap": 2,
+        "delta": 0,
+        "fixed_gap": 2,
+        "outcome": "tie"
+      },
+      {
+        "adaptive_gap": 3,
+        "delta": 2,
+        "fixed_gap": 1,
+        "outcome": "loss"
+      },
+      {
+        "adaptive_gap": 5,
+        "delta": null,
+        "fixed_gap": null,
+        "outcome": "incomplete"
+      }
+    ],
+    "summary": {
+      "complete": 3,
+      "incomplete": 1,
+      "loss": 1,
+      "median_delta": 0,
+      "planned": 4,
+      "tie": 1,
+      "win": 1
+    }
+  },
+  "replay_control": {
+    "catalog_sha256": "c1b5e53c7dfdc47acba0cd20486927156a8be3f4e90330c660a0a07a297b624f",
+    "code_sha": "144ca09078cdd789436abd30bd256e5ddffea7f6",
+    "data_kind": "simulated_contracts",
+    "generated": "85c6a79509817585644419f85597732166b9c14f38ba7b5b48b482ff99114cb3",
+    "live_api_calls": 0,
+    "mock_only": true,
+    "numerical_fe": 0,
+    "oracle_read": false,
+    "real_solver_calls": 0,
+    "replayed": "85c6a79509817585644419f85597732166b9c14f38ba7b5b48b482ff99114cb3",
+    "reports": [
+      {
+        "report_sha256": "4dfd377a9cc5cc1e1b0406023301f9a7a9497bc72e31e90b92104356267093cd",
+        "route": "F-DE",
+        "status": "PASS"
+      },
+      {
+        "report_sha256": "2ae4ccb8d5f5b5e2b47e8f7792da0b49d99edc054e145b373339a741ce51eb02",
+        "route": "F-ABC",
+        "status": "PASS"
+      },
+      {
+        "report_sha256": "e92e3bf08e1cf7a6e1364aeccb5612cb73262f17ce85893d9bc831df2fcbaeb1",
+        "route": "A",
+        "status": "PASS"
+      }
+    ]
+  }
+}

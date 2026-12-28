@@ -1,0 +1,12 @@
+criterion,status,scope,evidence
+P9-01,PASS,preview,plan.json + summary.json + test_p9_01_preview_and_no_execution
+P9-02,PASS,offline,test_p9_02_recomputed_plan_or_approval_drift + test_changed_authority_is_rejected_before_sampling
+P9-03,PASS,offline,test_p9_03_worker_allowlist_and_equal_inputs + test_p9_02_recomputed_plan_or_approval_drift
+P9-04,PASS,offline,test_p9_04_ordinary_product_routes (LP / integer / assignment)
+P9-05,PASS,simulated,test_incomplete_pilot_never_enters_main + test_p9_05_reject_modified_pilots_and_unverified_result + test_mocked_product
+P9-06,PASS,simulated,test_p9_06_interruption_is_never_an_empty_budget + test_p9_06_dispatch_guard_on_worker_loss + test_p9_06_07_11_saved_report_only
+P9-07,PASS,simulated,test_p9_07_swap_distinct_jobs_same_problem + test_p9_05_reject_modified_pilots_and_unverified_result
+P9-08,PASS,simulated,simulated-contracts.json + test_p9_08_paired_fixture
+P9-09,PASS,offline,test_p9_09_never_pool_real_and_simulated + test_p9_06_07_11_saved_report_only
+P9-10,NOT_RUN,local_synthetic_functions,approval.json pending + usage.jsonl empty + 63 rows NOT_RUN
+P9-11,PASS,offline_replay,simulated-contracts.json + test_p9_06_07_11_saved_report_only + analysis-hashes.json
