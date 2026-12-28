@@ -281,6 +281,19 @@ class CreateJob(Contract):
     configuration_policy: Literal["off", "ela_de_v1"] = "off"
     execution_policy: Literal["off", "adaptive_v1"] = "off"
     fixed_method_requested: bool = False
+    adaptive_evaluation_limit: int | None = Field(
+        None, ge=1, le=1_000_000,
+        description="Conditional cap for compatible registered nonlinear expressions. Other routes keep time limits.",
+    )
+
+    @model_validator(mode="after")
+    def check_conditional_budget(self):
+        if self.adaptive_evaluation_limit is not None:
+            if self.execution_policy != "adaptive_v1" or self.fixed_method_requested:
+                raise ValueError("An automatic evaluation budget requires adaptive execution without a fixed method")
+            if "objective_evaluations" in self.budget_overrides:
+                raise ValueError("Choose either an unconditional FE limit or a conditional adaptive limit")
+        return self
 
 
 class FormulationReview(Contract):

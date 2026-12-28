@@ -1,4 +1,5 @@
 """Authenticated loopback routes for the agent engine."""
+import json
 from hashlib import sha256
 from pathlib import Path
 from typing import Annotated, Literal
@@ -7,6 +8,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import ValidationError
 
 from p_mc_optimizer.agent import storage as db
+from p_mc_optimizer.agent.assistant import AssistantReply, AssistantRequest, converse
 from p_mc_optimizer.agent.compute.settings import ComputeSettings, load_compute_settings, save_compute_settings
 from p_mc_optimizer.agent.contracts import CreateJob, FormulationReview, UserMessage
 from p_mc_optimizer.agent.report import report_html, report_markdown
@@ -24,6 +26,10 @@ TYPES = {".csv": "text/csv", ".tsv": "text/tab-separated-values", ".json": "appl
 def agent_router(engine):
     router = APIRouter(prefix="/agent")
     repo = engine.repo
+
+    @router.post("/assistant", response_model=AssistantReply)
+    def assistant(payload: AssistantRequest, session: SESS):
+        return converse(engine, payload, session)
 
     @router.post("/artifacts", status_code=201)
     def upload(file: Annotated[UploadFile, File()], session: SESS):

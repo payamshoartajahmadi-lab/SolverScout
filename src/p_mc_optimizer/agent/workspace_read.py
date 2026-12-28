@@ -4,6 +4,7 @@ import json
 from p_mc_optimizer.domain.models import strict_json_loads
 
 from . import storage as db
+from .feedback import response_diagnosis
 
 
 _DETAIL_LIMIT = 12_000
@@ -108,6 +109,10 @@ def event_rows(conn, identity, after_seq=0, limit=None, *, include_invocations=T
     events = []
     for row in conn.execute(query, params):
         event = {"sequence": row["seq"], "time": row["created"], **json.loads(row["payload"])}
+        if event["type"] == "contract_feedback" and event.get("code") == "INVALID_ASSISTANT_CONTENT":
+            # Use the actual preceding response, even across a page boundary.
+            if diagnosis := response_diagnosis(conn, identity, row["seq"]):
+                event["diagnosis"] = diagnosis
         result = json.loads(row["result"]) if event["type"] == "tool_finished" and row["result"] else None
         if result is not None:
             elapsed = result.get("usage", {}).get("elapsed_seconds")

@@ -9,6 +9,11 @@ from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, ME
                              registered_method_metadata)
 
 
+NARRATIVE_LABELS = {
+    "llm": "توضیح کلی مدل",
+    "deterministic_fallback": "خلاصهٔ خودکار اجرا",
+}
+
 ORIGIN_LABELS = {
     "registered_problem": "صورت‌بندی ثبت‌شده پیش از محاسبه",
     "post_python": "صورت‌بندی ثبت‌شده پس از اجرای Python",
@@ -218,7 +223,7 @@ def _answer(facts, presentation):
     return _section("جواب و شواهد بررسی", content)
 
 
-def _methods(facts, narrative, narrative_origin, presentation):
+def _methods(facts, presentation):
     runs = [row for row in facts.get("records", []) if
             row["kind"] == "run" and row.get("problem_ref") == facts.get("problem_ref")]
     names = {(row["solver_id"], row.get("config_id")) for row in runs if row.get("solver_id")}
@@ -265,7 +270,6 @@ def _methods(facts, narrative, narrative_origin, presentation):
             )
         elif comparison.get("reason"):
             content += f'<p>{_text(comparison["reason"])}</p>'
-    content += f"<h3>توضیح ثبت‌شده</h3><p>{_literal(narrative_origin)}</p><article>{narrative}</article>"
     return _section("روش اجرا و دلیل ثبت‌شده", content)
 
 
@@ -806,9 +810,10 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
     header = _table(("شناسهٔ کار", "نسخه", "SHA کد", "نوع اجرای مدل", "مدل", "نمایش مدل", "زمان ثبت"),
                     (tuple(_literal(identity.get(key)) for key in ("job_id", "package_version", "code_sha",
                            "execution_mode", "model", "representation", "created_at")),)) if identity else ""
-    return (header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
+    explanation = _section(NARRATIVE_LABELS[origin], f"<article>{narrative}</article>")
+    return (explanation + header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
             + render_configuration_analysis(configuration_analysis_view(facts))
             + render_routing_decision(facts)
             + render_selector_decision(facts)
             + render_adaptive_execution(facts)
-            + _methods(facts, narrative, origin, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))
+            + _methods(facts, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))

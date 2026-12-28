@@ -15,10 +15,10 @@ def send_once(snapshot, key, messages, tools, output_tokens, timeout, *, transpo
     request = {
         "model": snapshot.model,
         "messages": messages,
-        "tools": tools,
-        "tool_choice": "auto",
         snapshot.token_limit_field: min(output_tokens, snapshot.max_output_tokens),
     }
+    if tools is not None:
+        request.update(tools=tools, tool_choice="auto")
     start = monotonic()
     response_body = bytearray()
     usage = None

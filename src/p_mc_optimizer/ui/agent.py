@@ -125,20 +125,21 @@ def _fill_sample(widget_key):
     st.session_state[widget_key] = EXAMPLE
 
 
-def _submit(attempt, problem, files, options):
+def _submit(attempt, problem, files, options, *, on_created=None):
     if not problem.strip():
         st.error("متن مسئله را وارد کنید.")
         return
-    if st.session_state.get("agent-draft-submitting") or _selected_job():
+    prefix = "assistant-draft" if on_created else "agent-draft"
+    if st.session_state.get(f"{prefix}-submitting") or (not on_created and _selected_job()):
         return
     session = st.session_state.setdefault("agent-session", str(uuid4()))
     contents = [(file.name, file.getvalue()) for file in files]
     signature = [(name, sha256(body).hexdigest()) for name, body in contents]
-    cache = st.session_state.get("agent-draft-uploads") or {}
+    cache = st.session_state.get(f"{prefix}-uploads") or {}
     if cache.get("signature") != signature:
         cache = {"signature": signature, "refs": []}
-        st.session_state["agent-draft-uploads"] = cache
-    st.session_state["agent-draft-submitting"] = True
+        st.session_state[f"{prefix}-uploads"] = cache
+    st.session_state[f"{prefix}-submitting"] = True
     try:
         for name, body in contents[len(cache["refs"]):]:
             uploaded = attempt("POST", "/agent/artifacts", files={"file": (name, body)}, agent_session=session)
@@ -148,12 +149,12 @@ def _submit(attempt, problem, files, options):
         created = attempt("POST", "/agent/jobs",
                           {"message": problem, "upload_refs": cache["refs"], **options}, agent_session=session)
         if created:
-            _select_job(created["job_id"])
-            st.session_state["agent-draft-id"] = str(uuid4())
-            st.session_state.pop("agent-draft-uploads", None)
+            (on_created or _select_job)(created["job_id"])
+            st.session_state[f"{prefix}-id"] = str(uuid4())
+            st.session_state.pop(f"{prefix}-uploads", None)
             st.rerun()
     finally:
-        st.session_state.pop("agent-draft-submitting", None)
+        st.session_state.pop(f"{prefix}-submitting", None)
 
 
 def _draft(attempt):
@@ -360,7 +361,6 @@ def _controls(attempt, identity, job):
 
 def show_report(report, *, workspace, events):
     with st.container(border=True, key="agent-report"):
-        st.subheader("گزارش ذخیره‌شده")
         explanation_view(report)
         filename = f'agent-report-{report["job_id"][:8]}'
         with st.container(horizontal=True):
@@ -388,6 +388,11 @@ def _run_title(workspace, job):
 
 
 def show_job(attempt, identity, current):
+    from p_mc_optimizer.ui.workspace import select_conversation
+
+    st.button("گفت‌وگو دربارهٔ این اجرا", icon=":material/chat_bubble:", key=f"discuss-{identity}",
+              on_click=select_conversation, args=(identity,))
+
     @st.fragment(run_every=1.0 if current["status"] in POLL_STATES else None)
     def progress():
         job = attempt("GET", f"/agent/jobs/{identity}")
@@ -418,7 +423,9 @@ def show_job(attempt, identity, current):
                     limit = job.get("budget", {}).get("model_calls")
                     if limit is not None:
                         label_value("سقف ارسال مدل همین اجرا", limit)
-                tabs = st.tabs(VIEW_TABS, key=f"agent-tabs-{identity}", on_change="rerun")
+                tab_state = "report" if report else "active"
+                tabs = st.tabs(VIEW_TABS, key=f"agent-tabs-{identity}-{tab_state}", on_change="rerun",
+                               default="گزارش" if report else "مسئله و مدل")
                 if tabs[0].open:
                     with tabs[0]:
                         _problem_view(attempt, identity, job, workspace)

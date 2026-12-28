@@ -8,8 +8,11 @@ import streamlit as st
 
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
-from p_mc_optimizer.agent.report_sections import (render_adaptive_execution, render_assignment_check,
-                                                 render_routing_decision, render_selector_decision)
+from p_mc_optimizer.agent.report_sections import (
+    NARRATIVE_LABELS, render_adaptive_execution, render_assignment_check, render_routing_decision,
+    render_selector_decision,
+)
+from p_mc_optimizer.agent.feedback import response_outcome
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
     registered_method_metadata,
@@ -253,7 +256,7 @@ def formulation_view(revision, *, active, submitted, review):
 
 
 def explanation_view(report):
-    st.caption("توضیح ثبت‌شدهٔ مدل" if report["narrative_origin"] == "llm" else "گزارش خودکار برنامه")
+    st.subheader(NARRATIVE_LABELS[report["narrative_origin"]])
     _report_text(report["answer_markdown"])
 
 
@@ -333,8 +336,6 @@ def _method_view(facts, report, presentation):
                     for name, score in group["scores"].items()])
         elif group.get("reason"):
             st.caption(group["reason"])
-    if report["narrative_origin"] == "llm":
-        explanation_view(report)
     sources = [row for row in facts.get("records", []) if row["kind"] == "source"]
     if sources:
         cited = set((report.get("final") or {}).get("source_refs", []))
@@ -381,6 +382,8 @@ def answer_view(report):
     facts = report["facts"]
     selected = facts.get("selected")
     presentation = presentation_from_report(facts, report["usage"], report["termination_reason"])
+    with st.container(border=True, key="agent-explanation"):
+        explanation_view(report)
     with st.container(border=True, key="agent-answer", gap="xsmall"):
         st.subheader("جواب و شواهد بررسی")
         if not selected or (selected.get("candidate") or {}).get("problem_ref") != facts.get("problem_ref"):
@@ -459,7 +462,7 @@ def event_rows(attempt, identity, state):
 def timeline(events):
     if not events:
         st.caption("هنوز فعالیتی ثبت نشده است.")
-    for row in events:
+    for index, row in enumerate(events):
         kind, tool = row["type"], row.get("tool")
         invocation = row.get("invocation") or {}
         result = invocation.get("result") or {}
@@ -476,6 +479,8 @@ def timeline(events):
             label = "گزارش نهایی آماده شد" if row.get("reason") == "final_answer" else (
                 f'{label} · {TERMINATION[row["reason"]]}' if row.get("reason") in TERMINATION else label
             )
+        elif kind == "contract_feedback" and response_outcome(events, index)["resolution"] == "corrected":
+            icon, label = "check_circle", "پاسخ مدل اصلاح شد"
         else:
             icon, label = EVENT_LABEL.get(kind, ("info", kind))
         display_time = timestamp(row.get("time"), short=True)
@@ -508,6 +513,9 @@ def timeline(events):
                 st.text(text)
             if code := row.get("code") or error.get("code"):
                 st.html(technical(code))
+            if kind == "contract_feedback" and (diagnosis := row.get("diagnosis")):
+                st.text(diagnosis["reason_fa"])
+                st.caption(f'محل خطا در پاسخ مدل · سطر {diagnosis["line"]}، ستون {diagnosis["column"]}')
             if invocation.get("arguments") is not None:
                 st.markdown("**ورودی ابزار**")
                 st.json(invocation["arguments"], expanded=False)
