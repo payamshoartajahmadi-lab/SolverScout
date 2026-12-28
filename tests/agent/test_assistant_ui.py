@@ -84,13 +84,18 @@ def test_conversation_edit_start_and_followup_are_explicit_and_scoped():
     html = "".join(el.proto.body for el in app.get("html"))
     assert "<img src=x>" not in html and "<script>" not in html
     assert "x**2" in app.text_area[0].value
+    assert app.toggle[0].value and app.number_input[0].value == 6000
+    assert "۶٬۰۰۰" in app.caption[0].value and "۵۰۰" in app.caption[0].value
     edited = "تابع x**2 را فقط در [2,3] کمینه کن."
     app.text_area[0].input(edited).run()
     next(box for box in app.checkbox if box.label == "بازبینی صورت‌بندی پیش از حل").check()
     _button(app, "شروع حل").click().run()
     assert not app.exception and app.query_params["assistant"] == FIRST
     chat, run = app.session_state.posts
-    assert run[0] == "/agent/jobs" and run[1] == {"message": edited, "review_formulation": True, "upload_refs": []}
+    assert run[0] == "/agent/jobs" and run[1] == {
+        "message": edited, "review_formulation": True, "upload_refs": [],
+        "configuration_policy": "ela_de_v1", "execution_policy": "adaptive_v1", "adaptive_evaluation_limit": 6000,
+    }
     assert chat[2]["agent_session"] == run[2]["agent_session"]
     app.run()
     assert len(app.session_state.posts) == 2
@@ -106,6 +111,39 @@ def test_conversation_edit_start_and_followup_are_explicit_and_scoped():
     _button(app, "گفت‌وگوی تازه").click().run()
     _send(app, "مسئلهٔ دوم")
     assert app.session_state.posts[-1][1]["history"] == [] and app.session_state.posts[-1][1]["job_id"] is None
+
+
+def test_adaptive_ceiling_follows_draft_revision_and_resets_for_next_job():
+    app = ui()
+    _send(app, "مسئله را آماده کن")
+    field = app.number_input[0]
+    assert field.min == 1 and field.max == 1_000_000
+    field.set_value(4321).run()
+    _send(app, "کران بالا را ۴ بگیر")
+    assert app.number_input[0].value == 4321 and "۴٬۳۲۱" in app.caption[0].value
+    assert [r for r, *_ in app.session_state.posts] == ["/agent/assistant"] * 2
+    _button(app, "شروع حل").click().run()
+    assert not app.exception
+    _, payload, _ = app.session_state.posts[-1]
+    assert "[2,4]" in payload["message"] and payload["adaptive_evaluation_limit"] == 4321
+    assert "budget_overrides" not in payload
+    _button(app, "گفت‌وگوی تازه").click().run()
+    _send(app, "مسئلهٔ بعدی")
+    assert app.number_input[0].value == 6000
+
+
+def test_opt_out_preserves_direct_request_without_adaptive_budget():
+    app = ui()
+    _send(app, "مسئله را آماده کن")
+    app.number_input[0].set_value(1234).run()
+    app.toggle[0].set_value(False).run()
+    assert app.number_input[0].disabled
+    message = app.text_area[0].value
+    _button(app, "شروع حل").click().run()
+    assert not app.exception
+    chat, run = app.session_state.posts
+    assert chat[0] == "/agent/assistant"
+    assert run[0] == "/agent/jobs" and run[1] == {"message": message, "review_formulation": False, "upload_refs": []}
 
 
 def test_manual_and_saved_job_routes_remain_available():

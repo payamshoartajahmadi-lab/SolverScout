@@ -90,10 +90,26 @@ def _proposal(attempt, thread, identity):
             st.session_state[draft["id"]] = draft["text"]
         st.text_area("پیش‌نویس قابل ویرایش", key=draft["id"], max_chars=8000,
                      height=108, on_change=_edit, args=(draft,))
-        with st.expander("فایل‌های ورودی و بازبینی پیش از حل"):
+        automatic = st.toggle("انتخاب خودکار روش", value=True, key=f'auto-{draft["id"]}')
+        with st.expander("بودجه، فایل‌های ورودی و بازبینی پیش از حل"):
+            limit = st.number_input(
+                "سقف ارزیابی تابع برای حل تطبیقی", min_value=1, max_value=1_000_000, value=6000,
+                key=f'adaptive-limit-{draft["id"]}', disabled=not automatic,
+                help="این سقف فقط برای مسائل غیرخطی سازگار است و روی حل مستقیم مسائل خطی و صحیح اعمال نمی‌شود.",
+            )
             files = st.file_uploader("فایل‌های این اجرا", type=["csv", "tsv", "json", "xlsx", "txt", "md", "pdf"],
                                      max_upload_size=20, accept_multiple_files=True, key=f'files-{draft["id"]}')
             review = st.checkbox("بازبینی صورت‌بندی پیش از حل", key=f'review-{draft["id"]}')
+        options = {"review_formulation": review}
+        if automatic:
+            options.update(configuration_policy="ela_de_v1", execution_policy="adaptive_v1",
+                           adaptive_evaluation_limit=limit)
+            count = f"{limit:,}".translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
+            st.caption(f"سقف حل تطبیقی {count} ارزیابی است. در صورت نیاز و با بودجهٔ کافی، دستیار می‌تواند تا ۵۰۰ "
+                       "ارزیابی از همین سهم را به تحلیل ویژگی‌های مسئله (ELA) اختصاص دهد و دو پیکربندی تأییدشده "
+                       "را با بودجهٔ برابر مقایسه کند.")
+        else:
+            st.caption("حل مستقیم بدون نمونه‌گیری و مقایسهٔ تطبیقی انجام می‌شود.")
         with st.container(horizontal=True, vertical_alignment="center"):
             start = st.button("شروع حل تازه" if identity else "شروع حل", key=f'start-{draft["id"]}',
                               type="primary", icon=":material/play_arrow:")
@@ -111,8 +127,7 @@ def _proposal(attempt, thread, identity):
                     }
                 select_conversation(new_id)
 
-            _submit(attempt, st.session_state[draft["id"]], files, {"review_formulation": review},
-                    on_created=created)
+            _submit(attempt, st.session_state[draft["id"]], files, options, on_created=created)
 
 
 def _edit(draft):

@@ -127,6 +127,18 @@ def _preview(record, *, review_required):
             "review_required": review_required, "supported_execution_tools": tools}
 
 
+def automatic_budget_applies(record):
+    """Use P5's structural checks, never the wording, title or a benchmark name."""
+    from .routing import classify_problem
+
+    requirement = record.get("routing_requirement", "auto")
+    if requirement == "global_optimality_required" or is_executable(record):
+        return False
+    route = classify_problem(record, requirement=requirement)
+    return (route["family"] in {"bounded_continuous", "smooth_nonlinear"}
+            and route["evidence"].get("bounded_catalog_compatible") is True)
+
+
 def register_problem(conn, job, model, supersedes_ref, provenance, verify_file, *, routing_requirement="auto"):
     job_id = job["job_id"]
     # An already applied invocation may be observed again after interruption. Its historical result
@@ -187,6 +199,12 @@ def register_problem(conn, job, model, supersedes_ref, provenance, verify_file, 
         ref = db.add_ref(conn, job_id, "problem", payload, content_digest=checksum)
         saved = {"ref": ref, "sha256": checksum, **payload}
         job["active_problem_ref"] = ref
+        if "adaptive_evaluation_limit" in job:
+            # The conditional limit is fixed at creation. Revisions never reset the
+            # job-wide usage ledger. An explicit unconditional cap is mutually exclusive.
+            job["budget"]["objective_evaluations"] = (
+                job["adaptive_evaluation_limit"] if automatic_budget_applies(saved) else None
+            )
         if job.get("review_formulation"):
             job["review"]["approved"] = None
         db.update_job(conn, job)

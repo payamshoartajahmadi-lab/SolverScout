@@ -1,5 +1,6 @@
 """Offline-only assistant contract with actual loopback routes and local SQLite."""
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -137,6 +138,69 @@ def test_active_job_and_prose_fallback_do_not_trigger_actions(tmp_path):
     assert state["selected_job"]["recent_events"][-1]["code"] == "PROVIDER_TIMEOUT"
     assert state["history_shortened"] and state["history"] == history[-1:]
     assert engine.get(identity) == job
+
+
+@pytest.mark.parametrize("recording", ["numerical/adaptive", "controls/agent_integration/p2-qualified-representative"])
+def test_chat_projects_recorded_pilots_and_profile_without_replaying(tmp_path, recording):
+    root = Path(__file__).resolve().parents[2] / "docs/product/evidence/p7_adaptive_execution"
+    report = json.loads((root / recording / "report.json").read_text(encoding="utf-8"))
+    identity = report["job_id"]
+    sent = []
+
+    def model(body):
+        sent.append(body)
+        return reply(content={"answer": "توضیح", "problem": None})
+
+    engine, client = setup(tmp_path, model)
+    with engine.repo.transaction() as conn:
+        job = {"job_id": identity, "status": "completed", "report": report}
+        conn.execute("INSERT INTO agent_jobs VALUES (?,?,?)", (identity, job["status"], db.dump(job)))
+    ask(client, payload(job_id=identity))
+    state = context(sent[0])["selected_job"]
+    info = state["method_selection"]
+    assert len(db.dump(info)) <= 6000
+    assert state["validation_status"] == "passed"
+    assert info["result"]["selected"]["config_id"] == state["method"]["config_id"]
+    assert info["result"]["selected"]["objective_value"] == state["objective_values"][0]
+    assert info["stages"][-1]["verification"]["verification_status"] == "verified_feasible"
+    assert state["usage"]["total_objective_evaluations"] == sum(
+        stage["usage"]["objective_evaluations"] for stage in info["stages"])
+    if "profile" in report["facts"]["execution_trace"]["ledger"]["phases"]:
+        assert [s["known_started"] for s in info["profile"]["stages"]] == [8, 492]
+        assert state["usage"]["known_profile_objective_evaluations"] == 500
+        assert info["profile"]["effective_config_id"] == state["method"]["config_id"]
+        assert "comparison_winner" not in info
+    else:
+        first, second, main, _, refine, _ = info["stages"]
+        assert first["phase"] == second["phase"] == "comparison"
+        assert first["seed"] == second["seed"] and first["quota"] == second["quota"] == 250
+        assert first["run"]["reported_objective_values"][0] < second["run"]["reported_objective_values"][0]
+        assert info["comparison_winner"] == main["planned"] == first["planned"]
+        assert refine["quota"] == 100 and refine["usage"]["objective_evaluations"] == 3
+        assert info["result"]["refinement_decision"] == "PREVIOUS_NOT_WORSE"
+        assert "profile" not in info
+    for private in (identity, report["facts"]["problem_ref"], "invocation_id", "parameter_schema",
+                    "history_artifact_ref", "user_request", "agent_session"):
+        assert private not in db.dump(info)
+    assert engine.get(identity) == job
+
+
+def test_selection_evidence_does_not_infer_winner_or_leak_stale_run():
+    from p_mc_optimizer.agent.assistant import _selection_evidence
+
+    current = {"job_id": "job", "problem_ref": "current", "problem_sha256": "hash", "problem_revision": 2}
+    plan = {**current, "phase": "comparison", "ref": "plan", "sha256": "plan-hash", "invocation_id": "call"}
+    outcome = {**current, "plan_ref": "plan", "plan_sha256": "plan-hash", "status": "outcome_unknown", "invocation_id": "call",
+               "settled": False, "binding_status": "MISMATCH", "run_ref": "other", "run_sha256": "run-hash"}
+    facts = {"problem_ref": "current", "problem": {"ref": "current", "sha256": "hash", "revision": 2},
+             "configuration_profile": {"source": {**current, "problem_revision": 1}},
+             "execution_trace": {"plans": [dict(plan, job_id="foreign", comparison_winner={"solver_id": "bad"}),
+                                           plan], "outcomes": [outcome]},
+             "records": [{"kind": "run", "problem_ref": "current", "ref": "other", "sha256": "run-hash",
+                          "invocation_id": "call", "solver_id": "bad", "reported_objective_values": [-100]}]}
+    evidence = _selection_evidence(facts, "job")
+    assert evidence == {"stages": [{"phase": "comparison", "status": "outcome_unknown",
+                                     "settled": False, "usage": {}}]}
 
 
 def test_rejects_bad_requests_before_dispatch(tmp_path):

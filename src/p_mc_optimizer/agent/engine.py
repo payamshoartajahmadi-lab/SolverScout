@@ -141,6 +141,8 @@ class Engine:
             job["configuration_policy"] = payload.configuration_policy
         if payload.execution_policy != "off":
             job["execution_policy"] = payload.execution_policy
+        if payload.adaptive_evaluation_limit is not None:
+            job["adaptive_evaluation_limit"] = payload.adaptive_evaluation_limit
         if payload.fixed_method_requested:
             job["fixed_method_requested"] = True
         with self.repo.transaction() as conn:
@@ -522,6 +524,8 @@ class Engine:
                 configuration_policy = job.get("configuration_policy", "off")
                 if job.get("execution_policy") == "adaptive_v1":
                     state["execution_policy"] = "adaptive_v1"
+                    if "adaptive_evaluation_limit" in job:
+                        state["adaptive_evaluation_limit"] = job["adaptive_evaluation_limit"]
                     state["fixed_method_requested"] = job.get("fixed_method_requested", False)
                     state["adaptive_execution"] = adaptive_execution.model_summary(conn, job)
                     if (state["adaptive_execution"].get("stages")
@@ -1059,6 +1063,7 @@ class Engine:
                     "question", "cancel_requested", "created_at", "budget")} | {
                 "messages": visible, "usage": self.usage(conn, job),
                 **({"configuration_policy": job["configuration_policy"]} if "configuration_policy" in job else {}),
+                **({"adaptive_evaluation_limit": job["adaptive_evaluation_limit"]} if "adaptive_evaluation_limit" in job else {}),
                 **({"execution_policy": job["execution_policy"],
                     "fixed_method_requested": job.get("fixed_method_requested", False)} if "execution_policy" in job else {}),
                 "python_backend": job.get("python_backend", "docker"),

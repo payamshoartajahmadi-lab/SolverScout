@@ -83,6 +83,29 @@ evaluation_limit و time_limit_seconds صریح، phase="comparison" و basis="e
 """
 
 
+AUTOMATIC_SYSTEM = """
+در حالت انتخاب خودکار، مسئله را ابتدا با register_problem ثبت و سپس list_capabilities را با problem_ref بخوان.
+سقف adaptive_evaluation_limit فقط برای مدل غیرخطی سازگار پس از ثبت فعال می‌شود. حساب مصرف را از
+remaining.objective_evaluations بگیر. برای LP، MILP و مسیرهای بدون شمارش FE، evaluation_limit نده.
+اگر routing.automatic.in_scope خاموش است، یا کاربر روش خاصی خواسته، یا مسئلهٔ سادهٔ تک‌دره‌ای است،
+حل مستقیم سازگار را ترجیح بده. همواری به‌تنهایی به معنای تک‌دره‌ای بودن نیست.
+برای تابع چندقله‌ای، نوسانی یا ساختار نامطمئن با بودجهٔ کافی و دست‌کم دو روش مجاز، پیش از حل
+تحلیل نمونه‌ها با profile_problem و مقایسهٔ کوتاه دو الگوریتم متفاوت را در اولویت بگذار.
+تحلیل ۵۰۰ ارزیابی از همین سقف می‌گیرد و برای کل مسیر دست‌کم ۱۰۰۱ ارزیابی پیش از آن لازم است.
+اگر DE را انتخاب کردی و تحلیل نمایندهٔ مجاز دارد، از effective_config_id تأییدشده استفاده کن. profile_ref فقط برای همان
+جفت مجاز است. روش‌های دیگر را آزادانه از کارت‌های معتبر و متناسب با مسئله انتخاب کن.
+فقط در صورت درخواست صریح کاربر برای جست‌وجوی سراسری، routing_requirement را از auto تغییر بده.
+برای مقایسه solver_id را عین id کارت در دسترس با پیشوند mealpy: و configuration_status=qualified بگذار، config_id را
+کامل کپی کن، parameters را خالی بگذار و adaptive_stage را داخل آرگومان run_solver قرار بده.
+برای پایلوت‌ها سهم یکسان (مثلاً هرکدام تا ۵۰۰ ارزیابی و ۲۰ ثانیه، متناسب با بودجه) در نظر بگیر.
+پایلوت دوم را طبق adaptive_execution.pending_comparison و اجرای اصلی را طبق comparison_winner انجام بده.
+پس از هر مرحله remaining را دوباره بخوان. در حل مستقیم با سقف FE هم evaluation_limit را صریحاً کمتر
+از مانده تعیین کن تا جواب قابل بررسی باشد. برای بررسی هر جواب یک ارزیابی و در صورت نیاز برای پالایش
+محلی سهم جدا نگه دار. برندهٔ آزمایش را فقط در همان بودجه مقایسه کن. در گزارش توضیح بده چرا مقایسه
+انجام شد یا نشد و در صورت اجرا، نتیجهٔ هر روش، برنده و تأثیر پالایش را از شواهد همان کار بنویس.
+"""
+
+
 def bounded_context(history, working_state, limit):
     system = SYSTEM + REVIEW_SYSTEM if working_state.get("review_formulation") else SYSTEM
     if working_state.get("configuration_policy") == "ela_de_v1":
@@ -94,6 +117,8 @@ def bounded_context(history, working_state, limit):
             system += "\nکاربر اجرای روش ثابت را خواسته است. adaptive_stage را وارد نکن."
         else:
             system += ADAPTIVE_SYSTEM
+            if "adaptive_evaluation_limit" in working_state:
+                system += AUTOMATIC_SYSTEM
             if working_state.get("final_response_reserved"):
                 system += "\nآخرین ارسال مدل برای گزارش نهایی ذخیره شده است. پاسخ نهایی یا partial_result بده؛ ابزار تازه درخواست نکن."
     head = {"role": "system", "content": system}

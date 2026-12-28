@@ -618,6 +618,15 @@ def model_summary(conn, job):
                            "quota": plan["quota"], "seconds": plan["seconds"], "seed": plan["seed"],
                            "status": (outcome or {}).get("status", "reserved"), "settled": (outcome or {}).get("settled", False),
                            "candidate_refs": (outcome or {}).get("candidate_refs", [])})
+            # The transcript drops old tool calls. Keep the actual, linked scores
+            # visible to the agent even after main solve, verification and refinement.
+            if (outcome and outcome["settled"] and outcome.get("binding_status") == "BOUND"
+                    and outcome["status"] == "succeeded" and outcome.get("run_ref")):
+                run = db.get_ref(conn, identity, outcome["run_ref"], {"run"})
+                if (_intact(run) and run["sha256"] == outcome["run_sha256"]
+                        and run["invocation_id"] == plan["invocation_id"] and run["problem_ref"] == plan["problem_ref"]):
+                    stages[-1].update(run_ref=run["ref"], reported_objective_values=run["reported_objective_values"],
+                                      used_fe=outcome["usage"].get("objective_evaluations"))
         pending = None
         if len(pilots) == 1 and len(active) == 1:
             first = pilots[0]

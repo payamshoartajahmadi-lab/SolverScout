@@ -14,7 +14,9 @@ from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
 from . import configuration_profile as ela
-from .formulations import register_problem, registered_files, require_active_problem, require_solver_representation
+from .formulations import (
+    automatic_budget_applies, register_problem, registered_files, require_active_problem, require_solver_representation,
+)
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 from .problems.expressions import NumericError
@@ -99,6 +101,9 @@ def resolve_problem(conn, job, args, provenance, *, expected_ref=None):
         return same
     require_active_problem(job, None)
     payload = {"problem": model, "revision": len(existing) + 1, "provenance": provenance}
+    if "adaptive_evaluation_limit" in job and automatic_budget_applies(payload):
+        raise db.RefError("ACTIVE_PROBLEM_REQUIRED", "برای اعمال سقف ارزیابی، نخست مدل را با register_problem ثبت کن.",
+                          {"field_path": "problem_ref", "repair_hint": "از problem_ref نسخهٔ ثبت‌شده استفاده کن."})
     identity = db.add_ref(conn, job_id, "problem", payload, content_digest=checksum)
     db.event(conn, job_id, "problem_saved", problem_ref=identity, revision=payload["revision"])
     return {"ref": identity, **payload}
@@ -344,6 +349,17 @@ class ToolExecutor:
                 data["routing"]["recommended"] = ({key: recommendation[key] for key in ("solver_id", "config_id", "catalog_hash")
                                                    if key in recommendation} if recommendation else None)
                 data["routing"]["decision_ref"] = ref
+                if "adaptive_evaluation_limit" in job:
+                    catalog = [c for c in route["eligible"] if c.get("configuration_status") == "qualified"
+                               and c.get("evaluation_accounting") == "metered" and c.get("config_id")]
+                    data["routing"]["automatic"] = {
+                        "in_scope": job["budget"]["objective_evaluations"] is not None,
+                        "remaining_fe": remaining["objective_evaluations"],
+                        "qualified_configurations": len(catalog),
+                        "distinct_methods": len({c["solver_id"] for c in catalog}),
+                        "local_refinement_compatible": any(
+                            c["solver_id"] == adaptive_execution.SLSQP for c in route["eligible"]),
+                    }
         problem = record["problem"] if record else None
         if configuration_profile is not None:
             data["configuration_profile"] = configuration_profile
@@ -356,6 +372,8 @@ class ToolExecutor:
                                  and _compatibility(AgentProblem.model_validate(problem)) is None)
                 except ValidationError:
                     supported = False
+            if "adaptive_evaluation_limit" in job and job["budget"]["objective_evaluations"] is None:
+                supported = False
             reason = None if supported else "UNSUPPORTED_PROBLEM_CAPABILITY"
             if supported and remaining["objective_evaluations"] is not None and remaining["objective_evaluations"] < ela.MIN_FE_WITH_SOLVE:
                 reason = "PROFILE_EVALUATION_BUDGET_REQUIRED"
@@ -367,6 +385,10 @@ class ToolExecutor:
                 "supports": {"evaluation_accounting": "metered"},
             }))
         items = sorted(data.pop("items"), key=lambda row: (not row["available"], row["id"], row.get("config_id") or ""))
+        if (data.get("routing", {}).get("automatic") or {}).get("in_scope"):
+            # Keep qualified pairs together on the first page. Preserve full
+            # identities and the same query/cursor filtering as manual discovery.
+            items.sort(key=lambda row: not (row["available"] and row.get("configuration_status") == "qualified"))
         if args["query"]:
             query = args["query"].casefold()
             items = [row for row in items if query in db.dump(row).casefold()]

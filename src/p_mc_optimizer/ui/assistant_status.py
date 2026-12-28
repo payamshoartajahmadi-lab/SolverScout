@@ -2,6 +2,7 @@
 from html import escape
 
 from p_mc_optimizer.llm.provider import ERROR_MESSAGES
+from p_mc_optimizer.reporting.presentation import method_display_name
 from p_mc_optimizer.ui.agent_views import (
     EVENT_LABEL, JOB_STATUS, TERMINATION, TOOL_LABEL, TOOL_STATUS, timestamp,
 )
@@ -63,7 +64,7 @@ def _counts(usage):
 
 
 def _step(row, last):
-    """Project only fixed labels, never tool payloads, untrusted names or raw errors."""
+    """Project fixed labels and registered method names, never raw arguments or errors."""
     kind = row.get("type")
     if kind in {"tool_started", "tool_finished"}:
         done, action = TOOL_LABEL.get(row.get("tool"), ("ابزار اجرا شد", "اجرای ابزار"))
@@ -71,6 +72,20 @@ def _step(row, last):
             return "current", action
         state = row.get("status")
         if state == "succeeded":
+            if row["tool"] == "run_solver":
+                invocation = row.get("invocation") or {}
+                args = invocation.get("arguments")
+                stage = args.get("adaptive_stage") if isinstance(args, dict) else None
+                phase = stage.get("phase") if isinstance(stage, dict) else None
+                result = (invocation.get("result") or {}).get("data") or {}
+                method = result.get("solver_id")
+                if phase == "refinement" and method == "scipy.minimize.slsqp":
+                    return "", "پالایش محلی با SLSQP انجام شد"
+                if (phase in ("comparison", "main") and isinstance(method, str)
+                        and method.startswith("mealpy:") and method == args.get("solver_id")
+                        and result.get("config_id") and result["config_id"] == args.get("config_id")):
+                    label = "آزمون کوتاه" if phase == "comparison" else "حل اصلی"
+                    return "", f"{label} با {method_display_name(method)} انجام شد"
             return "", done
         return "notice", f'{action} · {TOOL_STATUS.get(state, ("", "وضعیت نامشخص"))[1]}'
     if kind == "stopped":
@@ -116,6 +131,12 @@ def render_status(job: dict, events: list[dict]) -> str:
     if not items and job.get("termination_reason") in TERMINATION:
         items.append(f'<li><span>{escape(TERMINATION[job["termination_reason"]])}</span></li>')
     stats = escape(_counts(job.get("usage") or {}))
+    limit = (job.get("budget") or {}).get("objective_evaluations")
+    usage = job.get("usage") or {}
+    used = usage.get("known_objective_evaluations")
+    if job.get("adaptive_evaluation_limit") and type(limit) is int and type(used) is int:
+        progress = f"{used:,} از {limit:,} ارزیابی ثبت‌شده"
+        stats += " · " + progress.translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
     steps = f'<ol>{"".join(reversed(items))}</ol>' if items else ""
     return (_STYLE + '<section class="ss-progress" aria-label="روند اجرا" aria-live="polite">'
             f'<header><strong>روند اجرا</strong><small>{stats}</small></header>{steps}</section>')

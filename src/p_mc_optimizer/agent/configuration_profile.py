@@ -73,6 +73,8 @@ def current_summary(conn, job, problem_ref=None):
 def prepare_sampling(conn, job, args, verify_file):
     if job.get("configuration_policy") != POLICY:
         raise db.RefError("CONFIGURATION_POLICY_DISABLED", "تحلیل اختیاری برای این کار فعال نیست.")
+    if "adaptive_evaluation_limit" in job and job["budget"]["objective_evaluations"] is None:
+        raise db.RefError("UNSUPPORTED_PROBLEM_CAPABILITY", "تحلیل خودکار فقط برای مدل غیرخطی سازگار و ثبت‌شده در دسترس است.")
     record, revision = _active_problem(conn, job, args["problem_ref"])
     existing = current_record(conn, job, record["ref"])
     if existing is not None:

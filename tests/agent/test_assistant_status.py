@@ -73,3 +73,16 @@ def test_failed_job_has_actionable_cause_without_exposing_arbitrary_payloads():
 def test_empty_timeline_has_no_invented_steps_or_counts():
     html = render_status({"status": "queued"}, [])
     assert "<li" not in html and "فراخوانی ابزار" not in html and "تلاش ارسال به مدل" not in html
+
+
+def test_adaptive_timeline_uses_actual_completed_stage_and_counts():
+    job = {"adaptive_evaluation_limit": 6000, "budget": {"objective_evaluations": 6000},
+           "usage": {"known_objective_evaluations": 1000}}
+    solver = "mealpy:evolutionary_based.DE:OriginalDE"
+    event = {"type": "tool_finished", "tool": "run_solver", "status": "succeeded", "invocation": {
+        "arguments": {"adaptive_stage": {"phase": "comparison"}, "solver_id": solver, "config_id": "a"},
+        "result": {"data": {"solver_id": solver, "config_id": "a"}}}}
+    rendered = render_status(job, [event])
+    assert "آزمون کوتاه" in rendered and "(DE)" in rendered and "۱٬۰۰۰ از ۶٬۰۰۰" in rendered
+    event["invocation"]["result"]["data"]["config_id"] = "b"
+    assert "آزمون کوتاه" not in render_status(job, [event])
