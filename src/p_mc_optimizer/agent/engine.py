@@ -21,6 +21,7 @@ from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
 from .context import bounded_context
 from .contracts import AskUser, Budget, Final, ProfileProblem, RunSolver, ToolResult, ToolUsage, tool_definitions
+from .feedback import json_diagnosis
 from .graph import build_graph
 from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
@@ -660,6 +661,8 @@ class Engine:
                 if not code.isascii() or not code.replace("_", "").isalnum() or len(code) > 100:
                     code = "INVALID_ASSISTANT_CONTENT"
                 details = exc.details if isinstance(exc, db.RefError) else None
+                if isinstance(exc, json.JSONDecodeError):
+                    details = json_diagnosis(exc)
                 return self.contract_failure(conn, job, code, details=details)
             if reply.get("tool_calls"):
                 db.message(conn, identity, call_id, reply)

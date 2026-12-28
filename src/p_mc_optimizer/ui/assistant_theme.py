@@ -147,16 +147,46 @@ ASSISTANT_CSS = """
   background:var(--ss-panel); font-size:1.05rem; line-height:1.8;
 }
 .st-key-assistant-body [data-testid="stTextArea"] [data-testid="InputInstructions"] { color:var(--ss-soft); }
-.ss-user, .ss-response { font:400 1.02rem/1.94 Vazirmatn,Tahoma,sans-serif; overflow-wrap:anywhere; }
+.ss-user, [class*="st-key-ss-reply-"] {
+  font:400 1.02rem/1.94 Vazirmatn,Tahoma,sans-serif; overflow-wrap:anywhere;
+}
 .ss-user {
   white-space:pre-wrap; padding:.72rem 1.15rem; border-radius:1.1rem 1.1rem .18rem 1.1rem;
   max-width:90%; width:fit-content; background:#263552; margin:.4rem 0 1rem auto;
 }
-.ss-response { padding:0 .25rem .25rem; }
+.ss-pending {background:var(--ss-bg); padding:.15rem 0 .45rem;}
+.st-key-assistant-composer .ss-user {max-height:28svh; overflow-y:auto; margin-bottom:.45rem;}
+.ss-pending [role="status"] {
+  display:flex; align-items:center; gap:.65rem; color:var(--ss-mint);
+  font:500 .94rem/1.8 Vazirmatn,Tahoma,sans-serif;
+}
+.ss-pending [role="status"]::before {
+  content:""; width:.85rem; height:.85rem; border:2px solid #335569;
+  border-top-color:currentColor; border-radius:50%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ss-pending [role="status"]::before {animation:ss-spin 1.1s linear infinite;}
+}
+.ss-response { padding-inline:.25rem; }
 .ss-response > strong { color:var(--ss-mint); }
-.ss-response p { margin: .2rem 0 .8rem; line-height:1.96; }
-.ss-response :is(pre,table) { max-width:100%; overflow:auto; display:block; }
-.ss-response :is(pre,code) { direction:ltr; unicode-bidi:isolate; color:#d5eaff; background:#212d44; }
+[class*="st-key-ss-reply-"] p { margin:.2rem 0 .8rem; line-height:1.96; }
+[class*="st-key-ss-reply-"] :is(pre,table,.katex-display) {
+  max-width:100%; overflow-x:auto; overflow-y:hidden; display:block; padding-block:.25rem;
+}
+[class*="st-key-ss-reply-"] :is(pre,code,.katex,.katex-display) {
+  direction:ltr; unicode-bidi:isolate;
+}
+[class*="st-key-ss-reply-"] :is(pre,code) { color:#d5eaff; background:#212d44; }
+[class*="st-key-ss-reply-"] .katex {
+  font-size:1.07em; display:inline-block; white-space:nowrap; max-width:100%;
+}
+[class*="st-key-ss-reply-"] p .katex {
+  overflow-x:auto; overflow-y:hidden; vertical-align:middle; padding-block:.12rem;
+}
+[class*="st-key-ss-reply-"] .katex-display > .katex {
+  display:block; width:max-content; max-width:none; margin-inline:auto;
+  font-size:clamp(.76rem,3.1vw,1.07rem);
+}
 [role="dialog"]:has(.st-key-assistant-chooser) {
   direction:rtl; background:#1e2940; color:#f8f8ff; font-family:Vazirmatn,Tahoma,sans-serif;
 }

@@ -1,14 +1,16 @@
 """Conversational entry point over the same authenticated job API as manual execution."""
 from html import escape
+import re
 from uuid import UUID, uuid4
 
 import streamlit as st
 
-from p_mc_optimizer.agent.report import render_answer_markdown
+from p_mc_optimizer.agent.report_sections import NARRATIVE_LABELS
 from p_mc_optimizer.ui.agent import (
     EXAMPLE, POLL_STATES, REPORT_STATES, _controls, _problem_view, _run_title, _submit,
 )
-from p_mc_optimizer.ui.agent_views import ASCII_RUN, event_rows, explanation_view, technical, text_block
+from p_mc_optimizer.ui.agent_views import event_rows, technical, text_block
+from p_mc_optimizer.ui.assistant_math import render_message
 from p_mc_optimizer.ui.assistant_status import render_status, status_text
 from p_mc_optimizer.ui.assistant_theme import ASSISTANT_CSS
 from p_mc_optimizer.ui.connections import PROFILE_ROUTE
@@ -68,17 +70,25 @@ def _history(turns, draft):
     return messages[-12:]
 
 
+_LTR_RUN = re.compile(r"([ -~×÷±−≈≤≥∑π⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀-₉]+)")
+
+
+def _bubble(text):
+    message = "".join(technical(part) if i % 2 and part.strip() else escape(part)
+                      for i, part in enumerate(_LTR_RUN.split(text)))
+    return '<div class="ss-user">' + message + '</div>'
+
+
 def _conversation(turns, *, key="assistant-transcript"):
     if not turns:
         return
     with st.container(key=key, height="content" if len(turns) == 1 else 320,
                       border=False, autoscroll=len(turns) > 1):
-        for turn in turns:
-            answer = render_answer_markdown(turn["answer"], native_math=False)
-            message = "".join(technical(piece) if piece.isascii() and piece.strip() else escape(piece)
-                              for piece in ASCII_RUN.split(turn["message"]))
-            st.html('<div class="ss-user">' + message + '</div>'
-                    '<div class="ss-response"><strong>دستیار</strong>' + answer + '</div>')
+        for index, turn in enumerate(turns):
+            st.html(_bubble(turn["message"]))
+            with st.container(key=f"ss-reply-{key}-{index}", gap="xsmall"):
+                st.html('<div class="ss-response"><strong>دستیار</strong></div>')
+                render_message(turn["answer"])
 
 
 def _proposal(attempt, thread, identity):
@@ -164,7 +174,9 @@ def _live(attempt, identity, current):
             if report and report["job_id"] == identity:
                 with st.expander("پاسخ ثبت‌شده", expanded=not bool(
                         st.session_state.get(f"assistant-thread-{identity}", {}).get("turns"))):
-                    explanation_view(report)
+                    st.subheader(NARRATIVE_LABELS[report["narrative_origin"]])
+                    with st.container(key=f"ss-reply-saved-{identity}", gap="xsmall"):
+                        render_message(report["answer_markdown"])
         if st.button("گزارش و جزئیات اجرا" if status in REPORT_STATES else "جزئیات اجرا",
                      key=f"details-{identity}", icon=":material/description:"):
             _details(identity)
@@ -173,17 +185,21 @@ def _live(attempt, identity, current):
     progress()
 
 
-def _ask(attempt, identity, thread, message):
+def _ask(attempt, identity, thread, message, pending):
     history = _history(thread["turns"], thread.get("draft"))
     session = st.session_state.setdefault("agent-session", str(uuid4()))
-    with st.spinner("دستیار در حال پاسخ دادن است…"):
-        result = attempt("POST", "/agent/assistant",
-                         {"job_id": identity, "request_id": str(uuid4()), "message": message,
-                          "history": history}, agent_session=session)
+    thread.pop("failed", None)
+    # Show the message above the sticky input before the blocking request.
+    # Only complete pairs enter history, and a rerun never resends pending text.
+    pending.html('<div class="ss-pending">' + _bubble(message) +
+                 '<div role="status">دستیار در حال پاسخ دادن است…</div></div>')
+    result = attempt("POST", "/agent/assistant",
+                     {"job_id": identity, "request_id": str(uuid4()), "message": message,
+                      "history": history}, agent_session=session)
     if not result:
         thread["failed"] = message
+        pending.html(_bubble(message))
         return
-    thread.pop("failed", None)
     thread["turns"].append({"message": message, "answer": result["answer"]})
     if result.get("problem"):
         draft = thread.setdefault("draft", {"id": str(uuid4())})
@@ -193,6 +209,10 @@ def _ask(attempt, identity, thread, message):
 
 def _prefill(key, message):
     st.session_state[key] = message
+
+
+def _restore(key, thread):
+    _prefill(key, thread.pop("failed"))
 
 
 def assistant_workspace(attempt, open_connections):
@@ -237,12 +257,15 @@ def assistant_workspace(attempt, open_connections):
                 st.rerun()
             _proposal(attempt, thread, identity)
         prompt = "مسئله یا سؤالتان را بنویسید…" if not identity else "دربارهٔ این اجرا از دستیار بپرسید…"
-        with st.container(key="assistant-composer"):
-            message = st.chat_input(prompt, key=composer, max_chars=8000, disabled=not ready)
+        with st.container(key="assistant-composer", gap="xsmall"):
+            pending = st.empty()
+            message = st.chat_input(prompt, key=composer, max_chars=8000, disabled=not ready, submit_mode="disable")
         if message and message.strip() and ready:
-            _ask(attempt, identity, thread, message.strip())
+            _ask(attempt, identity, thread, message.strip(), pending)
+        elif thread.get("failed"):
+            pending.html(_bubble(thread["failed"]))
         if thread.get("failed"):
-            st.button("برگرداندن متن پیام", on_click=_prefill, args=(composer, thread["failed"]))
+            st.button("برگرداندن متن پیام", on_click=_restore, args=(composer, thread))
         if idle:
             with st.container(horizontal=True, horizontal_alignment="center", key="assistant-samples"):
                 st.button("یک مثال بزن", icon=":material/lightbulb:", disabled=not ready,

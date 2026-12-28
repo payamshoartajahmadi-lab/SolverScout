@@ -201,7 +201,44 @@ def test_unavailable_connection_and_failures_never_automatically_resend():
     app.session_state["missing"] = False
     app.run()
     _send(app, "خطا")
+    assert any('class="ss-user">خطا</div>' in e.proto.body for e in app.get("html"))
+    assert not any('class="ss-pending"' in e.proto.body for e in app.get("html"))
+    app.run()
+    assert any('class="ss-user">خطا</div>' in e.proto.body for e in app.get("html"))
     _button(app, "برگرداندن متن پیام").click().run()
+    assert len(app.session_state.posts) == 1 and not app.exception
+
+
+def test_message_visible_before_dispatch_and_only_one_turn_after(monkeypatch):
+    from p_mc_optimizer.ui import assistant
+
+    pending = []
+    thread = {"turns": []}
+    message = "سؤال من <script>bad</script>"
+
+    class Slot:
+        def html(self, body):
+            pending.append(body)
+
+    def attempt(method, route, payload, **kwargs):
+        assert method == "POST" and route == "/agent/assistant"
+        assert len(pending) == 1 and "سؤال من" in pending[0] and "<script>" not in pending[0]
+        assert 'role="status"' in pending[0] and "در حال پاسخ" in pending[0]
+        assert payload["history"] == [] and payload["message"] == message and not thread["turns"]
+        return {"answer": "پاسخ"}
+
+    monkeypatch.setattr(assistant.st, "session_state", {})
+    monkeypatch.setattr(assistant.st, "rerun", lambda: None)
+    assistant._ask(attempt, FIRST, thread, message, Slot())
+    assert thread == {"turns": [{"message": message, "answer": "پاسخ"}]}
+
+
+def test_one_bubble_after_reply_and_no_resend_on_rerun():
+    app = ui(assistant=FIRST)
+    _send(app, "علت خطا چه بود؟")
+    app.run()
+    html = "".join(el.proto.body for el in app.get("html"))
+    assert html.count('class="ss-user"') == 1 and 'class="ss-pending"' not in html
     assert len(app.session_state.posts) == 1 and not app.exception
 
 

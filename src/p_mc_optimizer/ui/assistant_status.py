@@ -1,6 +1,7 @@
 """Small read-only timeline for the conversational workspace."""
 from html import escape
 
+from p_mc_optimizer.agent.feedback import response_outcome
 from p_mc_optimizer.llm.provider import ERROR_MESSAGES
 from p_mc_optimizer.reporting.presentation import method_display_name
 from p_mc_optimizer.ui.agent_views import (
@@ -34,6 +35,7 @@ _STYLE = """
 .ss-progress li.current::before {background:#38e2ef; box-shadow:0 0 9px #38e2ef88}
 .ss-progress li.notice::before {background:#fda481}
 .ss-progress li.notice span {color:#fda481}
+.ss-progress li.resolved span {color:#8ce4cf}
 .ss-progress time {font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0}
 </style>
 """
@@ -63,7 +65,7 @@ def _counts(usage):
     return " · ".join(parts).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
 
 
-def _step(row, last):
+def _step(row, last, outcome):
     """Project fixed labels and registered method names, never raw arguments or errors."""
     kind = row.get("type")
     if kind in {"tool_started", "tool_finished"}:
@@ -95,6 +97,17 @@ def _step(row, last):
         return "notice", ERROR_MESSAGES.get(row.get("code"), "ارتباط با مدل خطا داد. تنظیمات مدل را بررسی کنید.")
     if kind == "contract_feedback" and row.get("code") == "TOOL_CALLING_UNSUPPORTED":
         return "notice", "در تنظیمات، مدلی با پشتیبانی از فراخوانی ابزار انتخاب کنید."
+    if kind == "contract_feedback":
+        cause = (row.get("diagnosis") or {}).get("kind")
+        label = {"math_delimiter_escape": "قالب فرمول در پاسخ مدل",
+                 "json_escape": "قالب متن در پاسخ مدل",
+                 "json_syntax": "ساختار JSON پاسخ مدل"}.get(cause, "پاسخ مدل")
+        if outcome["resolution"] == "corrected":
+            action = "خودکار اصلاح شد" if outcome["automatic"] else "اصلاح شد"
+            return "resolved", f"ایراد در {label} · {action}"
+        if outcome["resolution"] == "not_confirmed":
+            return "notice", f"{label} نیاز به اصلاح داشت · اصلاح تأیید نشد"
+        return "notice", f"{label} برای اصلاح برگشت"
     if kind == "configuration_profile_saved":
         return "", "تحلیل ویژگی‌های مسئله ثبت شد"
     if kind == "model_sending":
@@ -104,7 +117,7 @@ def _step(row, last):
     if kind == "model_reserved" or (kind == "model_response_received" and not last):
         return None
     if kind in EVENT_LABEL:
-        tone = "notice" if kind in {"contract_feedback", "cancellation_requested"} else ""
+        tone = "notice" if kind == "cancellation_requested" else ""
         return tone, EVENT_LABEL[kind][1]
     return None
 
@@ -119,7 +132,8 @@ def render_status(job: dict, events: list[dict]) -> str:
         if row.get("type") in {"tool_started", "model_sending"} and (
                 not last or job.get("status") != "running"):
             continue
-        step = _step(row, last)
+        outcome = response_outcome(events, index) if row.get("type") == "contract_feedback" else None
+        step = _step(row, last, outcome)
         if not step:
             continue
         tone, label = step
