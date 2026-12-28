@@ -29,7 +29,7 @@ TREE_FILES = {
     "docs": {".md"},
     "runtime/agent": {".py", ".in", ".lock", ".md", ".json"},
 }
-EXPLICIT_FILES = {"prompts/SHA256SUMS"}
+EXPLICIT_FILES = {"prompts/SHA256SUMS", "src/p_mc_optimizer/ui/static/assistant-core.png"}
 
 
 def build_zip(root: Path, output: Path) -> Path:

@@ -16,7 +16,7 @@ from p_mc_optimizer.ui.results import report_panel
 from p_mc_optimizer.ui.theme import UI_CSS
 from p_mc_optimizer.ui.web_research import source_settings
 from p_mc_optimizer.ui.wizard import reset_wizard, wizard
-from p_mc_optimizer.ui.workspace import LIBRARY, PROBLEM, RUNS, SETTINGS, navigate, navigation
+from p_mc_optimizer.ui.workspace import ASSISTANT, LIBRARY, PROBLEM, RUNS, SETTINGS, navigate, navigation
 
 
 class ApiFailure(Exception):
@@ -138,6 +138,12 @@ def runtime_notice():
             st.json(status, expanded=False)
 
 
+def assistant_page():
+    from p_mc_optimizer.ui.assistant import assistant_workspace
+
+    assistant_workspace(attempt, open_connections)
+
+
 def problem_page():
     from p_mc_optimizer.ui.agent import agent_page
 
@@ -169,6 +175,7 @@ def main():
     st.html(UI_CSS)
     runtime_notice()
     pages = {
+        ASSISTANT: assistant_page,
         PROBLEM: problem_page,
         RUNS: run_history,
         LIBRARY: library,
