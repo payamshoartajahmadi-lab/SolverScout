@@ -20,7 +20,7 @@ from .formulations import (
 from .problems import AgentProblem, Tolerances
 from .problems.executable import is_executable, validate_solution
 from .problems.expressions import NumericError
-from . import adaptive_execution, routing, selector_observation
+from . import adaptive_execution, catalog_inventory, routing, selector_observation
 
 COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
@@ -55,7 +55,8 @@ def argument_error(tool, error, *, repair_hint=None):
 
 def compact_capability_card(card):
     fields = ("id", "kind", "available", "reason_code", "config_id", "catalog_hash", "is_default",
-              "configuration_status", "installed_version", "version", "evaluation_accounting")
+              "configuration_status", "installed_version", "version", "evaluation_accounting",
+              "pilot_500_compatible", "qualification_sha256", "certificate_hash")
     compact = {key: card[key] for key in fields if key in card}
     values = card.get("parameters") or {}
     parameters, previews = {}, {}
@@ -116,7 +117,7 @@ class ToolExecutor:
         self.search_settings = search_settings
         self.sanitize = sanitize
 
-    def capabilities(self, problem=None, *, backend=None, environment=None, include_catalog=True):
+    def capabilities(self, problem=None, *, backend=None, environment=None, include_catalog=True, inventory=None):
         from .problems import numeric
 
         backend = backend or load_compute_settings(self.repo.data_dir).backend
@@ -125,6 +126,8 @@ class ToolExecutor:
         executable = isinstance(problem, dict) and problem.get("schema_version") == "agent.executable_problem/1"
         items = numeric.capabilities(None if executable else problem, data_dir=self.repo.data_dir,
                                      include_catalog=include_catalog)
+        if inventory is not None:
+            catalog_inventory.restrict(items, inventory)
         if executable:
             items = [dict(item, available=False, reason_code="UNSUPPORTED_PROBLEM_REPRESENTATION") for item in items]
         items.extend(numeric.structured_capabilities())
@@ -215,6 +218,8 @@ class ToolExecutor:
             data.update(artifact_alias=metadata.pop("alias"), **metadata)
         elif tool == "search_sources":
             from .sources import search_sources
+            from .source_read import _library_text
+            from .knowledge import attach
             data = search_sources(self.library, self.search_settings, job["source_policy"], args, limit,
                                   cancelled, reserve_fetch, invocation_id=identity)
             status = data.pop("status")
@@ -225,6 +230,9 @@ class ToolExecutor:
             with self.repo.transaction() as conn:
                 for passage in data.get("passages", []):
                     payload = self.sanitize(dict(passage, invocation_id=identity))
+                    if not payload.get("observation_id"):
+                        raise db.RefError("SOURCE_SNAPSHOT_MISSING", "مشاهدهٔ نسخهٔ منبع ثبت نشده است.")
+                    attach(self, job, payload, _library_text(self, job, payload))
                     passage["source_ref"] = db.add_ref(conn, job_id, "source", payload)
         else:
             frozen = job.get("runtime_environment")
@@ -305,7 +313,12 @@ class ToolExecutor:
         backend = job.get("python_backend", "docker")
         environment = environment_snapshot(backend, self.repo.data_dir) if call.get("tool") == "list_capabilities" or frozen is None else frozen
         model = problem["problem"] if problem else None
-        data = self.capabilities(model, backend=backend, environment=environment)
+        from p_mc_optimizer.catalog.store import CatalogStore
+        from .problems.mealpy_solver import MEALPY_VERSION, _installed_version
+        inventory = None
+        if _installed_version() == MEALPY_VERSION:
+            inventory = catalog_inventory.frozen(conn, job["job_id"], CatalogStore(self.repo.path))
+        data = self.capabilities(model, backend=backend, environment=environment, inventory=inventory)
         changed = frozen is not None and environment["fingerprint"] != frozen["fingerprint"]
         for item in data["items"]:
             if changed and (item["kind"] == "registered_solver" or item["id"] == "run_python"):
@@ -357,6 +370,7 @@ class ToolExecutor:
                         "remaining_fe": remaining["objective_evaluations"],
                         "qualified_configurations": len(catalog),
                         "distinct_methods": len({c["solver_id"] for c in catalog}),
+                        "pilot_compatible_configurations": sum(c.get("pilot_500_compatible") is True for c in catalog),
                         "local_refinement_compatible": any(
                             c["solver_id"] == adaptive_execution.SLSQP for c in route["eligible"]),
                     }
@@ -524,7 +538,7 @@ class ToolExecutor:
                 catalog = call.get("catalog_configuration")
                 if tool == "run_solver" and catalog is None and chosen_id.startswith("mealpy:"):
                     from .problems.mealpy_solver import bind_catalog_configuration
-                    catalog = bind_catalog_configuration(args, self.repo.data_dir, connection=conn)
+                    catalog = bind_catalog_configuration(args, self.repo.data_dir, connection=conn, job_id=job_id)
                     call["catalog_configuration"] = catalog
                 config_id = catalog["config_id"] if catalog else args.get("config_id")
                 proposed = {"solver_id": chosen_id, **({"config_id": config_id} if config_id else {})}

@@ -15,7 +15,7 @@ from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.persistence.repository import Repository, invalid_state
 from p_mc_optimizer.research.contracts_v21 import EvidencePassageV21, ResearchQueryPlanV21
 from p_mc_optimizer.research.library_store import normalize_index_text
-from p_mc_optimizer.research.source_policy import SourcePolicy, SourcePolicyError
+from p_mc_optimizer.research.source_policy import SourcePolicy, SourcePolicyError, effective_permissions
 from p_mc_optimizer.research.storage import canonical, digest
 
 RETRIEVAL_VERSION = "library_fts5_unicode61_class_sections_v2.1.2"
@@ -220,13 +220,16 @@ class LibraryRetriever:
 
     def _candidates(self, connection, snapshot, current, *, source_ids=None,
                     max_age_hours=168, stale_policy="reject", eligible_observation_ids=None,
-                    eligible_version_ids=None):
+                    eligible_version_ids=None, for_model=True):
         frozen_policy = SourcePolicy(snapshot)
         current_policy = SourcePolicy(current)
         active = {rule.source_id for rule in snapshot.active_sources}
         active.intersection_update(rule.source_id for rule in current.active_sources)
         if source_ids is not None:
             active.intersection_update(source_ids)
+        allowed = ("store", "send_to_model") if for_model else ("store",)
+        active = {source_id for source_id in active
+                  if all(effective_permissions(source_id, snapshot, current)[op] for op in allowed)}
         if not active:
             return
         fields = """
@@ -281,7 +284,7 @@ class LibraryRetriever:
                 except ValueError:
                     pass
             stale = age is None or age > max_age_hours or bool(row["remote_unavailable"])
-            if stale and stale_policy == "reject":
+            if stale and stale_policy != "allow_with_warning":
                 continue
             yield ({
                 **{key: version.get(key) for key in (
@@ -388,7 +391,12 @@ class LibraryRetriever:
                 "SELECT payload FROM job_library_snapshots WHERE job_id = ?", (str(job_id),)
             ).fetchone()
             if existing:
-                return json.loads(existing["payload"])
+                saved = json.loads(existing["payload"])
+                # Offline history stays immutable. Re-entering a live job with
+                # these excerpts requires current permission and intact bytes.
+                if worker_id is not None:
+                    self._verify_reuse(connection, saved, source_snapshot)
+                return saved
             plan = ResearchQueryPlanV21.model_validate(plan).normalized(source_snapshot)
             self._ensure_index(connection)
             current = self.store.source_snapshot(connection)
@@ -439,6 +447,42 @@ class LibraryRetriever:
             )
         return snapshot
 
+    def _verify_reuse(self, connection, saved, source_snapshot):
+        current = self.store.source_snapshot(connection)
+        texts = {}
+        for document in saved["documents"]:
+            source_id = document["source_id"]
+            grants = effective_permissions(source_id, source_snapshot, current)
+            if not grants["store"] or not grants["send_to_model"]:
+                raise ApiError(409, "SOURCE_PERMISSION_REVOKED", "ارائهٔ این سند به مدل دیگر مجاز نیست.")
+            for snapshot in (source_snapshot, current):
+                for url in (document["requested_url"], *document["redirect_chain"], document["final_url"]):
+                    SourcePolicy(snapshot).match(url, (source_id,))
+            row = connection.execute(
+                """SELECT v.payload AS version, o.payload AS observation
+                   FROM library_observations o JOIN library_versions v USING(version_id)
+                   WHERE o.observation_id=? AND o.version_id=? AND o.source_id=? AND o.document_id=?""",
+                (document["observation_id"], document["version_id"], source_id, document["document_id"]),
+            ).fetchone()
+            if not row:
+                raise ApiError(409, "LIBRARY_ARTIFACT_MISSING", "نسخهٔ ثبت‌شدهٔ سند در دسترس نیست.")
+            version, observation = json.loads(row["version"]), json.loads(row["observation"])
+            if any(observation.get(k) != document.get(k) for k in (
+                "observation_id", "source_id", "document_id", "version_id",
+                "requested_url", "final_url", "redirect_chain",
+            )):
+                raise ApiError(409, "LIBRARY_ARTIFACT_CHANGED", "مشاهدهٔ سند با اجرای ثبت‌شده یکسان نیست.")
+            version["raw_available"] |= observation.get("raw_available", False)
+            text = self.store.verify_artifacts(version)
+            if text is None or any(version[k] != document[k] for k in ("bytes_sha256", "text_sha256", "version_id")):
+                raise ApiError(409, "LIBRARY_ARTIFACT_CHANGED", "اثر انگشت سند با اجرای ثبت‌شده یکسان نیست.")
+            texts[document["observation_id"]] = (document, text)
+        for passage in saved["evidence"]:
+            document, text = texts.get(passage["observation_id"], ({}, ""))
+            if (any(passage[k] != document.get(k) for k in ("source_id", "version_id", "document_id"))
+                    or text[passage["start"]:passage["end"]] != passage["text"]):
+                raise ApiError(409, "LIBRARY_ARTIFACT_CHANGED", "متن شاهد با نسخهٔ ثبت‌شدهٔ سند یکسان نیست.")
+
     def search(self, query, source_snapshot, *, source_ids=None, limit=20):
         with self._read() as connection:
             self._ensure_index(connection)
@@ -446,6 +490,7 @@ class LibraryRetriever:
             sources = source_ids if source_ids is not None else [rule.source_id for rule in source_snapshot.active_sources]
             candidates = list(self._candidates(
                 connection, source_snapshot, current, source_ids=sources, stale_policy="allow_with_warning",
+                for_model=False,
             ))
             ranked, _ = self._rank(connection, candidates, [
                 {"text": query, "source_ids": sources, "purpose": "local_search"}
@@ -458,6 +503,7 @@ class LibraryRetriever:
             result, seen = [], set()
             for row, _ in self._candidates(
                 connection, source_snapshot, current, source_ids=source_ids, stale_policy="allow_with_warning",
+                for_model=False,
             ):
                 document_id = row["document_id"]
                 if document_id in seen:
@@ -474,7 +520,7 @@ class LibraryRetriever:
             current = self.store.source_snapshot(connection)
             eligible = {
                 row["source_id"] for row, _ in self._candidates(
-                    connection, source_snapshot, current, stale_policy="allow_with_warning",
+                    connection, source_snapshot, current, stale_policy="allow_with_warning", for_model=False,
                 ) if row["document_id"] == document_id
             }
             if not eligible:

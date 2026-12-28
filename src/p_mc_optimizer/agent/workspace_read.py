@@ -176,6 +176,10 @@ CATALOG_CONFIGURATION_LABELS = {
     "phase": "مرحله",
     "catalog_trial_id": "شناسهٔ Trial",
     "parameters": "پارامترهای سازنده",
+    "qualification_sha256": "هش گزارش صلاحیت پایه",
+    "numeric_policy_id": "سیاست تنظیم بودجه",
+    "certificate_hash": "هش گواهی عددی",
+    "effective_parameters": "پارامترهای مؤثر اجرا",
 }
 
 

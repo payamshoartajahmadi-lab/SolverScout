@@ -186,6 +186,17 @@ class ResearchGateway:
     def _policy_key(policy):
         return digest([policy.hash, "tavily", PARSER_VERSION, "und"])
 
+    @staticmethod
+    def _require_usage(doc, policy):
+        rights = policy.permissions(doc.source_id)
+        if not rights["store"] or not rights["send_to_model"]:
+            raise ResearchError("SOURCE_PERMISSION_REVOKED")
+        try:
+            for url in (doc.requested_url, *doc.redirect_chain, doc.final_url):
+                policy.match(url, (doc.source_id,))
+        except SourcePolicyError:
+            raise ResearchError("SOURCE_PERMISSION_REVOKED") from None
+
     def _valid_cache(self, payload, policy, max_age, source_ids=None):
         doc = SourceDocument.model_validate(payload)
         if doc.fetch_status == "failed" or doc.validated_at is None:
@@ -194,9 +205,10 @@ class ResearchGateway:
         if age < 0 or (max_age is not None and age > max_age):
             return None
         try:
-            policy.authorize(doc.requested_url, source_ids)
-            policy.authorize(doc.final_url, source_ids)
-        except SourcePolicyError:
+            if source_ids is not None and doc.source_id not in source_ids:
+                return None
+            self._require_usage(doc, policy)
+        except ResearchError:
             return None
         text = self.store.load_text(doc.text_sha256)
         return (doc, text, age) if text is not None else None
@@ -246,7 +258,17 @@ class ResearchGateway:
         for query in queries.values():
             if session.sanitize(query.text) != query.text or re.search(r"\[REDACTED\]", query.text):
                 raise ResearchError("SEARCH_QUERY_SECRET_REJECTED")
-            domains = tuple(sorted({rule.hostname for rule in session.policy.rules if rule.source_id in query.source_ids}))
+            domains = set()
+            for rule in session.policy.rules:
+                if rule.source_id not in query.source_ids:
+                    continue
+                rights = session.policy.permissions(rule.source_id)
+                if not all(rights[op] for op in ("fetch", "store", "send_to_model")):
+                    raise ResearchError("SOURCE_PERMISSION_REVOKED")
+                domains.add(rule.hostname)
+            if not domains:
+                raise ResearchError("SOURCE_PERMISSION_REVOKED")
+            domains = tuple(sorted(domains))
             raw = session.search(self.search, query, credential, domains)
             hits.extend(_safe_hit(item, query.query_id, session.policy, query.source_ids) for item in raw)
         selected, annotated = _choose_documents(hits, session.limits.max_documents)
@@ -284,6 +306,9 @@ class ResearchGateway:
                         captured["title"] = session.sanitize(parsed.get("title") or hit.title)
 
                     document, text = self.fetch.fetch(session, hit, sources, cached.get(url), capture=capture)
+            if text is not None:
+                self._require_usage(document, session.policy)
+            if not previous:
                 self.store.save_document(session.job_id, document, cache_keys[url], text)
             if on_document is not None and text is not None:
                 on_document(document, text, captured.get("raw"), captured.get("title", hit.title))
@@ -325,7 +350,17 @@ class ResearchGateway:
                 and previous["search_attempts"] < limits.max_search_attempts
                 and previous["http_requests"] < limits.max_http_requests
             ):
-                return ResearchOutcome.model_validate(previous)
+                outcome = ResearchOutcome.model_validate(previous)
+                for doc in outcome.documents:
+                    if doc.text_sha256:
+                        self._require_usage(doc, policy)
+                        text = self.store.load_text(doc.text_sha256)
+                        if text is None:
+                            raise ResearchError("SOURCE_SNAPSHOT_CHANGED")
+                        for evidence in outcome.evidence:
+                            if evidence.document_id == doc.document_id and text[evidence.start:evidence.end] != evidence.text:
+                                raise ResearchError("SOURCE_SNAPSHOT_CHANGED")
+                return outcome
             session = _Session(self.store, job_id, limits, policy, clean, cancelled, resume)
             documents, hits, reasons = [], [], []
             status, retry_after = "completed", None

@@ -16,6 +16,11 @@ from p_mc_optimizer.domain.models import ConstructorValue, ContractModel, Implem
 LOGGER = logging.getLogger(__name__)
 
 
+class PortfolioApproval(ContractModel):
+    max_evaluations: Annotated[int, Field(ge=0)]
+    max_seconds: Annotated[int, Field(ge=0)]
+
+
 class QualificationRequest(ContractModel):
     schema_version: Literal["2.0"] = "2.0"
     config_ids: Annotated[list[Sha256Hex], Field(min_length=1, max_length=MAX_QUALIFICATION_CONFIGS)]
@@ -44,6 +49,26 @@ class ConfigurationRequest(ContractModel):
 
 def catalog_router(store: CatalogStore) -> APIRouter:
     router = APIRouter()
+
+    from p_mc_optimizer.application.portfolio import PortfolioPreparation
+
+    portfolio = PortfolioPreparation(store)
+
+    @router.post("/catalog/portfolio/preview")
+    def portfolio_preview():
+        return portfolio.preview()
+
+    @router.post("/catalog/portfolio/{plan_id}/approve", status_code=202)
+    def portfolio_approve(plan_id: Sha256Hex, payload: PortfolioApproval):
+        return portfolio.approve(plan_id, **payload.model_dump(), background=True)
+
+    @router.get("/catalog/portfolio/{plan_id}")
+    def portfolio_status(plan_id: Sha256Hex):
+        return portfolio.status(plan_id)
+
+    @router.post("/catalog/portfolio/{plan_id}/cancel")
+    def portfolio_cancel(plan_id: Sha256Hex):
+        return portfolio.cancel(plan_id)
 
     @router.get("/catalog/implementations")
     def implementations(

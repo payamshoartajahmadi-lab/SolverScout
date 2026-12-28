@@ -813,7 +813,43 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
     explanation = _section(NARRATIVE_LABELS[origin], f"<article>{narrative}</article>")
     return (explanation + header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
             + render_configuration_analysis(configuration_analysis_view(facts))
+            + render_method_evidence(facts)
             + render_routing_decision(facts)
             + render_selector_decision(facts)
             + render_adaptive_execution(facts)
             + _methods(facts, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))
+
+
+def render_method_evidence(facts):
+    """The same escaped projection appears in the workspace and downloadable HTML."""
+    trace = facts.get("method_evidence") or {}
+    if not trace.get("claims"):
+        return ""
+    content = "<p>ادعای منبع، وضعیت نصب و نتیجهٔ اجرا جداگانه ثبت می‌شوند. تطبیق به‌تنهایی مجوز اجرا نیست.</p>"
+    for row in trace["claims"]:
+        claim, match = row["claim"], row["match"]
+        content += "<h3>" + _literal(claim["class_path"]) + "</h3>"
+        if row.get("conflicts") or row.get("conflicting_values"):
+            content += "<p>ادعاهای متعارض ثبت شده‌اند. بررسی هر دو مرجع لازم است.</p>"
+        if row.get("stale"):
+            content += "<p>شاهد در زمان بازیابی قدیمی بوده است.</p>"
+        content += _table(("منبع", "نسخهٔ اعلام‌شده", "نسخهٔ نصب", "نتیجهٔ تطبیق"),
+                          [(_literal(row["source_id"]), _literal(claim.get("version_range")),
+                            _literal(match["installed_version"]), _literal(match["reason"]))])
+        if row.get("content_withheld"):
+            content += "<p>بازنشر متن این منبع مجاز نیست.</p>"
+        else:
+            content += _table(("کاربرد اعلام‌شده", "نوع متغیر", "قیود"),
+                              [tuple(_text(claim.get(key)) for key in ("application", "variables", "constraints"))])
+        content += "<details><summary>منشأ و محل شاهد</summary>" + _table(
+            ("نسخه", "شناسهٔ شاهد", "بازه و هش قطعه"),
+            [(_literal(row["version_id"]), _literal(row["evidence_id"]),
+              _literal(f'{row["start"]}..{row["end"]} / {row["passage_sha256"]}'))]) + "</details>"
+    if decisions := trace.get("decisions"):
+        content += _table(("روش و تنظیم", "تصمیم و علت", "اجرای ثبت‌شده", "نتیجهٔ مشاهده‌شده"),
+                          ((_literal(d["implementation_id"]) + "<br>" + _literal(d["config_id"]),
+                            _literal(d["disposition"]) + "<br>" + _literal(", ".join(d["reasons"])),
+                            _literal(d["run_ref"]), _literal(d["observation"])) for d in decisions))
+    else:
+        content += "<p>تصمیم اجرایی مرتبط با این شواهد ثبت نشده است.</p>"
+    return _section("شواهد روش‌ها", content)

@@ -12,56 +12,12 @@ from p_mc_optimizer.research.contracts_v21 import (
     LibrarySourceRef, ResearchQueryPlanV21, ResearchSnapshotV21, SourceSyncRequest,
 )
 from p_mc_optimizer.research.library_store import LibraryEntry
-from p_mc_optimizer.research.source_policy import SourcePolicy, SourcePolicyError
+from p_mc_optimizer.research.source_policy import CurrentSourcePolicy, SourcePolicyError
 from p_mc_optimizer.research.transport import ResearchError
 
 LIBRARY_BLOCKERS = {"LIBRARY_EMPTY", "LIBRARY_EVIDENCE_STALE", "LOCAL_INDEX_UNAVAILABLE",
                     "SOURCE_SYNC_IN_PROGRESS", "SOURCE_CONFIG_CHANGED"}
 SYNC_TERMINAL = {"completed", "partial", "failed", "cancelled", "interrupted"}
-
-
-class CurrentSourcePolicy(SourcePolicy):
-    """Enforce both the original and current source rules at each authorization."""
-
-    __slots__ = ("current",)
-
-    def __init__(self, snapshot, current):
-        super().__init__(snapshot)
-        object.__setattr__(self, "current", current)
-
-    @property
-    def rules(self):
-        current = {rule.source_id: rule for rule in self.current().active_sources}
-        effective = []
-        for frozen in self.snapshot.active_sources:
-            live = current.get(frozen.source_id)
-            if live is None:
-                continue
-            if live.matches_hostname(frozen.hostname):
-                hostname = frozen.hostname
-            elif frozen.matches_hostname(live.hostname):
-                hostname = live.hostname
-            else:
-                continue
-            prefixes = set()
-            for original_path in frozen.path_prefixes:
-                for current_path in live.path_prefixes:
-                    if original_path == "/" or current_path.startswith(original_path + "/"):
-                        prefixes.add(current_path)
-                    elif current_path == "/" or original_path.startswith(current_path + "/") or original_path == current_path:
-                        prefixes.add(original_path)
-            if prefixes:
-                effective.append(frozen.model_copy(update={
-                    "hostname": hostname,
-                    "include_subdomains": frozen.include_subdomains and live.include_subdomains,
-                    "path_prefixes": tuple(sorted(prefixes)),
-                }))
-        return tuple(effective)
-
-    def authorize(self, url, source_ids=None, **options):
-        canonical, source_id = super().authorize(url, source_ids, **options)
-        SourcePolicy(self.current()).authorize(canonical, (source_id,), **options)
-        return canonical, source_id
 
 
 class LibraryJobs(ResearchJobs):

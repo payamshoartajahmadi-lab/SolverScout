@@ -291,6 +291,19 @@ def _review_actions(attempt, identity, pending):
     with st.container(border=True, key="agent-review-actions", gap="xsmall"):
         st.subheader("بازبینی مدل پیش از حل")
         st.caption("صورت‌بندی را با متن اصلی و فایل‌ها تطبیق دهید.")
+        with st.expander("روش‌های سازگار با این صورت‌بندی"):
+            st.caption("بررسی محلی بدون حل، فهرست مجاز این کار را تثبیت می‌کند. لغو صلاحیت همچنان اعمال می‌شود.")
+            if st.button("بررسی گزینه‌ها", key=f'options-{pending["review_id"]}'):
+                path = f'/agent/jobs/{identity}/method-options/{pending["review_id"]}'
+                options = attempt("POST", path)
+                if options and options["problem_ref"] == pending["problem_ref"]:
+                    for group, label in (("eligible", "مجاز"), ("excluded", "کنارگذاشته‌شده")):
+                        rows = options[group]
+                        st.caption(f"{label} · {len(rows)}")
+                        if rows:
+                            st.dataframe([{"روش": r["solver_id"], "تنظیم": r.get("config_id"),
+                                           "علت": "، ".join(r.get("reason_codes") or []),
+                                           "صلاحیت": r.get("qualification_sha256")} for r in rows], hide_index=True)
         approve, revise = st.columns([1.2, 1])
         if approve.button("مدل درست است؛ اجرا کن", key=f'approve-{pending["review_id"]}',
                           icon=":material/play_arrow:", type="primary", width="stretch"):
@@ -359,9 +372,18 @@ def _controls(attempt, identity, job):
                 st.rerun()
 
 
-def show_report(report, *, workspace, events):
+def local_explanation(attempt, report):
+    if attempt and report["facts"].get("private_narrative"):
+        local = attempt("GET", f"/agent/jobs/{report['job_id']}/local-explanation")
+        if local and local.get("job_id") == report["job_id"]:
+            st.caption("توضیح اصلی فقط برای مطالعهٔ محلی است. متن آن در دانلود عمومی قرار نمی‌گیرد.")
+            return {**report, **local}
+    return report
+
+
+def show_report(report, *, workspace, events, attempt=None):
     with st.container(border=True, key="agent-report"):
-        explanation_view(report)
+        explanation_view(local_explanation(attempt, report))
         filename = f'agent-report-{report["job_id"][:8]}'
         with st.container(horizontal=True):
             st.download_button("دانلود HTML", report_html(report, workspace=workspace, events=events),
@@ -438,7 +460,7 @@ def show_job(attempt, identity, current):
                 if tabs[2].open:
                     with tabs[2]:
                         if report:
-                            show_report(report, workspace=workspace, events=events)
+                            show_report(report, workspace=workspace, events=events, attempt=attempt)
                         else:
                             st.info("گزارش پس از پایان اجرا آماده می‌شود.")
                 _controls(attempt, identity, job)

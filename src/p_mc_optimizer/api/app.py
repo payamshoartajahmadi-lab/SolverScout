@@ -94,7 +94,7 @@ def problem_summary(job: dict) -> str | None:
     return title[:117] + "…" if len(title) > 120 else title or None
 
 
-def job_routes(repo: Repository, service: ApplicationService, research_store=None) -> APIRouter:
+def job_routes(repo: Repository, service: ApplicationService, research_store=None, settings=None) -> APIRouter:
     router = APIRouter()
 
     @router.post("/jobs", status_code=202)
@@ -189,6 +189,15 @@ def job_routes(repo: Repository, service: ApplicationService, research_store=Non
         filename, media_type = ARTIFACT_DOWNLOADS.get(
             metadata["kind"], (fallback_name, "application/octet-stream"),
         )
+        if settings and metadata["kind"] in {"research_json", "report_json", "report_html"}:
+            from p_mc_optimizer.research.publication import public_download
+            projection = public_download(repo, metadata, settings.get_sources())
+            if projection is not None:
+                return Response(projection, media_type=media_type, headers={
+                    "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                    "Content-Disposition": f'attachment; filename="{filename}"',
+                    "X-SolverScout-Projection": "restricted-source",
+                })
         return FileResponse(
             path, filename=filename, media_type=media_type,
             headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
@@ -365,7 +374,7 @@ def create_app(
     def runtime():
         return runtime_status(data_dir)
 
-    app.include_router(job_routes(repo, service, research_store))
+    app.include_router(job_routes(repo, service, research_store, search_settings))
     app.include_router(create_research_router(search_settings))
     app.include_router(library_router(library, retriever, search_settings, retrieval, synchronizer))
     app.include_router(research_jobs.router())

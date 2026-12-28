@@ -15,7 +15,7 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
-from . import adaptive_execution, selector_observation
+from . import adaptive_execution, catalog_inventory, selector_observation
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -493,8 +493,15 @@ class Engine:
                 self.finish(conn, job, "completed", "budget_exhausted")
                 return "stop"
             if not prior:
+                from .source_read import validate_history
+                try:
+                    validate_history(self.executor, job, db.refs(conn, identity, "source"), for_model=True)
+                except db.RefError as error:
+                    db.event(conn, identity, "source_unavailable", code=error.code, message_fa=error.message_fa)
+                    self.finish(conn, job, "failed", "contract_error")
+                    return "stop"
                 history = db.messages(conn, identity)
-                refs = [r for r in db.refs(conn, identity) if r["kind"] != "source_document"]
+                refs = [r for r in db.refs(conn, identity) if r["kind"] not in {"source_document", "catalog_inventory"}]
                 working = [{"ref": r["ref"], "kind": r["kind"], **{k: r[k] for k in
                             ("name", "title", "revision", "problem_ref", "solver_id", "config_id", "candidate_refs",
                              "verification_status", "backend_status", "status",
@@ -756,6 +763,9 @@ class Engine:
                         profile_binding, profile_reuse = ela.prepare_sampling(
                             conn, job, profile_args, self.executor.artifact_path,
                         )
+                        if profile_reuse is None:
+                            from p_mc_optimizer.catalog.store import CatalogStore
+                            catalog_inventory.frozen(conn, identity, CatalogStore(self.repo.path))
                     except ValidationError as exc:
                         review_error = argument_error(tool, exc)
                         reason = review_error.code
@@ -809,7 +819,7 @@ class Engine:
                     try:
                         solver_args = RunSolver.model_validate(compute_args).model_dump(mode="json")
                         catalog_configuration = bind_catalog_configuration(
-                            solver_args, self.repo.data_dir, connection=conn,
+                            solver_args, self.repo.data_dir, connection=conn, job_id=identity,
                             approved=approval.get("catalog_configuration") if approval else None,
                         )
                         profile_association = ela.bind_recommendation(
@@ -1074,7 +1084,7 @@ class Engine:
                 "workspace": workspace, "review_formulation": workspace["review_formulation"],
                 "review": workspace["review"],
                 "refs": [{"ref": x["ref"], "kind": x["kind"], "title": x.get("title", x.get("name"))}
-                         for x in db.refs(conn, identity) if x["kind"] != "source_document"]
+                         for x in db.refs(conn, identity) if x["kind"] not in {"source_document", "catalog_inventory"}]
             }
 
     def test_connection(self):

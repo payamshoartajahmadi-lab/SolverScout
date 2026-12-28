@@ -302,6 +302,8 @@ def _comparison_winner(conn, job_id, pilots):
                 or run.get("problem_sha256") != plan["problem_sha256"] or run.get("problem_revision") != plan["problem_revision"]
                 or run.get("solver_id") != chosen["solver_id"] or run.get("config_id") != chosen["config_id"]
                 or run.get("catalog_hash") != chosen["catalog_hash"] or run.get("solver_version") != chosen["version"]
+                or run.get("certificate_hash") != chosen.get("certificate_hash")
+                or run.get("qualification_sha256") != chosen.get("qualification_sha256")
                 or run.get("parameters") != chosen["parameters"] or not isinstance(values, list) or len(values) != 1
                 or type(values[0]) not in (int, float) or not isfinite(values[0])):
             return None
@@ -434,6 +436,8 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
                     or (pilots and any(p["phase"] == "verification" and p.get("prior_plan_ref") == pilots[0]["ref"] for p in all_plans))):
                 _deny("P7_STAGE_LIMIT", "سقف یک دور مقایسه پیش از اجرای اصلی رعایت نشده است.")
             peer = _card(route, request.get("peer_solver_id"), request.get("peer_config_id"))
+            if any(option.get("pilot_500_compatible") is not True for option in (chosen, peer)):
+                _deny("PILOT_500_UNQUALIFIED", "هر دو تنظیم مرحلهٔ مقایسه باید مجوز پایلوت داشته باشند.")
             if _card_key(peer) == _card_key(chosen) or peer["catalog_hash"] != chosen["catalog_hash"]:
                 _deny("P7_COMPARISON_MISMATCH", "دو تنظیم متمایز در یک snapshot برای مقایسه لازم است.")
             if quota < _minimum(peer):

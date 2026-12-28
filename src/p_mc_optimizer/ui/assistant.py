@@ -172,6 +172,9 @@ def _live(attempt, identity, current):
         if status in REPORT_STATES:
             report = attempt("GET", f"/agent/jobs/{identity}/report")
             if report and report["job_id"] == identity:
+                from .agent import local_explanation
+                if report.get("facts", {}).get("private_narrative"):
+                    report = local_explanation(attempt, report)
                 with st.expander("پاسخ ثبت‌شده", expanded=not bool(
                         st.session_state.get(f"assistant-thread-{identity}", {}).get("turns"))):
                     st.subheader(NARRATIVE_LABELS[report["narrative_origin"]])

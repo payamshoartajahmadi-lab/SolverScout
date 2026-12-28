@@ -159,6 +159,8 @@ def _save_sources(attempt, revision, rows):
     if not isinstance(rows, list):
         raise ValueError("فهرست منابع باید یک آرایهٔ JSON باشد.")
     normalized = [SourceRule.model_validate(row).model_dump(mode="json") for row in rows]
+    for row in normalized:
+        row.setdefault("permissions", {})
     if attempt("PUT", SOURCES_ROUTE, {
         "expected_revision": revision, "sources": normalized,
     }, idempotency_key=str(uuid4())):
@@ -175,21 +177,27 @@ def source_settings(attempt):
     st.caption(f"نسخهٔ فهرست · {revision} | منابع فعال · {sum(bool(row['enabled']) for row in rows)}")
     from p_mc_optimizer.agent.sources import initial_source_rules
 
+    grants = {"fetch": "دریافت", "store": "نگهداری", "send_to_model": "ارسال به مدل", "redistribute": "بازنشر"}
+    legacy = {key: key != "redistribute" for key in grants}
+    st.caption("مجوزها را مطابق شرایط هر منبع ثبت کنید. گزینهٔ نامشخص مجاز محسوب نمی‌شود.")
     existing = {row["source_id"] for row in rows}
     presets = {rule.source_id: rule for rule in initial_source_rules() if rule.source_id not in existing}
     if presets:
         with st.expander("افزودن منابع رسمی"):
             choices = st.multiselect("مستندات", list(presets), format_func=lambda key: presets[key].label)
+            consent = {key: st.checkbox(label, value=False, key="preset-" + key) for key, label in grants.items()}
             if st.button("افزودن و فعال‌کردن منابع انتخابی", disabled=not choices):
-                additions = [presets[key].model_dump(mode="json") | {"enabled": True} for key in choices]
-                _save_sources(attempt, revision, rows + additions)
+                additions = [presets[key].model_dump(mode="json") | {"enabled": True, "permissions": consent} for key in choices]
+                _save_sources(attempt, revision, [{"permissions": legacy, **r} for r in rows] + additions)
     st.caption("مسیرها را در هر سطر به صورت آرایهٔ JSON وارد کنید. نمونه: [\"/thieu1995/mealpy\"].")
     fields = ["source_id", "label", "hostname", "path_prefixes", "source_kind", "include_subdomains", "enabled"]
     display_rows = [
         {key: row[key] for key in fields} | {"path_prefixes": json.dumps(row["path_prefixes"], ensure_ascii=False)}
+        | {k: row.get("permissions", legacy).get(k) is True for k in grants}
         for row in rows
     ]
-    editor = pd.DataFrame(display_rows, columns=fields).astype({
+    editor = pd.DataFrame(display_rows, columns=fields + list(grants)).astype({
+        **{key: "boolean" for key in grants},
         "source_id": "string", "label": "string", "hostname": "string",
         "path_prefixes": "string", "source_kind": "string", "include_subdomains": "boolean", "enabled": "boolean",
     })
@@ -204,13 +212,15 @@ def source_settings(attempt):
                 "source_kind": st.column_config.SelectboxColumn("نوع", options=SOURCE_KINDS, required=True),
                 "include_subdomains": st.column_config.CheckboxColumn("زیردامنه‌ها", default=False),
                 "enabled": st.column_config.CheckboxColumn("فعال", default=True),
+                **{k: st.column_config.CheckboxColumn(v, default=False) for k, v in grants.items()},
             },
         )
         save = st.form_submit_button("ثبت نسخهٔ جدید منابع")
     if save:
         try:
-            edited_rows = edited.fillna({"include_subdomains": False, "enabled": True}).to_dict("records")
+            edited_rows = edited.fillna({"include_subdomains": False, "enabled": True, **dict.fromkeys(grants, False)}).to_dict("records")
             for row in edited_rows:
+                row["permissions"] = {key: bool(row.pop(key)) for key in grants}
                 raw_paths = row["path_prefixes"]
                 if not isinstance(raw_paths, str):
                     raise ValueError("مسیرهای هر منبع را وارد کنید.")

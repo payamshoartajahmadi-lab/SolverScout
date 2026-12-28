@@ -299,7 +299,12 @@ def snapshot(conn, job, usage, final):
 
     identity = job["job_id"]
     trace = execution_trace(conn, job) if job.get("execution_policy") == "adaptive_v1" else None
-    records = [record for record in db.refs(conn, identity) if record["kind"] not in ROUTING_KINDS | SELECTOR_KINDS | ADAPTIVE_KINDS | {"configuration_profile"}]
+    from .knowledge import method_trace, public_source
+    all_records = db.refs(conn, identity)
+    inventory = next((r for r in all_records if r["kind"] == "catalog_inventory"), {})
+    evidence = method_trace(all_records, inventory)
+    private = ROUTING_KINDS | SELECTOR_KINDS | ADAPTIVE_KINDS | {"configuration_profile", "catalog_inventory"}
+    records = [public_source(r) if r["kind"] == "source" else r for r in all_records if r["kind"] not in private]
     for record in records:
         record.pop("storage_name", None)
     by_kind = defaultdict(list)
@@ -368,6 +373,8 @@ def snapshot(conn, job, usage, final):
              "provider": {"model": job["profile"]["model"], "revision": job["profile"]["revision"]},
              "workspace": workspace_snapshot(conn, job, active_problem_ref=current),
              "events": event_rows(conn, identity, include_invocations=False)}
+    if evidence["claims"]:
+        facts["method_evidence"] = evidence
     routing = routing_decisions(conn, identity)
     if routing["decisions"]:
         facts["routing_decision"] = routing

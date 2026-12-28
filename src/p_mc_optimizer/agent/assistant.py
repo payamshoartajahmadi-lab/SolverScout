@@ -229,6 +229,12 @@ def _messages(engine, payload):
     if payload.job_id:
         with engine.repo.connect() as conn:
             conn.execute("BEGIN")
+            from .source_read import validate_history
+            try:
+                validate_history(engine.executor, db.get_job(conn, payload.job_id),
+                                 db.refs(conn, payload.job_id, "source"), for_model=True)
+            except db.RefError as error:
+                raise ApiError(409, error.code, error.message_fa) from error
             evidence = _job_evidence(conn, payload.job_id)
     history = []
     remaining = 12000

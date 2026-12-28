@@ -122,6 +122,12 @@ def _source_summary(entry):
     st.text(f"{rule['label']} · {entry.get('usable_documents', 0)} سند قابل استفاده")
     st.caption(f"آخرین بررسی موفق · {display_timestamp(entry.get('last_successful_validation_at'))}")
     st.caption(f"آخرین تلاش · {display_timestamp(entry.get('last_attempt_at'))}")
+    if diff := entry.get("last_diff"):
+        st.caption(f"آخرین تغییرات · جدید {diff['new']} · تغییرکرده {diff['changed']} · "
+                   f"بی‌تغییر {diff['unchanged']} · ناموفق {diff['failed']}")
+    if grants := entry.get("permissions"):
+        labels = {"fetch": "دریافت", "store": "نگهداری", "send_to_model": "ارسال به مدل", "redistribute": "بازنشر"}
+        st.caption("مجوزهای فعال · " + ("، ".join(v for k, v in labels.items() if grants.get(k)) or "هیچ‌کدام"))
     if error := entry.get("last_error"):
         st.text(f"نتیجهٔ آخرین تلاش · {error}")
     if entry.get("needs_review"):
@@ -321,6 +327,8 @@ def library_page(attempt):
             "منبع برای تنظیم", list(by_id), format_func=lambda key: by_id[key]["rule"]["label"],
         )
         _source_form(attempt, by_id[selected])
+    from .portfolio import evidence_panel
+    evidence_panel(attempt)
     _refresh_controls(attempt, entries)
     _documents(attempt, entries)
     _storage_controls(attempt)

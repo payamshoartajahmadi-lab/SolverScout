@@ -14,7 +14,7 @@ from p_mc_optimizer.research.evidence import keywords
 from p_mc_optimizer.research.extraction import metadata_date
 from p_mc_optimizer.research.library_retrieval import LibraryRetriever, _by_source, _passages, target_sections
 from p_mc_optimizer.research.library_store import LibraryEntry
-from p_mc_optimizer.research.source_policy import SourcePolicy, SourcePolicyError
+from p_mc_optimizer.research.source_policy import SourcePolicy, SourcePolicyError, effective_permissions
 from p_mc_optimizer.research.transport import ResearchError
 
 
@@ -246,6 +246,8 @@ def _web(library, settings, policy, snapshot, source_ids, query, limit, deadline
         current_allowed = {rule.hostname for rule in settings.get_sources().active_sources
                            if rule.source_id in source_ids}
         domains = tuple(sorted(allowed & current_allowed))
+        if not domains:
+            return [], ["SOURCE_NOT_ALLOWED"], 0, 0
         try:
             if credential is None:
                 raise ResearchError("SEARCH_CONFIGURATION_REQUIRED")
@@ -296,8 +298,8 @@ def _web(library, settings, policy, snapshot, source_ids, query, limit, deadline
             observation, = library.publish_documents([entry], snapshot, origin="agent_web")
         except ResearchError as error:
             issues.append(error.code)
-            if error.code in {"SOURCE_NOT_ALLOWED", "LIBRARY_SECRET_CONTENT"}:
-                continue
+            # A failed publication has no durable, authorized observation to cite.
+            continue
         else:
             metadata.update({k: observation[k] for k in ("document_id", "observation_id", "version_id")})
         if item := _passage(metadata, text, query):
@@ -317,6 +319,7 @@ _ISSUE_MESSAGES = {
     'SEARCH_FORBIDDEN_BY_USER': 'جست‌وجو در سیاست این کار غیرفعال است.',
     'WEB_FORBIDDEN_BY_USER': 'دریافت از وب در سیاست این کار غیرفعال است.',
     'NO_SOURCES_ALLOWED': 'در صفحهٔ منابع یک منبع را برای این کار فعال کنید.',
+    'SOURCE_PERMISSION_REVOKED': 'مجوز لازم برای استفاده از این منبع در دسترس نیست.',
     'SOURCE_NOT_ALLOWED': 'نشانی یا شناسهٔ منبع خارج از محدودهٔ مجاز این کار است.',
     'SOURCE_ROBOTS_DISALLOWED': 'سیاست robots منبع اجازهٔ دریافت این سند را نمی‌دهد.',
     'SEARCH_QUERY_SECRET': 'پرس‌وجو حاوی دادهٔ محرمانه است.',
@@ -353,6 +356,11 @@ def search_sources(library, search_settings, policy, args, timeout, cancelled, r
         return result("failed", mode, issues=["NO_SOURCES_ALLOWED"])
     if not set(source_ids).issubset(policy["source_ids"]):
         return result("rejected", mode, issues=["SOURCE_NOT_ALLOWED"])
+    current = search_settings.get_sources()
+    rights = {key: effective_permissions(key, snapshot, current) for key in source_ids}
+    source_ids = tuple(key for key in source_ids if rights[key]["store"] and rights[key]["send_to_model"])
+    if not source_ids:
+        return result("rejected", mode, issues=["SOURCE_NOT_ALLOWED"])
     if search_settings.sanitize(query) != query or "[REDACTED]" in query:
         return result("rejected", mode, issues=["SEARCH_QUERY_SECRET"])
     if timeout <= 0:
@@ -380,6 +388,9 @@ def search_sources(library, search_settings, policy, args, timeout, cancelled, r
     if not policy["allow_web"]:
         return result("rejected" if mode == "web" else "failed", mode,
                       issues=[*local_issues, "WEB_FORBIDDEN_BY_USER"])
+    source_ids = tuple(key for key in source_ids if rights[key]["fetch"])
+    if not source_ids:
+        return result("rejected", mode, issues=["SOURCE_NOT_ALLOWED"])
     try:
         found, issues, documents, requests = _web(
             library, search_settings, policy, snapshot, source_ids, query, limit, deadline, cancelled,

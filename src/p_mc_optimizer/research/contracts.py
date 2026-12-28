@@ -8,7 +8,7 @@ import unicodedata
 from datetime import datetime, timedelta
 from typing import Annotated, Literal, Mapping, Set
 
-from pydantic import AfterValidator, BeforeValidator, Field, field_validator, model_validator
+from pydantic import AfterValidator, BeforeValidator, Field, field_validator, model_serializer, model_validator
 from pydantic_core import PydanticCustomError
 
 from p_mc_optimizer.domain.models import (
@@ -88,6 +88,15 @@ class VersionedContract(ContractModel):
         return cls.model_validate(strict_json_loads(value, limit=limit))
 
 
+class SourcePermissions(ContractModel):
+    """Only explicit true grants an operation in a granular policy."""
+
+    fetch: bool | None = None
+    store: bool | None = None
+    send_to_model: bool | None = None
+    redistribute: bool | None = None
+
+
 class SourceRule(VersionedContract):
     source_id: ShortId
     label: Annotated[str, Field(min_length=1, max_length=256), AfterValidator(_nonblank)]
@@ -96,6 +105,21 @@ class SourceRule(VersionedContract):
     path_prefixes: Annotated[FrozenArray[str], Field(min_length=1, max_length=20)]
     source_kind: Literal["official_docs", "paper_repository", "code_repository", "benchmark_report"]
     enabled: bool
+    permissions: SourcePermissions | None = None
+
+    @field_validator("permissions", mode="before")
+    @classmethod
+    def unknown_permissions(cls, value):
+        # An explicit null is an unknown policy. Only a missing field is the
+        # historical 2.0 rule format.
+        return {} if value is None else value
+
+    @model_serializer(mode="wrap")
+    def stable_legacy_payload(self, serialize):
+        data = serialize(self)
+        if self.permissions is None:
+            data.pop("permissions", None)
+        return data
 
     @field_validator("hostname")
     @classmethod

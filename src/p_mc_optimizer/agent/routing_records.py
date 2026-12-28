@@ -12,12 +12,14 @@ _CARD_FIELDS = (
     "verification_support", "reason_codes", "implementation_id", "config_id", "catalog_hash",
     "status", "available", "reason_code", "kind", "parameter_limits", "verification_level",
     "qualification", "is_default", "configuration_status",
+    "pilot_500_compatible", "qualification_sha256", "certificate_hash",
 )
 _RUN_FIELDS = (
     "solver_id", "solver_version", "parameters", "implementation_id", "config_id", "catalog_hash",
     "effective_config_id", "backend_status", "optimality_status", "optimality_evidence",
     "termination_reason", "runtime_fingerprint", "backend", "seed", "requested_seed", "evaluation_limit",
     "configuration_origin", "reported_objective_values", "trusted", "library", "mip_gap",
+    "effective_parameters", "qualification_sha256", "certificate_hash", "numeric_policy_id", "numeric_policy_hash",
     "objective_bound", "solver_tolerances",
 )
 _CHECK_FIELDS = (

@@ -602,6 +602,47 @@ class CatalogStore:
                     (_now(), row["qualification_id"]),
                 )
 
+    def qualification_ledger(self) -> dict:
+        """Read prior charges and unresolved reservations atomically.
+
+        catalog_hash covers qualified cards only. Changes to disabled, rejected
+        or still unqualified options also invalidate a multi-page preview.
+        """
+        with self._connect(write=True) as connection:
+            self._reconcile(connection)
+            records = [tuple(row) for row in connection.execute(
+                "SELECT implementation_id,payload,present,disabled FROM implementation_records ORDER BY implementation_id"
+            )]
+            configs = [tuple(row) for row in connection.execute(
+                "SELECT config_id,implementation_id,payload,disabled,registered FROM solver_configurations ORDER BY config_id"
+            )]
+            checks = {}
+            for row in connection.execute("SELECT * FROM qualification_checks ORDER BY rowid"):
+                checks.setdefault(row["qualification_id"], []).append(row)
+            batches = {}
+            for row in connection.execute("SELECT * FROM qualification_runs ORDER BY created_at,qualification_id"):
+                status = row["status"]
+                usage = {config_id: {"started_evaluations": 0, "charged_unknown": 0}
+                         for config_id in json.loads(row["config_ids"])}
+                for check in checks.get(row["qualification_id"], []):
+                    item = usage[check["config_id"]]
+                    if check["result"]:
+                        result = QualificationCheck.model_validate_json(check["result"])
+                        item["started_evaluations"] += result.started_evaluations
+                        item["charged_unknown"] += result.charged_unknown
+                    elif status != "running":
+                        item["charged_unknown"] += check["reserved_evaluations"]
+                remaining = row["max_evaluations"] - sum(sum(item.values()) for item in usage.values())
+                if remaining < 0:
+                    raise self._bad_reservation()
+                batches[digest(row["idempotency_key"])] = {
+                    **{key: row[key] for key in ("qualification_id", "scope", "status", "max_seconds",
+                                                 "max_evaluations", "failure_code", "cancel_requested")},
+                    "config_usage": usage,
+                    "reserved_active": remaining if status == "running" else 0,
+                }
+            return {"revision": digest([records, configs, batches]), "batches": batches}
+
     def reserve_batch(self, config_ids: list[str], *, max_seconds: int, idempotency_key: str,
                       scope: str = "base") -> tuple[str, bool]:
         if (
