@@ -1,0 +1,23 @@
+{
+  "after": [
+    "reserved stop P11_SETTLEMENT_MISMATCH",
+    "cost stop P11_SETTLEMENT_MISMATCH",
+    "elapsed stop P11_SETTLEMENT_MISMATCH",
+    "status stop P11_SETTLEMENT_MISMATCH",
+    "no-binding stop P7_RESERVATION_CONFLICT",
+    "foreign_report_proposal False"
+  ],
+  "before": [
+    "reserved switch P11_SLOW_DISTINCT_METHOD",
+    "cost switch P11_SLOW_DISTINCT_METHOD",
+    "elapsed switch P11_SLOW_DISTINCT_METHOD",
+    "status switch P11_SLOW_DISTINCT_METHOD",
+    "no-binding stop P7_RESERVATION_CONFLICT",
+    "foreign_report_proposal True"
+  ],
+  "controls": [
+    "test_p11_04_changed_verification_settlement_invalidates_switch",
+    "test_p11_07_foreign_report_suppresses_observation_in_both_views"
+  ],
+  "scope": "synthetic uncommitted P11 development only"
+}

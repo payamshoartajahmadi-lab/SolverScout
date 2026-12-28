@@ -1,0 +1,58 @@
+{
+  "api_calls": 0,
+  "data_kind": "synthetic_contract",
+  "effectiveness": "NOT_EVALUATED",
+  "matrix_runs": 0,
+  "new_fe": 0,
+  "operational": false,
+  "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+  "scenarios": {
+    "above": {
+      "end": 98.9
+    },
+    "below": {},
+    "boundary": {
+      "end": 99.0
+    },
+    "foreign-snapshot": {
+      "foreign": true
+    },
+    "interrupted": {
+      "interrupted": true
+    },
+    "local": {
+      "alternative": "scipy.minimize.slsqp"
+    },
+    "max-above": {
+      "end": 98.9,
+      "maximize": true
+    },
+    "max-below": {
+      "maximize": true
+    },
+    "max-boundary": {
+      "end": 99.0,
+      "maximize": true
+    },
+    "no-alternative": {
+      "alternative": null
+    },
+    "previous-switch": {
+      "previous": 1
+    },
+    "short-budget": {
+      "total": 802
+    },
+    "unqualified": {
+      "unqualified": true
+    },
+    "unverified": {
+      "alternative": "scipy.minimize.slsqp",
+      "verified": false
+    },
+    "with-pilots": {
+      "pilots": true
+    }
+  },
+  "worker_calls": 0
+}

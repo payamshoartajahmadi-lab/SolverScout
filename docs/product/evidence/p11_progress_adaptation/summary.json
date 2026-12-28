@@ -1,0 +1,44 @@
+{
+  "acceptance": "7/7",
+  "activation": "BLOCKED",
+  "branch": "product/p11-progress-adaptation",
+  "code_sha": "311d69c19735309e6cedf98321ae2c96dadcaa9a",
+  "consumption": {
+    "new_data_collection": 0,
+    "new_fe": 0,
+    "observed_training_rows": 0,
+    "performance_matrix_runs": 0,
+    "progress_worker_dispatches": 0,
+    "real_model_calls": 0,
+    "solver_runs": 0
+  },
+  "data_permission": "SYNTHETIC_TEST_ONLY",
+  "effectiveness": "NOT_EVALUATED",
+  "identical_replay_files": 5,
+  "operational": false,
+  "p10_review": "INTERNAL_NO_BLOCKER",
+  "p11_tests": 86,
+  "p4": "P4_TRAINING_BLOCKED",
+  "p6": "off/observe",
+  "p7_policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+  "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+  "product_base": "d4f65c28812da26a731caa0ec1bf1fd828cee5fe",
+  "real_experiment": "NOT_RUN",
+  "related_regression": {
+    "errors": 0,
+    "failures": 0,
+    "junit_seconds": "133.625",
+    "passed": 539,
+    "skipped": 0,
+    "tests": 539
+  },
+  "review": "READY_FOR_REVIEW",
+  "schema": "progress_review.v1",
+  "software": "PASS",
+  "synthetic_actions": {
+    "continue": 4,
+    "refine": 1,
+    "stop": 7,
+    "switch": 3
+  }
+}
