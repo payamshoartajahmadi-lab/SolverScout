@@ -8,5 +8,5 @@ P9-06,PASS,simulated,test_p9_06_interruption_is_never_an_empty_budget + test_p9_
 P9-07,PASS,simulated,test_p9_07_swap_distinct_jobs_same_problem + test_p9_05_reject_modified_pilots_and_unverified_result
 P9-08,PASS,simulated,simulated-contracts.json + test_p9_08_paired_fixture
 P9-09,PASS,offline,test_p9_09_never_pool_real_and_simulated + test_p9_06_07_11_saved_report_only
-P9-10,NOT_RUN,local_synthetic_functions,approval.json pending + usage.jsonl empty + 63 rows NOT_RUN
-P9-11,PASS,offline_replay,simulated-contracts.json + test_p9_06_07_11_saved_report_only + analysis-hashes.json
+P9-10,PASS,local_synthetic_functions,authorized.json + usage.jsonl + summary.json + jobs.csv + paired.csv + verified-results.csv + reports.zip + numerical-audit.json
+P9-11,PASS,offline_replay_and_archived_numerical_results,analysis-hashes.json + numerical-audit.json (private oracle replay) + independent-check.json (no oracle) + test_p9_06_07_11_saved_report_only
