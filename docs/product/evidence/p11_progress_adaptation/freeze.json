@@ -1,0 +1,86 @@
+{
+  "environment": {
+    "backend": "local_process",
+    "numeric": {
+      "architecture": "arm64",
+      "dtype": "float64",
+      "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+      "mealpy_source_manifest_sha256": "aaa24917df47dba10db01ec9e2243c68deee87c51901b1d73206a86b96f6c649",
+      "mealpy_version": "3.0.3",
+      "mode": "single",
+      "numeric_source_manifest_sha256": "3a17103f312f9d27f7545ebac1dbbb08be5186d997ae8a607c1d441c29d5cd38",
+      "numpy_version": "1.26.0",
+      "platform_system": "Darwin",
+      "python_major_minor": "3.12",
+      "rng": "PCG64",
+      "schema_version": "1.0"
+    },
+    "packages": {
+      "fastapi": "0.162.2",
+      "httpx": "0.28.1",
+      "mealpy": "3.0.3",
+      "numpy": "1.26.0",
+      "pydantic": "2.14.3",
+      "pytest": "9.2.0",
+      "scipy": "1.16.3"
+    },
+    "python": "3.12.16",
+    "threads": 1
+  },
+  "inputs": {
+    "budget": {
+      "active_seconds": 600,
+      "compute_seconds": 180,
+      "model": 10,
+      "tools": 20,
+      "total_fe": 6000
+    },
+    "directions": [
+      "minimize",
+      "maximize"
+    ],
+    "end_controls": [
+      99.1,
+      99,
+      98.9
+    ],
+    "main_fe": 300,
+    "model": "2 bounded reals [-10,10], z,a; expression fixture, no evaluation",
+    "negative_controls": [
+      "source",
+      "ordering",
+      "accounting",
+      "qualification",
+      "second switch",
+      "budget",
+      "interruption",
+      "order of variables"
+    ],
+    "next_seed": 1406,
+    "observations": [
+      100,
+      100,
+      99.1
+    ],
+    "origin": "synthetic P7-shaped SQLite only, no real measurements",
+    "pilot_fe": 500,
+    "quality": "Only same-job verified objective improvement may change the selected answer",
+    "refinement": "synthetic P7 binding fixture, 1000 FE cap, 32 FE stages",
+    "seed": 1405,
+    "stop": "Any real dispatch forbidden. Reject incomplete evidence, budget overrun, invalid binding, unresolved charge or stopped work."
+  },
+  "limits": {
+    "activation": false,
+    "collection": 0,
+    "matrix_runs": 0,
+    "model_calls": 0,
+    "new_fe": 0,
+    "solver_runs": 0
+  },
+  "p4": "P4_TRAINING_BLOCKED",
+  "p6": "observe_or_off",
+  "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+  "product_base": "d4f65c28812da26a731caa0ec1bf1fd828cee5fe",
+  "schema_version": "p11_freeze.v1",
+  "tests": "P11-01..07 and offline regressions only"
+}

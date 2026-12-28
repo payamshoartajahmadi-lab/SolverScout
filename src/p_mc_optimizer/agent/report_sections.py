@@ -751,12 +751,54 @@ def _adaptive_link(row):
     return _table(("ویژگی", "شاهد ثبت‌شده"), ((_text(key), value) for key, value in fields))
 
 
+def _progress_section(facts):
+    from .progress_replay import saved_observation
+
+    row = saved_observation(facts)
+    if row is None:
+        return "<p>پیوند تصمیم فرضی با سوابق معتبر نیست. پیشنهادی نمایش داده نمی‌شود.</p>"
+    action = {"switch": "بررسی تغییر روش", "continue": "حفظ روش فعلی",
+              "refine": "بررسی پالایش محلی", "stop": "توقف بررسی و خودداری از پیشنهاد"}[row["action"]]
+    reason = {
+        "P11_PROGRESS_SUFFICIENT": "بهبود به آستانه رسیده یا از آن بیشتر است.",
+        "P11_SLOW_DISTINCT_METHOD": "بهبود کمتر از آستانه است و یک روش متفاوت واجد شرایط است.",
+        "P11_SLOW_VERIFIED_LOCAL": "بهبود کم است و نقطهٔ بررسی‌شده برای پالایش محلی در دسترس است.",
+        "P11_NO_ALTERNATIVE": "روش جایگزین مجاز در دسترس نیست.",
+        "P11_SWITCH_LIMIT": "سهم یک تغییر روش مصرف شده است.",
+        "P7_REFINEMENT_SOURCE_INVALID": "نقطهٔ معتبر برای پالایش ثبت نشده است.",
+        "P7_EXECUTION_STOPPED": "کار متوقف شده است.",
+        "P7_BUDGET_EXHAUSTED": "بودجهٔ مرحله و ذخیرهٔ بررسی و پاسخ کافی نیست.",
+        "P7_RESERVATION_CONFLICT": "تسویهٔ کار قطعی نیست.",
+        "P7_CONFIG_REQUIRED": "صلاحیت پیکربندی تأیید نشد.",
+        "P11_SETTLEMENT_MISMATCH": "تسویه با وضعیت یا مصرف ثبت‌شدهٔ مرحله تطبیق ندارد.",
+        "P11_VERSION_MISMATCH": "نسخهٔ سیاست یا کتابخانه سازگار نیست.",
+        "P11_SNAPSHOT_MISMATCH": "نسخهٔ کاتالوگ یا محیط سازگار نیست.",
+    }.get(row["reason_code"], "شواهد لازم برای تصمیم در دسترس نیست.")
+    body = ("<h3>تصمیم فرضی دربارهٔ پیشرفت</h3>"
+            "<p>بازپخش مصنوعی است. این پیشنهاد اجرا نشده و برای آن هزینه یا نتیجه‌ای ثبت نشده است.</p>"
+            f"<p><strong>{_text(action)}</strong> · {_text(reason)} {_literal(row['reason_code'])}</p>")
+    if row["window"]:
+        body += _table(("تعداد ارزیابی تابع", "بهترین مقدار شدنی تا این مرحله"),
+                       ((_literal(point["fe"]), _literal(point["best_feasible"])) for point in row["window"]))
+        body += (f'<p>بهبود نسبی {_literal(row["relative_improvement"])}'
+                 f' · آستانهٔ آزمایشی {_literal(row["threshold"])}</p>')
+    if row["target"]:
+        start = ("شروع از نقطهٔ قبلی با بررسی مستقل" if row["start_kind"] == "verified_point"
+                 else "شروع تازه با بذر ثبت‌شده، بدون ادامهٔ پردازهٔ قبلی")
+        body += _table(("روش پیشنهادی", "نوع شروع فرضی", "بذر فرضی"),
+                       [(_routing_option(row["target"]), _text(start), _literal(row["seed"]))])
+    return body
+
+
 def render_adaptive_execution(facts):
     """Render the common saved P7 trace for the HTML export and Streamlit."""
     trace = facts.get("execution_trace")
     if not trace:
         return ""
     content = f'<p>سیاست اجرای کار · {_literal(trace.get("execution_policy"))}</p>'
+    if trace.get("progress_observation"):
+        content += _progress_section(facts)
+        content += "<h3>مراحل و مصرف ثبت‌شدهٔ کار</h3>"
     for row in trace.get("plans", []):
         content += f'<h3>{_adaptive_phase(row.get("phase"))}</h3>'
         fields = [

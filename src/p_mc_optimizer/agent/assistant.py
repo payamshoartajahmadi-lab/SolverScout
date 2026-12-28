@@ -51,6 +51,8 @@ corrected یعنی پاسخ یا درخواست اصلاح‌شده پذیرفت
 پیشنهاد تحلیل ویژگی‌ها و برنامهٔ اجرا را از نتایج ثبت‌شده جدا کن. مقایسه را فقط با شواهد
 مرحله‌های همان مسئله شرح بده. برندهٔ آزمایش کوتاه فقط در همان شرایط برنده است و ممکن است
 با روش مولد جواب نهایی فرق کند. دلیل فنی استنباطی را از علت ثبت‌شده متمایز کن.
+progress_replay فقط تصمیم فرضی روی دادهٔ مصنوعی است. آن را از مراحل ثبت‌شده و هزینهٔ آن‌ها جدا کن.
+برای روش اجرا‌نشده عدد، نتیجه یا برتری نساز. حفظ روش با شروع تازه به معنی ادامهٔ پردازهٔ قبلی نیست.
 فقط یک شیء JSON معتبر بده با دو کلید "answer" برای پاسخ به پیام و "problem" برای پیش‌نویس.
 برای سؤال، توضیح، وضعیت یا تحلیل گزارش، problem برابر null است.
 وقتی کاربر مسئله‌ای برای حل، صورت‌بندی یا تغییر داده، در problem متن کامل و مستقل مسئله را
@@ -101,6 +103,11 @@ def _selection_evidence(facts, identity):
     trace = facts.get("execution_trace") or {}
     if not trace:
         return data
+    if trace.get("progress_observation"):
+        from .progress_replay import saved_observation
+
+        if observation := saved_observation(facts, identity):
+            data["progress_replay"] = observation
     outcomes = {(r["plan_ref"], r["plan_sha256"]): r for r in trace.get("outcomes", []) if current(r)}
     records = {(r["ref"], r["sha256"]): r for r in facts.get("records", [])
                if r.get("problem_ref") == problem["ref"] and r.get("kind") in {"run", "verification"}
