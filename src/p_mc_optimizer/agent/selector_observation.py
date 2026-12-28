@@ -1,6 +1,5 @@
 """Record an optional, read-only shadow observation around the existing P5 route."""
 
-import json
 import logging
 from time import monotonic
 
@@ -53,25 +52,6 @@ def _profile(conn, job, route, verify_file):
         return None, "PROFILE_EVIDENCE_INVALID"
 
 
-def _budget_context(conn, job):
-    """Use actual recorded accounting. A missing/unmetered count stays unknown."""
-    prior = 0
-    rows = conn.execute("SELECT result FROM agent_invocations WHERE job=? AND result IS NOT NULL", (job["job_id"],))
-    for row in rows:
-        usage = json.loads(row["result"]).get("usage", {})
-        accounting = usage.get("evaluation_accounting")
-        count = usage.get("objective_evaluations")
-        if accounting == "not_applicable" and count is None:
-            continue
-        if accounting not in {"metered", "not_applicable"} or type(count) is not int or count < 0:
-            prior = None
-            break
-        prior += count
-    budget = job.get("budget", {})
-    return {"total_fe": budget.get("objective_evaluations"), "total_seconds": budget.get("compute_seconds"),
-            "prior_fe": prior}
-
-
 def _refusal(routing, reason, elapsed, *, profile_reason=None):
     """A failure of the shadow path produces a transparent, non-applied decision."""
     from p_mc_optimizer.selector import POLICY_SHA256, POLICY_VERSION
@@ -99,6 +79,7 @@ def record_decision(conn, job, data_dir, verify_file, problem, *, call=None, **k
     conn.execute("SAVEPOINT p6_observation")
     try:
         routing = db.get_ref(conn, job["job_id"], route_ref, {"routing_decision"})
+        context = selector_records.capture_context(conn, job)
         payload = {key: value for key, value in routing.items() if key not in {"ref", "sha256", "kind"}}
         if db.digest(payload) != routing["sha256"]:
             observation = _refusal(routing, "ROUTING_EVIDENCE_INVALID", monotonic() - started)
@@ -107,12 +88,13 @@ def record_decision(conn, job, data_dir, verify_file, problem, *, call=None, **k
         else:
             profile, reason = _profile(conn, job, routing, verify_file)
             try:
+                budget = {key: context[key] for key in ("total_fe", "total_seconds", "prior_fe")}
                 observation = observe(data_dir, routing, profile, settings=frozen["settings"],
-                                      profile_reason=reason, budget_context=_budget_context(conn, job))
+                                      profile_reason=reason, budget_context=budget)
             except (ValueError, OSError, KeyError, TypeError, RuntimeError, ArithmeticError):
                 observation = _refusal(routing, "SELECTOR_EVIDENCE_UNAVAILABLE", monotonic() - started, profile_reason=reason)
         observation["observation_seconds"] = monotonic() - started
-        selector_records.record_decision(conn, job, route_ref, observation=observation)
+        selector_records.record_decision(conn, job, route_ref, observation=observation, experience_context=context)
     except Exception:
         # Observation is ancillary. A failure writing its record must not roll back P5.
         conn.execute("ROLLBACK TO p6_observation")

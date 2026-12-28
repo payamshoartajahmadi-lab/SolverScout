@@ -380,7 +380,12 @@ def snapshot(conn, job, usage, final):
         facts["routing_decision"] = routing
     selector = selector_decisions(conn, identity)
     if selector["decisions"]:
+        from .selector_experience import experience_view
+
         facts["selector_decision"] = selector
+        facts["selector_experience"] = experience_view(conn, identity, snapshot_status=job["status"])
+    elif (job.get("selector_settings") or {}).get("settings", {}).get("mode") == "off":
+        facts["selector_status"] = {"mode": "off", "reason_code": "SELECTOR_DISABLED", "applied": False}
     if trace and any(trace[key] for key in ("plans", "outcomes", "rejections")):
         facts["execution_trace"] = trace
     if adaptive_result is not None:

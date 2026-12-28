@@ -636,12 +636,40 @@ def _selector_outcome(outcome):
     return f"<h4>{title}</h4>" + _table(("ویژگی", "مقدار"), ((_text(key), value) for key, value in fields))
 
 
+def _experience_table(view):
+    def name(card):
+        if not card:
+            return "—"
+        identity = card.get("config_id")
+        return _literal(card.get("solver_id")) + ("<br>" + _literal(identity[:12]) if identity else "")
+
+    rows = []
+    for item in view["rows"]:
+        before, outcome = item.get("before") or {}, item.get("outcome") or {}
+        if before.get("stage") == "discovery":
+            continue
+        checks = outcome.get("checks") or []
+        verified = "<br>".join(_literal(c.get("status")) + " " + _structured_value(c.get("objective_values"))
+                               for c in checks) or "—"
+        rows.append((name(before.get("recommendation")), name(outcome.get("actual")),
+                     _selector_reason(before.get("reason_code")), verified,
+                     _literal(outcome.get("status")), "<br>".join(_literal(code) for code in item["exclusions"]) or "—"))
+    if not rows:
+        return ""
+    return ("<h3>خلاصهٔ تصمیم‌های همین کار</h3>"
+            "<p>در حالت مشاهده، پیشنهاد انتخاب‌گر روی حل اثر نمی‌گذارد. برای هر روش، ابتدای شناسهٔ پیکربندی نمایش داده می‌شود.</p>"
+            + _table(("پیشنهاد انتخاب‌گر", "روش اجراشده", "علت خودداری", "بررسی مستقل و مقدار هدف",
+                      "وضعیت اجرا", "دلیل کنارگذاری از تحلیل"), rows))
+
+
 def render_selector_decision(facts):
     """Use one view of saved evidence in the UI and standalone HTML export."""
+    if (facts.get("selector_status") or {}).get("mode") == "off":
+        return _section("انتخاب‌گر مبتنی بر شواهد", _selector_reason("SELECTOR_DISABLED"))
     record = facts.get("selector_decision") or {}
     if not (decisions := record.get("decisions")):
         return ""
-    content = ""
+    content = _experience_table(facts["selector_experience"]) if facts.get("selector_experience") else ""
     for index, row in enumerate(decisions, 1):
         status = SELECTOR_STATUSES.get(row.get("status"), row.get("status"))
         content += f"<h3>{index} · {_text(status)}</h3>"
