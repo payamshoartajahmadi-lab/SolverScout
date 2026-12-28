@@ -1,0 +1,2112 @@
+[
+  {
+    "schema_version": "2.0",
+    "scope": "base",
+    "qualification_id": "6496ece7-8f45-46b6-a15e-eae9b2d6bfba",
+    "status": "completed",
+    "max_evaluations": 24000,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:15:54.024640+00:00",
+    "finished_at": "2026-12-28T11:16:32.759122+00:00",
+    "config_ids": [
+      "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+      "59c02ec8833ee97b9523effcc91df818dbd211ace1eae077bb2b8bd0dee39341",
+      "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+      "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+      "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+      "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "ee921591c0b811a3b07b8f50a02ff1b735f9d430977966c6a7eb1cc63efd8c5d"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 48,
+    "started_evaluations": 20008,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "schema_version": "2.0",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "875205b9328786ee41f40ab72d315ff61d1f88e4ed4ea51eb7432245fca08b7f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7592921249997744
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "66440f15520af056a45cb8a48a51cbcaf5b35ed7ead80eba4841b04450fcbc9c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9436119999991206
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "92d5717c8d806e3c00e4fd96a60ca2480cee8d8b112d2d94dcdfa7a450eaf2f6",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 1.0543707079996238
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "88daac3e8097368274f8589224765e4918d1239ce88528479301342a9c832d0c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 1.0773844589966757
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "fd20f031790cfc302182eed1783fcd03280244dc4c79afad1b101067650dae23",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9040787919984723
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "6a017d5717ba255238c2d10d89e02146546686aa98dd8f3abde89dfc788463dd",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.9630527500012249
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "d4423e3ed5f5e280eed866c26330302e8bea2a3e6b865f5a165c5e05f1f761e6",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8957567079996807
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "da0c58049f3ba25659e9db536e4b5bd2e1c7c86542df7c53d8e643430ea13ce2",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7766915409993089
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "98591373de54eb19b8aa9e593b99c33eac0eb852e45327e535d88251cfacd63a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7721884999991744
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "95179897a8312ced08f855c795c97bd8b38b1c62510406867f27f8d23acc3e8e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.762860124999861
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "519c268648274f4fb5150b2c1fb24227bb071d9256509cc0da3bb1d7570cca75",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7543447919997561
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "1e996f93a34964a0fe700554de49c482122183e07d902ebc465dccfe3c70fe03",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7153686669989838
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "59c02ec8833ee97b9523effcc91df818dbd211ace1eae077bb2b8bd0dee39341",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "35156401b8caa1d9437d843ca6a6f925834dbf924e944ad9c468f39f75851468",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7441410829997039
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "5706e4d90796c107987364c047c1167c25d0aaad1887313762c8e5632cacc108",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7532174999978452
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1429cecd6643ae7bae09bcb02d34df38a70fb876b7d1d18d7da70d82453d74a9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7406797500007087
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2496af4f07a70df137f1a7657b5f5932f41d42d393e4215cf79c5a8cea57d2f7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7531295000007958
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "00ebfddc8c9e0f0434cbd6bc8b28170de4091412712e819ed205a654718fb910",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7748632500006352
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "7e3788204448ab4b575826b42b370ee9a930da6631a928f5a1259fb351bc2b7c",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7134178330015857
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "76c9a5bbaa934d32e4d6ee75baac1a14ab707f8529a715edc5d69fee8e6e62e7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7451571670026169
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "ebd2c6514f0d24640996340ed83a85c43dbd23f72d3ab51fcf09c7ac4923782a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7467936249995546
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "379c0b883a7ccbc94da6be2ce42f8fbd78f0861ece9bb6581d01d0311f035cd6",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7405964589997893
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f630294afdab3b889e8a55238ff807e23a1218cec50c417f2f1a5a8320a0fc40",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.750912542000151
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "07a8f8f8b3d83e770b55b875883624f5523f2978f3265774cd5a615b15f78a5e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7513598330006062
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "a48ee5b845ac081bd96af751f9ab07f78c773d0222422805eadc8407d9008bf9",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7029137919998902
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6b3fc928e1a9b6c4ddf31557bb174432631897b0a7c7478e2e895e3fc7a1515f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7784761250004522
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1023f346ec044c2456e472f00145dadbc859569287f707618353b88a928b9d82",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7967571670014877
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "ca50f2ab29733a0703a77b5a95e6ca4561a1be78666c58cf7ca3f924867b3cf1",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7755070840030385
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6da59cd2aca789d6dbd358b53bd544bbff09e075bf8544afdaad29edfdb50347",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7736851250010659
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f7be856cbf4dc18b9125f5be1a46d0c4873c65855ef39bbe8c7cfd48cd93592a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8049368749998393
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "c1747537d0fe89c6fc9bb7dc9c46ad2be7fab5074d9250b4ba813bcbebc29c66",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7161842499990598
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f57d1b2f3597175f93962d0ba9723894e24d3763f5194b10b8c0406c92c63651",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7427944169976399
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1c64691a933e9ebcddaf9cfb7e913eac017da1b4bf13022eccf508468ac4cc05",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.737465958998655
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c9661046151d765459bb36a92d286147c5530120a20485ee8b9bad224fb90f3b",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7398703750004643
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "5701a709088acda0b25bf42b40c68ddee5270084010cf4ad332844ed9f8946fd",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7603710420007701
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "fe9e679b27e81cc6ef4670eb31a6c8d8bcb6aa3352f0c2a0c5c02603d86e738f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7920621250013937
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "1087526a35ab228a3bffa7ee4f4411fa3725d99f38c78ab82e28f7e14bbd5481",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7046896249994461
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "01a74981055c68a987173774c2086af4c94b611b3d7046f29d789452c73ab58a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7417717500029539
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "82ebd44d5698981ea66ee07dae2f5af5184be59c4216d08ed7dbd86303094411",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7566083749989048
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "7155c6a31030371e004c22c75aa83395d0818ce0e78917bc9be9ab6deb30b8ac",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7442075830003887
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "ab4a17d2025f69e5f52319adf8a9513022db42183bb3b02b08807fd11ae8f872",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7696499170015159
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "5c994c9f23632f8c0b48275e3e78ae443af63b43349c6580807d09020fc218e3",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.931610791998537
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "b0ff7e55d07df005bedc43f8b734a55dcb031bc9cecb19f503c87f331706065d",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.839726291000261
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "ee921591c0b811a3b07b8f50a02ff1b735f9d430977966c6a7eb1cc63efd8c5d",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "5d08c78be598247a6c1123570e3f2b3a78dc85c741008d329606af1a7a16d411",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9052036249995581
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2011eb0de04c9a7ef4336141700c94c47f1fc21a64e7d3357933ca186b1d2188",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 1.229622582999582
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c2c75d483b84de2f2db162346a866eb25abf1163f64297c3bff0641ee5f0a4d3",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7736137909996614
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "21ef106d551ab9c915716494932d4d33a2a73f31da02ca3d974e25818f0a8bd7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7470685839980433
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "998a7e7755741b1bb2b3ab3da781d3a221da93e9d768a1664b9ddd3b94aa693c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7568305410022731
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "cf3afa05aa5de4cf963511bbefc6da98d7c7ff3919df87bc489f435cbba0d169",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7137854579996201
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      }
+    ],
+    "report_hashes": {},
+    "reserved_evaluations": 24000,
+    "reserved_active": 0,
+    "unused": 3992
+  },
+  {
+    "schema_version": "2.0",
+    "scope": "base",
+    "qualification_id": "eabf6d37-9b2b-4905-b131-4e7286fd7d0e",
+    "status": "completed",
+    "max_evaluations": 24000,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:16:32.885386+00:00",
+    "finished_at": "2026-12-28T11:17:10.570333+00:00",
+    "config_ids": [
+      "13d69ade97c0602806649f4b9c1c6f642dce1a27ed14a3373151af5915c9ea2d",
+      "31731247c3cd3f775a291952a1ee2c15cb3bcdb56727d2bf7a5e418ef2f71ce0",
+      "511f5b6855d10177bc66e477c8a0eb280250246db64bb28ab7b2ee9ee5b2faf1",
+      "7acb05f0bba5404a0434a2ccb61fe9a12fd31a10faa7ce127a50ce82ebc06632",
+      "bd6faa5602cbb28a4e1048143e05aed3804e87ce0addec9d81044ebd971620b2",
+      "c86580f4ec880f28cfa55d99c20191109b01c5939e197caf8cc862b56bd3b0ac",
+      "cefe76b2d9e8ead9119c2d9cd593be5d3f0a9661ffae530324027cf67537be2a",
+      "e12badf721ecc906f0ca114b2bd840dd1eb46bbfd85fc6b993c739d1360bf4bd"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 48,
+    "started_evaluations": 20008,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "schema_version": "2.0",
+        "config_id": "13d69ade97c0602806649f4b9c1c6f642dce1a27ed14a3373151af5915c9ea2d",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6528051b087bf81d68f968c53d6c9087bfa706321bf12834215e0660681a9ddb",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7637811669992516
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "ebca35d5415d443e418d78d299f9bdfb0a951571a4043064c506936499a8b663",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7405814170015219
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2cec302c58b38ef3c39267e4415c9270db9fc1bf1cadba8524f07a000896744a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.748813500002143
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "8fba6766ed8ef355aa20bc865109ef6153a6d88e7400c245290a09cb0f8bac45",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.751252417001524
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b013a525dcb2b4a19eb3896e1a8d90e5eacf16654cdcfaef64e1263ef213bd13",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7727333330003603
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "9504333fd47fc9ac29873e8fd3b3116b5e31eb956a271f548b7e1ae8772f3b3c",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7061054999976477
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "31731247c3cd3f775a291952a1ee2c15cb3bcdb56727d2bf7a5e418ef2f71ce0",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "21281a0568e4c446fade9db05f21e049dd6095e4843351ec637086198dc3ceee",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7416919169991161
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "aaa7e53021510a6e304730e0de47faea175206eaa6e83212fbc3d109f2a7b1e1",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7509134590000031
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1b92500c52c3d5d2d6f510aaac1578558c388c41b77b27f1f24a304d4604adeb",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7500233329992625
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "d752c9a0b6c65610aed6ddd836f25b68c673f3c47d1fdbb0677148247880700f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7674650000008114
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e66369fd1064e5c121441d350e3f4dd32d8b62d23c2244dfb94cfa2e8c06d21c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7799376660004782
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "a39ab593d5b47b1d35abe866c5051e92d0a3605c7da69069c4e4122827300ba8",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7188907910021953
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "511f5b6855d10177bc66e477c8a0eb280250246db64bb28ab7b2ee9ee5b2faf1",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "0e64216cca1a92210c7ade133492c0c0c800ea4d208f782e7f73def2af23d8b9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8814467919983144
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "033ea64d1739db1c273130b0af6e1d0602d9a3d7a14b067c7fa990c64eee2938",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9203204580007878
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e2ec09370e3fb4f11bbd773d7583f5e321da0794ee9b0060ab2a6d05bdd0ae06",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9952403329989465
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "947330f543d3a295bd86767095359626a9e308efdbb15cd813b7c49c6f22343a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.961785792002047
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b6af588e0ced5da32d73aeff030a4d760dd3828eea3b43e6b3ef053444ee7ad7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9009303339989856
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "0b7e3d1619cfbee2342f3a6dd463ca981631bafee4f8ef6c6c79ebe3c89491fe",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7052007079983014
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "7acb05f0bba5404a0434a2ccb61fe9a12fd31a10faa7ce127a50ce82ebc06632",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f3fb283ce37203d96a34e3f21fe64d71232e9d5e7e9d1771a8c1d692e0d28d71",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7506650830000581
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "995d563b8ff0b296268a24e7fc5f6f3dcf2845e178659689785033270308e5f9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7516035000007832
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "129a3204ba739d95cb18870110044d0aac86762a3cc2a56c68ed0cdc5a37b366",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.74947395900017
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "a6024910d96439d21d65670a19a1be647ecef116248da7ae471291f5fdc8a4fb",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7441017919991282
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6126df265fffecd438b46b1b26e79ec797e8d9713a2cbd0cee721b91b0e74e2f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7651644590005162
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "078d5162a50d50f02ead10992e7e7a5962027309a7d81336c2afa8796e40158c",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7146971249967464
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "bd6faa5602cbb28a4e1048143e05aed3804e87ce0addec9d81044ebd971620b2",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "4809c63a61d5f6aecc468003709e4224730bbb443c578528c680b7bca2a92ac3",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7618125000008149
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "328424dc8609b3b51342ce510c0f9a10f0196f73bc9b5772779fc54803ab197f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7477882909988693
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "bc196f0330093e1bc61523617edfd26f741475c129e834194ffeccb93320424b",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7551046659973508
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6a693d56d77c0b1e56fee9be1cf522081e7851ccc4f364cfa5035c8c138a2e1c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7512035420004395
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "768e9bfd09186e98524aca651bf42906ace2f18b49b608421ea81d450b206ec5",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7579491670003335
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "be6e13726b822b2dc8bf3ad68ab5e3b9b553c130038d310208ce3e04beae9638",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7247247920022346
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "c86580f4ec880f28cfa55d99c20191109b01c5939e197caf8cc862b56bd3b0ac",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e6ddfe87798bf26f8a6af719f35344fc97a940fefdc89739412f44a29f9fb29a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7711742499996035
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2ecfe26c81dab83c248011f0b471a41d6075cab663037e76d050efcb30d62ebc",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7552475829979812
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "a4c2fbc2a1981154cef922f491c8a5e373e2c051b2a9db09108beacde54c0147",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7472198750001553
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "28a94c1cf9eddf14e84849ad8c3e1e717dc2e97a946e51625e473eb32e7ec1dd",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7623542080000334
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f6be1316ec64255da9be5fb292254c40735994d0fd2e10ce69ee43fcb56058df",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7967113339982461
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "fcbba18684167acecfd9be19e0f6ae661ea3ef6f114b6f32bfa89924f3b788b3",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7274466670023685
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "cefe76b2d9e8ead9119c2d9cd593be5d3f0a9661ffae530324027cf67537be2a",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "4efa2149621a3f43ae739991c41278fc5b92c9ba015d618b62bce2732ee7c004",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7671065409995208
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "8b61bbc7011400c871c2fa08b32c887da7372acc33278a6148f28ea57efb9e4f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7698251670008176
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "cd5c17f8610ff9765f56398741372b15bb5863f1e1ac42f72dacf3f8c5830c47",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7720141670033627
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f381c477fc07edd39d04c82563d935e344b754f14292900eca897f4379e1dd9d",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8520092910002859
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "198e68e119d736fce373ee87f2182b90ae6ccf808a241f98008ff6b9958ea396",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9644594170022174
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "ffa5edfbbc432e5571f64560ddfad56f87761232b025314377c38f91e9eca553",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7854196250009409
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "e12badf721ecc906f0ca114b2bd840dd1eb46bbfd85fc6b993c739d1360bf4bd",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "4aa7ac99112091b20fafba1cb7e9ef381ab9902cd26ffe824e64616f798e0f26",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7700723330017354
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "cec2687bf923754c224053fbd07a083a0b5416e060a1eab58cc11f4746905b83",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7486042079981416
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c6ec47e98cfb332f9a9735d4684521764d17711768d279d02cf1e71ce27c24e6",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7468137079995358
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c823a1ca0a96fb0217095a1a33bed6a54ee0fdfbb3c106747f6e3b93e29eb7c4",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7609760000013921
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "04ba00369b6386c94fb8163ece0b8f91997a3bd2065fd8f96f0248ffe0983980",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7717782500003523
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "e02395f1d1790927c1aca5dbeffc579245272325183bcf3bb539cfd3bb55c12c",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7167250829988916
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      }
+    ],
+    "report_hashes": {},
+    "reserved_evaluations": 24000,
+    "reserved_active": 0,
+    "unused": 3992
+  },
+  {
+    "schema_version": "2.0",
+    "scope": "base",
+    "qualification_id": "400cb472-5ef0-4e8c-b03c-26a98a8c0509",
+    "status": "completed",
+    "max_evaluations": 24000,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:17:10.698676+00:00",
+    "finished_at": "2026-12-28T11:17:36.932711+00:00",
+    "config_ids": [
+      "052e8e99260730bd4514be08c5604edbb3cf3e297d0165aacc57bc9b57d7b9e1",
+      "09d36015f5b0e05d096e88af422dd4ab7bbc18d2b88601facbcb99c3d133d53a",
+      "12f8534ed7a342388cbd507d0d31854aab3de3e02881e62e37f06c228e2986e1",
+      "542130caa635df79d09b2a52f956fecd8ed7e1ecc5f15fe69b1d51cb62e63bfb",
+      "7c71e9ed4fce4ef5533a8022b67374adaea86ad519c352719f6a3fb92a8aa5c1",
+      "7cf28580ea288fb6c04710e0e604df01e821a504da52f5e6d4b197d6e1d74e28",
+      "9ce6e5f892be512686bac8b0a5f89f3840c14b3c12213a81ccae507aa3e59cbe",
+      "b1069df11e31cc65cd64195a79767cc5fa710014b0d2eb211213fb753fe9e30e"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 34,
+    "started_evaluations": 13606,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "schema_version": "2.0",
+        "config_id": "052e8e99260730bd4514be08c5604edbb3cf3e297d0165aacc57bc9b57d7b9e1",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "9faf76b3d0af28488e612347b8ffc8121b973a04b61c393f27c08240d2737207",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7562167910000426
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "4d9df9b49753ea838a07a2e59e53d405e117195f0f3c2728158d15727ced3150",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7548895420004555
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b5f95a06967d3713f9bd411bcc770ae1fe29c4daa2f7ca772a429eb2aa6df52c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.757057499999064
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "109f9525430df7624e1bd070aacf8733dc858162f13c03cea996e9f3eedb9f76",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8294739999982994
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "712dacce28b3fdfa5c7f3133883d82e14e43e9c9e8daf8cac38d1654d6e7e9c1",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7764548750019458
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "154d5912245a79396162f70d5e377da256bc30f0d7d1a8a87ddaf38cc317f591",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7278373330009344
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "09d36015f5b0e05d096e88af422dd4ab7bbc18d2b88601facbcb99c3d133d53a",
+        "status": "rejected",
+        "pilot_500_compatible": false,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "530d3d15ed275d4f51300e914cffe35870ddb5278c47a927f7b370925befc3f1",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.787783916999615
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "failed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "fe8cc5f1b54a0411b3bf4c39cf5c222ceebb1609a5fc1cf0f6e73235c298b92d",
+            "outcome": "SEED_REPLAY_MISMATCH",
+            "elapsed_seconds": 0.7839031670009717
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "12f8534ed7a342388cbd507d0d31854aab3de3e02881e62e37f06c228e2986e1",
+        "status": "rejected",
+        "pilot_500_compatible": false,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "failed",
+            "started_evaluations": 101,
+            "charged_unknown": 0,
+            "history_sha256": "20332bc60d06812e9736d61d22f68e9aebd15cc802984d6e35890f35b998e0f1",
+            "outcome": "INVALID_SOLVER_PROPOSAL",
+            "elapsed_seconds": 0.7266247920015303
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "542130caa635df79d09b2a52f956fecd8ed7e1ecc5f15fe69b1d51cb62e63bfb",
+        "status": "rejected",
+        "pilot_500_compatible": false,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "failed",
+            "started_evaluations": 0,
+            "charged_unknown": 0,
+            "history_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "outcome": "SOLVER_EXECUTION_FAILED",
+            "elapsed_seconds": 0.722780457999761
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "7c71e9ed4fce4ef5533a8022b67374adaea86ad519c352719f6a3fb92a8aa5c1",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "7d77493d6e39e08f8df432f5e709b5652140f2bdcbfa8bbf9ea88e1c22c20d77",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7599958749997313
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "9f1af55c702867d999a879beb3185204b6cbfe3516ffdf83a598fd7cda7b8e6d",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.775376833997143
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "9d490a6ed8f613dcf35f96e980959889d3dad80d496c002b81a80a330368d427",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7593914579992997
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "dc9baada47803730832b7fd58a15980ddd760a799c2e996c52516d5f9e503d1e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7666168750001816
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "945dc650fd6ea401163d6f7dd77113842ccda37eef06de51b6329f85f57a2d3b",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7691542909997224
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "289fbeb819bbd2e57050fe5756a466bb671ed020655d91e7fa08c89ea23efaca",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7155250420000812
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "7cf28580ea288fb6c04710e0e604df01e821a504da52f5e6d4b197d6e1d74e28",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "efb46973465a6189e2581e9c58f1c85b4fa6b499964fa9026bd609f9fdd41b2d",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7715787909983192
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "44f0c963479c3fa7ff7d0f376e38e050eb1b7c2643961a504253c78fc1725ef7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.802259915999457
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2eaff1b0f729d581dc5d99ccdb366954d5a2aaacc3af08bbe205bc1511525b6e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7671826250007143
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "50e2e307f6ab978cb72d452ca6b6bbf9cff3721e8dde8b6de7d516ef5fed1903",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7644707090003067
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "573313848f936a82c899d51c01084b7730a13a950830c5d574a2366a238e23ee",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7706707910001569
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "fe49e7603a8222558618195b312ba0af56cbb2f3dd3612c3262a7a36603d4512",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7261217080013012
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "9ce6e5f892be512686bac8b0a5f89f3840c14b3c12213a81ccae507aa3e59cbe",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "4539b1435aebc50ad3a893c8e35da083f68fe9692f8514d09b6b53f36170088c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7962298749989714
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "587b7f35b06e1e3996f6829a628e07862531f12977b1890a9f0c00810de2e309",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7544638339968515
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "99e3d8b814f2b4e021dbb64e423b5ffbf4c489dedf2e827d26bfc6b09bdf410c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7578852089973225
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6911834aae6964598dd3b0889aa879f3211f9e7ca90b4f5ed7ad56b37d214d9e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7654969170034747
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "5b95db305c9a7c1eae953daed4fd84587b913f22a9191e2b5218a4e6a04aea88",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7681197919991973
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "20a6a7e98895bca6d763072b4f22a8897cb08a3dfbe0d653a32a0f697cb1b4f5",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7426760839989583
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "b1069df11e31cc65cd64195a79767cc5fa710014b0d2eb211213fb753fe9e30e",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "93a42d9cb2ee8f5eb9822d46e67e1ec9c416efe94a565d54f9b89b88d19bc937",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7873506249998172
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "190206f5f3d5bcdf65f9ad4ef09835c5f7ca964344d33a5956e50464da0d3daf",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7762683330001892
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e559f11c23306b3f5bd09fc761c6674648cfd26f7d5408b8e4af3a92d94ee6b3",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7652411669987487
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c088b2353032949da05405a46e342a7c3b0988e7e7790a2e8dd2f6a134da45c9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.786106417002884
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "62dc13876bbbf6495085a63fbd727b64f593a8c2551039b7dcb09eaa7483a82f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7821792920003645
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "436edd2efb12c28b5c423e7381c338fdd8defff601494de77ea9dd0b1f578b44",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7204137080007058
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      }
+    ],
+    "report_hashes": {},
+    "reserved_evaluations": 17000,
+    "reserved_active": 0,
+    "unused": 3394
+  },
+  {
+    "schema_version": "2.0",
+    "scope": "base",
+    "qualification_id": "1b0f057f-23b3-4776-9769-87504fd16aa2",
+    "status": "completed",
+    "max_evaluations": 18000,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:17:37.055751+00:00",
+    "finished_at": "2026-12-28T11:18:07.109117+00:00",
+    "config_ids": [
+      "132c356ec4e1685b4016dfe94a0657ece0e777d2998e380f07e4464a8563754c",
+      "26832ebc0aed36445b2fcfaa6cb2e7d6c3c3d8d8149deac4b5b5809f06f0eee6",
+      "43a18c500c65f898fc18db238b414111134825ed7d841e6cd37148afa68c1a59",
+      "7046bc1669401ff4b3beed8d9738457116640df315dbb46b4106916ee21dddd2",
+      "b2d28ccc4f914e1bc78f39f18ba32c6545af2e72a39cdd382c56b3c662b0df5a",
+      "ccad7275eeb1f9b2b20797dbabab87657e61aafbecfaa6e3ff57396978385bb1"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 36,
+    "started_evaluations": 15006,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "schema_version": "2.0",
+        "config_id": "132c356ec4e1685b4016dfe94a0657ece0e777d2998e380f07e4464a8563754c",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "34b2f6ea0cc99aed17829369abfd37c799ec04a5d841feff1cb8f18974487bc9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.755613875000563
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "d44f755788053aa5d3575c01184b9b483980cafb17ecc3e54f32a44ffa3f5685",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7789202910025779
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e6a8b214317ac6c2bc7d708f84258c64653e81d421ba99246ce73ba3a6290145",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7682144999998854
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "39405ad8a50f8557071659d38265519a4c4d9a1573db2aafef7f6a7f15124a93",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7791209160022845
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f218772a74bd5184fc4940924cf0949e9fc9ff1b2c6ff017ea4fabbdc7bdee13",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8434018339976319
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "7231d5ca8cee4f74fd93ce177cbda38eafbdb22f1670784f793566e9e967c454",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7423402079984953
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "26832ebc0aed36445b2fcfaa6cb2e7d6c3c3d8d8149deac4b5b5809f06f0eee6",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "faf98364adf0cefac8575e39e7e726486b777cee60a473000a7b44122aa4765a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8762217090006743
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "46fa4fdba51a6d85a48d521fcfda8813e7d7d0d244d09818731701bc65329871",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8636046249994251
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "7609033b0fcce9b4362985f270068b96405cae0c068d4f624ee4ab27b55178d9",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8684269580007822
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "93b654859a237be4c96820e089e82fb83259776d70225ba9fb4577e18130f326",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 1.272960875001445
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b4b7e523354e734082c306fcb60cb60268129a32b62ae9fc2c9d8d9743136f12",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 2.303866124999331
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "f924f13a4625e5acb48dfdf75f45030cb16b1528416af647c340ed0b2b3785f9",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7271846660005394
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "43a18c500c65f898fc18db238b414111134825ed7d841e6cd37148afa68c1a59",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "7b8fa621a86149ff906a2563c1ab63e9b4ad78455b3e9b6b4bb008e6628ad7ed",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7818090000000666
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "8e362bb927f2ac51396cfe84bc74105e02d13a79c13e16b00aab2423bbf4233b",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7780737499997485
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "ac55260d879021f00b7405c07ff421a814e84b32a08625bca021d5c94ed057c7",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7700272500005667
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "066da818bf73f5b7c09d2b00b266fb4e372b062f6bd970795da7619e8766f5ec",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7759555410011671
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "83f817d73097e446060f6b63917fd079726f0cf08144d41aced223c8d9514aa5",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7690533329987375
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "1944de2893f232c2da0fcdfdeef272791c9b0b828890638381880f46c05df5b9",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.723888041000464
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "7046bc1669401ff4b3beed8d9738457116640df315dbb46b4106916ee21dddd2",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1a65af3ee5e2dc345909e24f6e9be6eddf7a3ce6922b7b3be5ff404684d0b1cd",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7663732080000045
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "94dc45228f79f3596280d761213e48a992a73e971f37307bae90b050f58d0f52",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7605364580012974
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "26e99a6f13ba829d0ce16039433c9af3bf9a4d4887190c4e37c7603ed2394118",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7579282080005214
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "c7a35253213deaa36d5cf0988905eb14fb04f3c5da16932e9be2cba76b266242",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7652444170016679
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b49d16ae082c8adf2427bdc7b8e29e87b5a94fd258344c0b8d1d623cb6dea48e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7802718749990163
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "a69ac9571860ac487ec1ea4d65adc414a4fca7cba888eadc577086f8a19e524f",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7172048329994141
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "b2d28ccc4f914e1bc78f39f18ba32c6545af2e72a39cdd382c56b3c662b0df5a",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "011255b227c2336e3d32a38f8b9cfd9f59c9e17b6f3fdefcdd44bf2b44ee002e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7551428340011626
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b6a8be4a1be80d54953c4c5baba03fd68c3baa3f689557e21236e0fa44949a17",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7614829589983856
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "37136d379a8e3804f110f17ff1bd2584f9ec7e1a0bd7d2fbe73e73d874e26ce2",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.761243207998632
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "92ebfaaa1cf03420fdefcd921341a6e64d49213684b7573d162659a60612e372",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7572964999999385
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "974230cd701614ffaa6ab6dde5f9bf3a9cb06bef25a4fd70703723b6edf1943c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7684658329999365
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "69fca9f148912059b15400c9758f6b4cfb56363e732add516808fd77f281f731",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7268403749985737
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      {
+        "schema_version": "2.0",
+        "config_id": "ccad7275eeb1f9b2b20797dbabab87657e61aafbecfaa6e3ff57396978385bb1",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "2b085a4985d793bdea34e56e6336f78ec0c074bf023c7353aac10c14b1ca4e31",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.762207749998197
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "a376abc99dfa39994d4bb9c11527b3c54a4698d594384802d8549ad3a5cea96f",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7488076660010847
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "f472082f97a353f1ad1b19bc032952a16f74034ae0b8b3f0184a4aa09940a67e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7540720840006543
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "69dc5d364948ffa8c526a322ca9e7819315b5b0abd35e28cba9bd9e8bb65fc4a",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7591808750003111
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "59daafa8770d0e3636a917f5dde325eb39d2a17ebf90bc092d2ade9395f951e1",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7735151669985498
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "05f04b2b8493509b86148a3f34f478d2d2ed90bf4b2f2e20a078b93056bfe9a1",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7193613329982327
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      }
+    ],
+    "report_hashes": {},
+    "reserved_evaluations": 18000,
+    "reserved_active": 0,
+    "unused": 2994
+  },
+  {
+    "schema_version": "2.0",
+    "scope": "budget_horizon.v1",
+    "qualification_id": "44a21b98-a45b-495f-9043-e1ad85171530",
+    "status": "completed",
+    "max_evaluations": 31996,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:18:07.192093+00:00",
+    "finished_at": "2026-12-28T11:18:14.169605+00:00",
+    "config_ids": [
+      "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 6,
+    "started_evaluations": 31497,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "base_config_id": "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+        "checks": [
+          {
+            "charged_unknown": 0,
+            "check": "sphere_2d",
+            "elapsed_seconds": 0.7681015410016698,
+            "history_sha256": "cd2059232a36ef74dac2fcdd7152c2f4f2a7601b158e7502fc6543c7876f8a24",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "sphere_2d_replay",
+            "elapsed_seconds": 0.7671057080005994,
+            "history_sha256": "02d3795f8777658b9e22860e1b8946ec1b49ab4f4651d22706ee4e3af96e8ba1",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_5d",
+            "elapsed_seconds": 1.8236458749997837,
+            "history_sha256": "d3d8a95ecfdf821926be2123809b48e23614c3c835b66f50d087e135a057eb71",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 14998,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_5d_replay",
+            "elapsed_seconds": 1.7859842920006486,
+            "history_sha256": "e063bbb7cc68fd522eb142ff20b3ef012ab6a416411f85f7fd3e47a654d72f12",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 14998,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_30d",
+            "elapsed_seconds": 0.7859837079995486,
+            "history_sha256": "55ec4ff8499648d181bbb73c0848e5c27485c5ddae63e590b349a488aa84d79e",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "controlled_failure",
+            "elapsed_seconds": 0.7238494580014958,
+            "history_sha256": "c0a8cb69a18fd9a915a75676be226d28b084e99742da1af132a470cf6613fd02",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "started_evaluations": 1,
+            "status": "passed"
+          }
+        ],
+        "created_at_utc": "2026-12-28T11:18:14.167609+00:00",
+        "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO",
+        "numeric_runtime_fingerprint": {
+          "architecture": "arm64",
+          "dtype": "float64",
+          "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+          "mealpy_source_manifest_sha256": "aaa24917df47dba10db01ec9e2243c68deee87c51901b1d73206a86b96f6c649",
+          "mealpy_version": "3.0.3",
+          "mode": "single",
+          "numeric_source_manifest_sha256": "3a17103f312f9d27f7545ebac1dbbb08be5186d997ae8a607c1d441c29d5cd38",
+          "numpy_version": "1.26.0",
+          "platform_system": "Darwin",
+          "python_major_minor": "3.12",
+          "rng": "PCG64",
+          "schema_version": "1.0"
+        },
+        "numeric_runtime_fingerprint_sha256": "051e92f070c2c1ca4783405938ff46b17d0b973a3f59343a680da628751f12dd",
+        "pilot_500_compatible": true,
+        "policy_hash": "2ec05450dbf5f35867bae2c7ad24b3bb2746489151c29283f4a8d4d3ef0a7b63",
+        "policy_id": "budget_horizon.v1",
+        "qualification_id": "44a21b98-a45b-495f-9043-e1ad85171530",
+        "quota_domain": {
+          "exclusive_minimum": 101,
+          "rule": "Q>1+P"
+        },
+        "schema_version": "1.0",
+        "status": "qualified"
+      }
+    ],
+    "report_hashes": {
+      "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173": "ee004ed53185f5f38b9bed2623d261c70d0fd1adb04b69bbabeb515a6ed5977f"
+    },
+    "reserved_evaluations": 31996,
+    "reserved_active": 0,
+    "unused": 499
+  },
+  {
+    "schema_version": "2.0",
+    "scope": "budget_horizon.v1",
+    "qualification_id": "9800c6fe-4dba-4a87-b78f-6587507d552f",
+    "status": "completed",
+    "max_evaluations": 31996,
+    "max_seconds": 300,
+    "created_at": "2026-12-28T11:18:14.284474+00:00",
+    "finished_at": "2026-12-28T11:18:21.232791+00:00",
+    "config_ids": [
+      "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c"
+    ],
+    "cancel_requested": false,
+    "checks_completed": 6,
+    "started_evaluations": 31497,
+    "failure_code": null,
+    "charged_unknown": 0,
+    "reports": [
+      {
+        "base_config_id": "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+        "checks": [
+          {
+            "charged_unknown": 0,
+            "check": "sphere_2d",
+            "elapsed_seconds": 0.7705119999991439,
+            "history_sha256": "2b45af9a64b376f35727a9fcca6f73210e6a79df61b28649baaa92123ad880ac",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "sphere_2d_replay",
+            "elapsed_seconds": 0.7718261660011194,
+            "history_sha256": "e3e63b48a0ee33e65b2e253ad6ca03c9ab42a954adb2e80545ad46e6a97bfb61",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_5d",
+            "elapsed_seconds": 1.7816556249999849,
+            "history_sha256": "61391391c1718708344e9943b0fa884080cff0d03ab144394faccbdca8af822d",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 14998,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_5d_replay",
+            "elapsed_seconds": 1.7894496670014632,
+            "history_sha256": "1d681e9101f87bcf8281ade7b55be50ef14ef3911aec7f2b1161ed13a99276c0",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 14998,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "shifted_30d",
+            "elapsed_seconds": 0.774568917000579,
+            "history_sha256": "7788590ea624b2b653521d4395656028a9aa53c0aa82901c2d36f164bde9fb97",
+            "outcome": "evaluation_budget",
+            "started_evaluations": 500,
+            "status": "passed"
+          },
+          {
+            "charged_unknown": 0,
+            "check": "controlled_failure",
+            "elapsed_seconds": 0.7283967499970458,
+            "history_sha256": "b4ccea014bc3a67015ecd7d57b4fbf0708301106d5f53dfe549ed5b3f1164d95",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "started_evaluations": 1,
+            "status": "passed"
+          }
+        ],
+        "created_at_utc": "2026-12-28T11:18:21.230704+00:00",
+        "implementation_id": "mealpy:swarm_based.WOA:OriginalWOA",
+        "numeric_runtime_fingerprint": {
+          "architecture": "arm64",
+          "dtype": "float64",
+          "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+          "mealpy_source_manifest_sha256": "aaa24917df47dba10db01ec9e2243c68deee87c51901b1d73206a86b96f6c649",
+          "mealpy_version": "3.0.3",
+          "mode": "single",
+          "numeric_source_manifest_sha256": "3a17103f312f9d27f7545ebac1dbbb08be5186d997ae8a607c1d441c29d5cd38",
+          "numpy_version": "1.26.0",
+          "platform_system": "Darwin",
+          "python_major_minor": "3.12",
+          "rng": "PCG64",
+          "schema_version": "1.0"
+        },
+        "numeric_runtime_fingerprint_sha256": "051e92f070c2c1ca4783405938ff46b17d0b973a3f59343a680da628751f12dd",
+        "pilot_500_compatible": true,
+        "policy_hash": "2ec05450dbf5f35867bae2c7ad24b3bb2746489151c29283f4a8d4d3ef0a7b63",
+        "policy_id": "budget_horizon.v1",
+        "qualification_id": "9800c6fe-4dba-4a87-b78f-6587507d552f",
+        "quota_domain": {
+          "exclusive_minimum": 101,
+          "rule": "Q>1+P"
+        },
+        "schema_version": "1.0",
+        "status": "qualified"
+      }
+    ],
+    "report_hashes": {
+      "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c": "b02dc19fe9ad56191d45b65ec866dc4b3d1f91a8790b0e5d45c115bfa4293e78"
+    },
+    "reserved_evaluations": 31996,
+    "reserved_active": 0,
+    "unused": 499
+  }
+]
