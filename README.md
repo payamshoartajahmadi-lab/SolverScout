@@ -1,10 +1,14 @@
 # SolverScout Agent — University Demo
 
-**2.3.0 Beta 1** · Python package `2.3.0b1`
+**2.3.0 Beta 2** · Python package `2.3.0b2`
 
-[Download the preview ZIP](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/download/v2.3.0-beta.1/SolverScout-2.3.0-beta.1.zip) · [Release notes and checksum](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/tag/v2.3.0-beta.1)
+[Download the preview ZIP](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/download/v2.3.0-beta.2/SolverScout-2.3.0-beta.2.zip) · [Release notes and checksum](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/tag/v2.3.0-beta.2)
 
 Extract the complete archive. Open `START_HERE_FA.html` for six saved reports, or run `python3.12 preview.py` (on Windows, use `py -3.12 preview.py`) in the folder containing the launcher. The first run installs dependencies. The preview uses a separate data folder and opens the UI on port 18571. Append `stop` to stop it.
+
+The assistant lets you review a draft, start a run, follow progress and ask about recorded results or errors. Manual runs remain available. Each chat message is a separate request to the configured model and can incur charges. Chat stays in the current session.
+
+Stop the old preview and back up your data before upgrading. The ZIP launcher uses `~/SolverScout-2.3.0-beta.1-Data` when present and otherwise defaults to `~/SolverScout-2.3.0-beta.2-Data`. To override it, pass `--data-dir DIR` on each command. [Release notes](RELEASE_NOTES.md) · [Proposed next phases](docs/product/roadmap/README.md)
 
 SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
 
@@ -30,7 +34,7 @@ On Windows, from PowerShell:
 .\scripts\start.bat
 ```
 
-Open the address printed by start. In the model connection settings, enter your provider, tool-calling model, and API key. Open **Solve with the agent** («حل مسئله با عامل»). Under **Tools and sources readiness** («آمادگی ابزارها و منابع»), select **Local Python process** («پردازهٔ محلی Python») and save the runtime. Enter a small optimization problem or attach a CSV and describe the goal and constraints. The run report is available to read and download once the run finishes. The starter commands, a sample problem, and data directory details are in the [quick start](QUICKSTART_FA.md).
+Open the address printed by start. In the model connection settings, enter your provider, tool-calling model, and API key. Open **Manual run** («اجرای دستی»). Under **Tools and sources readiness** («آمادگی ابزارها و منابع»), select **Local Python process** («پردازهٔ محلی Python») and save the runtime. Enter a small optimization problem or attach a CSV and describe the goal and constraints. The run report is available to read and download once the run finishes. The starter commands, a sample problem, and data directory details are in the [quick start](QUICKSTART_FA.md).
 
 The three recorded live agent demo scenarios ran on macOS arm64. The Windows commands describe installation for this preview. The Windows acceptance results below apply to the earlier delivery.
 
