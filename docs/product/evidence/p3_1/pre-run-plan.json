@@ -1,0 +1,77 @@
+{
+  "plan_sha256": "e69ffff8bab395c737f30a9a0ebda3bcf19998ad735c2bfeea88f2bc04db14c6",
+  "status": "NOT_RUN",
+  "code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "source_manifest_sha256": "4d7bec01424e8657178f0f667a3d01d5b50ed0912abe023327c9e0ae7cbdb998",
+  "runner_sha256": "8e60fbddd12aae240aaeaadef9ddba3a00fae6ae6aefe250ccad4772b3907e62",
+  "inputs_sha256": {
+    "p3_catalog_product.json": "4c4e5badbf9c76031c424913d37045f645b86abb5e55b9ff6eba080bdebfd40b",
+    "p3_agent_linear_fa.txt": "e3ef72b7740c82cb7f70bff173ee23fc1fe4f5ed9eedb599742d629f8d593c56"
+  },
+  "profile": {
+    "host": "api.gapgpt.app",
+    "model": "gpt-6-luna",
+    "revision": 3,
+    "generation": 1,
+    "settings_sha256": "a66c9ee0343ff68301b9c482c7937616ba8a97381b06ca5da7993ae1ee4be2f9",
+    "catalog_readiness": "succeeded"
+  },
+  "sends": {
+    "A": {
+      "sends": 2,
+      "body_bytes": 32768
+    },
+    "B": {
+      "sends": 8,
+      "body_bytes": 65536
+    }
+  },
+  "max_request_seconds": 90,
+  "campaign_seconds": 900,
+  "stop_policy": {
+    "unknown_usage": "block_further_dispatch",
+    "deadline": "earliest_request_or_campaign",
+    "deadline_scope": "dispatch_receive_and_validate_response"
+  },
+  "max_input_planning_units": 600064,
+  "max_requested_output_tokens": 40960,
+  "cost_at_operator_rates_usd": "0.0804864",
+  "rates_and_ceiling_usd": [
+    "0.10",
+    "0.50",
+    "0.15"
+  ],
+  "catalog_policy": {
+    "policy_version": "2.0",
+    "portfolio_id": "continuous_catalog_v2",
+    "selection_policy": "catalog_llm_then_pilot",
+    "configuration_policy": "ela_de_v1",
+    "max_objective_evaluations": 5502,
+    "max_compute_seconds": 120,
+    "master_seed": 1405,
+    "explain_via_llm": false
+  },
+  "catalog_qualification": {
+    "max_fe": 12000,
+    "max_seconds": 120,
+    "batches": 1
+  },
+  "agent_budget": {
+    "model_calls": 8,
+    "tool_invocations": 6,
+    "active_seconds": 180,
+    "compute_seconds": 30,
+    "verification_reserve_seconds": 5,
+    "per_tool_seconds": 20,
+    "model_timeout_seconds": 90,
+    "context_characters": 24000,
+    "output_tokens": 4096
+  },
+  "agent_tools": {
+    "native_lp": 1,
+    "verify": 1,
+    "search": 0,
+    "python": 0,
+    "profile": 0
+  }
+}

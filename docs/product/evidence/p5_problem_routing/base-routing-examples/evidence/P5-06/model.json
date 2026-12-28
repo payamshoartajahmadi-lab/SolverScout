@@ -1,0 +1,98 @@
+{
+  "ref": "cbc3baee-889b-4dec-9e0f-e151a2ec160f",
+  "kind": "problem",
+  "sha256": "0c6d4df99acfcb2d97e8e54230e27b46ee1dea41f4c9c3cfb4ece7c8a1198ab1",
+  "checker_binding": {
+    "id": "routing.tsp_cycle.v1",
+    "sha256": "471046a2b3bf8ef7ae52ee8c0c94a441be1e167aaa0c2787a249fc4bea9b4a66",
+    "version": 1
+  },
+  "evaluator_seed": 1405,
+  "input_bindings": [
+    {
+      "alias": "input_1",
+      "artifact_ref": "c9d7e80b-9066-4266-9981-f0be28237590",
+      "filename": "D04_tsp.json",
+      "size_bytes": 153,
+      "snapshot_sha256": "68f13b8844893bb9ce69253b920ccefabb37333eecd6e841489bda3c444fdf23"
+    }
+  ],
+  "problem": {
+    "assumptions": [],
+    "checks": [
+      {
+        "description_fa": "route_closed",
+        "kind": "predicate",
+        "name": "route_closed"
+      },
+      {
+        "description_fa": "visits_once",
+        "kind": "predicate",
+        "name": "visits_once"
+      },
+      {
+        "description_fa": "known_nodes",
+        "kind": "predicate",
+        "name": "known_nodes"
+      }
+    ],
+    "data_refs": [
+      "c9d7e80b-9066-4266-9981-f0be28237590"
+    ],
+    "deterministic": true,
+    "evaluator": {
+      "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+      "entrypoint": "evaluate",
+      "language": "python"
+    },
+    "objectives": [
+      {
+        "label_fa": "distance",
+        "name": "distance",
+        "sense": "minimize",
+        "unit": null
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.executable_problem/1",
+    "solution_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "route"
+      ],
+      "type": "object"
+    },
+    "source_refs": [],
+    "statement_markdown": "test input",
+    "title": "File problem",
+    "verification": {
+      "checker_id": "routing.tsp_cycle.v1",
+      "input_alias": "input_1"
+    }
+  },
+  "provenance": {
+    "assistant_message_id": "cfdd78de-6166-4db5-888e-f5479519eb18",
+    "invocation_id": "ba95e7d2-1001-4b1e-9f58-5d2331cc570d",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "source_bindings": [],
+  "supersedes_ref": null,
+  "tolerances": {
+    "constraint_atol": 1e-08,
+    "constraint_rtol": 1e-08,
+    "integrality_atol": 1e-08,
+    "objective_atol": 1e-08,
+    "objective_rtol": 1e-08
+  }
+}

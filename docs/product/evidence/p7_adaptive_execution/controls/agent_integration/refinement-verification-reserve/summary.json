@@ -1,0 +1,82 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "mock_ledger_FE": 501,
+  "result": {
+    "artifact_refs": [],
+    "data": null,
+    "error": {
+      "code": "P7_BUDGET_EXHAUSTED",
+      "details": {
+        "active_seconds_required": 192.0,
+        "available": {
+          "compute_seconds": 11.003174250003212,
+          "coverage": "complete",
+          "fe_limit": 6000,
+          "free_active_seconds": 599.9325719189947,
+          "free_compute_seconds": 8.996825749996788,
+          "free_fe": 5499,
+          "free_seconds": 8.996825749996788,
+          "known_fe": 501,
+          "model_limit": 8,
+          "model_timeout_seconds": 90,
+          "model_used": 4,
+          "models_remaining": 4,
+          "phases": {
+            "main": {
+              "compute_seconds": 0.0031742500032123644,
+              "invocations": 1,
+              "known_fe": 500
+            },
+            "register_problem": {
+              "compute_seconds": 0.0,
+              "invocations": 1,
+              "known_fe": 0
+            },
+            "verification": {
+              "compute_seconds": 11.0,
+              "invocations": 1,
+              "known_fe": 1
+            }
+          },
+          "profile_breakdown": {
+            "preflight_known_fe": 0,
+            "profile_sample_known_fe": 0
+          },
+          "reserved_active_seconds": 0.0,
+          "reserved_fe": 0,
+          "reserved_seconds": 0.0,
+          "tool_limit": 40,
+          "tool_used": 4,
+          "tools_remaining": 36,
+          "total_fe": 501,
+          "unknown_active_seconds_charged": 0.0,
+          "unknown_compute_seconds_charged": 0.0,
+          "unknown_fe_charged": 0,
+          "unknown_fe_unbounded": false,
+          "unresolved": []
+        },
+        "fe_required": 101,
+        "models_required": 2,
+        "seconds_required": 12.0,
+        "tools_required": 1
+      },
+      "message_fa": "سهم مستقل مرحله و ذخیرهٔ بررسی و گزارش در بودجه نمی‌گنجد.",
+      "retryable": false
+    },
+    "invocation_id": "0b776559-aaa0-4b33-8914-8dcf866dbc26",
+    "schema_version": "agent.tool_result/1",
+    "status": "rejected",
+    "tool": "run_solver",
+    "usage": {
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.0,
+      "elapsed_seconds": 0.039145958002336556,
+      "evaluation_accounting": "not_applicable",
+      "objective_evaluations": null
+    }
+  },
+  "verification_cost_seconds_fixture": 11
+}

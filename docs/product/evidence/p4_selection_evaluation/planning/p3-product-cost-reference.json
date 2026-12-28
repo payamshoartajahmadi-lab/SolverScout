@@ -1,0 +1,37 @@
+{
+  "data_kind": "product_acceptance_observed_separate_scope",
+  "source_code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "source_evidence_path": "docs/product/evidence/p3_1/campaign/A-report.json",
+  "source_file_sha256": "8eded399be3cbaacf18a8d1c428b3eb0adb833df535e08308d24204b568701c0",
+  "job_id": "1f1e552b-d6dc-4a43-999b-b51854891c25",
+  "dimension": 2,
+  "objective": "x1*x2",
+  "budget": 5502,
+  "fe_by_phase": {
+    "preflight": 8,
+    "profile": 492,
+    "pilot": 4500,
+    "main": 500,
+    "verify": 2
+  },
+  "pilot_share": 0.8178844056706652,
+  "job_known_fe": 5502,
+  "separate_qualification_fe": 10004,
+  "all_known_including_qualification": 15506,
+  "observed_advisor_calls": 1,
+  "model_tokens_in": 4785,
+  "model_tokens_out": 840,
+  "model_estimated_cost_usd": "0.0008985",
+  "actual_wallet_charge_usd": null,
+  "wall_seconds": 26.349742,
+  "numeric_compute_seconds": 18.62224975000072,
+  "selected_implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+  "selected_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+  "pilot_tie": true,
+  "result_objective": -1.0,
+  "comparison_to_research_budgets": {
+    "10000": "NOT_EVALUABLE",
+    "20000": "NOT_EVALUABLE"
+  },
+  "reason": "Different problem/domain and actual budget; no matched full policy trajectories at research budgets. Do not combine 4500 FE pilot with a full budget winner trace. Qualification separate from request, no transfer of this evidence into research training."
+}

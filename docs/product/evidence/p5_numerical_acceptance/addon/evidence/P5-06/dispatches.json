@@ -1,0 +1,140 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "ortools.routing.tsp_cycle",
+    "timeout": 30,
+    "seed": 1405,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "checks": [
+        {
+          "description_fa": "route_closed",
+          "kind": "predicate",
+          "name": "route_closed"
+        },
+        {
+          "description_fa": "visits_once",
+          "kind": "predicate",
+          "name": "visits_once"
+        },
+        {
+          "description_fa": "known_nodes",
+          "kind": "predicate",
+          "name": "known_nodes"
+        }
+      ],
+      "data_refs": [
+        "0e887620-f13d-4ff2-99b5-e27c34bf05a6"
+      ],
+      "deterministic": true,
+      "evaluator": {
+        "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+        "entrypoint": "evaluate",
+        "language": "python"
+      },
+      "objectives": [
+        {
+          "label_fa": "distance",
+          "name": "distance",
+          "sense": "minimize",
+          "unit": null
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.executable_problem/1",
+      "solution_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "route"
+        ],
+        "type": "object"
+      },
+      "source_refs": [],
+      "statement_markdown": "یک خودرو، بازگشت به مبدأ، دقیقاً یک بازدید از هر گره؛ هدف کمینه مجموع هزینه یال جهت‌دار.",
+      "title": "دور فروشندهٔ دوره‌گرد",
+      "verification": {
+        "checker_id": "routing.tsp_cycle.v1",
+        "input_alias": "input_1"
+      }
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "checks": [
+        {
+          "description_fa": "route_closed",
+          "kind": "predicate",
+          "name": "route_closed"
+        },
+        {
+          "description_fa": "visits_once",
+          "kind": "predicate",
+          "name": "visits_once"
+        },
+        {
+          "description_fa": "known_nodes",
+          "kind": "predicate",
+          "name": "known_nodes"
+        }
+      ],
+      "data_refs": [
+        "0e887620-f13d-4ff2-99b5-e27c34bf05a6"
+      ],
+      "deterministic": true,
+      "evaluator": {
+        "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+        "entrypoint": "evaluate",
+        "language": "python"
+      },
+      "objectives": [
+        {
+          "label_fa": "distance",
+          "name": "distance",
+          "sense": "minimize",
+          "unit": null
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.executable_problem/1",
+      "solution_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "route": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "route"
+        ],
+        "type": "object"
+      },
+      "source_refs": [],
+      "statement_markdown": "یک خودرو، بازگشت به مبدأ، دقیقاً یک بازدید از هر گره؛ هدف کمینه مجموع هزینه یال جهت‌دار.",
+      "title": "دور فروشندهٔ دوره‌گرد",
+      "verification": {
+        "checker_id": "routing.tsp_cycle.v1",
+        "input_alias": "input_1"
+      }
+    }
+  }
+]

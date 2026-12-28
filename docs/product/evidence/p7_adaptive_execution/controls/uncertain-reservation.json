@@ -1,0 +1,117 @@
+{
+  "data_kind": "synthetic",
+  "unknown_book": {
+    "known_fe": 250,
+    "reserved_fe": 0,
+    "unknown_fe_charged": 2750,
+    "unknown_fe_unbounded": false,
+    "total_fe": null,
+    "fe_limit": 6000,
+    "free_fe": 3000,
+    "coverage": "partial",
+    "compute_seconds": 3.0,
+    "reserved_seconds": 27.0,
+    "reserved_active_seconds": 25.0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_active_seconds_charged": 0.0,
+    "free_seconds": 150.0,
+    "free_compute_seconds": 150.0,
+    "free_active_seconds": 570.0,
+    "model_timeout_seconds": 90,
+    "profile_breakdown": {
+      "preflight_known_fe": 0,
+      "profile_sample_known_fe": 0
+    },
+    "tool_used": 1,
+    "tool_limit": 20,
+    "tools_remaining": 19,
+    "model_used": 0,
+    "model_limit": 10,
+    "models_remaining": 10,
+    "unresolved": [
+      "first"
+    ],
+    "phases": {
+      "direct": {
+        "known_fe": 250,
+        "compute_seconds": 3.0,
+        "invocations": 1
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "ref": "adf29760-f385-49e5-906b-0d36362ccd3e",
+      "kind": "execution_outcome",
+      "sha256": "bb62dba21eb949f4cc1a688f750b850506e174881d91af391b9e350365dbba2c",
+      "base_config_id": null,
+      "binding_status": "NO_RESULT",
+      "candidate_refs": [],
+      "effective_config_id": null,
+      "invocation_id": "first",
+      "invocation_outcome_sha256": "587b8a27eaee1faefe0c474d949d953dea7462b2c96b97b40366b23ad6493792",
+      "job_id": "job",
+      "ledger_after": {
+        "compute_seconds": 3.0,
+        "coverage": "partial",
+        "fe_limit": 6000,
+        "free_active_seconds": 570.0,
+        "free_compute_seconds": 150.0,
+        "free_fe": 3000,
+        "free_seconds": 150.0,
+        "known_fe": 250,
+        "model_limit": 10,
+        "model_timeout_seconds": 90,
+        "model_used": 0,
+        "models_remaining": 10,
+        "phases": {
+          "direct": {
+            "compute_seconds": 3.0,
+            "invocations": 1,
+            "known_fe": 250
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 25.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 27.0,
+        "tool_limit": 20,
+        "tool_used": 1,
+        "tools_remaining": 19,
+        "total_fe": null,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 2750,
+        "unknown_fe_unbounded": false,
+        "unresolved": [
+          "first"
+        ]
+      },
+      "phase": "direct",
+      "plan_ref": "2a89f4e5-6723-43ca-8c1a-60add65e5297",
+      "plan_sha256": "bc33b50552a482180b6b4e06d5bdc1571344301882d12307eb36560e6dd24dbc",
+      "problem_ref": "p",
+      "problem_revision": null,
+      "problem_sha256": null,
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "execution_outcome.v1",
+      "seed": null,
+      "settled": false,
+      "status": "outcome_unknown",
+      "supersedes_outcome_ref": null,
+      "termination_reason": null,
+      "usage": {
+        "compute_seconds": 3.0,
+        "elapsed_seconds": 5.0,
+        "evaluation_accounting": "partial",
+        "objective_evaluations": 250
+      },
+      "verification_ref": null,
+      "verification_sha256": null
+    }
+  ]
+}

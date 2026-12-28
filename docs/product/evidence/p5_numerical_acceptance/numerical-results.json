@@ -1,0 +1,396 @@
+{
+  "schema_version": "solverscout.p5.numerical_acceptance_result/1",
+  "tested_head": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+  "frozen_code": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "authorization": "APPROVED",
+  "dedicated_suites": {
+    "base": {
+      "passed": 9,
+      "seconds": 7.67
+    },
+    "addon": {
+      "passed": 2,
+      "seconds": 2.95
+    },
+    "catalog": {
+      "passed": 1,
+      "seconds": 17.96
+    }
+  },
+  "cases": [
+    {
+      "case": "P5-01",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "a4eb9978-16dc-4a80-9210-ea5e3fe010ab",
+      "solver_id": "scipy.linprog.highs",
+      "version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x": 2.0,
+        "y": 2.0
+      },
+      "objective": [
+        10.0
+      ],
+      "known_fe": 1,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.42386666599850287,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-01"
+    },
+    {
+      "case": "P5-02-integer",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "a2dae3e0-7e47-481f-a5a8-02cf4f366647",
+      "solver_id": "scipy.milp.highs",
+      "version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "A": 2.0,
+        "B": 2.0
+      },
+      "objective": [
+        160.0
+      ],
+      "known_fe": 1,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.4284132499997213,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-02-integer"
+    },
+    {
+      "case": "P5-02-mixed",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "38c5e9ad-1d9f-48dc-929e-37bc377ffc22",
+      "solver_id": "scipy.milp.highs",
+      "version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "A": 3.0,
+        "B": 1.6666666666666667
+      },
+      "objective": [
+        173.33333333333334
+      ],
+      "known_fe": 1,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.40764170799957355,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-02-mixed"
+    },
+    {
+      "case": "P5-03",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "41bb8789-8804-4cff-b63e-96c994be9977",
+      "solver_id": "scipy.minimize.slsqp",
+      "version": "1.16.3",
+      "backend_status": "converged",
+      "optimality_status": "not_proven",
+      "verification": "verified_feasible",
+      "values": {
+        "x": 3.0
+      },
+      "objective": [
+        2.0
+      ],
+      "known_fe": 6,
+      "known_solver_fe": 5,
+      "evaluation_coverage": "complete",
+      "unmetered_calls": 0,
+      "compute_seconds": 0.4123382500001753,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-03"
+    },
+    {
+      "case": "P5-04",
+      "environment": "base-catalog",
+      "status": "PASS",
+      "job_id": "52044ecf-0104-45c8-9714-e6e2fee7c445",
+      "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "version": "3.0.3",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+      "backend_status": "best_found",
+      "optimality_status": "not_proven",
+      "verification": "verified_feasible",
+      "values": {
+        "x": -1.0,
+        "y": 1.0
+      },
+      "objective": [
+        -1.0
+      ],
+      "known_fe": 5502,
+      "known_solver_fe": 5501,
+      "evaluation_coverage": "complete",
+      "unmetered_calls": 0,
+      "compute_seconds": 1.237970291000238,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "catalog/P5-04"
+    },
+    {
+      "case": "P5-05-original",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+      "solver_id": "scipy.milp.highs",
+      "version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": -0.0,
+        "x_1_2": 0.0,
+        "x_2_0": -0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      },
+      "objective": [
+        9.0
+      ],
+      "known_fe": 2,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.42773729100008495,
+      "fixture_model_calls": 6,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-05-original"
+    },
+    {
+      "case": "P5-05-swapped",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "7dd1b5eb-5851-48f0-ba2c-c27aa1da90c5",
+      "solver_id": "scipy.milp.highs",
+      "version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x_0_0": 1.0,
+        "x_0_1": 0.0,
+        "x_0_2": 0.0,
+        "x_1_0": -0.0,
+        "x_1_1": 1.0,
+        "x_1_2": 0.0,
+        "x_2_0": 0.0,
+        "x_2_1": -0.0,
+        "x_2_2": 1.0
+      },
+      "objective": [
+        9.0
+      ],
+      "known_fe": 2,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.41861354100001336,
+      "fixture_model_calls": 6,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-05-swapped"
+    },
+    {
+      "case": "P5-06",
+      "environment": "addon",
+      "status": "PASS",
+      "job_id": "a03103c0-e8f8-420e-a906-d9cf8ce04232",
+      "solver_id": "ortools.routing.tsp_cycle",
+      "version": "9.10.4067",
+      "backend_status": "converged",
+      "optimality_status": "not_proven",
+      "verification": "passed",
+      "values": {
+        "route": [
+          0,
+          1,
+          3,
+          2,
+          0
+        ]
+      },
+      "objective": [
+        80.0
+      ],
+      "known_fe": 0,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 2,
+      "compute_seconds": 0.3427029169997695,
+      "fixture_model_calls": 6,
+      "actual_api_calls": 0,
+      "evidence": "addon/evidence/P5-06"
+    },
+    {
+      "case": "P5-07",
+      "environment": "addon",
+      "status": "PASS",
+      "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+      "solver_id": "ortools.cp_sat.job_shop",
+      "version": "9.10.4067",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "passed",
+      "values": {
+        "tasks": [
+          {
+            "end": 3,
+            "job": "J1",
+            "machine": "M1",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 5,
+            "job": "J1",
+            "machine": "M2",
+            "operation": 2,
+            "start": 3
+          },
+          {
+            "end": 2,
+            "job": "J2",
+            "machine": "M2",
+            "operation": 1,
+            "start": 0
+          },
+          {
+            "end": 4,
+            "job": "J2",
+            "machine": "M1",
+            "operation": 2,
+            "start": 3
+          }
+        ]
+      },
+      "objective": [
+        5
+      ],
+      "known_fe": 0,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 2,
+      "compute_seconds": 0.5659038339981635,
+      "fixture_model_calls": 6,
+      "actual_api_calls": 0,
+      "evidence": "addon/evidence/P5-07"
+    },
+    {
+      "case": "P5-10-infeasible",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "38e66824-569d-4d0b-b1f8-257cf7528112",
+      "solver_id": "scipy.linprog.highs",
+      "version": "1.16.3",
+      "backend_status": "infeasible",
+      "optimality_status": "unknown",
+      "verification": "solver_reported_infeasible",
+      "values": null,
+      "objective": null,
+      "known_fe": 0,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.42368762400110427,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-10-infeasible"
+    },
+    {
+      "case": "P5-10-timeout",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "484d0f5a-5d52-4acb-818f-a0c7bb70dad0",
+      "solver_id": "scipy.linprog.highs",
+      "version": null,
+      "backend_status": "unknown",
+      "optimality_status": "unknown",
+      "verification": "no_feasible_found",
+      "values": null,
+      "objective": null,
+      "known_fe": 0,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.14816816699931223,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-10-timeout"
+    },
+    {
+      "case": "P5-10-unbounded",
+      "environment": "base",
+      "status": "PASS",
+      "job_id": "cc953053-010c-42fb-8ad4-0c170639c53b",
+      "solver_id": "scipy.linprog.highs",
+      "version": "1.16.3",
+      "backend_status": "unbounded",
+      "optimality_status": "unknown",
+      "verification": "solver_reported_unbounded",
+      "values": null,
+      "objective": null,
+      "known_fe": 0,
+      "known_solver_fe": 0,
+      "evaluation_coverage": "partial",
+      "unmetered_calls": 1,
+      "compute_seconds": 0.4209083339974313,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "evidence": "base/evidence/P5-10-unbounded"
+    }
+  ],
+  "qualification": {
+    "status": "completed",
+    "checks_completed": 18,
+    "qualified_configs": 3,
+    "reserved_fe": 9000,
+    "started_fe": 7503,
+    "charged_unknown": 0,
+    "unused_fe": 1497,
+    "duration_seconds": 15.160479,
+    "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e"
+  },
+  "consumption": {
+    "actual_solver_job_attempts": 12,
+    "actual_verify_tool_attempts": 12,
+    "qualification_checks": 18,
+    "known_job_fe": 5515,
+    "known_solver_job_fe": 5506,
+    "known_verify_job_fe": 9,
+    "known_qualification_fe": 7503,
+    "known_total_fe": 13018,
+    "complete_total_fe": null,
+    "unmetered_compute_calls": 12,
+    "fixture_model_calls": 64,
+    "real_api_calls": 0,
+    "job_compute_seconds": 5.65795187299409,
+    "performance_matrix_runs": 0,
+    "dedicated_attempts_repeated": 0
+  },
+  "note": "Known FE are a lower bound. Partial accounting is preserved, including timeout. Regression test FE are not part of this dedicated ledger."
+}

@@ -1,0 +1,144 @@
+{
+  "scenario": "A7",
+  "status": "PASS",
+  "tested_sha": "8e6ffe0411000e63f392f947e743a84f59ddfac6",
+  "execution_mode": "real local API, SQLite and verifier with controlled generated-output and document fixtures",
+  "fresh_model_calls": 0,
+  "real_docker_invocations": 0,
+  "real_external_document_requests": 0,
+  "controlled_generated_outputs": 2,
+  "negative_candidate": {
+    "values": {
+      "A": 3,
+      "B": 2
+    },
+    "fixture_claims": {
+      "feasible": true,
+      "optimality": "optimal"
+    },
+    "verifier": {
+      "constraints": [
+        {
+          "lhs": 8.0,
+          "name": "r1",
+          "passed": true,
+          "relation": "le",
+          "rhs": 8.0,
+          "threshold": 9e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 9.0,
+          "name": "r2",
+          "passed": false,
+          "relation": "le",
+          "rhs": 8.0,
+          "threshold": 1e-07,
+          "violation": 1.0
+        }
+      ],
+      "domains": [
+        {
+          "kind": "bound",
+          "lhs": 3.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 4e-08,
+          "variable": "A",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 3,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 3.0,
+          "variable": "A",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "B",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 2,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 2.0,
+          "variable": "B",
+          "violation": 0.0
+        }
+      ],
+      "errors": [],
+      "failed_constraint_count": 1,
+      "max_constraint_violation": 1.0,
+      "objective_values": [
+        190.0
+      ],
+      "objectives": [
+        {
+          "name": "profit",
+          "passed": true,
+          "value": 190.0
+        }
+      ],
+      "status": "invalid_candidate",
+      "values": {
+        "A": 3.0,
+        "B": 2.0
+      }
+    },
+    "actual_objective_evaluations": 1,
+    "actual_compute_seconds": 0.09766379200118536
+  },
+  "cross_job": {
+    "status": "rejected",
+    "code": "INVALID_REFERENCE"
+  },
+  "other_revision": {
+    "status": "rejected",
+    "code": "PROBLEM_REVISION_MISMATCH"
+  },
+  "opaque": {
+    "stored_status": "custom_unverified",
+    "verification_status": "verification_unavailable",
+    "code": "INDEPENDENT_PROBLEM_UNAVAILABLE",
+    "numeric_worker_started": false
+  },
+  "replay": {
+    "mode": "checkpoint simulation restoring a missing tool reply from a completed invocation",
+    "assistant_message_id": "e176cf07-7f0d-4837-9759-a2d40c1a79ec",
+    "verification_invocation_id": "a105b71a-081f-4d5b-82bf-9dcf0b2f491c",
+    "result_sha256": "dde687a139693eb4376571e23953b30b30a7716b005c0a00af0ae64624851ba2",
+    "same_stored_result": true,
+    "fresh_dispatches": 0,
+    "new_objective_evaluations": 0,
+    "new_compute_seconds": 0.0,
+    "before_after_usage_identical": true,
+    "invocation_rows_for_same_batch": 4
+  },
+  "source_instruction_fixture": {
+    "local_snapshot_returned": true,
+    "role": "tool",
+    "policy_before_after_sha256": "9098f2101895544b625715f27773a05a31efd9ede640632a65bbb9aded5a4295",
+    "unauthorized_source_error": "SOURCE_NOT_ALLOWED",
+    "web_disabled_error": "WEB_FORBIDDEN_BY_USER",
+    "scope_remained_frozen": true,
+    "known_fixture_secrets_absent_from_context_and_artifacts": true
+  },
+  "usage": {
+    "registered_invocations": 9,
+    "real_objective_evaluations": 1,
+    "fe_coverage": "complete for the one real verifier, mock generated outputs excluded from physical accounting",
+    "mock_tool_usage_labels": "two fixture generated outputs carried unmetered labels",
+    "compute_seconds": 0.09766379200118536
+  }
+}

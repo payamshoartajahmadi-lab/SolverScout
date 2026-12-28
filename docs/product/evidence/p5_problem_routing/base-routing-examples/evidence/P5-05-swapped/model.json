@@ -1,0 +1,243 @@
+{
+  "ref": "d94ed69e-8ee7-47e1-9e2c-3fbbb76a2402",
+  "kind": "problem",
+  "sha256": "b7b19fd0b54a8cab3994cf03602160b1f4a398acceeec40202d3d4f4d282e082",
+  "assignment_binding": {
+    "artifact_sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da",
+    "column_ids": [
+      "job1",
+      "job2",
+      "job3"
+    ],
+    "row_ids": [
+      "A",
+      "B",
+      "C"
+    ],
+    "schema_version": "assignment.binding/1",
+    "specification": {
+      "additional_constraints": [],
+      "artifact_ref": "bc5c0f5f-00f2-4515-a512-6b68d548fe43",
+      "column_entity": "job",
+      "cost_unit": "units",
+      "one_to_one": true,
+      "row_entity": "worker",
+      "row_id_column": "worker",
+      "schema_version": "agent.assignment_problem/1",
+      "sense": "minimize",
+      "title": "Assignment"
+    },
+    "variable_bindings": [
+      {
+        "column_id": "job1",
+        "row_id": "A",
+        "variable": "x_0_0"
+      },
+      {
+        "column_id": "job2",
+        "row_id": "A",
+        "variable": "x_0_1"
+      },
+      {
+        "column_id": "job3",
+        "row_id": "A",
+        "variable": "x_0_2"
+      },
+      {
+        "column_id": "job1",
+        "row_id": "B",
+        "variable": "x_1_0"
+      },
+      {
+        "column_id": "job2",
+        "row_id": "B",
+        "variable": "x_1_1"
+      },
+      {
+        "column_id": "job3",
+        "row_id": "B",
+        "variable": "x_1_2"
+      },
+      {
+        "column_id": "job1",
+        "row_id": "C",
+        "variable": "x_2_0"
+      },
+      {
+        "column_id": "job2",
+        "row_id": "C",
+        "variable": "x_2_1"
+      },
+      {
+        "column_id": "job3",
+        "row_id": "C",
+        "variable": "x_2_2"
+      }
+    ]
+  },
+  "assignment_binding_sha256": "8afd029d16e79739e707498c6e227b8127b01108ea203316e60a0305543e9fc3",
+  "input_bindings": [
+    {
+      "alias": "input_2",
+      "artifact_ref": "bc5c0f5f-00f2-4515-a512-6b68d548fe43",
+      "filename": "assignment_costs.csv",
+      "size_bytes": 46,
+      "snapshot_sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da"
+    }
+  ],
+  "problem": {
+    "assumptions": [
+      "worker → job; one-to-one; units"
+    ],
+    "constraints": [
+      {
+        "lhs": "((x_0_0+x_0_1)+x_0_2)",
+        "name": "row_0",
+        "relation": "eq",
+        "rhs": "1"
+      },
+      {
+        "lhs": "((x_1_0+x_1_1)+x_1_2)",
+        "name": "row_1",
+        "relation": "eq",
+        "rhs": "1"
+      },
+      {
+        "lhs": "((x_2_0+x_2_1)+x_2_2)",
+        "name": "row_2",
+        "relation": "eq",
+        "rhs": "1"
+      },
+      {
+        "lhs": "((x_0_0+x_1_0)+x_2_0)",
+        "name": "column_0",
+        "relation": "eq",
+        "rhs": "1"
+      },
+      {
+        "lhs": "((x_0_1+x_1_1)+x_2_1)",
+        "name": "column_1",
+        "relation": "eq",
+        "rhs": "1"
+      },
+      {
+        "lhs": "((x_0_2+x_1_2)+x_2_2)",
+        "name": "column_2",
+        "relation": "eq",
+        "rhs": "1"
+      }
+    ],
+    "data_refs": [
+      "bc5c0f5f-00f2-4515-a512-6b68d548fe43"
+    ],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+        "name": "cost",
+        "sense": "minimize"
+      }
+    ],
+    "parameters": {
+      "costs": [
+        [
+          2.0,
+          9.0,
+          7.0
+        ],
+        [
+          4.0,
+          6.0,
+          3.0
+        ],
+        [
+          8.0,
+          5.0,
+          1.0
+        ]
+      ]
+    },
+    "schema_version": "agent.problem/1",
+    "title": "Assignment",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": "A → job1",
+        "lower": 0.0,
+        "name": "x_0_0",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "A → job2",
+        "lower": 0.0,
+        "name": "x_0_1",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "A → job3",
+        "lower": 0.0,
+        "name": "x_0_2",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "B → job1",
+        "lower": 0.0,
+        "name": "x_1_0",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "B → job2",
+        "lower": 0.0,
+        "name": "x_1_1",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "B → job3",
+        "lower": 0.0,
+        "name": "x_1_2",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "C → job1",
+        "lower": 0.0,
+        "name": "x_2_0",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "C → job2",
+        "lower": 0.0,
+        "name": "x_2_1",
+        "type": "binary",
+        "upper": 1.0
+      },
+      {
+        "label_fa": "C → job3",
+        "lower": 0.0,
+        "name": "x_2_2",
+        "type": "binary",
+        "upper": 1.0
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "144b6135-09b9-4166-a1eb-d559e951246f",
+    "invocation_id": "d759ecc1-ffe5-4776-b10f-e574a4f352f8",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

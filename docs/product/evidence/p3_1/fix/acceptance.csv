@@ -1,0 +1,8 @@
+﻿کنترل,وضعیت,شرح,شاهد
+F01,PASS,راهنمای صحیح no-web/no-evidence برای v2 و v2.1، حفظ قواعد پژوهش,tests/test_p31_advisor_contract.py; evidence/advisor-fixed-exact.json
+F02,PASS,مسیر فیلد و مقدار اصلاح، انتقال در تعمیر واقعی workflow با transport ساختگی,evidence/advisor/related.xml; evidence/advisor-fixed-exact.json
+F03,PASS,ثبت هویت، خطای واقعی و توقف در شکست A، حفظ شمار دفتر مصرف,evidence/runner-after.xml
+F04,PASS,رگرسیون کامل نهایی؛ ۱۳۹۳ PASS و صفر FAIL,tests/regression.xml
+F05,PASS,شواهد و مصرف کمپین اول منطبق با هش‌های قبلی,historical-integrity-after.json; campaign-history.json
+F06,PASS,طرح بدون تماس با همان ورودی و سقف‌ها و SHA دقیق ساخته شد,plans/reacceptance-plan.json; plans/plan-comparison.json
+LIVE,NOT_RUN,نیازمند تأیید تازهٔ همین طرح و سپس تأیید صورت‌بندی B,P3_1_REACCEPTANCE_PLAN_FA.md

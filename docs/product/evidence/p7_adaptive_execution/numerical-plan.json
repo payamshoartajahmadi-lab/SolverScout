@@ -1,0 +1,103 @@
+{
+  "schema_version": "solverscout.p7.local_synthetic_acceptance/1",
+  "created_at_utc": "2026-12-20T10:03:52.137912+00:00",
+  "approved_base_sha": "98c6882f81fb308fc224b4574faabe549995e1f2",
+  "data_kind": "synthetic_local_product_acceptance",
+  "scientific_observed_data": "BLOCKED",
+  "automatic_selector_activation": false,
+  "real_api_calls_allowed": 0,
+  "problem": {
+    "title": "تابع درجه‌دوم جابه‌جاشده",
+    "deterministic": true,
+    "variables": [
+      {
+        "name": "x",
+        "type": "real",
+        "lower": -5,
+        "upper": 5
+      },
+      {
+        "name": "y",
+        "type": "real",
+        "lower": -5,
+        "upper": 5
+      }
+    ],
+    "objectives": [
+      {
+        "name": "f",
+        "sense": "minimize",
+        "expression": "(x-1.25)**2+3*(y+0.75)**2"
+      }
+    ],
+    "constraints": []
+  },
+  "routing_requirement": "auto",
+  "seed": 1405,
+  "budget_per_job": {
+    "objective_evaluations": 1800,
+    "compute_seconds": 90,
+    "active_seconds": 600,
+    "model_calls": 12,
+    "tool_invocations": 15,
+    "per_tool_seconds": 30,
+    "verification_reserve_seconds": 10
+  },
+  "aggregate_objective_evaluation_ceiling": 5400,
+  "jobs": 3,
+  "solver_invocations_ceiling": 6,
+  "verification_invocations_ceiling": 4,
+  "qualification_new_fe": 0,
+  "profile_new_fe": 0,
+  "qualification_source": {
+    "state_sha256": "cb3f700a9c6331d6240235839786b83ceb5368bf6f82ed79647552ba5c0b4a22",
+    "public_manifest_sha256": "b9894090c36de57e5868aa5114daddaabaa881300bf0148b0fc8be20a07a0f8b",
+    "public_report_sha256": "79071422a437300afb66f34ab5b478d7ee5ffb577f5d42ebd5d2a2f5171628e3",
+    "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+    "qualification_id": "a5b88d95-63fb-4f28-aa26-4491d68d1941"
+  },
+  "scenarios": [
+    {
+      "id": "direct",
+      "policy": "P5 direct SLSQP, selected from compatible P5 route",
+      "solve_fe": 1799,
+      "solve_seconds": 30,
+      "verify_fe": 1
+    },
+    {
+      "id": "previous",
+      "policy": "P5 fixture deterministic Random(1405) chooses from qualified Catalog cards sorted by exact identity, as in approved P5-04",
+      "solve_fe": 1799,
+      "solve_seconds": 30,
+      "verify_fe": 1
+    },
+    {
+      "id": "adaptive",
+      "policy": "P7 explicit adaptive_v1; compare fixed DE and ABC, choose observed winner by registered tie rule then verify main, refine via SLSQP from verified candidate, verify refinement, preserve better checked candidate",
+      "comparison_cards": [
+        {
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+        },
+        {
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+        }
+      ],
+      "comparison_fe_each": 250,
+      "comparison_seconds_each": 10,
+      "main_fe": 1100,
+      "main_seconds": 20,
+      "refinement_fe": 100,
+      "refinement_seconds": 10,
+      "verify_fe_each": 1
+    }
+  ],
+  "acceptance": [
+    "Same exact formulation, environment, seed and job resource envelope in each path. No profile or new qualification.",
+    "P5 route and exact identity honored, actual local solver and independent verification; all known FE within frozen cap.",
+    "Adaptive comparison must be complete and equal before claim winner. Both main and refinement checked if refinement ran; selected result matches best checked candidate.",
+    "Full measured ledger and status published, no comparative statistical superiority or model activation. Failure uses consumed amount and stops affected path; no retry or cap increase."
+  ],
+  "note": "Local numerical smoke comparison uses an actual solver on an explicitly synthetic problem and mock model responses. No professor matrix, private history, live LLM or selector training; no optimization advantage threshold."
+}

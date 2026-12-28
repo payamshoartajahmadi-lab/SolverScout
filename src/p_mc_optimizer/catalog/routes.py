@@ -11,7 +11,7 @@ from pydantic import Field
 
 from p_mc_optimizer.catalog.models import CatalogStatus
 from p_mc_optimizer.catalog.store import MAX_QUALIFICATION_CONFIGS, MAX_QUALIFICATION_SECONDS, CatalogStore
-from p_mc_optimizer.domain.models import ContractModel, Sha256Hex
+from p_mc_optimizer.domain.models import ConstructorValue, ContractModel, ImplementationId, Sha256Hex
 
 LOGGER = logging.getLogger(__name__)
 
@@ -28,6 +28,18 @@ class AvailabilityRequest(ContractModel):
     config_id: Sha256Hex
     expected_disabled: bool
     disabled: bool
+
+
+class ConfigurationAvailabilityRequest(ContractModel):
+    schema_version: Literal["2.0"] = "2.0"
+    expected_disabled: bool
+    disabled: bool
+
+
+class ConfigurationRequest(ContractModel):
+    schema_version: Literal["2.0"] = "2.0"
+    implementation_id: ImplementationId
+    overrides: Annotated[dict[str, ConstructorValue], Field(max_length=50)] = Field(default_factory=dict)
 
 
 def catalog_router(store: CatalogStore) -> APIRouter:
@@ -52,6 +64,27 @@ def catalog_router(store: CatalogStore) -> APIRouter:
         return store.set_availability(
             implementation_id, config_id=payload.config_id, expected_disabled=payload.expected_disabled,
             disabled=payload.disabled,
+        )
+
+    @router.get("/catalog/configurations")
+    def configurations(
+        limit: Annotated[int, Query(ge=1, le=250)] = 100,
+        offset: Annotated[int, Query(ge=0)] = 0,
+        implementation_id: ImplementationId | None = None,
+        status: CatalogStatus | None = None,
+        query: Annotated[str, Query(max_length=240)] = "",
+    ):
+        return store.list_configurations(limit=limit, offset=offset, implementation_id=implementation_id,
+                                         status=status, query=query)
+
+    @router.post("/catalog/configurations")
+    def register_configuration(payload: ConfigurationRequest):
+        return store.register_configuration(payload.implementation_id, payload.overrides)
+
+    @router.put("/catalog/configurations/{config_id}/availability")
+    def configuration_availability(config_id: Sha256Hex, payload: ConfigurationAvailabilityRequest):
+        return store.set_configuration_availability(
+            config_id, expected_disabled=payload.expected_disabled, disabled=payload.disabled,
         )
 
     @router.post("/catalog/discover")

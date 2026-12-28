@@ -1,0 +1,3996 @@
+{
+  "answer_markdown": "مسیر scipy.milp.highs با ساختار صورت‌بندی و محدودیت‌های کار سازگار بود. بررسی مستقل همین اجرا مقدار 9 و شدنی بودن جواب را ثبت کرد.",
+  "execution_engine": "agent_v1",
+  "facts": {
+    "comparisons": [],
+    "events": [
+      {
+        "sequence": 1,
+        "time": "2026-12-20T08:38:05.445265+00:00",
+        "type": "queued"
+      },
+      {
+        "sequence": 2,
+        "time": "2026-12-20T08:38:05.447035+00:00",
+        "type": "running"
+      },
+      {
+        "call_id": "182df6ac-fe5e-4aa4-a33b-2758bfb888fd",
+        "sequence": 3,
+        "time": "2026-12-20T08:38:05.458019+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "182df6ac-fe5e-4aa4-a33b-2758bfb888fd",
+        "sequence": 4,
+        "time": "2026-12-20T08:38:05.459077+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "182df6ac-fe5e-4aa4-a33b-2758bfb888fd",
+        "sequence": 5,
+        "time": "2026-12-20T08:38:05.460530+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "dcebf7e5-2343-42b5-8992-b1a9b568991c",
+        "sequence": 6,
+        "time": "2026-12-20T08:38:05.464595+00:00",
+        "tool": "read_data",
+        "type": "tool_started"
+      },
+      {
+        "duration_seconds": 0.045524334000219824,
+        "invocation_id": "dcebf7e5-2343-42b5-8992-b1a9b568991c",
+        "sequence": 7,
+        "status": "succeeded",
+        "time": "2026-12-20T08:38:05.511419+00:00",
+        "tool": "read_data",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+        "sequence": 8,
+        "time": "2026-12-20T08:38:05.524299+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+        "sequence": 9,
+        "time": "2026-12-20T08:38:05.525200+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+        "sequence": 10,
+        "time": "2026-12-20T08:38:05.526682+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+        "sequence": 11,
+        "time": "2026-12-20T08:38:05.531218+00:00",
+        "tool": "register_problem",
+        "type": "tool_started"
+      },
+      {
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "revision": 1,
+        "sequence": 12,
+        "time": "2026-12-20T08:38:05.533246+00:00",
+        "type": "problem_saved"
+      },
+      {
+        "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "review_required": false,
+        "revision": 1,
+        "sequence": 13,
+        "time": "2026-12-20T08:38:05.533256+00:00",
+        "type": "problem_registered"
+      },
+      {
+        "duration_seconds": 0.002126291999957175,
+        "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+        "sequence": 14,
+        "status": "succeeded",
+        "time": "2026-12-20T08:38:05.534330+00:00",
+        "tool": "register_problem",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "1a6809a5-8869-4060-939c-4a5246896750",
+        "sequence": 15,
+        "time": "2026-12-20T08:38:05.545119+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "1a6809a5-8869-4060-939c-4a5246896750",
+        "sequence": 16,
+        "time": "2026-12-20T08:38:05.546086+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "1a6809a5-8869-4060-939c-4a5246896750",
+        "sequence": 17,
+        "time": "2026-12-20T08:38:05.547496+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "4e3f77fd-7eae-4ad8-b5ff-44ebdd8ae02a",
+        "sequence": 18,
+        "time": "2026-12-20T08:38:05.551499+00:00",
+        "tool": "list_capabilities",
+        "type": "tool_started"
+      },
+      {
+        "duration_seconds": 0.02163533400016604,
+        "invocation_id": "4e3f77fd-7eae-4ad8-b5ff-44ebdd8ae02a",
+        "sequence": 19,
+        "status": "succeeded",
+        "time": "2026-12-20T08:38:05.574306+00:00",
+        "tool": "list_capabilities",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "c7299e58-d244-4a12-92f2-78abe702abfb",
+        "sequence": 20,
+        "time": "2026-12-20T08:38:05.586038+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "c7299e58-d244-4a12-92f2-78abe702abfb",
+        "sequence": 21,
+        "time": "2026-12-20T08:38:05.587192+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "c7299e58-d244-4a12-92f2-78abe702abfb",
+        "sequence": 22,
+        "time": "2026-12-20T08:38:05.588692+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "sequence": 23,
+        "time": "2026-12-20T08:38:05.593830+00:00",
+        "tool": "run_solver",
+        "type": "tool_started"
+      },
+      {
+        "duration_seconds": 0.31985591700140503,
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "sequence": 24,
+        "status": "succeeded",
+        "time": "2026-12-20T08:38:05.915999+00:00",
+        "tool": "run_solver",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "e553f976-3598-4d4e-b626-30028625a089",
+        "sequence": 25,
+        "time": "2026-12-20T08:38:05.929267+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "e553f976-3598-4d4e-b626-30028625a089",
+        "sequence": 26,
+        "time": "2026-12-20T08:38:05.930201+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "e553f976-3598-4d4e-b626-30028625a089",
+        "sequence": 27,
+        "time": "2026-12-20T08:38:05.931963+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+        "sequence": 28,
+        "time": "2026-12-20T08:38:05.943043+00:00",
+        "tool": "verify_solution",
+        "type": "tool_started"
+      },
+      {
+        "duration_seconds": 0.14727533400036918,
+        "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+        "sequence": 29,
+        "status": "succeeded",
+        "time": "2026-12-20T08:38:06.093655+00:00",
+        "tool": "verify_solution",
+        "type": "tool_finished"
+      },
+      {
+        "call_id": "15d8442b-17b5-4be2-9e8d-1477b167feba",
+        "sequence": 30,
+        "time": "2026-12-20T08:38:06.107451+00:00",
+        "type": "model_reserved"
+      },
+      {
+        "call_id": "15d8442b-17b5-4be2-9e8d-1477b167feba",
+        "sequence": 31,
+        "time": "2026-12-20T08:38:06.108589+00:00",
+        "type": "model_sending"
+      },
+      {
+        "call_id": "15d8442b-17b5-4be2-9e8d-1477b167feba",
+        "sequence": 32,
+        "time": "2026-12-20T08:38:06.110306+00:00",
+        "type": "model_response_received"
+      },
+      {
+        "reason": "final_answer",
+        "sequence": 33,
+        "status": "completed",
+        "time": "2026-12-20T08:38:06.113082+00:00",
+        "type": "stopped"
+      }
+    ],
+    "identity": {
+      "code_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+      "created_at": "2026-12-20T08:38:05.444614+00:00",
+      "execution_mode": "offline_fixture",
+      "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+      "model": "offline-tool-fixture",
+      "package_version": "2.3.0a2",
+      "representation": "agent.problem/1",
+      "source_manifest_sha256": "df10fd9557ac22e652743b16fe1f875ef5f7b5eb86de40f67f4e17d6af23284f"
+    },
+    "presentation": {
+      "answer_type": "computed_result",
+      "candidate_statuses": [
+        {
+          "candidate_ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+          "feasible": true,
+          "optimality_evidence": "registered_solver_report",
+          "validation_label_fa": "جواب و هزینهٔ تخصیص از روی فایل اصلی بررسی شد",
+          "validation_status": "passed",
+          "verification_level": "expression_and_assignment_file",
+          "verification_limit_fa": null
+        }
+      ],
+      "checks_summary": [
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_0_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_0_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_0_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_1_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_1_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_1_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_2_0",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 1e-08,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 0.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 0,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 0.0,
+          "variable": "x_2_1",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 2e-08,
+          "variable": "x_2_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 1.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "variable": "x_2_2",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 1,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 1.0,
+          "variable": "x_2_2",
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "row_0",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "row_1",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "row_2",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_0",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_1",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 1.0,
+          "name": "column_2",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 1.0,
+          "threshold": 2e-08,
+          "violation": 0.0
+        }
+      ],
+      "feasible": true,
+      "methods": [
+        {
+          "ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+          "name": "scipy.milp.highs",
+          "library": null,
+          "method_origin": "registered_solver",
+          "execution_path": "scipy.milp.highs",
+          "backend": null,
+          "status": "succeeded",
+          "objective_values": [
+            9.0
+          ],
+          "compute_seconds": 0.2960853330005193,
+          "solve_code_sha256": null,
+          "helper_version": null,
+          "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "solver_version": "1.16.3",
+          "parameters": {
+            "mip_rel_gap": null,
+            "presolve": true
+          }
+        }
+      ],
+      "objective_values": [
+        9.0
+      ],
+      "optimality_evidence": "registered_solver_report",
+      "presented_candidate_ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+      "presented_configuration": null,
+      "presented_run_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+      "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+      "representation": "agent.problem/1",
+      "solution": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": -0.0,
+        "x_1_2": 0.0,
+        "x_2_0": -0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      },
+      "termination_reason": "final_answer",
+      "usage": {
+        "active_seconds": 0.5591654609997931,
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.42773729100008495,
+        "cost": null,
+        "evaluation_coverage": "partial",
+        "fresh_documents": 0,
+        "known_input_tokens": 240,
+        "known_objective_evaluations": 2,
+        "known_output_tokens": 90,
+        "known_solver_objective_evaluations": 0,
+        "live_api_attempts": 0,
+        "model_call_records": 6,
+        "model_calls": 6,
+        "offline_model_calls": 6,
+        "python_invocations": 0,
+        "replay_model_calls": 0,
+        "reserved_compute_seconds": 0.0,
+        "responses_received": 6,
+        "search_invocations": 0,
+        "tool_invocations": 5,
+        "unadmitted_tool_calls": 0,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_calls": 0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_model_calls": 0,
+        "unknown_token_calls": 0,
+        "unmetered_compute_calls": 1,
+        "observed_solve_callbacks": null,
+        "observed_verification_callbacks": null,
+        "total_objective_evaluations": null
+      },
+      "validation_label_fa": "جواب و هزینهٔ تخصیص از روی فایل اصلی بررسی شد",
+      "validation_status": "passed",
+      "verification_level": "expression_and_assignment_file",
+      "verification_limit_fa": null
+    },
+    "problem": {
+      "assignment_binding": {
+        "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+        "column_ids": [
+          "job1",
+          "job2",
+          "job3"
+        ],
+        "row_ids": [
+          "A",
+          "B",
+          "C"
+        ],
+        "schema_version": "assignment.binding/1",
+        "specification": {
+          "additional_constraints": [],
+          "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+          "column_entity": "job",
+          "cost_unit": "units",
+          "one_to_one": true,
+          "row_entity": "worker",
+          "row_id_column": "worker",
+          "schema_version": "agent.assignment_problem/1",
+          "sense": "minimize",
+          "title": "Assignment"
+        },
+        "variable_bindings": [
+          {
+            "column_id": "job1",
+            "row_id": "A",
+            "variable": "x_0_0"
+          },
+          {
+            "column_id": "job2",
+            "row_id": "A",
+            "variable": "x_0_1"
+          },
+          {
+            "column_id": "job3",
+            "row_id": "A",
+            "variable": "x_0_2"
+          },
+          {
+            "column_id": "job1",
+            "row_id": "B",
+            "variable": "x_1_0"
+          },
+          {
+            "column_id": "job2",
+            "row_id": "B",
+            "variable": "x_1_1"
+          },
+          {
+            "column_id": "job3",
+            "row_id": "B",
+            "variable": "x_1_2"
+          },
+          {
+            "column_id": "job1",
+            "row_id": "C",
+            "variable": "x_2_0"
+          },
+          {
+            "column_id": "job2",
+            "row_id": "C",
+            "variable": "x_2_1"
+          },
+          {
+            "column_id": "job3",
+            "row_id": "C",
+            "variable": "x_2_2"
+          }
+        ]
+      },
+      "assignment_binding_sha256": "dc3a5e9d497d0034d10090f8cfb828c74fc2350efae1ab0a24845c5e8c79d598",
+      "input_bindings": [
+        {
+          "alias": "input_1",
+          "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+          "filename": "assignment_costs.csv",
+          "size_bytes": 46,
+          "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+        }
+      ],
+      "kind": "problem",
+      "problem": {
+        "assumptions": [
+          "worker → job; one-to-one; units"
+        ],
+        "constraints": [
+          {
+            "lhs": "((x_0_0+x_0_1)+x_0_2)",
+            "name": "row_0",
+            "relation": "eq",
+            "rhs": "1"
+          },
+          {
+            "lhs": "((x_1_0+x_1_1)+x_1_2)",
+            "name": "row_1",
+            "relation": "eq",
+            "rhs": "1"
+          },
+          {
+            "lhs": "((x_2_0+x_2_1)+x_2_2)",
+            "name": "row_2",
+            "relation": "eq",
+            "rhs": "1"
+          },
+          {
+            "lhs": "((x_0_0+x_1_0)+x_2_0)",
+            "name": "column_0",
+            "relation": "eq",
+            "rhs": "1"
+          },
+          {
+            "lhs": "((x_0_1+x_1_1)+x_2_1)",
+            "name": "column_1",
+            "relation": "eq",
+            "rhs": "1"
+          },
+          {
+            "lhs": "((x_0_2+x_1_2)+x_2_2)",
+            "name": "column_2",
+            "relation": "eq",
+            "rhs": "1"
+          }
+        ],
+        "data_refs": [
+          "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+        ],
+        "deterministic": true,
+        "objectives": [
+          {
+            "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+            "name": "cost",
+            "sense": "minimize"
+          }
+        ],
+        "parameters": {
+          "costs": [
+            [
+              9.0,
+              2.0,
+              7.0
+            ],
+            [
+              6.0,
+              4.0,
+              3.0
+            ],
+            [
+              5.0,
+              8.0,
+              1.0
+            ]
+          ]
+        },
+        "schema_version": "agent.problem/1",
+        "title": "Assignment",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variables": [
+          {
+            "label_fa": "A → job1",
+            "lower": 0.0,
+            "name": "x_0_0",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "A → job2",
+            "lower": 0.0,
+            "name": "x_0_1",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "A → job3",
+            "lower": 0.0,
+            "name": "x_0_2",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "B → job1",
+            "lower": 0.0,
+            "name": "x_1_0",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "B → job2",
+            "lower": 0.0,
+            "name": "x_1_1",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "B → job3",
+            "lower": 0.0,
+            "name": "x_1_2",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "C → job1",
+            "lower": 0.0,
+            "name": "x_2_0",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "C → job2",
+            "lower": 0.0,
+            "name": "x_2_1",
+            "type": "binary",
+            "upper": 1.0
+          },
+          {
+            "label_fa": "C → job3",
+            "lower": 0.0,
+            "name": "x_2_2",
+            "type": "binary",
+            "upper": 1.0
+          }
+        ]
+      },
+      "provenance": {
+        "assistant_message_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+        "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+        "origin": "model",
+        "stage": "register_problem"
+      },
+      "ref": "89874386-381d-4f59-996d-04ab857aef4e",
+      "revision": 1,
+      "sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+      "supersedes_ref": null
+    },
+    "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+    "provider": {
+      "model": "offline-tool-fixture",
+      "revision": 1
+    },
+    "python_backend": "local_process",
+    "records": [
+      {
+        "alias": "input_1",
+        "kind": "artifact",
+        "media_type": "text/csv",
+        "name": "assignment_costs.csv",
+        "ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+        "sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+        "size": 46
+      },
+      {
+        "alias": "input_2",
+        "kind": "artifact",
+        "media_type": "text/csv",
+        "name": "assignment_costs.csv",
+        "ref": "286cca32-ba2a-4ba9-a18a-277cac2decdf",
+        "sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da",
+        "size": 46
+      },
+      {
+        "assignment_binding": {
+          "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+          "column_ids": [
+            "job1",
+            "job2",
+            "job3"
+          ],
+          "row_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "schema_version": "assignment.binding/1",
+          "specification": {
+            "additional_constraints": [],
+            "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+            "column_entity": "job",
+            "cost_unit": "units",
+            "one_to_one": true,
+            "row_entity": "worker",
+            "row_id_column": "worker",
+            "schema_version": "agent.assignment_problem/1",
+            "sense": "minimize",
+            "title": "Assignment"
+          },
+          "variable_bindings": [
+            {
+              "column_id": "job1",
+              "row_id": "A",
+              "variable": "x_0_0"
+            },
+            {
+              "column_id": "job2",
+              "row_id": "A",
+              "variable": "x_0_1"
+            },
+            {
+              "column_id": "job3",
+              "row_id": "A",
+              "variable": "x_0_2"
+            },
+            {
+              "column_id": "job1",
+              "row_id": "B",
+              "variable": "x_1_0"
+            },
+            {
+              "column_id": "job2",
+              "row_id": "B",
+              "variable": "x_1_1"
+            },
+            {
+              "column_id": "job3",
+              "row_id": "B",
+              "variable": "x_1_2"
+            },
+            {
+              "column_id": "job1",
+              "row_id": "C",
+              "variable": "x_2_0"
+            },
+            {
+              "column_id": "job2",
+              "row_id": "C",
+              "variable": "x_2_1"
+            },
+            {
+              "column_id": "job3",
+              "row_id": "C",
+              "variable": "x_2_2"
+            }
+          ]
+        },
+        "assignment_binding_sha256": "dc3a5e9d497d0034d10090f8cfb828c74fc2350efae1ab0a24845c5e8c79d598",
+        "input_bindings": [
+          {
+            "alias": "input_1",
+            "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+            "filename": "assignment_costs.csv",
+            "size_bytes": 46,
+            "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+          }
+        ],
+        "kind": "problem",
+        "problem": {
+          "assumptions": [
+            "worker → job; one-to-one; units"
+          ],
+          "constraints": [
+            {
+              "lhs": "((x_0_0+x_0_1)+x_0_2)",
+              "name": "row_0",
+              "relation": "eq",
+              "rhs": "1"
+            },
+            {
+              "lhs": "((x_1_0+x_1_1)+x_1_2)",
+              "name": "row_1",
+              "relation": "eq",
+              "rhs": "1"
+            },
+            {
+              "lhs": "((x_2_0+x_2_1)+x_2_2)",
+              "name": "row_2",
+              "relation": "eq",
+              "rhs": "1"
+            },
+            {
+              "lhs": "((x_0_0+x_1_0)+x_2_0)",
+              "name": "column_0",
+              "relation": "eq",
+              "rhs": "1"
+            },
+            {
+              "lhs": "((x_0_1+x_1_1)+x_2_1)",
+              "name": "column_1",
+              "relation": "eq",
+              "rhs": "1"
+            },
+            {
+              "lhs": "((x_0_2+x_1_2)+x_2_2)",
+              "name": "column_2",
+              "relation": "eq",
+              "rhs": "1"
+            }
+          ],
+          "data_refs": [
+            "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+          ],
+          "deterministic": true,
+          "objectives": [
+            {
+              "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+              "name": "cost",
+              "sense": "minimize"
+            }
+          ],
+          "parameters": {
+            "costs": [
+              [
+                9.0,
+                2.0,
+                7.0
+              ],
+              [
+                6.0,
+                4.0,
+                3.0
+              ],
+              [
+                5.0,
+                8.0,
+                1.0
+              ]
+            ]
+          },
+          "schema_version": "agent.problem/1",
+          "title": "Assignment",
+          "tolerances": {
+            "constraint_atol": 1e-08,
+            "constraint_rtol": 1e-08,
+            "integrality_atol": 1e-08,
+            "objective_atol": 1e-08,
+            "objective_rtol": 1e-08
+          },
+          "variables": [
+            {
+              "label_fa": "A → job1",
+              "lower": 0.0,
+              "name": "x_0_0",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "A → job2",
+              "lower": 0.0,
+              "name": "x_0_1",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "A → job3",
+              "lower": 0.0,
+              "name": "x_0_2",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "B → job1",
+              "lower": 0.0,
+              "name": "x_1_0",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "B → job2",
+              "lower": 0.0,
+              "name": "x_1_1",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "B → job3",
+              "lower": 0.0,
+              "name": "x_1_2",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "C → job1",
+              "lower": 0.0,
+              "name": "x_2_0",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "C → job2",
+              "lower": 0.0,
+              "name": "x_2_1",
+              "type": "binary",
+              "upper": 1.0
+            },
+            {
+              "label_fa": "C → job3",
+              "lower": 0.0,
+              "name": "x_2_2",
+              "type": "binary",
+              "upper": 1.0
+            }
+          ]
+        },
+        "provenance": {
+          "assistant_message_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+          "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+          "origin": "model",
+          "stage": "register_problem"
+        },
+        "ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "revision": 1,
+        "sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+        "supersedes_ref": null
+      },
+      {
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+        "reported_objective_values": [
+          9.0
+        ],
+        "sha256": "451f8823e3bd2575320417e28b37bb13eda922e70a86b6e1cc35237a3f3b519f",
+        "status": "unknown",
+        "values": {
+          "x_0_0": 0.0,
+          "x_0_1": 1.0,
+          "x_0_2": 0.0,
+          "x_1_0": 1.0,
+          "x_1_1": -0.0,
+          "x_1_2": 0.0,
+          "x_2_0": -0.0,
+          "x_2_1": 0.0,
+          "x_2_2": 1.0
+        }
+      },
+      {
+        "backend_code": 0,
+        "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "backend_status": "optimal",
+        "candidate_refs": [
+          "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+        ],
+        "evaluation_limit": null,
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "iterations": null,
+        "kind": "run",
+        "mip_gap": 0.0,
+        "nodes": 1,
+        "objective_bound": 9.0,
+        "optimality_status": "solver_reported_optimal",
+        "origin": "registered_solver",
+        "parameters": {
+          "mip_rel_gap": null,
+          "presolve": true
+        },
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+        "reported_objective_values": [
+          9.0
+        ],
+        "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+        "seed": 1405,
+        "sha256": "0493f609d65ff9d57c76e22761dd702a57b989fa0a279728975a7b0623dbcb31",
+        "solver_id": "scipy.milp.highs",
+        "solver_tolerances": {
+          "mip_rel_gap": 0.0001
+        },
+        "solver_version": "1.16.3",
+        "status": "succeeded",
+        "termination_reason": "solver_stop",
+        "trusted": true,
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.2960853330005193,
+          "evaluation_accounting": "unmetered",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "candidate_refs": [
+          "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+        ],
+        "candidates": [
+          {
+            "assignment_verification": {
+              "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+              "assignments": [
+                {
+                  "column_id": "job2",
+                  "cost": 2.0,
+                  "row_id": "A"
+                },
+                {
+                  "column_id": "job1",
+                  "cost": 6.0,
+                  "row_id": "B"
+                },
+                {
+                  "column_id": "job3",
+                  "cost": 1.0,
+                  "row_id": "C"
+                }
+              ],
+              "checks": [
+                {
+                  "name": "complete_variables",
+                  "passed": true
+                },
+                {
+                  "name": "binary_values",
+                  "passed": true
+                },
+                {
+                  "name": "one_per_row",
+                  "passed": true
+                },
+                {
+                  "name": "one_per_column",
+                  "passed": true
+                },
+                {
+                  "name": "objective_matches",
+                  "passed": true
+                }
+              ],
+              "cost_unit": "units",
+              "feasible": true,
+              "objective_values": [
+                9.0
+              ],
+              "status": "verified_feasible",
+              "validation_status": "passed",
+              "verification_level": "registered_assignment"
+            },
+            "constraints": [
+              {
+                "lhs": 1.0,
+                "name": "row_0",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              },
+              {
+                "lhs": 1.0,
+                "name": "row_1",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              },
+              {
+                "lhs": 1.0,
+                "name": "row_2",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              },
+              {
+                "lhs": 1.0,
+                "name": "column_0",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              },
+              {
+                "lhs": 1.0,
+                "name": "column_1",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              },
+              {
+                "lhs": 1.0,
+                "name": "column_2",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "violation": 0.0
+              }
+            ],
+            "domains": [
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_0_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_0_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_0_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 2e-08,
+                "variable": "x_0_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_0_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 1,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 1.0,
+                "variable": "x_0_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_0_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_0_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_0_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 2e-08,
+                "variable": "x_1_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_1_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 1,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 1.0,
+                "variable": "x_1_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_1_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_1_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_1_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_1_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_1_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_1_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_2_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_2_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_2_0",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 1e-08,
+                "variable": "x_2_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 0.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_2_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 0,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 0.0,
+                "variable": "x_2_1",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "ge",
+                "rhs": 0.0,
+                "threshold": 2e-08,
+                "variable": "x_2_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "bound",
+                "lhs": 1.0,
+                "passed": true,
+                "relation": "le",
+                "rhs": 1.0,
+                "threshold": 2e-08,
+                "variable": "x_2_2",
+                "violation": 0.0
+              },
+              {
+                "kind": "integrality",
+                "nearest_integer": 1,
+                "passed": true,
+                "threshold": 1e-08,
+                "value": 1.0,
+                "variable": "x_2_2",
+                "violation": 0.0
+              }
+            ],
+            "errors": [],
+            "failed_constraint_count": 0,
+            "max_constraint_violation": 0.0,
+            "objective_values": [
+              9.0
+            ],
+            "objectives": [
+              {
+                "lhs": 9.0,
+                "name": "cost",
+                "passed": true,
+                "relation": "eq",
+                "rhs": 9.0,
+                "threshold": 1e-07,
+                "value": 9.0,
+                "violation": 0.0
+              }
+            ],
+            "status": "verified_feasible",
+            "values": {
+              "x_0_0": 0.0,
+              "x_0_1": 1.0,
+              "x_0_2": 0.0,
+              "x_1_0": 1.0,
+              "x_1_1": 0.0,
+              "x_1_2": 0.0,
+              "x_2_0": 0.0,
+              "x_2_1": 0.0,
+              "x_2_2": 1.0
+            }
+          }
+        ],
+        "dominance_scope": null,
+        "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+        "kind": "verification",
+        "nondominated_indices": [],
+        "preferred_index": 0,
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d",
+        "sha256": "c5cbdc0fe0548025526bfb8d4f9a177ad32f64068f35ec24ce9c2ea8a319e58a",
+        "target_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+        "verification_level": "expression_and_assignment_file",
+        "verification_status": "verified_feasible"
+      }
+    ],
+    "routing_decision": {
+      "decisions": [
+        {
+          "decision": "discovery",
+          "eligible": [
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mip_rel_gap": {
+                    "anyOf": [
+                      {
+                        "ge": 0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Mip Rel Gap"
+                  },
+                  "presolve": {
+                    "default": true,
+                    "title": "Presolve",
+                    "type": "boolean"
+                  }
+                },
+                "title": "MILPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "ROUTE_COMPATIBLE"
+              ],
+              "solver_id": "scipy.milp.highs",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            }
+          ],
+          "environment_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "evidence": {
+            "affine_constraints": 6,
+            "affine_objectives": 1,
+            "assignment_bound": true,
+            "bounded_catalog_compatible": false,
+            "constraint_count": 6,
+            "data_refs": [
+              "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+            ],
+            "deterministic": true,
+            "distinct_finite_bound_count": 9,
+            "finite_bound_count": 9,
+            "nonaffine_expression_count": 0,
+            "nonaffine_expressions": [],
+            "objective_count": 1,
+            "objective_senses": [
+              "minimize"
+            ],
+            "parameter_count": 1,
+            "parameter_names": [
+              "costs"
+            ],
+            "representation": "expression",
+            "requirement": "auto",
+            "smoothness_established": true,
+            "smoothness_failures": [],
+            "variable_count": 9,
+            "variable_type_counts": {
+              "binary": 9
+            }
+          },
+          "excluded": [
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "n_limits": {
+                    "const": 50,
+                    "default": 50
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "abc.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "cma_es.mealpy",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cr": {
+                    "const": 0.9,
+                    "default": 0.9
+                  },
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  },
+                  "strategy": {
+                    "const": 0,
+                    "default": 0
+                  },
+                  "wf": {
+                    "const": 0.7,
+                    "default": 0.7
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "de.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "c1": {
+                    "const": 2.05,
+                    "default": 2.05
+                  },
+                  "c2": {
+                    "const": 2.05,
+                    "default": 2.05
+                  },
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  },
+                  "w": {
+                    "const": 0.4,
+                    "default": 0.4
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "pso.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "presolve": {
+                    "default": true,
+                    "title": "Presolve",
+                    "type": "boolean"
+                  }
+                },
+                "title": "LPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "scipy.linprog.highs",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "ftol": {
+                    "default": 1e-06,
+                    "gt": 0,
+                    "title": "Ftol",
+                    "type": "number"
+                  },
+                  "maxiter": {
+                    "default": 100,
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "title": "Maxiter",
+                    "type": "integer"
+                  },
+                  "x0": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2000,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "X0"
+                  }
+                },
+                "title": "SLSQPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "scipy.minimize.slsqp",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first_solution_strategy": {
+                    "const": "PATH_CHEAPEST_ARC",
+                    "default": "PATH_CHEAPEST_ARC",
+                    "title": "First Solution Strategy",
+                    "type": "string"
+                  },
+                  "local_search_metaheuristic": {
+                    "const": "GREEDY_DESCENT",
+                    "default": "GREEDY_DESCENT",
+                    "title": "Local Search Metaheuristic",
+                    "type": "string"
+                  }
+                },
+                "title": "RoutingParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "DEPENDENCY_UNAVAILABLE"
+              ],
+              "solver_id": "ortools.routing.tsp_cycle",
+              "verification_level": "registered_checker_recompute",
+              "verification_support": [
+                "registered_checker"
+              ],
+              "version": null
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "num_search_workers": {
+                    "default": 1,
+                    "maximum": 1,
+                    "minimum": 1,
+                    "title": "Num Search Workers",
+                    "type": "integer"
+                  }
+                },
+                "title": "SchedulingParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "DEPENDENCY_UNAVAILABLE"
+              ],
+              "solver_id": "ortools.cp_sat.job_shop",
+              "verification_level": "registered_checker_recompute",
+              "verification_support": [
+                "registered_checker"
+              ],
+              "version": null
+            },
+            {
+              "evaluation_accounting": "code_dependent",
+              "parameter_schema": null,
+              "reason_codes": [
+                "REGISTERED_ASSIGNMENT_MILP_REQUIRED"
+              ],
+              "solver_id": "run_python",
+              "verification_level": "model_dependent",
+              "verification_support": [
+                "expression",
+                "generated_evaluator",
+                "registered_checker"
+              ],
+              "version": "1"
+            }
+          ],
+          "family": "assignment",
+          "frozen_environment_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "hard_fe": false,
+          "input_bindings": [
+            {
+              "alias": "input_1",
+              "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+              "filename": "assignment_costs.csv",
+              "size_bytes": 46,
+              "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+            }
+          ],
+          "invocation_id": "4e3f77fd-7eae-4ad8-b5ff-44ebdd8ae02a",
+          "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+          "kind": "routing_decision",
+          "policy_version": "routing_policy.v1",
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "problem_revision": 1,
+          "problem_schema_version": "agent.problem/1",
+          "problem_sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+          "proposed": null,
+          "question_fa": null,
+          "reason_codes": [
+            "ASSIGNMENT_FILE_BOUND",
+            "AFFINE_OBJECTIVE_AND_CONSTRAINTS"
+          ],
+          "recommended": {
+            "evaluation_accounting": "unmetered",
+            "parameter_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "mip_rel_gap": {
+                  "anyOf": [
+                    {
+                      "ge": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Mip Rel Gap"
+                },
+                "presolve": {
+                  "default": true,
+                  "title": "Presolve",
+                  "type": "boolean"
+                }
+              },
+              "title": "MILPParameters",
+              "type": "object"
+            },
+            "reason_codes": [
+              "ROUTE_COMPATIBLE"
+            ],
+            "solver_id": "scipy.milp.highs",
+            "verification_level": "expression_recompute",
+            "verification_support": [
+              "expression"
+            ],
+            "version": "1.16.3"
+          },
+          "ref": "5c822cf3-a904-4def-8b1b-bcbf06aebb74",
+          "remaining_budget": {
+            "active_seconds": 119.94186208199972,
+            "compute_seconds": 55.0,
+            "evaluation_coverage": "complete",
+            "objective_evaluations": null
+          },
+          "routing_requirement": "auto",
+          "schema_version": "routing_decision.v1",
+          "sha256": "a52d6142303dcdeb9cbde8ccf093acd4c3069ed63aef01e823930afe19788375"
+        },
+        {
+          "decision": "dispatch",
+          "eligible": [
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mip_rel_gap": {
+                    "anyOf": [
+                      {
+                        "ge": 0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Mip Rel Gap"
+                  },
+                  "presolve": {
+                    "default": true,
+                    "title": "Presolve",
+                    "type": "boolean"
+                  }
+                },
+                "title": "MILPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "ROUTE_COMPATIBLE"
+              ],
+              "solver_id": "scipy.milp.highs",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            }
+          ],
+          "environment_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "evidence": {
+            "affine_constraints": 6,
+            "affine_objectives": 1,
+            "assignment_bound": true,
+            "bounded_catalog_compatible": false,
+            "constraint_count": 6,
+            "data_refs": [
+              "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+            ],
+            "deterministic": true,
+            "distinct_finite_bound_count": 9,
+            "finite_bound_count": 9,
+            "nonaffine_expression_count": 0,
+            "nonaffine_expressions": [],
+            "objective_count": 1,
+            "objective_senses": [
+              "minimize"
+            ],
+            "parameter_count": 1,
+            "parameter_names": [
+              "costs"
+            ],
+            "representation": "expression",
+            "requirement": "auto",
+            "smoothness_established": true,
+            "smoothness_failures": [],
+            "variable_count": 9,
+            "variable_type_counts": {
+              "binary": 9
+            }
+          },
+          "excluded": [
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "n_limits": {
+                    "const": 50,
+                    "default": 50
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "abc.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "cma_es.mealpy",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cr": {
+                    "const": 0.9,
+                    "default": 0.9
+                  },
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  },
+                  "strategy": {
+                    "const": 0,
+                    "default": 0
+                  },
+                  "wf": {
+                    "const": 0.7,
+                    "default": 0.7
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "de.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "c1": {
+                    "const": 2.05,
+                    "default": 2.05
+                  },
+                  "c2": {
+                    "const": 2.05,
+                    "default": 2.05
+                  },
+                  "epoch": {
+                    "const": 100000,
+                    "default": 100000
+                  },
+                  "pop_size": {
+                    "const": 30,
+                    "default": 30
+                  },
+                  "w": {
+                    "const": 0.4,
+                    "default": 0.4
+                  }
+                },
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "pso.original",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "3.0.3"
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "presolve": {
+                    "default": true,
+                    "title": "Presolve",
+                    "type": "boolean"
+                  }
+                },
+                "title": "LPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "scipy.linprog.highs",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            },
+            {
+              "evaluation_accounting": "metered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "ftol": {
+                    "default": 1e-06,
+                    "gt": 0,
+                    "title": "Ftol",
+                    "type": "number"
+                  },
+                  "maxiter": {
+                    "default": 100,
+                    "maximum": 100000,
+                    "minimum": 1,
+                    "title": "Maxiter",
+                    "type": "integer"
+                  },
+                  "x0": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2000,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "X0"
+                  }
+                },
+                "title": "SLSQPParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "UNSUPPORTED_PROBLEM_CAPABILITY"
+              ],
+              "solver_id": "scipy.minimize.slsqp",
+              "verification_level": "expression_recompute",
+              "verification_support": [
+                "expression"
+              ],
+              "version": "1.16.3"
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first_solution_strategy": {
+                    "const": "PATH_CHEAPEST_ARC",
+                    "default": "PATH_CHEAPEST_ARC",
+                    "title": "First Solution Strategy",
+                    "type": "string"
+                  },
+                  "local_search_metaheuristic": {
+                    "const": "GREEDY_DESCENT",
+                    "default": "GREEDY_DESCENT",
+                    "title": "Local Search Metaheuristic",
+                    "type": "string"
+                  }
+                },
+                "title": "RoutingParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "DEPENDENCY_UNAVAILABLE"
+              ],
+              "solver_id": "ortools.routing.tsp_cycle",
+              "verification_level": "registered_checker_recompute",
+              "verification_support": [
+                "registered_checker"
+              ],
+              "version": null
+            },
+            {
+              "evaluation_accounting": "unmetered",
+              "parameter_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "num_search_workers": {
+                    "default": 1,
+                    "maximum": 1,
+                    "minimum": 1,
+                    "title": "Num Search Workers",
+                    "type": "integer"
+                  }
+                },
+                "title": "SchedulingParameters",
+                "type": "object"
+              },
+              "reason_codes": [
+                "DEPENDENCY_UNAVAILABLE"
+              ],
+              "solver_id": "ortools.cp_sat.job_shop",
+              "verification_level": "registered_checker_recompute",
+              "verification_support": [
+                "registered_checker"
+              ],
+              "version": null
+            },
+            {
+              "evaluation_accounting": "code_dependent",
+              "parameter_schema": null,
+              "reason_codes": [
+                "REGISTERED_ASSIGNMENT_MILP_REQUIRED"
+              ],
+              "solver_id": "run_python",
+              "verification_level": "model_dependent",
+              "verification_support": [
+                "expression",
+                "generated_evaluator",
+                "registered_checker"
+              ],
+              "version": "1"
+            }
+          ],
+          "family": "assignment",
+          "frozen_environment_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "hard_fe": false,
+          "input_bindings": [
+            {
+              "alias": "input_1",
+              "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+              "filename": "assignment_costs.csv",
+              "size_bytes": 46,
+              "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+            }
+          ],
+          "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+          "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+          "kind": "routing_decision",
+          "policy_version": "routing_policy.v1",
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "problem_revision": 1,
+          "problem_schema_version": "agent.problem/1",
+          "problem_sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+          "proposed": {
+            "evaluation_accounting": "unmetered",
+            "parameter_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "mip_rel_gap": {
+                  "anyOf": [
+                    {
+                      "ge": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Mip Rel Gap"
+                },
+                "presolve": {
+                  "default": true,
+                  "title": "Presolve",
+                  "type": "boolean"
+                }
+              },
+              "title": "MILPParameters",
+              "type": "object"
+            },
+            "parameters": {},
+            "reason_codes": [
+              "ROUTE_COMPATIBLE"
+            ],
+            "solver_id": "scipy.milp.highs",
+            "verification_level": "expression_recompute",
+            "verification_support": [
+              "expression"
+            ],
+            "version": "1.16.3"
+          },
+          "question_fa": null,
+          "reason_codes": [
+            "ASSIGNMENT_FILE_BOUND",
+            "AFFINE_OBJECTIVE_AND_CONSTRAINTS"
+          ],
+          "recommended": {
+            "evaluation_accounting": "unmetered",
+            "parameter_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "mip_rel_gap": {
+                  "anyOf": [
+                    {
+                      "ge": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Mip Rel Gap"
+                },
+                "presolve": {
+                  "default": true,
+                  "title": "Presolve",
+                  "type": "boolean"
+                }
+              },
+              "title": "MILPParameters",
+              "type": "object"
+            },
+            "reason_codes": [
+              "ROUTE_COMPATIBLE"
+            ],
+            "solver_id": "scipy.milp.highs",
+            "verification_level": "expression_recompute",
+            "verification_support": [
+              "expression"
+            ],
+            "version": "1.16.3"
+          },
+          "ref": "ba422eed-a1d9-4445-be1b-53a1a9bb437c",
+          "remaining_budget": {
+            "active_seconds": 119.91632491500059,
+            "compute_seconds": 30,
+            "evaluation_coverage": "complete",
+            "objective_evaluations": null
+          },
+          "routing_requirement": "auto",
+          "schema_version": "routing_decision.v1",
+          "sha256": "2a3a5e62ab88ec08b08e29fbe31188c3ce1c88c1d7eb572efcb2e7e79fc77c80"
+        }
+      ],
+      "outcomes": [
+        {
+          "actual": {
+            "backend_status": "optimal",
+            "evaluation_limit": null,
+            "mip_gap": 0.0,
+            "objective_bound": 9.0,
+            "optimality_status": "solver_reported_optimal",
+            "parameters": {
+              "mip_rel_gap": null,
+              "presolve": true
+            },
+            "reported_objective_values": [
+              9.0
+            ],
+            "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+            "seed": 1405,
+            "solver_id": "scipy.milp.highs",
+            "solver_tolerances": {
+              "mip_rel_gap": 0.0001
+            },
+            "solver_version": "1.16.3",
+            "termination_reason": "solver_stop",
+            "trusted": true
+          },
+          "candidate_refs": [
+            "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+          ],
+          "decision_ref": "ba422eed-a1d9-4445-be1b-53a1a9bb437c",
+          "decision_sha256": "2a3a5e62ab88ec08b08e29fbe31188c3ce1c88c1d7eb572efcb2e7e79fc77c80",
+          "error_code": null,
+          "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+          "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+          "kind": "routing_outcome",
+          "phase": "dispatch",
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "problem_sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+          "ref": "98774971-bd9e-40d8-ada1-2153e591da2b",
+          "run_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+          "run_sha256": "0493f609d65ff9d57c76e22761dd702a57b989fa0a279728975a7b0623dbcb31",
+          "schema_version": "routing_outcome.v1",
+          "sha256": "544f99c36b200460a9694bd0f24b768f8abd0e63fa4d16451502602e4b6440f1",
+          "status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2960853330005193,
+            "elapsed_seconds": 0.31985591700140503,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          }
+        },
+        {
+          "checks": [
+            {
+              "assignment_verification": {
+                "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+                "checks": [
+                  {
+                    "name": "complete_variables",
+                    "passed": true
+                  },
+                  {
+                    "name": "binary_values",
+                    "passed": true
+                  },
+                  {
+                    "name": "one_per_row",
+                    "passed": true
+                  },
+                  {
+                    "name": "one_per_column",
+                    "passed": true
+                  },
+                  {
+                    "name": "objective_matches",
+                    "passed": true
+                  }
+                ],
+                "feasible": true,
+                "objective_values": [
+                  9.0
+                ],
+                "status": "verified_feasible",
+                "validation_status": "passed",
+                "verification_level": "registered_assignment"
+              },
+              "candidate_ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+              "candidate_sha256": "451f8823e3bd2575320417e28b37bb13eda922e70a86b6e1cc35237a3f3b519f",
+              "objective_values": [
+                9.0
+              ],
+              "status": "verified_feasible"
+            }
+          ],
+          "decision_ref": "ba422eed-a1d9-4445-be1b-53a1a9bb437c",
+          "decision_sha256": "2a3a5e62ab88ec08b08e29fbe31188c3ce1c88c1d7eb572efcb2e7e79fc77c80",
+          "error_code": null,
+          "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+          "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+          "kind": "routing_outcome",
+          "phase": "verification",
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "problem_sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+          "recorded_verification_status": "verified_feasible",
+          "ref": "7a002da1-f4b9-4507-813c-add580db74fb",
+          "run_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+          "schema_version": "routing_outcome.v1",
+          "sha256": "7bd6bfd82a9b24560a197d53f6f31b555d4ad34adf9c02bb50f4794b44988dbd",
+          "status": "succeeded",
+          "target_ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13165195799956564,
+            "elapsed_seconds": 0.14727533400036918,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 2
+          },
+          "verification_ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d",
+          "verification_sha256": "c5cbdc0fe0548025526bfb8d4f9a177ad32f64068f35ec24ce9c2ea8a319e58a",
+          "verification_status": "verified_feasible"
+        }
+      ],
+      "schema_version": "routing_decision.v1"
+    },
+    "selected": {
+      "candidate": {
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+        "reported_objective_values": [
+          9.0
+        ],
+        "sha256": "451f8823e3bd2575320417e28b37bb13eda922e70a86b6e1cc35237a3f3b519f",
+        "status": "unknown",
+        "values": {
+          "x_0_0": 0.0,
+          "x_0_1": 1.0,
+          "x_0_2": 0.0,
+          "x_1_0": 1.0,
+          "x_1_1": -0.0,
+          "x_1_2": 0.0,
+          "x_2_0": -0.0,
+          "x_2_1": 0.0,
+          "x_2_2": 1.0
+        }
+      },
+      "check": {
+        "assignment_verification": {
+          "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+          "assignments": [
+            {
+              "column_id": "job2",
+              "cost": 2.0,
+              "row_id": "A"
+            },
+            {
+              "column_id": "job1",
+              "cost": 6.0,
+              "row_id": "B"
+            },
+            {
+              "column_id": "job3",
+              "cost": 1.0,
+              "row_id": "C"
+            }
+          ],
+          "checks": [
+            {
+              "name": "complete_variables",
+              "passed": true
+            },
+            {
+              "name": "binary_values",
+              "passed": true
+            },
+            {
+              "name": "one_per_row",
+              "passed": true
+            },
+            {
+              "name": "one_per_column",
+              "passed": true
+            },
+            {
+              "name": "objective_matches",
+              "passed": true
+            }
+          ],
+          "cost_unit": "units",
+          "feasible": true,
+          "objective_values": [
+            9.0
+          ],
+          "status": "verified_feasible",
+          "validation_status": "passed",
+          "verification_level": "registered_assignment"
+        },
+        "constraints": [
+          {
+            "lhs": 1.0,
+            "name": "row_0",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          },
+          {
+            "lhs": 1.0,
+            "name": "row_1",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          },
+          {
+            "lhs": 1.0,
+            "name": "row_2",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          },
+          {
+            "lhs": 1.0,
+            "name": "column_0",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          },
+          {
+            "lhs": 1.0,
+            "name": "column_1",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          },
+          {
+            "lhs": 1.0,
+            "name": "column_2",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "violation": 0.0
+          }
+        ],
+        "domains": [
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_0_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_0_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_0_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 2e-08,
+            "variable": "x_0_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_0_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 1,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 1.0,
+            "variable": "x_0_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_0_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_0_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_0_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 2e-08,
+            "variable": "x_1_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_1_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 1,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 1.0,
+            "variable": "x_1_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_1_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_1_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_1_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_1_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_1_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_1_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_2_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_2_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_2_0",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 1e-08,
+            "variable": "x_2_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 0.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_2_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 0,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 0.0,
+            "variable": "x_2_1",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "ge",
+            "rhs": 0.0,
+            "threshold": 2e-08,
+            "variable": "x_2_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "bound",
+            "lhs": 1.0,
+            "passed": true,
+            "relation": "le",
+            "rhs": 1.0,
+            "threshold": 2e-08,
+            "variable": "x_2_2",
+            "violation": 0.0
+          },
+          {
+            "kind": "integrality",
+            "nearest_integer": 1,
+            "passed": true,
+            "threshold": 1e-08,
+            "value": 1.0,
+            "variable": "x_2_2",
+            "violation": 0.0
+          }
+        ],
+        "errors": [],
+        "failed_constraint_count": 0,
+        "max_constraint_violation": 0.0,
+        "objective_values": [
+          9.0
+        ],
+        "objectives": [
+          {
+            "lhs": 9.0,
+            "name": "cost",
+            "passed": true,
+            "relation": "eq",
+            "rhs": 9.0,
+            "threshold": 1e-07,
+            "value": 9.0,
+            "violation": 0.0
+          }
+        ],
+        "status": "verified_feasible",
+        "values": {
+          "x_0_0": 0.0,
+          "x_0_1": 1.0,
+          "x_0_2": 0.0,
+          "x_1_0": 1.0,
+          "x_1_1": 0.0,
+          "x_1_2": 0.0,
+          "x_2_0": 0.0,
+          "x_2_1": 0.0,
+          "x_2_2": 1.0
+        }
+      },
+      "run": {
+        "backend_code": 0,
+        "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "backend_status": "optimal",
+        "candidate_refs": [
+          "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+        ],
+        "evaluation_limit": null,
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "iterations": null,
+        "kind": "run",
+        "mip_gap": 0.0,
+        "nodes": 1,
+        "objective_bound": 9.0,
+        "optimality_status": "solver_reported_optimal",
+        "origin": "registered_solver",
+        "parameters": {
+          "mip_rel_gap": null,
+          "presolve": true
+        },
+        "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+        "ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+        "reported_objective_values": [
+          9.0
+        ],
+        "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+        "seed": 1405,
+        "sha256": "0493f609d65ff9d57c76e22761dd702a57b989fa0a279728975a7b0623dbcb31",
+        "solver_id": "scipy.milp.highs",
+        "solver_tolerances": {
+          "mip_rel_gap": 0.0001
+        },
+        "solver_version": "1.16.3",
+        "status": "succeeded",
+        "termination_reason": "solver_stop",
+        "trusted": true,
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.2960853330005193,
+          "evaluation_accounting": "unmetered",
+          "objective_evaluations": null
+        }
+      },
+      "verification_ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d"
+    },
+    "steps": [
+      {
+        "error": null,
+        "invocation_id": "dcebf7e5-2343-42b5-8992-b1a9b568991c",
+        "status": "succeeded",
+        "tool": "read_data",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.0,
+          "elapsed_seconds": 0.045524334000219824,
+          "evaluation_accounting": "not_applicable",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+        "status": "succeeded",
+        "tool": "register_problem",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.0,
+          "elapsed_seconds": 0.002126291999957175,
+          "evaluation_accounting": "not_applicable",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "4e3f77fd-7eae-4ad8-b5ff-44ebdd8ae02a",
+        "status": "succeeded",
+        "tool": "list_capabilities",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.0,
+          "elapsed_seconds": 0.02163533400016604,
+          "evaluation_accounting": "not_applicable",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+        "status": "succeeded",
+        "tool": "run_solver",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.2960853330005193,
+          "elapsed_seconds": 0.31985591700140503,
+          "evaluation_accounting": "unmetered",
+          "objective_evaluations": null
+        }
+      },
+      {
+        "error": null,
+        "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+        "status": "succeeded",
+        "tool": "verify_solution",
+        "usage": {
+          "cleanup_seconds": 0.0,
+          "compute_seconds": 0.13165195799956564,
+          "elapsed_seconds": 0.14727533400036918,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 2
+        }
+      }
+    ],
+    "verified_candidates": [
+      {
+        "candidate": {
+          "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+          "kind": "candidate",
+          "origin": "registered_solver",
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "ref": "998cfa66-e3d4-4ea8-a8f6-f4bd25996403",
+          "reported_objective_values": [
+            9.0
+          ],
+          "sha256": "451f8823e3bd2575320417e28b37bb13eda922e70a86b6e1cc35237a3f3b519f",
+          "status": "unknown",
+          "values": {
+            "x_0_0": 0.0,
+            "x_0_1": 1.0,
+            "x_0_2": 0.0,
+            "x_1_0": 1.0,
+            "x_1_1": -0.0,
+            "x_1_2": 0.0,
+            "x_2_0": -0.0,
+            "x_2_1": 0.0,
+            "x_2_2": 1.0
+          }
+        },
+        "check": {
+          "assignment_verification": {
+            "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+            "assignments": [
+              {
+                "column_id": "job2",
+                "cost": 2.0,
+                "row_id": "A"
+              },
+              {
+                "column_id": "job1",
+                "cost": 6.0,
+                "row_id": "B"
+              },
+              {
+                "column_id": "job3",
+                "cost": 1.0,
+                "row_id": "C"
+              }
+            ],
+            "checks": [
+              {
+                "name": "complete_variables",
+                "passed": true
+              },
+              {
+                "name": "binary_values",
+                "passed": true
+              },
+              {
+                "name": "one_per_row",
+                "passed": true
+              },
+              {
+                "name": "one_per_column",
+                "passed": true
+              },
+              {
+                "name": "objective_matches",
+                "passed": true
+              }
+            ],
+            "cost_unit": "units",
+            "feasible": true,
+            "objective_values": [
+              9.0
+            ],
+            "status": "verified_feasible",
+            "validation_status": "passed",
+            "verification_level": "registered_assignment"
+          },
+          "constraints": [
+            {
+              "lhs": 1.0,
+              "name": "row_0",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 1.0,
+              "name": "row_1",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 1.0,
+              "name": "row_2",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 1.0,
+              "name": "column_0",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 1.0,
+              "name": "column_1",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            },
+            {
+              "lhs": 1.0,
+              "name": "column_2",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "violation": 0.0
+            }
+          ],
+          "domains": [
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_0_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_0_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_0_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 2e-08,
+              "variable": "x_0_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_0_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 1,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 1.0,
+              "variable": "x_0_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_0_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_0_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_0_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 2e-08,
+              "variable": "x_1_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_1_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 1,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 1.0,
+              "variable": "x_1_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_1_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_1_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_1_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_1_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_1_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_1_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_2_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_2_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_2_0",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 1e-08,
+              "variable": "x_2_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 0.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_2_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 0,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 0.0,
+              "variable": "x_2_1",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "ge",
+              "rhs": 0.0,
+              "threshold": 2e-08,
+              "variable": "x_2_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "bound",
+              "lhs": 1.0,
+              "passed": true,
+              "relation": "le",
+              "rhs": 1.0,
+              "threshold": 2e-08,
+              "variable": "x_2_2",
+              "violation": 0.0
+            },
+            {
+              "kind": "integrality",
+              "nearest_integer": 1,
+              "passed": true,
+              "threshold": 1e-08,
+              "value": 1.0,
+              "variable": "x_2_2",
+              "violation": 0.0
+            }
+          ],
+          "errors": [],
+          "failed_constraint_count": 0,
+          "max_constraint_violation": 0.0,
+          "objective_values": [
+            9.0
+          ],
+          "objectives": [
+            {
+              "lhs": 9.0,
+              "name": "cost",
+              "passed": true,
+              "relation": "eq",
+              "rhs": 9.0,
+              "threshold": 1e-07,
+              "value": 9.0,
+              "violation": 0.0
+            }
+          ],
+          "status": "verified_feasible",
+          "values": {
+            "x_0_0": 0.0,
+            "x_0_1": 1.0,
+            "x_0_2": 0.0,
+            "x_1_0": 1.0,
+            "x_1_1": 0.0,
+            "x_1_2": 0.0,
+            "x_2_0": 0.0,
+            "x_2_1": 0.0,
+            "x_2_2": 1.0
+          }
+        },
+        "run": {
+          "backend_code": 0,
+          "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "backend_status": "optimal",
+          "candidate_refs": [
+            "998cfa66-e3d4-4ea8-a8f6-f4bd25996403"
+          ],
+          "evaluation_limit": null,
+          "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+          "iterations": null,
+          "kind": "run",
+          "mip_gap": 0.0,
+          "nodes": 1,
+          "objective_bound": 9.0,
+          "optimality_status": "solver_reported_optimal",
+          "origin": "registered_solver",
+          "parameters": {
+            "mip_rel_gap": null,
+            "presolve": true
+          },
+          "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "ref": "4031da52-deaa-4ae0-9921-63c8b1a691f7",
+          "reported_objective_values": [
+            9.0
+          ],
+          "runtime_fingerprint": "154790a1582c9d3675cd5f1e97064a66e5054d3db1edfb81bba6f2e806075c34",
+          "seed": 1405,
+          "sha256": "0493f609d65ff9d57c76e22761dd702a57b989fa0a279728975a7b0623dbcb31",
+          "solver_id": "scipy.milp.highs",
+          "solver_tolerances": {
+            "mip_rel_gap": 0.0001
+          },
+          "solver_version": "1.16.3",
+          "status": "succeeded",
+          "termination_reason": "solver_stop",
+          "trusted": true,
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2960853330005193,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          }
+        },
+        "verification_ref": "2b8ccb7a-3567-4fce-b293-79b7e4fa476d"
+      }
+    ],
+    "workspace": {
+      "active_problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+      "formulations": [
+        {
+          "assignment_binding": {
+            "artifact_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+            "column_ids": [
+              "job1",
+              "job2",
+              "job3"
+            ],
+            "row_ids": [
+              "A",
+              "B",
+              "C"
+            ],
+            "schema_version": "assignment.binding/1",
+            "specification": {
+              "additional_constraints": [],
+              "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+              "column_entity": "job",
+              "cost_unit": "units",
+              "one_to_one": true,
+              "row_entity": "worker",
+              "row_id_column": "worker",
+              "schema_version": "agent.assignment_problem/1",
+              "sense": "minimize",
+              "title": "Assignment"
+            },
+            "variable_bindings": [
+              {
+                "column_id": "job1",
+                "row_id": "A",
+                "variable": "x_0_0"
+              },
+              {
+                "column_id": "job2",
+                "row_id": "A",
+                "variable": "x_0_1"
+              },
+              {
+                "column_id": "job3",
+                "row_id": "A",
+                "variable": "x_0_2"
+              },
+              {
+                "column_id": "job1",
+                "row_id": "B",
+                "variable": "x_1_0"
+              },
+              {
+                "column_id": "job2",
+                "row_id": "B",
+                "variable": "x_1_1"
+              },
+              {
+                "column_id": "job3",
+                "row_id": "B",
+                "variable": "x_1_2"
+              },
+              {
+                "column_id": "job1",
+                "row_id": "C",
+                "variable": "x_2_0"
+              },
+              {
+                "column_id": "job2",
+                "row_id": "C",
+                "variable": "x_2_1"
+              },
+              {
+                "column_id": "job3",
+                "row_id": "C",
+                "variable": "x_2_2"
+              }
+            ]
+          },
+          "assignment_binding_sha256": "dc3a5e9d497d0034d10090f8cfb828c74fc2350efae1ab0a24845c5e8c79d598",
+          "input_bindings": [
+            {
+              "alias": "input_1",
+              "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+              "filename": "assignment_costs.csv",
+              "size_bytes": 46,
+              "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+            }
+          ],
+          "origin": "registered_problem",
+          "problem": {
+            "assumptions": [
+              "worker → job; one-to-one; units"
+            ],
+            "constraints": [
+              {
+                "lhs": "((x_0_0+x_0_1)+x_0_2)",
+                "name": "row_0",
+                "relation": "eq",
+                "rhs": "1"
+              },
+              {
+                "lhs": "((x_1_0+x_1_1)+x_1_2)",
+                "name": "row_1",
+                "relation": "eq",
+                "rhs": "1"
+              },
+              {
+                "lhs": "((x_2_0+x_2_1)+x_2_2)",
+                "name": "row_2",
+                "relation": "eq",
+                "rhs": "1"
+              },
+              {
+                "lhs": "((x_0_0+x_1_0)+x_2_0)",
+                "name": "column_0",
+                "relation": "eq",
+                "rhs": "1"
+              },
+              {
+                "lhs": "((x_0_1+x_1_1)+x_2_1)",
+                "name": "column_1",
+                "relation": "eq",
+                "rhs": "1"
+              },
+              {
+                "lhs": "((x_0_2+x_1_2)+x_2_2)",
+                "name": "column_2",
+                "relation": "eq",
+                "rhs": "1"
+              }
+            ],
+            "data_refs": [
+              "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7"
+            ],
+            "deterministic": true,
+            "objectives": [
+              {
+                "expression": "((((costs[0][0]*x_0_0+costs[0][1]*x_0_1)+(costs[0][2]*x_0_2+costs[1][0]*x_1_0))+((costs[1][1]*x_1_1+costs[1][2]*x_1_2)+(costs[2][0]*x_2_0+costs[2][1]*x_2_1)))+costs[2][2]*x_2_2)",
+                "name": "cost",
+                "sense": "minimize"
+              }
+            ],
+            "parameters": {
+              "costs": [
+                [
+                  9.0,
+                  2.0,
+                  7.0
+                ],
+                [
+                  6.0,
+                  4.0,
+                  3.0
+                ],
+                [
+                  5.0,
+                  8.0,
+                  1.0
+                ]
+              ]
+            },
+            "schema_version": "agent.problem/1",
+            "title": "Assignment",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variables": [
+              {
+                "label_fa": "A → job1",
+                "lower": 0.0,
+                "name": "x_0_0",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "A → job2",
+                "lower": 0.0,
+                "name": "x_0_1",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "A → job3",
+                "lower": 0.0,
+                "name": "x_0_2",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "B → job1",
+                "lower": 0.0,
+                "name": "x_1_0",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "B → job2",
+                "lower": 0.0,
+                "name": "x_1_1",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "B → job3",
+                "lower": 0.0,
+                "name": "x_1_2",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "C → job1",
+                "lower": 0.0,
+                "name": "x_2_0",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "C → job2",
+                "lower": 0.0,
+                "name": "x_2_1",
+                "type": "binary",
+                "upper": 1.0
+              },
+              {
+                "label_fa": "C → job3",
+                "lower": 0.0,
+                "name": "x_2_2",
+                "type": "binary",
+                "upper": 1.0
+              }
+            ]
+          },
+          "provenance": {
+            "assistant_message_id": "8facde6e-b6c4-4965-8073-38fef4d37d50",
+            "invocation_id": "9edf77b7-6fd0-494a-8cce-094e8bdd6fda",
+            "origin": "model",
+            "stage": "register_problem"
+          },
+          "ref": "89874386-381d-4f59-996d-04ab857aef4e",
+          "registered_at": "2026-12-20T08:38:05.533197+00:00",
+          "revision": 1,
+          "sha256": "9c213ddd7df63dbb2c14a3cb9a501d2d5f7050f0fe2ef91245d8c7934b31b0d0",
+          "supersedes_ref": null
+        }
+      ],
+      "model": "offline-tool-fixture",
+      "review": {
+        "approved": null,
+        "history": [],
+        "pending": null
+      },
+      "review_formulation": false,
+      "submitted": {
+        "files": [
+          {
+            "alias": "input_1",
+            "artifact_ref": "c8cd671f-9fa4-4d8d-9e46-e2348b0bddd7",
+            "filename": "assignment_costs.csv",
+            "size_bytes": 46,
+            "snapshot_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7"
+          },
+          {
+            "alias": "input_2",
+            "artifact_ref": "286cca32-ba2a-4ba9-a18a-277cac2decdf",
+            "filename": "assignment_costs.csv",
+            "size_bytes": 46,
+            "snapshot_sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da"
+          }
+        ],
+        "text": "CSV input_1 را بخوان. worker شناسهٔ سطر و عنوان ستون شناسهٔ کار است. هزینه به واحد هزینه. تخصیص کامل یک‌به‌یک با هزینه کمینه.",
+        "time": "2026-12-20T08:38:05.445255+00:00"
+      },
+      "title": "CSV input_1 را بخوان. worker شناسهٔ سطر و عنوان ستون شناسهٔ کار است. هزینه به واحد هزینه. تخصیص کامل…"
+    }
+  },
+  "final": {
+    "answer_markdown": "مسیر scipy.milp.highs با ساختار صورت‌بندی و محدودیت‌های کار سازگار بود. بررسی مستقل همین اجرا مقدار 9 و شدنی بودن جواب را ثبت کرد.",
+    "answer_type": "computed_result",
+    "kind": "final",
+    "problem_ref": "89874386-381d-4f59-996d-04ab857aef4e",
+    "result_refs": [
+      "4031da52-deaa-4ae0-9921-63c8b1a691f7"
+    ],
+    "source_refs": [],
+    "verification_refs": [
+      "2b8ccb7a-3567-4fce-b293-79b7e4fa476d"
+    ]
+  },
+  "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+  "narrative_origin": "llm",
+  "schema_version": "agent.report/1",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "usage": {
+    "active_seconds": 0.5591654609997931,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.42773729100008495,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 240,
+    "known_objective_evaluations": 2,
+    "known_output_tokens": 90,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 6,
+    "model_calls": 6,
+    "offline_model_calls": 6,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 6,
+    "search_invocations": 0,
+    "tool_invocations": 5,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 1
+  }
+}

@@ -1,0 +1,224 @@
+[
+  {
+    "operation": "run_solver",
+    "solver_id": "ortools.cp_sat.job_shop",
+    "timeout": 30,
+    "seed": 1405,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "checks": [
+        {
+          "description_fa": "all_operations",
+          "kind": "predicate",
+          "name": "all_operations"
+        },
+        {
+          "description_fa": "machine_assignment",
+          "kind": "predicate",
+          "name": "machine_assignment"
+        },
+        {
+          "description_fa": "durations",
+          "kind": "predicate",
+          "name": "durations"
+        },
+        {
+          "description_fa": "precedence",
+          "kind": "predicate",
+          "name": "precedence"
+        },
+        {
+          "description_fa": "machine_no_overlap",
+          "kind": "predicate",
+          "name": "machine_no_overlap"
+        },
+        {
+          "description_fa": "nonnegative_integer_times",
+          "kind": "predicate",
+          "name": "nonnegative_integer_times"
+        }
+      ],
+      "data_refs": [
+        "8ad39a60-797d-4572-b3b3-8834631b4ac4"
+      ],
+      "deterministic": true,
+      "evaluator": {
+        "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+        "entrypoint": "evaluate",
+        "language": "python"
+      },
+      "objectives": [
+        {
+          "label_fa": "makespan",
+          "name": "makespan",
+          "sense": "minimize",
+          "unit": null
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.executable_problem/1",
+      "solution_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "tasks": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "end": {
+                  "type": "integer"
+                },
+                "job": {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                "machine": {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                "operation": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "job",
+                "machine",
+                "operation",
+                "start",
+                "end"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "type": "object"
+      },
+      "source_refs": [],
+      "statement_markdown": "از دادهٔ تقدم عملیات، ماشین و مدت استفاده کن؛ پایان آخر کمینه و هم‌پوشانی روی ماشین ممنوع.",
+      "title": "زمان‌بندی کارگاهی",
+      "verification": {
+        "checker_id": "scheduling.job_shop.v1",
+        "input_alias": "input_1"
+      }
+    }
+  },
+  {
+    "operation": "verify_solution",
+    "solver_id": null,
+    "timeout": 30,
+    "seed": null,
+    "evaluation_limit": null,
+    "problem": {
+      "assumptions": [],
+      "checks": [
+        {
+          "description_fa": "all_operations",
+          "kind": "predicate",
+          "name": "all_operations"
+        },
+        {
+          "description_fa": "machine_assignment",
+          "kind": "predicate",
+          "name": "machine_assignment"
+        },
+        {
+          "description_fa": "durations",
+          "kind": "predicate",
+          "name": "durations"
+        },
+        {
+          "description_fa": "precedence",
+          "kind": "predicate",
+          "name": "precedence"
+        },
+        {
+          "description_fa": "machine_no_overlap",
+          "kind": "predicate",
+          "name": "machine_no_overlap"
+        },
+        {
+          "description_fa": "nonnegative_integer_times",
+          "kind": "predicate",
+          "name": "nonnegative_integer_times"
+        }
+      ],
+      "data_refs": [
+        "8ad39a60-797d-4572-b3b3-8834631b4ac4"
+      ],
+      "deterministic": true,
+      "evaluator": {
+        "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+        "entrypoint": "evaluate",
+        "language": "python"
+      },
+      "objectives": [
+        {
+          "label_fa": "makespan",
+          "name": "makespan",
+          "sense": "minimize",
+          "unit": null
+        }
+      ],
+      "parameters": {},
+      "schema_version": "agent.executable_problem/1",
+      "solution_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "tasks": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "end": {
+                  "type": "integer"
+                },
+                "job": {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                "machine": {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                "operation": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "job",
+                "machine",
+                "operation",
+                "start",
+                "end"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "type": "object"
+      },
+      "source_refs": [],
+      "statement_markdown": "از دادهٔ تقدم عملیات، ماشین و مدت استفاده کن؛ پایان آخر کمینه و هم‌پوشانی روی ماشین ممنوع.",
+      "title": "زمان‌بندی کارگاهی",
+      "verification": {
+        "checker_id": "scheduling.job_shop.v1",
+        "input_alias": "input_1"
+      }
+    }
+  }
+]

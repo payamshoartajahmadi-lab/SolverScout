@@ -1,0 +1,28 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "expected_error": "P7_SELECTOR_INACTIVE",
+  "result": {
+    "artifact_refs": [],
+    "data": null,
+    "error": {
+      "code": "P7_SELECTOR_INACTIVE",
+      "details": {},
+      "message_fa": "پیشنهاد P6 در حالت مشاهده مجوز اجرای تطبیقی ندارد.",
+      "retryable": false
+    },
+    "invocation_id": "290fcd81-bbb6-49f8-9ee6-5df799a7b8bf",
+    "schema_version": "agent.tool_result/1",
+    "status": "rejected",
+    "tool": "run_solver",
+    "usage": {
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.0,
+      "elapsed_seconds": 0.03651112500301679,
+      "evaluation_accounting": "not_applicable",
+      "objective_evaluations": null
+    }
+  }
+}

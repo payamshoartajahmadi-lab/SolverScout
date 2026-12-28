@@ -1,0 +1,222 @@
+{
+  "phase": "P7",
+  "status": "READY_FOR_REVIEW",
+  "scope": "software_and_bounded_synthetic_local_numerical_acceptance",
+  "base_sha": "98c6882f81fb308fc224b4574faabe549995e1f2",
+  "code_tested_sha": "c785d8ef365a165f492a75c873687ef2f8829aa5",
+  "branch": "product/p7-adaptive-execution",
+  "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+  "spec_sha256": "813d8e8e9dd5fa8664616a85602bbe517fa472711ff0d278a93a20621f7cbb5d",
+  "acceptance": [
+    {
+      "id": "P7-01",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-02",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-03",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-04",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-05",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-06",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-07",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-08",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-09",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-10",
+      "status": "PASS"
+    },
+    {
+      "id": "P7-11",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "tests": {
+    "offline": {
+      "tests": 193,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 193,
+      "seconds": 38.872,
+      "classname_counts": {
+        "tests.agent.test_agent_workspace_ui": 1,
+        "tests.agent.test_dynamic_report_contract": 5,
+        "tests.agent.test_p1_config_identity": 7,
+        "tests.agent.test_p1_fix_agent": 9,
+        "tests.agent.test_p2_configuration_profile": 14,
+        "tests.agent.test_p2_fix_active_profile": 2,
+        "tests.agent.test_p5_dispatch_guards": 9,
+        "tests.agent.test_p5_routing_classification": 16,
+        "tests.agent.test_p5_routing_records": 6,
+        "tests.agent.test_p5_structured_contracts": 14,
+        "tests.agent.test_p6_observation_integration": 3,
+        "tests.agent.test_p6_selector_records": 4,
+        "tests.agent.test_p7_adaptive_integration": 24,
+        "tests.agent.test_p7_binding": 6,
+        "tests.agent.test_p7_request_ui": 2,
+        "tests.agent.test_report_html": 5,
+        "tests.test_p31_advisor_contract": 7,
+        "tests.test_p31_runner_failure": 7,
+        "tests.test_p4_selection_evaluation": 19,
+        "tests.test_p6_selector_core": 17,
+        "tests.test_p6_selector_training": 10,
+        "tests.test_p7_policy_ledger": 6
+      }
+    },
+    "p7_new_offline": 38,
+    "prior_mock_p4_p6": 155,
+    "bounded_numeric": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 3,
+      "seconds": 7.056,
+      "classname_counts": {
+        "tests.agent.p7_numeric_acceptance": 3
+      }
+    }
+  },
+  "numerical_comparison": [
+    {
+      "scenario": "direct",
+      "data_kind": "synthetic_local_product_acceptance",
+      "status": "PASS",
+      "budget_fe": 1800,
+      "budget_compute_s": 90,
+      "budget_active_s": 600,
+      "budget_model_calls": 12,
+      "budget_tool_calls": 15,
+      "actual_solver_runs": 1,
+      "known_fe": 12,
+      "profile_fe": 0,
+      "comparison_fe": 0,
+      "main_or_direct_fe": 11,
+      "refinement_fe": 0,
+      "verification_fe": 1,
+      "qualification_fe_new": 0,
+      "known_fe_complete": true,
+      "compute_seconds": 0.4082023759983713,
+      "active_seconds": 0.5172002889885334,
+      "wall_seconds": 0.6191020000005665,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "tool_invocations": 4,
+      "verified_objective": 4.5199617489553245e-17,
+      "selected_method": "scipy.minimize.slsqp",
+      "refinement_decision": "N/A",
+      "selected_run_ref": "0540c356-769d-4972-a965-f50dabe67983"
+    },
+    {
+      "scenario": "previous",
+      "data_kind": "synthetic_local_product_acceptance",
+      "status": "PASS",
+      "budget_fe": 1800,
+      "budget_compute_s": 90,
+      "budget_active_s": 600,
+      "budget_model_calls": 12,
+      "budget_tool_calls": 15,
+      "actual_solver_runs": 1,
+      "known_fe": 1800,
+      "profile_fe": 0,
+      "comparison_fe": 0,
+      "main_or_direct_fe": 1799,
+      "refinement_fe": 0,
+      "verification_fe": 1,
+      "qualification_fe_new": 0,
+      "known_fe_complete": true,
+      "compute_seconds": 1.0532114999987243,
+      "active_seconds": 1.1614609150019533,
+      "wall_seconds": 1.2698175420009647,
+      "fixture_model_calls": 5,
+      "actual_api_calls": 0,
+      "tool_invocations": 4,
+      "verified_objective": 1.883584153307972e-09,
+      "selected_method": "mealpy:swarm_based.ABC:OriginalABC",
+      "refinement_decision": "N/A",
+      "selected_run_ref": "aea08cad-0ea4-4550-bfb9-92365934812e"
+    },
+    {
+      "scenario": "adaptive",
+      "data_kind": "synthetic_local_product_acceptance",
+      "status": "PASS",
+      "budget_fe": 1800,
+      "budget_compute_s": 90,
+      "budget_active_s": 600,
+      "budget_model_calls": 12,
+      "budget_tool_calls": 15,
+      "actual_solver_runs": 4,
+      "known_fe": 1605,
+      "profile_fe": 0,
+      "comparison_fe": 500,
+      "main_or_direct_fe": 1100,
+      "refinement_fe": 3,
+      "verification_fe": 2,
+      "qualification_fe_new": 0,
+      "known_fe_complete": true,
+      "compute_seconds": 2.8888149580052414,
+      "active_seconds": 3.2279914960054157,
+      "wall_seconds": 3.6129753749992233,
+      "fixture_model_calls": 9,
+      "actual_api_calls": 0,
+      "tool_invocations": 8,
+      "verified_objective": 1.7389260511732316e-08,
+      "selected_method": "mealpy:evolutionary_based.DE:OriginalDE",
+      "refinement_decision": "PREVIOUS_NOT_WORSE",
+      "selected_run_ref": "fef600aa-40e1-48be-b95e-e1cf01c7c1b1"
+    }
+  ],
+  "actual_consumption": {
+    "new_solver_runs": 6,
+    "new_verification_invocations": 4,
+    "new_objective_evaluations": 3417,
+    "maximum_frozen_objective_evaluations": 5400,
+    "compute_seconds": 4.350228834002337,
+    "fixture_model_calls": 19,
+    "live_api_calls": 0,
+    "new_profile_samples": 0,
+    "new_qualification_fe": 0,
+    "performance_matrix_runs": 0
+  },
+  "observed_training": "BLOCKED",
+  "official_scientific_evaluation": "NOT_EVALUATED",
+  "automatic_selector_activation": "BLOCKED",
+  "progress_switch_operational": "DISABLED",
+  "default_policy": "off",
+  "full_numerical_product_regression": "NOT_RUN_outside_bounded_plan",
+  "limitations": [
+    "Only verified bounded real deterministic single-objective expression paths with eligible exact Catalog cards; local refinement is registered SLSQP with frozen defaults and x0.",
+    "P6 observed evidence and activation remain blocked; no model training or use of private history.",
+    "Progress values tested in synthetic contract; no operational threshold approved.",
+    "One synthetic local problem and one seed per policy. Numerical comparison cannot establish performance superiority/generalization.",
+    "Qualified Catalog source reused from previously approved P5 fixture; no new qualification; source DB stays private and source hash is checked."
+  ]
+}

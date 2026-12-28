@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "tested_head": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+  "frozen_code": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "tests_selected": 1461,
+  "passed": 1457,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "deselected": 1,
+  "deselected_reason": "live_provider marker explicitly excluded",
+  "duration_seconds": 694.05,
+  "skipped_tests": [
+    {
+      "case": "tests.agent.test_container_runtime::test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "case": "tests.agent.test_container_runtime::test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "case": "tests.agent.test_container_runtime::test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "case": "tests.test_v2_research::test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "research_dir_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 P4_RESEARCH_DIR=<clean pinned R4> python -B -m pytest -q -p no:cacheprovider --tb=short -r fEs -m \"not live_provider\" --junitxml=<new path>",
+  "real_api_calls_authorized": false,
+  "note": "No dedicated numerical cases rerun in default regression; aggregate regression FE not measured, fixture and real tests coexist."
+}

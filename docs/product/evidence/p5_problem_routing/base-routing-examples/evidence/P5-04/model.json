@@ -1,0 +1,54 @@
+{
+  "ref": "e4dc56cc-adc6-4d5a-b6d0-3d12e1d94d66",
+  "kind": "problem",
+  "sha256": "14b17817ba154a00d669ddde9e95f1d126bcea63c6989d32d589bf60b8123418",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "x*y",
+        "name": "f",
+        "sense": "minimize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "جست‌وجوی سراسری تقریبی",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": -1.0,
+        "name": "x",
+        "type": "real",
+        "upper": 1.0
+      },
+      {
+        "label_fa": null,
+        "lower": -1.0,
+        "name": "y",
+        "type": "real",
+        "upper": 1.0
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "41d14ea9-2691-4b19-b460-fd407d2a7200",
+    "invocation_id": "6e3e5149-c089-4b73-8401-9e218cb0f12b",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "routing_requirement": "global_approximate",
+  "supersedes_ref": null
+}

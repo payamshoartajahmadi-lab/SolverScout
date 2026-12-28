@@ -1,0 +1,67 @@
+{
+  "scope": "Offline validation of actual advisor responses, no numerical execution or model calls",
+  "original_model_output_validation": "FAIL",
+  "validation_errors": [
+    {
+      "loc": [
+        "candidates",
+        0
+      ],
+      "type": "value_error",
+      "message": "Value error, An evidence scope must accompany the references."
+    },
+    {
+      "loc": [
+        "candidates",
+        1
+      ],
+      "type": "value_error",
+      "message": "Value error, An evidence scope must accompany the references."
+    },
+    {
+      "loc": [
+        "candidates",
+        2
+      ],
+      "type": "value_error",
+      "message": "Value error, An evidence scope must accompany the references."
+    }
+  ],
+  "adding_scope_with_config_id_still_rejected": "EVIDENCE_REFERENCE_INVALID",
+  "hypothetical_empty_evidence_refs_with_null_scope": "PASS_CONTRACT_ONLY",
+  "actual_second_response_validation": "PASS_SCHEMA_INSUFFICIENT_EVIDENCE",
+  "actual_second_status": "insufficient_evidence",
+  "model_calls": 0,
+  "solver_calls": 0,
+  "database_integrity": "ok",
+  "stages": [
+    {
+      "stage": "preflight",
+      "execution_status": "completed",
+      "known_started": 8,
+      "reserved_active": 0,
+      "charged_unknown": 0,
+      "unused": 0,
+      "evaluation_quota": 8
+    },
+    {
+      "stage": "profile",
+      "execution_status": "completed",
+      "known_started": 492,
+      "reserved_active": 0,
+      "charged_unknown": 0,
+      "unused": 0,
+      "evaluation_quota": 492
+    }
+  ],
+  "table_counts": {
+    "jobs": 1,
+    "agent_jobs": 0,
+    "agent_model_calls": 0,
+    "trials": 0,
+    "stage_executions": 2,
+    "qualification_runs": 1,
+    "qualification_checks": 24,
+    "qualification_reports": 4
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "job_id": "a4eb9978-16dc-4a80-9210-ea5e3fe010ab",
+  "source": "actual local worker; model scripted using httpx.MockTransport",
+  "runtime": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "identity": {
+    "code_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+    "created_at": "2026-12-20T08:38:02.367267+00:00",
+    "execution_mode": "offline_fixture",
+    "job_id": "a4eb9978-16dc-4a80-9210-ea5e3fe010ab",
+    "model": "offline-tool-fixture",
+    "package_version": "2.3.0a2",
+    "representation": "agent.problem/1",
+    "source_manifest_sha256": "df10fd9557ac22e652743b16fe1f875ef5f7b5eb86de40f67f4e17d6af23284f"
+  },
+  "solver": "scipy.linprog.highs",
+  "solver_version": "1.16.3",
+  "effective_parameters": {
+    "presolve": true
+  },
+  "budget": {
+    "model_calls": 7,
+    "tool_invocations": 6,
+    "active_seconds": 120,
+    "compute_seconds": 65,
+    "verification_reserve_seconds": 10,
+    "per_tool_seconds": 30,
+    "model_timeout_seconds": 10
+  },
+  "usage": {
+    "active_seconds": 0.505470415997479,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.42386666599850287,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 200,
+    "known_objective_evaluations": 1,
+    "known_output_tokens": 75,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 5,
+    "model_calls": 5,
+    "offline_model_calls": 5,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 5,
+    "search_invocations": 0,
+    "tool_invocations": 4,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 1
+  },
+  "status": "optimal",
+  "optimality_status": "solver_reported_optimal",
+  "verification": "verified_feasible",
+  "problem_ref": "b97da8af-e737-4684-8846-37fab667446a",
+  "run_ref": "2fb3ca4b-2dbf-4d9b-89fd-90d038309843",
+  "verification_ref": "ad026d1e-4ebd-4058-898e-8444227caa15",
+  "inputs": [],
+  "selected": {
+    "candidate": {
+      "invocation_id": "01d4b3b0-1a89-442a-8bec-ed5c3841fdb1",
+      "kind": "candidate",
+      "origin": "registered_solver",
+      "problem_ref": "b97da8af-e737-4684-8846-37fab667446a",
+      "ref": "8d417c61-08f9-4bdc-949e-72159205b701",
+      "reported_objective_values": [
+        10.0
+      ],
+      "sha256": "05a9867af528e4f4646974fc1fa58aeb72d6fba383750db6f8a4cb8750b60da7",
+      "status": "unknown",
+      "values": {
+        "x": 2.0,
+        "y": 2.0
+      }
+    },
+    "check": {
+      "constraints": [
+        {
+          "lhs": 4.0,
+          "name": "capacity",
+          "passed": true,
+          "relation": "le",
+          "rhs": 4.0,
+          "threshold": 5e-08,
+          "violation": 0.0
+        }
+      ],
+      "domains": [
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "x",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 2.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "x",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "y",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "le",
+          "rhs": 3.0,
+          "threshold": 4e-08,
+          "variable": "y",
+          "violation": 0.0
+        }
+      ],
+      "errors": [],
+      "failed_constraint_count": 0,
+      "max_constraint_violation": 0.0,
+      "objective_values": [
+        10.0
+      ],
+      "objectives": [
+        {
+          "lhs": 10.0,
+          "name": "f",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 10.0,
+          "threshold": 1.0999999999999999e-07,
+          "value": 10.0,
+          "violation": 0.0
+        }
+      ],
+      "status": "verified_feasible",
+      "values": {
+        "x": 2.0,
+        "y": 2.0
+      }
+    },
+    "run": {
+      "backend_code": 0,
+      "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "backend_status": "optimal",
+      "candidate_refs": [
+        "8d417c61-08f9-4bdc-949e-72159205b701"
+      ],
+      "evaluation_limit": null,
+      "invocation_id": "01d4b3b0-1a89-442a-8bec-ed5c3841fdb1",
+      "iterations": 1,
+      "kind": "run",
+      "mip_gap": null,
+      "nodes": null,
+      "objective_bound": null,
+      "optimality_status": "solver_reported_optimal",
+      "origin": "registered_solver",
+      "parameters": {
+        "presolve": true
+      },
+      "problem_ref": "b97da8af-e737-4684-8846-37fab667446a",
+      "ref": "2fb3ca4b-2dbf-4d9b-89fd-90d038309843",
+      "reported_objective_values": [
+        10.0
+      ],
+      "runtime_fingerprint": "231cfe4fbeb21d0156769525d51d9d84b19fd71441f1d7c70ddbb911e44ef078",
+      "seed": 1405,
+      "sha256": "15e7ee092050b0ed1168f9415c0057be8b95e44e1cf6a0264db52d69a1de15d2",
+      "solver_id": "scipy.linprog.highs",
+      "solver_tolerances": {
+        "dual_feasibility_tolerance": 1e-07,
+        "primal_feasibility_tolerance": 1e-07
+      },
+      "solver_version": "1.16.3",
+      "status": "succeeded",
+      "termination_reason": "solver_stop",
+      "trusted": true,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2871902079987194,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    "verification_ref": "ad026d1e-4ebd-4058-898e-8444227caa15"
+  }
+}

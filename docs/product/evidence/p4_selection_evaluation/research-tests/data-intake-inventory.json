@@ -1,0 +1,180 @@
+{
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "research_checkout_clean": true,
+  "python_version": "Python 3.12.16",
+  "real_data_intake": {
+    "status": "BLOCKED",
+    "gates": "NOT_EVALUATED",
+    "searched_locations": [
+      "Desktop",
+      "Downloads",
+      "Documents/ChatGPT",
+      "projects",
+      "Codex attachments",
+      "research worktrees"
+    ],
+    "method": "Read-only relevant filename inventory with hidden and ignored files included; selected relevant archive entry names inspected; excluded generated synthetic evidence, dependency caches and VCS object stores.",
+    "actual_matrix_and_metadata_found": false,
+    "professor_approved_actual_data_and_explicit_scope_found": false,
+    "limitations": "No qualifying real matrix and provenance bundle were found in searched locations. Other locations are unverified. Product stabilization/pilot artifacts are unrelated to the research matrix.",
+    "actual_ela_presence": "UNKNOWN",
+    "professor_pinned_runner_observation": "No explicit landscape_features or ela_features field in scripts/run_performance_matrix.py, including successful and failed rows. The presence of ELA in a future supplied matrix must be determined from its actual validated schema."
+  },
+  "professor_source": {
+    "repository": "https://github.com/afshord/SolverScout",
+    "branch": "feature/ela-v1",
+    "sha": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+    "pr": "https://github.com/afshord/SolverScout/pull/1",
+    "pr_state": "open",
+    "merged": false,
+    "pr_title": "Add ELA profiling and adaptive solver stopping",
+    "pr_issue_comments_observed": 0,
+    "method": "read-only git ls-remote and GitHub PR read",
+    "scientific_decisions": "No professor decision evidence for Gate 2/statistical protocol choices in inspected sources."
+  },
+  "tests": {
+    "unittest": {
+      "status": "PASS",
+      "passed": 58,
+      "seconds": 1.878,
+      "log": "research-tests/r1-unittest.log"
+    },
+    "pytest": {
+      "status": "PASS",
+      "passed": 136,
+      "seconds": 34.23,
+      "log": "research-tests/r1-r4-pytest.log",
+      "xml": "research-tests/r1-r4-pytest.xml"
+    },
+    "data_kind": "synthetic"
+  },
+  "direct_synthetic_examples": {
+    "E": {
+      "status": "COMPLETE",
+      "data_kind": "synthetic",
+      "official_research_result": "NOT_EVALUATED",
+      "budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        },
+        "20000": {
+          "gate1": "FAIL",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "SKIPPED_GATE1",
+          "r3_reason": "GATE1_FAIL",
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "SKIPPED_GATE1",
+          "reason": "GATE1_FAIL",
+          "gate2_simulated_raw": "SKIPPED_GATE1",
+          "gate2_simulated_holm": "SKIPPED_GATE1"
+        }
+      },
+      "evidence": "research-examples/E/analysis/statistics.json"
+    },
+    "E2": {
+      "status": "COMPLETE",
+      "data_kind": "synthetic",
+      "official_research_result": "NOT_EVALUATED",
+      "budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        },
+        "20000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [
+            "ela_knn"
+          ],
+          "qualified_holm": [
+            "ela_knn"
+          ],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "PASS",
+          "gate2_simulated_holm": "PASS"
+        }
+      },
+      "evidence": "research-examples/E2/analysis/statistics.json"
+    },
+    "F": {
+      "status": "COMPLETE",
+      "data_kind": "synthetic",
+      "official_research_result": "NOT_EVALUATED",
+      "budgets": {
+        "10000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "FAIL",
+          "gate2_simulated_holm": "FAIL"
+        },
+        "20000": {
+          "gate1": "PASS",
+          "r2_status": "EVALUATED",
+          "r2_reason": null,
+          "r3_status": "EVALUATED",
+          "r3_reason": null,
+          "detail": null,
+          "qualified_raw": [],
+          "qualified_holm": [],
+          "status": "EVALUATED",
+          "reason": null,
+          "gate2_simulated_raw": "FAIL",
+          "gate2_simulated_holm": "FAIL"
+        }
+      },
+      "evidence": "research-examples/F/analysis/statistics.json"
+    }
+  },
+  "consumption": {
+    "fresh_solver_runs": 0,
+    "fresh_objective_evaluations": 0,
+    "real_api_calls": 0,
+    "performance_matrix_runs": 0,
+    "pilot_runs": 0
+  }
+}

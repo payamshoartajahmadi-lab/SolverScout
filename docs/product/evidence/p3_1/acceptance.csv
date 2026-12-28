@@ -1,0 +1,10 @@
+﻿معیار,نتیجه,توضیح,شاهد
+P31-01,PASS,نصب تمیز SHA دقیق، ۹۲ wheel معتبر، doctor و دو شروع/توقف با شمار فعالیت صفر,install-exact/install-verification.json; install-exact/installed-source-proof.json
+P31-02,PASS,تأیید طرح و تعرفه در گفتگو، تطابق دقیق پروفایل و کد,approval.json; campaign/frozen-plan.json
+P31-03,PASS,چهار تنظیم، سه روش، ۹ پایلوت و حفظ زوج منتخب,campaign/A-qualification.json; campaign/A-report.json
+P31-04,PASS,A جواب شدنی و بازحساب -1، بررسی مستقل و گزارش,campaign/A-report.json; campaign/A-report.html
+P31-05,PASS,صورت‌بندی واقعی B و تأیید همان هش پیش از اعزام,campaign/B-before-review.json; B-human-approval.json; B-tool-control.json
+P31-06,PASS,LP، بررسی مستقل و گزارش متصل به همان جواب,campaign/B-report.json; campaign/B-report.html
+P31-07,PASS,بازیابی واقعی هر دو کار از رابط تازه، صفر مصرف,C-history/C-history.json; C-history/C-browser.json
+P31-08,PASS,تمام ارسال‌ها و مصرف معلوم، رعایت سقف و توقف,campaign/dispatches.jsonl; summary.json
+P31-09,PASS,۱۳۹۳ آزمون آفلاین روی SHA دقیق، بازپخش F02 نیز روی همین نسخه با تطبیق هش,references/fix-summary.json; references/regression.xml; reference-replay/replay-result.json

@@ -1,0 +1,163 @@
+{
+  "schema_version": "solverscout.p6.training_manifest/1",
+  "policy_version": "selector_observe.v1",
+  "data_kind": "synthetic_contract",
+  "status": "BLOCKED",
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "training_status": "NOT_RUN",
+  "dataset_sha256": null,
+  "model_version": null,
+  "provenance": {
+    "p4_evidence": {
+      "plan.json": {
+        "status": "READ",
+        "sha256": "fb211af97a0d49f74d9fcab20572115e01125c5d7b5dd0453c00eda429ba23d6",
+        "bytes": 3776
+      },
+      "intake.json": {
+        "status": "READ",
+        "sha256": "736db1d7acc38795e0a2bab2ea452e933c565695e314c656f62166433b5679e4",
+        "bytes": 2615
+      },
+      "run_status.json": {
+        "status": "READ",
+        "sha256": "1c1f15e4556d4c611ec730149229192409235b5c989d97f61ede5e4f9bf6b989",
+        "bytes": 1415
+      },
+      "handoff/eligibility.json": {
+        "status": "READ",
+        "sha256": "93549d6195e616c4254b2ec327cee09689ed448b19ede507231d4e0660fad4a4",
+        "bytes": 1455
+      },
+      "scientific_decision.json": {
+        "status": "READ",
+        "sha256": "fd2a348c3363aa516a9af2aa24319ced45d2c557bbde40e12714e66467663ad8",
+        "bytes": 2151
+      },
+      "analysis/validation.json": {
+        "status": "READ",
+        "sha256": "901365ba583185a6ea3830a79afb05e21dc53781fa51884f1e3129fc74027304",
+        "bytes": 2978
+      },
+      "analysis/policy_folds.json": {
+        "status": "READ",
+        "sha256": "3f0de3f86b803f931e62241c01b27d82426a6bd97b4da3dfbe1bbdf0914b61bd",
+        "bytes": 180143
+      },
+      "analysis/predictions.csv": {
+        "status": "READ",
+        "sha256": "fa49a12184f1625b1e520d9cb4c41ad821fc7c5288fdabe6579970fcefd59c11",
+        "bytes": 1035668
+      }
+    }
+  },
+  "p4_eligibility": {
+    "schema_version": "solverscout.p4.training_eligibility/1",
+    "status": "BLOCKED",
+    "training_allowed": false,
+    "data_kind": "synthetic",
+    "producer_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+    "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "product_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+    "authorization_sha256": null,
+    "domain": {
+      "families": [
+        "sphere",
+        "rosenbrock",
+        "rastrigin",
+        "ackley"
+      ],
+      "dimensions": [
+        5,
+        10,
+        20
+      ],
+      "features": [
+        "linear_model_r2",
+        "quadratic_model_r2",
+        "interaction_strength",
+        "objective_skewness",
+        "objective_excess_kurtosis",
+        "objective_correlation_mean"
+      ],
+      "budgets": [
+        10000,
+        20000
+      ]
+    },
+    "budgets": {
+      "10000": {
+        "eligible": false,
+        "reason": "SYNTHETIC_TEST_ONLY",
+        "deployment_eligible": false
+      },
+      "20000": {
+        "eligible": false,
+        "reason": "SYNTHETIC_TEST_ONLY",
+        "deployment_eligible": false
+      }
+    },
+    "official_gate2": "NOT_EVALUATED",
+    "deployment_eligible": false,
+    "training_index": null,
+    "limitations": [
+      "Only authorized offline research training; no activation in product.",
+      "Use records in each fold independently; never train with that fold's held-out family.",
+      "Solver cards are research identities; require a separately verified product implementation/config mapping."
+    ]
+  },
+  "mapped_product_pairs": {},
+  "actual_training_authorized": false,
+  "research_replay_authorized": false,
+  "scientific_gate2": "NOT_EVALUATED",
+  "product_candidate": {
+    "status": "BLOCKED",
+    "reason": "NO_AUTHORIZED_COMPARABLE_PRODUCT_DATA"
+  },
+  "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+  "product": {
+    "commit": "f474a629a959c07c666026c744b648b09218ea0a",
+    "dirty": false
+  },
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "numpy": "1.26.0",
+    "openblas_threads": 1
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "files": {
+    "activation.json": {
+      "status": "READ",
+      "sha256": "05046be276aec77b9eb5b8e3745d16d5cc53deee50df0d82e88109d68f128805",
+      "bytes": 1101
+    },
+    "coverage.csv": {
+      "status": "READ",
+      "sha256": "e2ed9e706cda445b48d671026484ec2ed08b9b4e6b32424a144ccce7cc9c376d",
+      "bytes": 257
+    },
+    "exclusions.csv": {
+      "status": "READ",
+      "sha256": "597dbdb3d02d47c57ad433bb9dfa54bcbeb0cf03adee51045175c2a3ef995f59",
+      "bytes": 126
+    },
+    "training_plan.json": {
+      "status": "READ",
+      "sha256": "aa44ed2da647de9a0e94597e2bac4d964af3b050384c9d44702be8bfbf2114bd",
+      "bytes": 1237
+    },
+    "version_mapping.json": {
+      "status": "READ",
+      "sha256": "f22a604531641597a65209e0bd48be33c4be84feefa8cf2ad34d9ae93956d11a",
+      "bytes": 1050
+    }
+  }
+}

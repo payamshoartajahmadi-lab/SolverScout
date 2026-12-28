@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "variables": [
+    {"name": "x1", "label_fa": "متغیر اول", "type": "real", "lower": -1, "upper": 1, "unit": null},
+    {"name": "x2", "label_fa": "متغیر دوم", "type": "real", "lower": -1, "upper": 1, "unit": null}
+  ],
+  "objective": {
+    "sense": "minimize",
+    "unit": null,
+    "source": {"kind": "expression", "expression": "x1*x2"}
+  },
+  "parameters": {},
+  "constraints": [],
+  "deterministic": true
+}

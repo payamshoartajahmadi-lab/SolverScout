@@ -1,0 +1,279 @@
+{
+  "schema_version": "2.0",
+  "scope": "base",
+  "qualification_id": "c17193e5-fe9f-4d07-8bcc-2aac51d0e866",
+  "status": "completed",
+  "max_evaluations": 12000,
+  "max_seconds": 120,
+  "created_at": "2026-12-18T08:03:41.145274+00:00",
+  "finished_at": "2026-12-18T08:04:06.824232+00:00",
+  "config_ids": [
+    "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+    "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+    "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+    "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+  ],
+  "cancel_requested": false,
+  "checks_completed": 24,
+  "started_evaluations": 10004,
+  "failure_code": null,
+  "charged_unknown": 0,
+  "reports": [
+    {
+      "schema_version": "2.0",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "status": "qualified",
+      "pilot_500_compatible": true,
+      "checks": [
+        {
+          "check": "sphere_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "9090486f3fb163c9af42e8c563fd69b3d11e427bdd8294a6f3a25e22e557aa05",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0612132080000265
+        },
+        {
+          "check": "sphere_2d_replay",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "557817331feccb90deb111699a7ea3de59406290df14b1bee03b6ffc51272b31",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0473286249998637
+        },
+        {
+          "check": "rosenbrock_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "b78dc47d42f2ca8bc2e46f66427416c3a009c8864d8aa04288367adfecba5770",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0554282920002152
+        },
+        {
+          "check": "shifted_10d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "ce2a64b827863b991f05fbb14a15c8b2c6ab59000f834df2d62226318f67e154",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.085872291999749
+        },
+        {
+          "check": "shifted_30d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "3ef098e254b753483d3313833fcba3ede7fa6ec37e1c44249a65648d372a1c78",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.080018999999993
+        },
+        {
+          "check": "controlled_failure",
+          "status": "passed",
+          "started_evaluations": 1,
+          "charged_unknown": 0,
+          "history_sha256": "465d5185644a6a92715902fa22423694aeb2bbcfd34ee65f1ed1a270b04d0e15",
+          "outcome": "OBJECTIVE_EVALUATION_FAILED",
+          "elapsed_seconds": 1.0377165830000195
+        }
+      ],
+      "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+    },
+    {
+      "schema_version": "2.0",
+      "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+      "status": "qualified",
+      "pilot_500_compatible": true,
+      "checks": [
+        {
+          "check": "sphere_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "5132cec52a9069e23bdbc3826df9930099bf1e5a561c9da8360441cdfca5c368",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.091920083000332
+        },
+        {
+          "check": "sphere_2d_replay",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "c9894cf00c0e4519ccf736c6c72943d3209c284ac78d03007c8ca3fc5240cb08",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.050337958
+        },
+        {
+          "check": "rosenbrock_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "db5f044d0a6a854c48634eeef98e738783507e183c37deb08f6e6c5a4f9b1c5e",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0823061249998318
+        },
+        {
+          "check": "shifted_10d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "64afcb6e0a90a2663e7a654c94bc4e479f24e3785d1a210692f6b0048cc94fc0",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0526615829999173
+        },
+        {
+          "check": "shifted_30d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "d238f4f656042bbac3ac33711c38681e0332bcd9000474840c6ddf8e5d26f345",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0684195829999226
+        },
+        {
+          "check": "controlled_failure",
+          "status": "passed",
+          "started_evaluations": 1,
+          "charged_unknown": 0,
+          "history_sha256": "06b23d3ba9f580b629bd0d92767ca9bd0ad32ae23a881b094917c8968f39029c",
+          "outcome": "OBJECTIVE_EVALUATION_FAILED",
+          "elapsed_seconds": 1.029066375000184
+        }
+      ],
+      "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+    },
+    {
+      "schema_version": "2.0",
+      "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "status": "qualified",
+      "pilot_500_compatible": true,
+      "checks": [
+        {
+          "check": "sphere_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "ddbf72a26cd8a72bc2b2db6bac310c957838a340acfe016d5e708aa04cf1d8ab",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0798113330001797
+        },
+        {
+          "check": "sphere_2d_replay",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "3073b05d2547e910e0d580dc0344a6a4e44f6dbc1406e87ffd29fd3cb959f1bc",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.053057292000176
+        },
+        {
+          "check": "rosenbrock_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "4d38e7e6b9dfcf1dd508b12634116c8f19d81b390976cd880fe1ad88e34d6ffa",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0755026249998991
+        },
+        {
+          "check": "shifted_10d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "c1560f5ed35994c20f8a3ba1ce34cf6345eb39561db7d1832f8efa701fc83395",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0750463750000563
+        },
+        {
+          "check": "shifted_30d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "fb91a1f7a651f7dc7148649cffbb70d4bb4a5e956155a3d942314a235cc07994",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.095977208000022
+        },
+        {
+          "check": "controlled_failure",
+          "status": "passed",
+          "started_evaluations": 1,
+          "charged_unknown": 0,
+          "history_sha256": "ed96b7433d39846f1bad00245c2bdb25fffac1f7aa855e6c9ad7772c88bfa0c7",
+          "outcome": "OBJECTIVE_EVALUATION_FAILED",
+          "elapsed_seconds": 1.0324717500002407
+        }
+      ],
+      "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+    },
+    {
+      "schema_version": "2.0",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "status": "qualified",
+      "pilot_500_compatible": true,
+      "checks": [
+        {
+          "check": "sphere_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "f4746c41c9daa1429155abad72effc1f02de493f3372f259323e00a5dbeed0dc",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0539456660003452
+        },
+        {
+          "check": "sphere_2d_replay",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "18591d8c7c55e8a535e5b43876cf3b3135569b685b021c254af3a258c3ef3305",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0393238329997985
+        },
+        {
+          "check": "rosenbrock_2d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "6bd672d5d5873891b478c67fb9bd0b7f1fbaebc5002f5f17887c74711426788a",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0571869169998536
+        },
+        {
+          "check": "shifted_10d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "0beecaf53d37321d40fdbd63c7ce2b7b492248ba1637901572e2549ea3857272",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0602879579996625
+        },
+        {
+          "check": "shifted_30d",
+          "status": "passed",
+          "started_evaluations": 500,
+          "charged_unknown": 0,
+          "history_sha256": "d76bf6f772783047b32208c8eeebeee029160cbaff793c7c431291ad1cc2b0e5",
+          "outcome": "evaluation_budget",
+          "elapsed_seconds": 1.0810095000001638
+        },
+        {
+          "check": "controlled_failure",
+          "status": "passed",
+          "started_evaluations": 1,
+          "charged_unknown": 0,
+          "history_sha256": "b4da582895620601b32aa1b10e563d48c4fbe17a57ded19252278b55ee7cda67",
+          "outcome": "OBJECTIVE_EVALUATION_FAILED",
+          "elapsed_seconds": 1.0371794999996382
+        }
+      ],
+      "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+    }
+  ],
+  "report_hashes": {},
+  "reserved_evaluations": 12000,
+  "reserved_active": 0,
+  "unused": 1996
+}

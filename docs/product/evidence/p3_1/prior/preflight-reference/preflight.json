@@ -1,0 +1,118 @@
+{
+  "phase": "P3.1",
+  "version": "2.3.0a2",
+  "offline_preflight": "PASS",
+  "live_acceptance": "BLOCKED",
+  "live_scenarios": {
+    "A": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN"
+  },
+  "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "local_report_base_sha": "0d692ef22b2cbccb46b3da53b12c51125e7be3d6",
+  "source_manifest_sha256": "4b063c9fc53dd9cc3ad8807ffa3cbb66f5d8c81ddd211070a29b1a10ec1a7f94",
+  "runner_sha256": "7856cde31f6a3394b2f35004ff710c4348909420eddd1a6bce79f56e4b74059e",
+  "inputs_sha256": {
+    "p3_catalog_product.json": "4c4e5badbf9c76031c424913d37045f645b86abb5e55b9ff6eba080bdebfd40b",
+    "p3_agent_linear_fa.txt": "e3ef72b7740c82cb7f70bff173ee23fc1fe4f5ed9eedb599742d629f8d593c56"
+  },
+  "archive_sha256": "a21865d22397000850b6e0827e0902d78478cfd2fa95f704a03ec62795bc28d1",
+  "profile": {
+    "host": "api.gapgpt.app",
+    "model": "gpt-6-luna",
+    "revision": 3,
+    "generation": 1,
+    "settings_sha256": "a66c9ee0343ff68301b9c482c7937616ba8a97381b06ca5da7993ae1ee4be2f9",
+    "catalog_readiness": "succeeded"
+  },
+  "profile_probe": "read_only_previous_connection_result",
+  "unpinned_tariff_plan_sha256": "3d5d2023fee95eca218202fc17b5e000037e1a7a5a38d5bfa7dc9647c3642434",
+  "priced_draft_plan_sha256": "1124ce443258064d29086593641c32050aa48251a50855d3b2296f1d18e40ccc",
+  "priced_draft_rate_source": "plans/tariff-evidence.json",
+  "estimated_usd_at_public_tariff": "0.0804864",
+  "proposed_ceiling_usd": "0.15",
+  "blocked_by": [
+    "P3_ACCOUNT_TARIFF_UNVERIFIED",
+    "P3_LIVE_CAMPAIGN_APPROVAL_PENDING"
+  ],
+  "independent_p3_fix_review": "NOT_VERIFIED",
+  "archive_ledger_check": "PASS",
+  "tests": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "synthetic_numeric_cases": 3
+  },
+  "fresh_live_model_sends": 0,
+  "fresh_live_model_cost_usd": "0",
+  "fresh_campaign_qualification_batches": 0,
+  "fresh_campaign_solves": 0,
+  "fresh_campaign_evaluations": 0,
+  "extra_provider_connection_tests": 0,
+  "baseline_historical_reports_modified": 0,
+  "criteria": [
+    {
+      "id": "P31-01",
+      "status": "PASS",
+      "control_fa": "نصب تمیز و دو چرخهٔ شروع و توقف بدون ایجاد فعالیت",
+      "evidence": "install/archive-verification.json; install/install-verification.json",
+      "reason_fa": ""
+    },
+    {
+      "id": "P31-02",
+      "status": "BLOCKED",
+      "control_fa": "هویت پروفایل و طرح قیمت‌دار",
+      "evidence": "plans/plan-public-rates-draft.json; plans/tariff-evidence.json; decisions.json",
+      "reason_fa": "تعرفهٔ حساب و مجوز اجرای طرح در انتظار تأیید"
+    },
+    {
+      "id": "P31-03",
+      "status": "NOT_RUN",
+      "control_fa": "صلاحیت چهار تنظیم و ۹ پایلوت A",
+      "evidence": "",
+      "reason_fa": "A اجرا نشده است"
+    },
+    {
+      "id": "P31-04",
+      "status": "NOT_RUN",
+      "control_fa": "پذیرش عددی، منشأ و گزارش A",
+      "evidence": "",
+      "reason_fa": "A اجرا نشده است"
+    },
+    {
+      "id": "P31-05",
+      "status": "NOT_RUN",
+      "control_fa": "مدل B و تأیید همان هش پیش از حل",
+      "evidence": "",
+      "reason_fa": "B اجرا نشده است"
+    },
+    {
+      "id": "P31-06",
+      "status": "NOT_RUN",
+      "control_fa": "حل و بررسی و گزارش B",
+      "evidence": "",
+      "reason_fa": "B اجرا نشده است"
+    },
+    {
+      "id": "P31-07",
+      "status": "NOT_RUN",
+      "control_fa": "بازگشایی گزارش‌های واقعی A و B",
+      "evidence": "",
+      "reason_fa": "C در انتظار A و B است"
+    },
+    {
+      "id": "P31-08",
+      "status": "NOT_RUN",
+      "control_fa": "دفتر واقعی کمپین و تطبیق مصرف",
+      "evidence": "",
+      "reason_fa": "کمپین شروع نشده است"
+    },
+    {
+      "id": "P31-09",
+      "status": "PASS",
+      "control_fa": "۲۶ آزمون متمرکز و بازنمایش گزارش‌های تاریخی",
+      "evidence": "tests/targeted.xml; replay/replay-result.json; replay/archive-ledger-check.json",
+      "reason_fa": ""
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "$defs": {
+    "Final": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "final",
+          "title": "Kind",
+          "type": "string"
+        },
+        "answer_type": {
+          "enum": [
+            "conceptual",
+            "computed_result",
+            "partial_result"
+          ],
+          "title": "Answer Type",
+          "type": "string"
+        },
+        "answer_markdown": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Answer Markdown",
+          "type": "string"
+        },
+        "problem_ref": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Problem Ref"
+        },
+        "result_refs": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Result Refs",
+          "type": "array"
+        },
+        "verification_refs": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Verification Refs",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 40,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "answer_type",
+        "answer_markdown"
+      ],
+      "title": "Final",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "agent.report/1",
+      "default": "agent.report/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "execution_engine": {
+      "const": "agent_v1",
+      "default": "agent_v1",
+      "title": "Execution Engine",
+      "type": "string"
+    },
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "termination_reason": {
+      "title": "Termination Reason",
+      "type": "string"
+    },
+    "narrative_origin": {
+      "enum": [
+        "llm",
+        "deterministic_fallback"
+      ],
+      "title": "Narrative Origin",
+      "type": "string"
+    },
+    "answer_markdown": {
+      "title": "Answer Markdown",
+      "type": "string"
+    },
+    "final": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Final"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "facts": {
+      "additionalProperties": true,
+      "title": "Facts",
+      "type": "object"
+    },
+    "usage": {
+      "additionalProperties": true,
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "required": [
+    "job_id",
+    "status",
+    "termination_reason",
+    "narrative_origin",
+    "answer_markdown",
+    "facts",
+    "usage"
+  ],
+  "title": "AgentReportSnapshot",
+  "type": "object"
+}

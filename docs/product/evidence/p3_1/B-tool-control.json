@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "review_match": true,
+  "preapproval_fe": 0,
+  "feedback_events": 2,
+  "rejected_tool_args": {
+    "config_id": null,
+    "evaluation_limit": null,
+    "parameters": {
+      "presolve": true
+    },
+    "problem_ref": "430c1da1-4948-4d81-8367-b9cc63bdb832",
+    "seed": 1405,
+    "solver_id": "scipy.linprog.highs",
+    "time_limit_seconds": 30
+  },
+  "accepted_tool_args": {
+    "solver_id": "scipy.linprog.highs",
+    "problem_ref": "430c1da1-4948-4d81-8367-b9cc63bdb832",
+    "time_limit_seconds": 20
+  },
+  "base_seed": 1405,
+  "actual_run_seed": 1406,
+  "seed_derivation_ordinal": 1,
+  "run_count": 1,
+  "verify_count": 1,
+  "verified_candidate": {
+    "x1": 2.0,
+    "x2": 2.0
+  },
+  "objective": 10.0
+}

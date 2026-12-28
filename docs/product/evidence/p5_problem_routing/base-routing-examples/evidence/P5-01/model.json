@@ -1,0 +1,60 @@
+{
+  "ref": "a12ed3fe-729c-4a51-ba4a-87d6b5bebd13",
+  "kind": "problem",
+  "sha256": "2a136cc755ac013972ba130417ee3abf919c2836e7573d38cf5157b2f83f7ab1",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [
+      {
+        "lhs": "x+y",
+        "name": "capacity",
+        "relation": "le",
+        "rhs": "4"
+      }
+    ],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "3*x+2*y",
+        "name": "f",
+        "sense": "maximize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "بیشینه‌سازی خطی با محدودیت ظرفیت",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": 0.0,
+        "name": "x",
+        "type": "real",
+        "upper": 2.0
+      },
+      {
+        "label_fa": null,
+        "lower": 0.0,
+        "name": "y",
+        "type": "real",
+        "upper": 3.0
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "13c9befb-9e31-437d-a6d9-8ed137c714cc",
+    "invocation_id": "7977d311-c2da-4126-aa5a-5d23c8e0748f",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

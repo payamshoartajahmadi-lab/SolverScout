@@ -1,0 +1,352 @@
+{
+  "core": "PASS",
+  "project_version": "2.1.0rc3",
+  "python": "3.12.16",
+  "os": "macOS-27.0.1-arm64-arm-64bit",
+  "arch": "arm64",
+  "sqlite": "3.53.1",
+  "database_schema": 5,
+  "data_dir": "/private<A8_TEMP>/Fresh Data",
+  "local_index": "PASS",
+  "search": "TAVILY_ADAPTER_AVAILABLE_CONNECTION_NOT_CHECKED",
+  "api_url": "http://127.0.0.1:51571",
+  "ui_url": "http://127.0.0.1:51572",
+  "api_running": false,
+  "instance_running": false,
+  "llm": "NOT_CONFIGURED",
+  "keyring_backend": "keyring.backends.macOS.Keyring",
+  "pyarrow": "23.0.1",
+  "versions": {
+    "fastapi": "0.162.2",
+    "langgraph": "1.2.20",
+    "mealpy": "3.0.3",
+    "numpy": "1.26.0",
+    "pydantic": "2.14.3",
+    "streamlit": "1.67.0",
+    "keyring": "25.7.0",
+    "pypdf": "7.0.0",
+    "protego": "0.7.0"
+  },
+  "runtime": {
+    "identity": null,
+    "processes": [],
+    "drift": "unknown",
+    "message_code": null
+  },
+  "agent": {
+    "runtime": {
+      "available": false,
+      "reason_code": "DOCKER_CLI_UNAVAILABLE",
+      "image_id": null,
+      "architecture": null,
+      "libraries": {},
+      "runtime_binding": null
+    },
+    "registered_solvers": [
+      {
+        "id": "abc.original",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "n_limits": {
+              "const": 50,
+              "default": 50
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "cma_es.mealpy",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "de.original",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            },
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "pso.original",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [],
+          "requires_finite_bounds": true,
+          "min_dimension": 2,
+          "max_dimension": 30,
+          "evaluation_accounting": "metered"
+        },
+        "version": "3.0.3",
+        "parameter_schema": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "c1": {
+              "const": 2.05,
+              "default": 2.05
+            },
+            "c2": {
+              "const": 2.05,
+              "default": 2.05
+            },
+            "w": {
+              "const": 0.4,
+              "default": 0.4
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "id": "scipy.linprog.highs",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "version": "1.16.3",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "presolve": {
+              "default": true,
+              "title": "Presolve",
+              "type": "boolean"
+            }
+          },
+          "title": "LPParameters",
+          "type": "object"
+        },
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [
+            "le",
+            "eq",
+            "ge"
+          ],
+          "linear_only": true,
+          "unbounded_variables": true,
+          "min_dimension": 1,
+          "max_dimension": 2000,
+          "max_constraints": 10000,
+          "evaluation_accounting": "unmetered"
+        }
+      },
+      {
+        "id": "scipy.milp.highs",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "version": "1.16.3",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "presolve": {
+              "default": true,
+              "title": "Presolve",
+              "type": "boolean"
+            },
+            "mip_rel_gap": {
+              "anyOf": [
+                {
+                  "ge": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Mip Rel Gap"
+            }
+          },
+          "title": "MILPParameters",
+          "type": "object"
+        },
+        "supports": {
+          "variables": [
+            "real",
+            "integer",
+            "binary"
+          ],
+          "objectives": 1,
+          "constraints": [
+            "le",
+            "eq",
+            "ge"
+          ],
+          "linear_only": true,
+          "unbounded_variables": true,
+          "min_dimension": 1,
+          "max_dimension": 2000,
+          "max_constraints": 10000,
+          "evaluation_accounting": "unmetered"
+        }
+      },
+      {
+        "id": "scipy.minimize.slsqp",
+        "kind": "registered_solver",
+        "available": true,
+        "reason_code": null,
+        "version": "1.16.3",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "maxiter": {
+              "default": 100,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Maxiter",
+              "type": "integer"
+            },
+            "ftol": {
+              "default": 1e-06,
+              "gt": 0,
+              "title": "Ftol",
+              "type": "number"
+            },
+            "x0": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2000,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "X0"
+            }
+          },
+          "title": "SLSQPParameters",
+          "type": "object"
+        },
+        "supports": {
+          "variables": [
+            "real"
+          ],
+          "objectives": 1,
+          "constraints": [
+            "le",
+            "eq",
+            "ge"
+          ],
+          "linear_only": false,
+          "unbounded_variables": true,
+          "min_dimension": 1,
+          "max_dimension": 2000,
+          "max_constraints": 10000,
+          "evaluation_accounting": "metered"
+        }
+      }
+    ],
+    "tool_calling": "EXPLICIT_TEST_REQUIRED"
+  }
+}

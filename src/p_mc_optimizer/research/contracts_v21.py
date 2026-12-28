@@ -150,6 +150,7 @@ class ExecutionPolicyInputV21(ContractModel):
     stale_evidence_policy: StaleEvidencePolicy = "reject"
     on_research_failure: ResearchFailurePolicy = "stop"
     sync_limits: SyncLimits | None = None
+    configuration_policy: Literal["off", "ela_de_v1"] = "off"
 
     @model_validator(mode="after")
     def check_mode(self):

@@ -1,0 +1,33 @@
+{
+  "schema_version": "adaptive_policy.v1",
+  "policy_id": "adaptive_v1",
+  "comparison_rounds": 1,
+  "comparison_candidates": 2,
+  "comparison_repeats": 1,
+  "comparison_tie": "solver_id_then_config_id",
+  "comparison_completion": "equal_full_metered_quota_same_revision_seed_and_time",
+  "comparison_seed": "job_base_seed",
+  "remaining_seed": "job_base_seed_plus_invocation_ordinal_mod_2**32_unless_explicit",
+  "main_stages": 1,
+  "refinement_stages": 1,
+  "refinement_method": "scipy.minimize.slsqp",
+  "refinement_parameters": {
+    "maxiter": 100,
+    "ftol": 1e-06,
+    "x0": "verified_previous_main_candidate"
+  },
+  "minimum_catalog_fe": "qualified_population_plus_two",
+  "minimum_refinement_fe": "variable_count_plus_one",
+  "minimum_main_seconds_after_comparison": 1,
+  "stage_allocations": "explicit_tool_limits_with_independent_reserves",
+  "intervening_reserves": "protect_pending_check_tool_slots_and_final_model_slot_and_time",
+  "progress": {
+    "enabled": false,
+    "window": null,
+    "minimum_observations": null,
+    "threshold": null,
+    "metric": "(u-v)/max(1,abs(u)) in internal minimization direction",
+    "rule": "strictly_below_threshold"
+  },
+  "selector_activation": "blocked_observation_only"
+}

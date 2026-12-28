@@ -1,0 +1,85 @@
+{
+  "expected_makespan": 5,
+  "actual_makespan": 5,
+  "tasks": [
+    {
+      "end": 3,
+      "job": "J1",
+      "machine": "M1",
+      "operation": 1,
+      "start": 0
+    },
+    {
+      "end": 5,
+      "job": "J1",
+      "machine": "M2",
+      "operation": 2,
+      "start": 3
+    },
+    {
+      "end": 2,
+      "job": "J2",
+      "machine": "M2",
+      "operation": 1,
+      "start": 0
+    },
+    {
+      "end": 4,
+      "job": "J2",
+      "machine": "M1",
+      "operation": 2,
+      "start": 3
+    }
+  ],
+  "incomplete_negative": {
+    "objective_values": {
+      "makespan": 5
+    },
+    "checks": {
+      "all_operations": {
+        "satisfied": false
+      },
+      "machine_assignment": {
+        "satisfied": true
+      },
+      "durations": {
+        "satisfied": true
+      },
+      "precedence": {
+        "satisfied": false
+      },
+      "machine_no_overlap": {
+        "satisfied": true
+      },
+      "nonnegative_integer_times": {
+        "satisfied": true
+      }
+    }
+  },
+  "overlap_negative": {
+    "objective_values": {
+      "makespan": 5
+    },
+    "checks": {
+      "all_operations": {
+        "satisfied": true
+      },
+      "machine_assignment": {
+        "satisfied": true
+      },
+      "durations": {
+        "satisfied": true
+      },
+      "precedence": {
+        "satisfied": false
+      },
+      "machine_no_overlap": {
+        "satisfied": false
+      },
+      "nonnegative_integer_times": {
+        "satisfied": true
+      }
+    }
+  },
+  "status": "PASS"
+}

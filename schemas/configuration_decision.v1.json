@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "ConfigurationRecommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "implementation_id": {
+          "title": "Implementation Id",
+          "type": "string"
+        },
+        "default_config_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Default Config Id"
+        },
+        "proposed_config_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Proposed Config Id"
+        },
+        "effective_config_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Config Id"
+        },
+        "proposed_population": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Proposed Population"
+        },
+        "effective_population": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective Population"
+        },
+        "changed_parameter": {
+          "anyOf": [
+            {
+              "const": "pop_size",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Changed Parameter"
+        },
+        "qualification_scope": {
+          "anyOf": [
+            {
+              "const": "base",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Qualification Scope"
+        },
+        "qualification_environment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Qualification Environment"
+        },
+        "qualification_report_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Qualification Report Sha256"
+        },
+        "status": {
+          "enum": [
+            "retained",
+            "adapted",
+            "fallback",
+            "excluded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "implementation_id",
+        "default_config_id",
+        "proposed_config_id",
+        "effective_config_id",
+        "proposed_population",
+        "effective_population",
+        "changed_parameter",
+        "qualification_scope",
+        "qualification_environment",
+        "qualification_report_sha256",
+        "status",
+        "reason"
+      ],
+      "title": "ConfigurationRecommendation",
+      "type": "object"
+    },
+    "ConfigurationThresholds": {
+      "additionalProperties": false,
+      "properties": {
+        "interaction_strength": {
+          "title": "Interaction Strength",
+          "type": "number"
+        },
+        "quadratic_model_r2": {
+          "title": "Quadratic Model R2",
+          "type": "number"
+        }
+      },
+      "required": [
+        "interaction_strength",
+        "quadratic_model_r2"
+      ],
+      "title": "ConfigurationThresholds",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scientific_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scientific Sha256",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "configuration_decision.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "rule_version": {
+      "const": "ela_de_v1",
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "profile_ref": {
+      "title": "Profile Ref",
+      "type": "string"
+    },
+    "profile_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Profile Sha256",
+      "type": "string"
+    },
+    "route": {
+      "enum": [
+        "catalog",
+        "agent"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "catalog_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Catalog Hash",
+      "type": "string"
+    },
+    "catalog_schema_version": {
+      "const": "2.0",
+      "title": "Catalog Schema Version",
+      "type": "string"
+    },
+    "thresholds": {
+      "$ref": "#/$defs/ConfigurationThresholds"
+    },
+    "mapping": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Mapping",
+      "type": "object"
+    },
+    "recommendations": {
+      "items": {
+        "$ref": "#/$defs/ConfigurationRecommendation"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "available_fe": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Available Fe"
+    }
+  },
+  "required": [
+    "scientific_sha256",
+    "sha256",
+    "schema_version",
+    "rule_version",
+    "profile_ref",
+    "profile_sha256",
+    "route",
+    "catalog_hash",
+    "catalog_schema_version",
+    "thresholds",
+    "mapping",
+    "recommendations",
+    "available_fe"
+  ],
+  "title": "ConfigurationDecision",
+  "type": "object"
+}

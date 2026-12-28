@@ -1,0 +1,921 @@
+{
+  "decisions": [
+    {
+      "decision": "discovery",
+      "eligible": [
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "num_search_workers": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 1,
+                "title": "Num Search Workers",
+                "type": "integer"
+              }
+            },
+            "title": "SchedulingParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "ortools.cp_sat.job_shop",
+          "verification_level": "registered_checker_recompute",
+          "verification_support": [
+            "registered_checker"
+          ],
+          "version": "9.10.4067"
+        },
+        {
+          "evaluation_accounting": "code_dependent",
+          "parameter_schema": null,
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "run_python",
+          "verification_level": "model_dependent",
+          "verification_support": [
+            "expression",
+            "generated_evaluator",
+            "registered_checker"
+          ],
+          "version": "1"
+        }
+      ],
+      "environment_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+      "evidence": {
+        "check_count": 6,
+        "checker_bound": true,
+        "checker_id": "scheduling.job_shop.v1",
+        "data_refs": [
+          "8ad39a60-797d-4572-b3b3-8834631b4ac4"
+        ],
+        "deterministic": true,
+        "objective_count": 1,
+        "objective_senses": [
+          "minimize"
+        ],
+        "parameter_count": 0,
+        "parameter_names": [],
+        "representation": "executable",
+        "requirement": "auto"
+      },
+      "excluded": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "presolve": {
+                "default": true,
+                "title": "Presolve",
+                "type": "boolean"
+              }
+            },
+            "title": "LPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.linprog.highs",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "mip_rel_gap": {
+                "anyOf": [
+                  {
+                    "ge": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mip Rel Gap"
+              },
+              "presolve": {
+                "default": true,
+                "title": "Presolve",
+                "type": "boolean"
+              }
+            },
+            "title": "MILPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.milp.highs",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "first_solution_strategy": {
+                "const": "PATH_CHEAPEST_ARC",
+                "default": "PATH_CHEAPEST_ARC",
+                "title": "First Solution Strategy",
+                "type": "string"
+              },
+              "local_search_metaheuristic": {
+                "const": "GREEDY_DESCENT",
+                "default": "GREEDY_DESCENT",
+                "title": "Local Search Metaheuristic",
+                "type": "string"
+              }
+            },
+            "title": "RoutingParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "CHECKER_MODEL_INCOMPATIBLE"
+          ],
+          "solver_id": "ortools.routing.tsp_cycle",
+          "verification_level": "registered_checker_recompute",
+          "verification_support": [
+            "registered_checker"
+          ],
+          "version": "9.10.4067"
+        }
+      ],
+      "family": "scheduling.job_shop.v1",
+      "frozen_environment_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+      "hard_fe": false,
+      "input_bindings": [
+        {
+          "alias": "input_1",
+          "artifact_ref": "8ad39a60-797d-4572-b3b3-8834631b4ac4",
+          "filename": "D05_job_shop.csv",
+          "size_bytes": 71,
+          "snapshot_sha256": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488"
+        }
+      ],
+      "invocation_id": "56ea507d-89bd-4b8a-a98c-71b9b4ded946",
+      "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+      "kind": "routing_decision",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_revision": 1,
+      "problem_schema_version": "agent.executable_problem/1",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "proposed": null,
+      "question_fa": null,
+      "reason_codes": [
+        "REGISTERED_CHECKER_BOUND"
+      ],
+      "recommended": {
+        "evaluation_accounting": "unmetered",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "num_search_workers": {
+              "default": 1,
+              "maximum": 1,
+              "minimum": 1,
+              "title": "Num Search Workers",
+              "type": "integer"
+            }
+          },
+          "title": "SchedulingParameters",
+          "type": "object"
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "ortools.cp_sat.job_shop",
+        "verification_level": "registered_checker_recompute",
+        "verification_support": [
+          "registered_checker"
+        ],
+        "version": "9.10.4067"
+      },
+      "ref": "ee2752e5-12c2-4b44-856a-9bf6cac62452",
+      "remaining_budget": {
+        "active_seconds": 119.9418891669975,
+        "compute_seconds": 55.0,
+        "evaluation_coverage": "complete",
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1",
+      "sha256": "055b05db6c51c04d690cae39efe682d52e3ae0c92b8d3e697f0dd2d0d56aa634"
+    },
+    {
+      "decision": "dispatch",
+      "eligible": [
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "num_search_workers": {
+                "default": 1,
+                "maximum": 1,
+                "minimum": 1,
+                "title": "Num Search Workers",
+                "type": "integer"
+              }
+            },
+            "title": "SchedulingParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "ortools.cp_sat.job_shop",
+          "verification_level": "registered_checker_recompute",
+          "verification_support": [
+            "registered_checker"
+          ],
+          "version": "9.10.4067"
+        },
+        {
+          "evaluation_accounting": "code_dependent",
+          "parameter_schema": null,
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "run_python",
+          "verification_level": "model_dependent",
+          "verification_support": [
+            "expression",
+            "generated_evaluator",
+            "registered_checker"
+          ],
+          "version": "1"
+        }
+      ],
+      "environment_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+      "evidence": {
+        "check_count": 6,
+        "checker_bound": true,
+        "checker_id": "scheduling.job_shop.v1",
+        "data_refs": [
+          "8ad39a60-797d-4572-b3b3-8834631b4ac4"
+        ],
+        "deterministic": true,
+        "objective_count": 1,
+        "objective_senses": [
+          "minimize"
+        ],
+        "parameter_count": 0,
+        "parameter_names": [],
+        "representation": "executable",
+        "requirement": "auto"
+      },
+      "excluded": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "presolve": {
+                "default": true,
+                "title": "Presolve",
+                "type": "boolean"
+              }
+            },
+            "title": "LPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.linprog.highs",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "mip_rel_gap": {
+                "anyOf": [
+                  {
+                    "ge": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mip Rel Gap"
+              },
+              "presolve": {
+                "default": true,
+                "title": "Presolve",
+                "type": "boolean"
+              }
+            },
+            "title": "MILPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.milp.highs",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "UNSUPPORTED_PROBLEM_REPRESENTATION"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        },
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "first_solution_strategy": {
+                "const": "PATH_CHEAPEST_ARC",
+                "default": "PATH_CHEAPEST_ARC",
+                "title": "First Solution Strategy",
+                "type": "string"
+              },
+              "local_search_metaheuristic": {
+                "const": "GREEDY_DESCENT",
+                "default": "GREEDY_DESCENT",
+                "title": "Local Search Metaheuristic",
+                "type": "string"
+              }
+            },
+            "title": "RoutingParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "CHECKER_MODEL_INCOMPATIBLE"
+          ],
+          "solver_id": "ortools.routing.tsp_cycle",
+          "verification_level": "registered_checker_recompute",
+          "verification_support": [
+            "registered_checker"
+          ],
+          "version": "9.10.4067"
+        }
+      ],
+      "family": "scheduling.job_shop.v1",
+      "frozen_environment_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+      "hard_fe": false,
+      "input_bindings": [
+        {
+          "alias": "input_1",
+          "artifact_ref": "8ad39a60-797d-4572-b3b3-8834631b4ac4",
+          "filename": "D05_job_shop.csv",
+          "size_bytes": 71,
+          "snapshot_sha256": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488"
+        }
+      ],
+      "invocation_id": "05d9aaac-3852-4e63-befe-5a2036f71b8e",
+      "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+      "kind": "routing_decision",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_revision": 1,
+      "problem_schema_version": "agent.executable_problem/1",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "proposed": {
+        "evaluation_accounting": "unmetered",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "num_search_workers": {
+              "default": 1,
+              "maximum": 1,
+              "minimum": 1,
+              "title": "Num Search Workers",
+              "type": "integer"
+            }
+          },
+          "title": "SchedulingParameters",
+          "type": "object"
+        },
+        "parameters": {},
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "ortools.cp_sat.job_shop",
+        "verification_level": "registered_checker_recompute",
+        "verification_support": [
+          "registered_checker"
+        ],
+        "version": "9.10.4067"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "REGISTERED_CHECKER_BOUND"
+      ],
+      "recommended": {
+        "evaluation_accounting": "unmetered",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "num_search_workers": {
+              "default": 1,
+              "maximum": 1,
+              "minimum": 1,
+              "title": "Num Search Workers",
+              "type": "integer"
+            }
+          },
+          "title": "SchedulingParameters",
+          "type": "object"
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "ortools.cp_sat.job_shop",
+        "verification_level": "registered_checker_recompute",
+        "verification_support": [
+          "registered_checker"
+        ],
+        "version": "9.10.4067"
+      },
+      "ref": "7383e7ec-c713-4eda-b2c8-4a0179689f30",
+      "remaining_budget": {
+        "active_seconds": 119.88372683399757,
+        "compute_seconds": 30,
+        "evaluation_coverage": "complete",
+        "objective_evaluations": null
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1",
+      "sha256": "1760f25a22e17169f852ddc5e85b56b0c894b60dfb7d484cadcb954a1d60a73d"
+    }
+  ],
+  "outcomes": [
+    {
+      "actual": {
+        "backend_status": "optimal",
+        "evaluation_limit": null,
+        "library": "ortools",
+        "optimality_evidence": "solver_reported_optimal",
+        "optimality_status": "solver_reported_optimal",
+        "parameters": {
+          "max_time_in_seconds": 29.66849458300021,
+          "num_search_workers": 1,
+          "random_seed": 1405
+        },
+        "reported_objective_values": [
+          5
+        ],
+        "requested_seed": 1405,
+        "runtime_fingerprint": "024eace7c17fc84b48f9443cc078a953e1503faed0c9f973b3a712a106666b29",
+        "seed": 1405,
+        "solver_id": "ortools.cp_sat.job_shop",
+        "solver_version": "9.10.4067",
+        "termination_reason": "solver_stop",
+        "trusted": true
+      },
+      "candidate_refs": [
+        "09eddd1b-a996-4c2c-896c-3f52b9435beb"
+      ],
+      "decision_ref": "7383e7ec-c713-4eda-b2c8-4a0179689f30",
+      "decision_sha256": "1760f25a22e17169f852ddc5e85b56b0c894b60dfb7d484cadcb954a1d60a73d",
+      "error_code": null,
+      "invocation_id": "05d9aaac-3852-4e63-befe-5a2036f71b8e",
+      "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+      "kind": "routing_outcome",
+      "phase": "dispatch",
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "ref": "2bfc966f-ad85-41fc-b4db-afcc01b2eaf8",
+      "run_ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+      "run_sha256": "e76de446411b71ef1e35ced6063a58d46dc56bf3dbd33934a5828485bda49102",
+      "schema_version": "routing_outcome.v1",
+      "sha256": "cb34f7c0e7dcbe5b20d83ebfcb0a166460d22d664f2ca5fe028f30624653d497",
+      "status": "succeeded",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.4102967919989169,
+        "elapsed_seconds": 0.43398045799949614,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "checks": [
+        {
+          "candidate_ref": "09eddd1b-a996-4c2c-896c-3f52b9435beb",
+          "candidate_sha256": "4dd3b187e55a120173ac6d243fc871359e87a819984817ab9c325327737d7c5d",
+          "feasible": true,
+          "objective_values": [
+            5
+          ],
+          "optimality_evidence": "solver_reported_optimal",
+          "validation_status": "passed",
+          "verification_level": "registered_checker"
+        }
+      ],
+      "decision_ref": "7383e7ec-c713-4eda-b2c8-4a0179689f30",
+      "decision_sha256": "1760f25a22e17169f852ddc5e85b56b0c894b60dfb7d484cadcb954a1d60a73d",
+      "error_code": null,
+      "invocation_id": "7d3c08e9-9bd3-4b2d-94c3-08caca703c10",
+      "job_id": "1ebf4273-b604-4c89-88f0-f674e3689ea6",
+      "kind": "routing_outcome",
+      "phase": "verification",
+      "problem_ref": "0c8699ab-6bc4-410e-bb39-d2e3f1f8ce5b",
+      "problem_sha256": "e43962a39ce46e44e792ea476d2a995f1285cbfbf0becf215501ed1861e54070",
+      "recorded_verification_status": "passed",
+      "ref": "e7b2f9ca-63b4-403f-b3a8-2a66de535145",
+      "run_ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+      "schema_version": "routing_outcome.v1",
+      "sha256": "6784161dd265ad1f47b1e884f38a2bea1279f397ab1b397b1111dc5873a3887b",
+      "status": "succeeded",
+      "target_ref": "b377d42d-9b71-4940-ab8f-a23461d24340",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.15560704199924658,
+        "elapsed_seconds": 0.1717192080013774,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      },
+      "verification_ref": "a327ffd0-d2e5-4787-8c02-1f66cca6cae2",
+      "verification_sha256": "241106d3e9aff164e69e136b195bbf61493fd3d19184aec183e30ac7ce765dd9",
+      "verification_status": "passed"
+    }
+  ],
+  "schema_version": "routing_decision.v1"
+}

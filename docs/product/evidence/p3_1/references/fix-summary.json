@@ -1,0 +1,105 @@
+{
+  "phase": "P3.1 FIX",
+  "status": "READY_FOR_REACCEPTANCE",
+  "version": "2.3.0a2",
+  "branch": "fix/p3-1-advisor-evidence",
+  "base_sha": "0d692ef22b2cbccb46b3da53b12c51125e7be3d6",
+  "prior_campaign_code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "tested_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "head_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "changes": [
+    "M\tscripts/p3_live_acceptance.py",
+    "M\tsrc/p_mc_optimizer/llm/prompts/advisor.ela.v1.txt",
+    "M\tsrc/p_mc_optimizer/llm/prompts/advisor.v2.1.txt",
+    "M\tsrc/p_mc_optimizer/llm/prompts/advisor.v2.txt",
+    "M\tsrc/p_mc_optimizer/llm/provider.py",
+    "M\tsrc/p_mc_optimizer/llm/research_v2.py",
+    "M\tsrc/p_mc_optimizer/research/contracts.py",
+    "A\ttests/fixtures/p31_advisor_recorded_responses.json",
+    "A\ttests/test_p31_advisor_contract.py",
+    "A\ttests/test_p31_runner_failure.py"
+  ],
+  "tests": {
+    "passed": 1393,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 4,
+    "deselected": 1,
+    "elapsed_seconds": 555.85,
+    "new_advisor": 7,
+    "new_runner": 7,
+    "related_advisor_group": 160,
+    "additional_catalog_controls": 4,
+    "related_runner_group": 27,
+    "prior_runner_probes_failed": 6,
+    "prior_runner_probes_passed": 1
+  },
+  "historical_integrity": {
+    "status": "PASS",
+    "unchanged_preexisting_files": 50,
+    "unchanged_evidence_archives": 3,
+    "unchanged_campaign_files": 49,
+    "matching_backup_files": 49,
+    "old_campaign_status": "FAIL",
+    "old_real_sends": 2,
+    "new_campaign_directory_created": false
+  },
+  "fresh_real_model_sends": 0,
+  "fresh_provider_connection_tests": 0,
+  "fresh_dedicated_campaign_numeric_rounds": 0,
+  "live_acceptance": "NOT_RUN",
+  "live_approval": "PENDING",
+  "reacceptance_plan_sha256": "e69ffff8bab395c737f30a9a0ebda3bcf19998ad735c2bfeea88f2bc04db14c6",
+  "reacceptance_max_sends": {
+    "A": 2,
+    "B": 8,
+    "C": 0,
+    "total": 10
+  },
+  "reacceptance_cost_estimate_usd": "0.0804864",
+  "proposed_cost_ceiling_usd": "0.15",
+  "criteria": [
+    {
+      "id": "F01",
+      "status": "PASS",
+      "description_fa": "راهنمای صحیح no-web/no-evidence برای v2 و v2.1، حفظ قواعد پژوهش",
+      "evidence": "tests/test_p31_advisor_contract.py; evidence/advisor-fixed-exact.json"
+    },
+    {
+      "id": "F02",
+      "status": "PASS",
+      "description_fa": "مسیر فیلد و مقدار اصلاح، انتقال در تعمیر واقعی workflow با transport ساختگی",
+      "evidence": "evidence/advisor/related.xml; evidence/advisor-fixed-exact.json"
+    },
+    {
+      "id": "F03",
+      "status": "PASS",
+      "description_fa": "ثبت هویت، خطای واقعی و توقف در شکست A، حفظ شمار دفتر مصرف",
+      "evidence": "evidence/runner-after.xml"
+    },
+    {
+      "id": "F04",
+      "status": "PASS",
+      "description_fa": "رگرسیون کامل نهایی؛ ۱۳۹۳ PASS و صفر FAIL",
+      "evidence": "tests/regression.xml"
+    },
+    {
+      "id": "F05",
+      "status": "PASS",
+      "description_fa": "شواهد و مصرف کمپین اول منطبق با هش‌های قبلی",
+      "evidence": "historical-integrity-after.json; campaign-history.json"
+    },
+    {
+      "id": "F06",
+      "status": "PASS",
+      "description_fa": "طرح بدون تماس با همان ورودی و سقف‌ها و SHA دقیق ساخته شد",
+      "evidence": "plans/reacceptance-plan.json; plans/plan-comparison.json"
+    },
+    {
+      "id": "LIVE",
+      "status": "NOT_RUN",
+      "description_fa": "نیازمند تأیید تازهٔ همین طرح و سپس تأیید صورت‌بندی B",
+      "evidence": "P3_1_REACCEPTANCE_PLAN_FA.md"
+    }
+  ]
+}

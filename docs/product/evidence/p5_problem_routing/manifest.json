@@ -1,0 +1,648 @@
+{
+  "phase": "P5",
+  "scope": "offline fixtures, pre-solve routing only, prepared numerical plan; no actual numerical acceptance; machine paths/host redacted where needed",
+  "tested_commit": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "file_count": 80,
+  "files": [
+    {
+      "path": "acceptance-addon-offline.log",
+      "source_sha256": "e7925b8972357f295c83fc7dd50c49adaf3a9399385dfedbe7f80a8904b1ff7b",
+      "published_sha256": "e7925b8972357f295c83fc7dd50c49adaf3a9399385dfedbe7f80a8904b1ff7b",
+      "source_bytes": 99,
+      "published_bytes": 99,
+      "redacted": false
+    },
+    {
+      "path": "acceptance-addon-offline.xml",
+      "source_sha256": "38b4c1170d09269402a0fd67d8495f5474ecbac67123a3f88ee089ee330312ab",
+      "published_sha256": "b6ce362f9fda539d3fa8656e4af506a0575bd1faa1bbfba588bf13ed385ea484",
+      "source_bytes": 6553,
+      "published_bytes": 6540,
+      "redacted": true
+    },
+    {
+      "path": "acceptance-offline.log",
+      "source_sha256": "0a2f5daaf4c751ba3697d8a15ca8d1d39f52c3075e1501c257eb7a95d3598f0b",
+      "published_sha256": "ec3b7471bee14713609eefb9b796391b1d4be92a383615a7457568b18451bd40",
+      "source_bytes": 14000,
+      "published_bytes": 13855,
+      "redacted": true
+    },
+    {
+      "path": "acceptance-offline.xml",
+      "source_sha256": "cb9cc6dd777a1cfa2052cf222353ead6ca6a3ed0549c6e9db6fca61797e697e0",
+      "published_sha256": "c47e5c73e26661c4c0c16ae2297b0303ab9cdae67d853698de50c8230fc2092b",
+      "source_bytes": 16389,
+      "published_bytes": 16376,
+      "redacted": true
+    },
+    {
+      "path": "acceptance.csv",
+      "source_sha256": "ea1a3484dcc6812a4b3027ca0a16d91ef4d57f1b2d7cfa8e55952a41467e87c8",
+      "published_sha256": "ea1a3484dcc6812a4b3027ca0a16d91ef4d57f1b2d7cfa8e55952a41467e87c8",
+      "source_bytes": 3170,
+      "published_bytes": 3170,
+      "redacted": false
+    },
+    {
+      "path": "addon-install.log",
+      "source_sha256": "626e47a564378850bc257b5a19c8a1d6d3b14179c7b2df2a501dc91305d74aa9",
+      "published_sha256": "626e47a564378850bc257b5a19c8a1d6d3b14179c7b2df2a501dc91305d74aa9",
+      "source_bytes": 786,
+      "published_bytes": 786,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-06/model.json",
+      "source_sha256": "c5e2a7c25103a156ad737a736b928a0cbeba9cac854070a2127fb4b4002babf8",
+      "published_sha256": "c5e2a7c25103a156ad737a736b928a0cbeba9cac854070a2127fb4b4002babf8",
+      "source_bytes": 2487,
+      "published_bytes": 2487,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-06/result.json",
+      "source_sha256": "b181e4a4c27d11430bc03fac49c8ca8219a9d736fe237f23017747d90725c984",
+      "published_sha256": "b181e4a4c27d11430bc03fac49c8ca8219a9d736fe237f23017747d90725c984",
+      "source_bytes": 293,
+      "published_bytes": 293,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-06/routing_decision.json",
+      "source_sha256": "262cacad6c951825bf0ec7cd9f3fc8462e52355ccd7cf53bc68d2a6d4c260d1d",
+      "published_sha256": "262cacad6c951825bf0ec7cd9f3fc8462e52355ccd7cf53bc68d2a6d4c260d1d",
+      "source_bytes": 12265,
+      "published_bytes": 12265,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-07/model.json",
+      "source_sha256": "7b38223f2a047aef33819f5ccd762b302b18d60f0c7ad2926fbb22ad0dd0900b",
+      "published_sha256": "7b38223f2a047aef33819f5ccd762b302b18d60f0c7ad2926fbb22ad0dd0900b",
+      "source_bytes": 3588,
+      "published_bytes": 3588,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-07/result.json",
+      "source_sha256": "c45ba5205489be63aeb23b2ea133823b0890b6e1554fe8bca9b8ae8b193b1c49",
+      "published_sha256": "c45ba5205489be63aeb23b2ea133823b0890b6e1554fe8bca9b8ae8b193b1c49",
+      "source_bytes": 293,
+      "published_bytes": 293,
+      "redacted": false
+    },
+    {
+      "path": "addon-routing-examples/evidence/P5-07/routing_decision.json",
+      "source_sha256": "6d0485b66ad740bf8bc04af309b461f248d64db6a33c3301af8a960456752986",
+      "published_sha256": "6d0485b66ad740bf8bc04af309b461f248d64db6a33c3301af8a960456752986",
+      "source_bytes": 12031,
+      "published_bytes": 12031,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-01/model.json",
+      "source_sha256": "1b1501e74970ac00d59523d403d639da76cc66fb2b289eba3cd7f03d1c3b4242",
+      "published_sha256": "1b1501e74970ac00d59523d403d639da76cc66fb2b289eba3cd7f03d1c3b4242",
+      "source_bytes": 1394,
+      "published_bytes": 1394,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-01/result.json",
+      "source_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "published_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "source_bytes": 309,
+      "published_bytes": 309,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-01/routing_decision.json",
+      "source_sha256": "ae665d87d1564df162e8c847cfa8a9c88b8b2fab2dd4d2492b1ae967b694c09f",
+      "published_sha256": "ae665d87d1564df162e8c847cfa8a9c88b8b2fab2dd4d2492b1ae967b694c09f",
+      "source_bytes": 11904,
+      "published_bytes": 11904,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-integer/model.json",
+      "source_sha256": "54b4919ae95eea9b37fb2f383446a0802c3072984e30c2751b839287300f15a9",
+      "published_sha256": "54b4919ae95eea9b37fb2f383446a0802c3072984e30c2751b839287300f15a9",
+      "source_bytes": 1462,
+      "published_bytes": 1462,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-integer/result.json",
+      "source_sha256": "067b6715beaae9489b85e461eeca874a4adca7071bfdeecc5a0b7f6f6005ff70",
+      "published_sha256": "067b6715beaae9489b85e461eeca874a4adca7071bfdeecc5a0b7f6f6005ff70",
+      "source_bytes": 324,
+      "published_bytes": 324,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-integer/routing_decision.json",
+      "source_sha256": "398056b0237ac274dd7261089d79925a22b61329207855c83223348ea1470d94",
+      "published_sha256": "398056b0237ac274dd7261089d79925a22b61329207855c83223348ea1470d94",
+      "source_bytes": 12274,
+      "published_bytes": 12274,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-mixed/model.json",
+      "source_sha256": "66f41e380d4058d6b838e301286a327ad624e5d0ff6cca4afa3e5fc16277b70b",
+      "published_sha256": "66f41e380d4058d6b838e301286a327ad624e5d0ff6cca4afa3e5fc16277b70b",
+      "source_bytes": 1459,
+      "published_bytes": 1459,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-mixed/result.json",
+      "source_sha256": "067b6715beaae9489b85e461eeca874a4adca7071bfdeecc5a0b7f6f6005ff70",
+      "published_sha256": "067b6715beaae9489b85e461eeca874a4adca7071bfdeecc5a0b7f6f6005ff70",
+      "source_bytes": 324,
+      "published_bytes": 324,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-02-mixed/routing_decision.json",
+      "source_sha256": "5909365db749e4732d5c0b9824b7559a80081cda7ddec35a704fe87ec0a4435d",
+      "published_sha256": "5909365db749e4732d5c0b9824b7559a80081cda7ddec35a704fe87ec0a4435d",
+      "source_bytes": 12295,
+      "published_bytes": 12295,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-03/model.json",
+      "source_sha256": "c9f62ee2ac7eb1a96a0d1637e0c50fc3fdebc7e9afe2a3fb0b847c97016b3702",
+      "published_sha256": "c9f62ee2ac7eb1a96a0d1637e0c50fc3fdebc7e9afe2a3fb0b847c97016b3702",
+      "source_bytes": 1109,
+      "published_bytes": 1109,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-03/result.json",
+      "source_sha256": "2f9793571bd4531cc6e25f03a5e591ca180b3a879b1694a1b265db24f038a355",
+      "published_sha256": "2f9793571bd4531cc6e25f03a5e591ca180b3a879b1694a1b265db24f038a355",
+      "source_bytes": 305,
+      "published_bytes": 305,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-03/routing_decision.json",
+      "source_sha256": "3cda2e81b501c277fa4bece77040dc34c0c6735607717f3a03c7c0c5e77a67db",
+      "published_sha256": "3cda2e81b501c277fa4bece77040dc34c0c6735607717f3a03c7c0c5e77a67db",
+      "source_bytes": 12653,
+      "published_bytes": 12653,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-04/model.json",
+      "source_sha256": "eac3f958f15c9484323ae5391314ff0cbf73b6311091965bb068604f4fbc9a2e",
+      "published_sha256": "eac3f958f15c9484323ae5391314ff0cbf73b6311091965bb068604f4fbc9a2e",
+      "source_bytes": 1305,
+      "published_bytes": 1305,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-04/result.json",
+      "source_sha256": "2213f7f5b13fcb0dde1cc1c46d494ac78806a00c2381ffa7bc11ed54dd5ab59d",
+      "published_sha256": "2213f7f5b13fcb0dde1cc1c46d494ac78806a00c2381ffa7bc11ed54dd5ab59d",
+      "source_bytes": 268,
+      "published_bytes": 268,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-04/routing_decision.json",
+      "source_sha256": "b37b08c668abb1909624d91c7b00b83b0586fa16f89d8560cd95d17d744f9a23",
+      "published_sha256": "b37b08c668abb1909624d91c7b00b83b0586fa16f89d8560cd95d17d744f9a23",
+      "source_bytes": 345313,
+      "published_bytes": 345313,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-original/model.json",
+      "source_sha256": "9c27afd6f4135357ffb7c0ecccdc39da065519b219db65199291975ea90cbd7a",
+      "published_sha256": "9c27afd6f4135357ffb7c0ecccdc39da065519b219db65199291975ea90cbd7a",
+      "source_bytes": 5480,
+      "published_bytes": 5480,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-original/result.json",
+      "source_sha256": "a96c29e3b467cb73ef39d861b89e91bfa3331411e9363ef97207e9c6ec869f47",
+      "published_sha256": "a96c29e3b467cb73ef39d861b89e91bfa3331411e9363ef97207e9c6ec869f47",
+      "source_bytes": 311,
+      "published_bytes": 311,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-original/routing_decision.json",
+      "source_sha256": "44e5d81ad407edab76f2a73f1ed0124ef461dd3cd27e248911a453c9a276f276",
+      "published_sha256": "44e5d81ad407edab76f2a73f1ed0124ef461dd3cd27e248911a453c9a276f276",
+      "source_bytes": 12656,
+      "published_bytes": 12656,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-swapped/model.json",
+      "source_sha256": "740e8ddbfe92dad77d51c10c57d2261164dc8c39fd27421440110c749c7d722d",
+      "published_sha256": "740e8ddbfe92dad77d51c10c57d2261164dc8c39fd27421440110c749c7d722d",
+      "source_bytes": 5480,
+      "published_bytes": 5480,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-swapped/result.json",
+      "source_sha256": "a96c29e3b467cb73ef39d861b89e91bfa3331411e9363ef97207e9c6ec869f47",
+      "published_sha256": "a96c29e3b467cb73ef39d861b89e91bfa3331411e9363ef97207e9c6ec869f47",
+      "source_bytes": 311,
+      "published_bytes": 311,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-05-swapped/routing_decision.json",
+      "source_sha256": "e1903e5fe891db7a6a0931d573b69034c83009c25f0d8e1c882587311702d5f2",
+      "published_sha256": "e1903e5fe891db7a6a0931d573b69034c83009c25f0d8e1c882587311702d5f2",
+      "source_bytes": 12656,
+      "published_bytes": 12656,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-06/model.json",
+      "source_sha256": "a9559d457308de59a9cb9aa5952032c24867eaaa8ba9f8f1178d66cdb131a86d",
+      "published_sha256": "a9559d457308de59a9cb9aa5952032c24867eaaa8ba9f8f1178d66cdb131a86d",
+      "source_bytes": 2487,
+      "published_bytes": 2487,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-06/result.json",
+      "source_sha256": "2798a0157f0c3c66d1ea20ad405b67280fe1edd15a32225ef4305a9843f9da09",
+      "published_sha256": "2798a0157f0c3c66d1ea20ad405b67280fe1edd15a32225ef4305a9843f9da09",
+      "source_bytes": 247,
+      "published_bytes": 247,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-06/routing_decision.json",
+      "source_sha256": "d21959135d6f6c3150aec7b0b0b20cd0ff4a4cf886d5ce76db2a011acfe73688",
+      "published_sha256": "d21959135d6f6c3150aec7b0b0b20cd0ff4a4cf886d5ce76db2a011acfe73688",
+      "source_bytes": 11509,
+      "published_bytes": 11509,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-07/model.json",
+      "source_sha256": "834862ad3444f931d5a48a11c35ee24c9f1a3cf1ad0a3787aeb8661336c8b759",
+      "published_sha256": "834862ad3444f931d5a48a11c35ee24c9f1a3cf1ad0a3787aeb8661336c8b759",
+      "source_bytes": 3588,
+      "published_bytes": 3588,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-07/result.json",
+      "source_sha256": "6a37001ea169b29a4cfbba6dba5dafa87f04d821e7ada35ff830bfc6ebc677bb",
+      "published_sha256": "6a37001ea169b29a4cfbba6dba5dafa87f04d821e7ada35ff830bfc6ebc677bb",
+      "source_bytes": 249,
+      "published_bytes": 249,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-07/routing_decision.json",
+      "source_sha256": "0ffc926aab65bdb936dfd1945e5d52034f0634174cf2bfabd1cfc0ffd71f0302",
+      "published_sha256": "0ffc926aab65bdb936dfd1945e5d52034f0634174cf2bfabd1cfc0ffd71f0302",
+      "source_bytes": 11516,
+      "published_bytes": 11516,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-infeasible/model.json",
+      "source_sha256": "ed6708cfc7569f06dfdb13367ca4596e7d1906325631055ea80d44cb82ae3d73",
+      "published_sha256": "ed6708cfc7569f06dfdb13367ca4596e7d1906325631055ea80d44cb82ae3d73",
+      "source_bytes": 1292,
+      "published_bytes": 1292,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-infeasible/result.json",
+      "source_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "published_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "source_bytes": 309,
+      "published_bytes": 309,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-infeasible/routing_decision.json",
+      "source_sha256": "df583ed284bbe6d4ca084a4692b6caf6723d8f84db59b2523788f24532b5e155",
+      "published_sha256": "df583ed284bbe6d4ca084a4692b6caf6723d8f84db59b2523788f24532b5e155",
+      "source_bytes": 11904,
+      "published_bytes": 11904,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-unbounded/model.json",
+      "source_sha256": "8126001fe41f1f4460c1fdf3b29059a3b58427f7822004066ebc1bcb18845bdc",
+      "published_sha256": "8126001fe41f1f4460c1fdf3b29059a3b58427f7822004066ebc1bcb18845bdc",
+      "source_bytes": 1081,
+      "published_bytes": 1081,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-unbounded/result.json",
+      "source_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "published_sha256": "c085b254ccb5c5e7081ace12bea3578f0b42b5b85f7d73fb1fbe23816b30fbb7",
+      "source_bytes": 309,
+      "published_bytes": 309,
+      "redacted": false
+    },
+    {
+      "path": "base-routing-examples/evidence/P5-10-unbounded/routing_decision.json",
+      "source_sha256": "4064c96f2263d90edc8ac806b6a4932afb4226452c8473d96e045181ecbdcd68",
+      "published_sha256": "4064c96f2263d90edc8ac806b6a4932afb4226452c8473d96e045181ecbdcd68",
+      "source_bytes": 11904,
+      "published_bytes": 11904,
+      "redacted": false
+    },
+    {
+      "path": "focused-evidence.log",
+      "source_sha256": "91dc3c5592489a27619c2976a6e87426282a22a805524cdb6e36e2e5258902cd",
+      "published_sha256": "91dc3c5592489a27619c2976a6e87426282a22a805524cdb6e36e2e5258902cd",
+      "source_bytes": 99,
+      "published_bytes": 99,
+      "redacted": false
+    },
+    {
+      "path": "focused-evidence.xml",
+      "source_sha256": "ce21b9b472ba2e7dcac4537d707e7b4e4343fd557e02c85f05e6c9a25618eb12",
+      "published_sha256": "6e08233aa1552a9614df43fe509dd1befe85aebad2631705a25a82bd9c9e62e4",
+      "source_bytes": 7462,
+      "published_bytes": 7449,
+      "redacted": true
+    },
+    {
+      "path": "mock-probe-evidence/test_ambiguous_formulation_wai0/job-1/result.json",
+      "source_sha256": "d5c60613e0fd5604293781f64b254e07819e5464bda346fd86819d4cb7e97f4f",
+      "published_sha256": "d5c60613e0fd5604293781f64b254e07819e5464bda346fd86819d4cb7e97f4f",
+      "source_bytes": 4621,
+      "published_bytes": 4621,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_ambiguous_formulation_wai0/job-1/routing_decision.json",
+      "source_sha256": "fe2e345c941e7403669f643d3070a2669138db0410522c3381800aedc55f67d1",
+      "published_sha256": "fe2e345c941e7403669f643d3070a2669138db0410522c3381800aedc55f67d1",
+      "source_bytes": 3963,
+      "published_bytes": 3963,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_ambiguous_formulation_wai1/job-1/result.json",
+      "source_sha256": "5992aa588ba7bf7014aa0fd51989874e34625e9b10afb4b9d7dd0815d6e8373c",
+      "published_sha256": "5992aa588ba7bf7014aa0fd51989874e34625e9b10afb4b9d7dd0815d6e8373c",
+      "source_bytes": 4655,
+      "published_bytes": 4655,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_ambiguous_formulation_wai1/job-1/routing_decision.json",
+      "source_sha256": "343ebb421f8a54774023945346d4c4e8af3909f4256b3be000a04737872219c2",
+      "published_sha256": "343ebb421f8a54774023945346d4c4e8af3909f4256b3be000a04737872219c2",
+      "source_bytes": 3990,
+      "published_bytes": 3990,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_direct_supplied_limits_ca0/job-1/result.json",
+      "source_sha256": "322f953cfef6dd216533c74ac8a0e4d001e38c3169038fb609ad8df4c01d3371",
+      "published_sha256": "322f953cfef6dd216533c74ac8a0e4d001e38c3169038fb609ad8df4c01d3371",
+      "source_bytes": 624,
+      "published_bytes": 624,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_direct_supplied_limits_ca0/job-1/routing_decision.json",
+      "source_sha256": "5c39696c522d7cecacb21d6a6edb23c4359d80d98bbd1486c71441e72b98ecbf",
+      "published_sha256": "5c39696c522d7cecacb21d6a6edb23c4359d80d98bbd1486c71441e72b98ecbf",
+      "source_bytes": 14994,
+      "published_bytes": 14994,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_disabled_catalog_pair_not0/job-1/result.json",
+      "source_sha256": "e9a2a116e4ebd046af375b12e386ce497ce73c39636b93accd2398a194297436",
+      "published_sha256": "e9a2a116e4ebd046af375b12e386ce497ce73c39636b93accd2398a194297436",
+      "source_bytes": 624,
+      "published_bytes": 624,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_disabled_catalog_pair_not0/job-1/routing_decision.json",
+      "source_sha256": "50ce1ec24613019b6da21f014d4b755f916683289a244b9c4cc3cd5c101afca2",
+      "published_sha256": "50ce1ec24613019b6da21f014d4b755f916683289a244b9c4cc3cd5c101afca2",
+      "source_bytes": 694258,
+      "published_bytes": 694258,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_direct_hiGHS_and_0/job-1/result.json",
+      "source_sha256": "c2ce4823e5710fdca0e19b6eec54dba345412601c47e1519b5fe2a8f6633dd82",
+      "published_sha256": "c2ce4823e5710fdca0e19b6eec54dba345412601c47e1519b5fe2a8f6633dd82",
+      "source_bytes": 624,
+      "published_bytes": 624,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_direct_hiGHS_and_0/job-1/routing_decision.json",
+      "source_sha256": "8a00d47953e5a15b4d57a195b4c6c93b8f1cab477812c73f8928fcf8a8ee9e0d",
+      "published_sha256": "8a00d47953e5a15b4d57a195b4c6c93b8f1cab477812c73f8928fcf8a8ee9e0d",
+      "source_bytes": 37220,
+      "published_bytes": 37220,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_direct_hiGHS_and_0/job-2/result.json",
+      "source_sha256": "f0c3bb837232de916c8663ca107a45d4679533a831964731ffa0e331c95fd398",
+      "published_sha256": "f0c3bb837232de916c8663ca107a45d4679533a831964731ffa0e331c95fd398",
+      "source_bytes": 624,
+      "published_bytes": 624,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_direct_hiGHS_and_0/job-2/routing_decision.json",
+      "source_sha256": "6b999d4bcebc739be9df70a89614e98b683dcb73d64dfa408af8b828dc9f098e",
+      "published_sha256": "6b999d4bcebc739be9df70a89614e98b683dcb73d64dfa408af8b828dc9f098e",
+      "source_bytes": 12469,
+      "published_bytes": 12469,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_with_historical_u0/job-1/result.json",
+      "source_sha256": "f391ffde8a42b139820abedb262404af24984abddebdf2ca6352acba00c3fb10",
+      "published_sha256": "f391ffde8a42b139820abedb262404af24984abddebdf2ca6352acba00c3fb10",
+      "source_bytes": 856,
+      "published_bytes": 856,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_hard_fe_with_historical_u0/job-1/routing_decision.json",
+      "source_sha256": "00b12ca7256208458084a44c32f32f7a3307a65173cf1d929beb0147f4bb366e",
+      "published_sha256": "00b12ca7256208458084a44c32f32f7a3307a65173cf1d929beb0147f4bb366e",
+      "source_bytes": 12749,
+      "published_bytes": 12749,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_nonlinear_constraint_lp_a0/job-1/result.json",
+      "source_sha256": "451ac65ae7a46c3cfa68b98f284ed55c0ffb4d034eaebea93e57f8e2c6a99e4b",
+      "published_sha256": "451ac65ae7a46c3cfa68b98f284ed55c0ffb4d034eaebea93e57f8e2c6a99e4b",
+      "source_bytes": 974,
+      "published_bytes": 974,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_nonlinear_constraint_lp_a0/job-1/routing_decision.json",
+      "source_sha256": "098c5ef66946e4daf348822869ba7c8c54f48a6f412ee189131aeb9d5c8bb59a",
+      "published_sha256": "098c5ef66946e4daf348822869ba7c8c54f48a6f412ee189131aeb9d5c8bb59a",
+      "source_bytes": 50915,
+      "published_bytes": 50915,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_optional_addon_missing_is0/job-1/result.json",
+      "source_sha256": "f3b0461fdeefc7377cb46b07c3047ba1c53472c3453a9bd8c739491f25827f8f",
+      "published_sha256": "f3b0461fdeefc7377cb46b07c3047ba1c53472c3453a9bd8c739491f25827f8f",
+      "source_bytes": 624,
+      "published_bytes": 624,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_optional_addon_missing_is0/job-1/routing_decision.json",
+      "source_sha256": "2acf5507c4b5e9d4d3f0ab4cac43f73bd58825951316c5a025b6318359b062e9",
+      "published_sha256": "2acf5507c4b5e9d4d3f0ab4cac43f73bd58825951316c5a025b6318359b062e9",
+      "source_bytes": 24101,
+      "published_bytes": 24101,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/README.txt",
+      "source_sha256": "e26acc6ce6a434e2cc135d2e120bff65fd1ff382a3bcf89aaf7f2ef2033cf617",
+      "published_sha256": "e26acc6ce6a434e2cc135d2e120bff65fd1ff382a3bcf89aaf7f2ef2033cf617",
+      "source_bytes": 122,
+      "published_bytes": 122,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/report.html",
+      "source_sha256": "1f0478afbe8c654e8e25689ace05df00e0e3aa27b3e87c8e86c457754590b73f",
+      "published_sha256": "1f0478afbe8c654e8e25689ace05df00e0e3aa27b3e87c8e86c457754590b73f",
+      "source_bytes": 35491,
+      "published_bytes": 35491,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/report.json",
+      "source_sha256": "152ad3c1e7333d6e99eec4e38b5b5c6279c68e118aacb1ca2551ee1b177f58d8",
+      "published_sha256": "152ad3c1e7333d6e99eec4e38b5b5c6279c68e118aacb1ca2551ee1b177f58d8",
+      "source_bytes": 22675,
+      "published_bytes": 22675,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/result.json",
+      "source_sha256": "f558d5fe850e6c8fd27d0e4230fd8312567e131c9f93f4c1c03aaf20c9746421",
+      "published_sha256": "f558d5fe850e6c8fd27d0e4230fd8312567e131c9f93f4c1c03aaf20c9746421",
+      "source_bytes": 277,
+      "published_bytes": 277,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_12_saved_routing_recor0/job-1/routing_decision.json",
+      "source_sha256": "579234b9d1662d5c5ac665d0b15c230ac28a63f2774e45a55ddf9bc73af4ac84",
+      "published_sha256": "579234b9d1662d5c5ac665d0b15c230ac28a63f2774e45a55ddf9bc73af4ac84",
+      "source_bytes": 5793,
+      "published_bytes": 5793,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_denied_catalog_option_0/job-1/result.json",
+      "source_sha256": "6f89713119e3067d82c30168fa261b27e19d4f82e9987084e29cff0022dc9305",
+      "published_sha256": "6f89713119e3067d82c30168fa261b27e19d4f82e9987084e29cff0022dc9305",
+      "source_bytes": 274,
+      "published_bytes": 274,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_denied_catalog_option_0/job-1/routing_decision.json",
+      "source_sha256": "ccb37ceab0d86065530b58c931575811155b122505828744ef84ea47ee8eb542",
+      "published_sha256": "ccb37ceab0d86065530b58c931575811155b122505828744ef84ea47ee8eb542",
+      "source_bytes": 2749,
+      "published_bytes": 2749,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_routing_record_does_no0/job-1/result.json",
+      "source_sha256": "2fdc9eb1b1bd6faa0d9c61f3308de5db4e7303328989a597a4c991269064f4ee",
+      "published_sha256": "2fdc9eb1b1bd6faa0d9c61f3308de5db4e7303328989a597a4c991269064f4ee",
+      "source_bytes": 274,
+      "published_bytes": 274,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_p5_routing_record_does_no0/job-1/routing_decision.json",
+      "source_sha256": "c127f0d48b83d0836149f95cd7dd24e2f215fca8a651e68e6fb88730a0804e97",
+      "published_sha256": "c127f0d48b83d0836149f95cd7dd24e2f215fca8a651e68e6fb88730a0804e97",
+      "source_bytes": 5375,
+      "published_bytes": 5375,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_routing_summary_reference0/job-1/result.json",
+      "source_sha256": "ec4f914758d5f60cdaff1047a143c307a0b592d3e94aa29c307212102fdf7f99",
+      "published_sha256": "ec4f914758d5f60cdaff1047a143c307a0b592d3e94aa29c307212102fdf7f99",
+      "source_bytes": 274,
+      "published_bytes": 274,
+      "redacted": false
+    },
+    {
+      "path": "mock-probe-evidence/test_routing_summary_reference0/job-1/routing_decision.json",
+      "source_sha256": "10e8129748a87ebfb548279f8ff0d52be03deccd821aefc8354b9dd1ff25d860",
+      "published_sha256": "10e8129748a87ebfb548279f8ff0d52be03deccd821aefc8354b9dd1ff25d860",
+      "source_bytes": 2307,
+      "published_bytes": 2307,
+      "redacted": false
+    },
+    {
+      "path": "numeric-collection.log",
+      "source_sha256": "509970430e603cefd627dd98b1b8d0ad1913724a7ff0176244c8588f7883fb4c",
+      "published_sha256": "509970430e603cefd627dd98b1b8d0ad1913724a7ff0176244c8588f7883fb4c",
+      "source_bytes": 1688,
+      "published_bytes": 1688,
+      "redacted": false
+    },
+    {
+      "path": "numerical-acceptance-plan.json",
+      "source_sha256": "f9b6fd7333de459527f9d05119d534be904ce0b6a74236b0e4501a17316fc3f0",
+      "published_sha256": "f9b6fd7333de459527f9d05119d534be904ce0b6a74236b0e4501a17316fc3f0",
+      "source_bytes": 4826,
+      "published_bytes": 4826,
+      "redacted": false
+    },
+    {
+      "path": "prepare_routing_examples.py",
+      "source_sha256": "ec88955764a0709453ceb8ad190f3cf706c7e7327bfaff4df8631891631304ee",
+      "published_sha256": "ec88955764a0709453ceb8ad190f3cf706c7e7327bfaff4df8631891631304ee",
+      "source_bytes": 4499,
+      "published_bytes": 4499,
+      "redacted": false
+    },
+    {
+      "path": "summary.json",
+      "source_sha256": "5f25f6908f1bbd11be6dc0a134fd7020edb83b9adb96e5621817c64c193744e9",
+      "published_sha256": "5f25f6908f1bbd11be6dc0a134fd7020edb83b9adb96e5621817c64c193744e9",
+      "source_bytes": 4211,
+      "published_bytes": 4211,
+      "redacted": false
+    }
+  ]
+}

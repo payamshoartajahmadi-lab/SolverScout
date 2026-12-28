@@ -5,8 +5,8 @@ from uuid import uuid4
 
 import pytest
 
+from qualification_fixtures import base_report
 from p_mc_optimizer.catalog import store as catalog_module
-from p_mc_optimizer.catalog.models import QualificationReport
 from p_mc_optimizer.catalog.qualification import _problem
 from p_mc_optimizer.catalog.trials import _request_for_configuration, apply_budget_configuration
 from p_mc_optimizer.domain.models import DomainError, ExecutionRequest
@@ -23,10 +23,7 @@ _IDENTIFIERS={_GWO,"mealpy:swarm_based.WOA:OriginalWOA","mealpy:evolutionary_bas
 
 @pytest.fixture
 def admission(tmp_path,monkeypatch):
-    def controlled_base(config,**kwargs):
-        return QualificationReport(config_id=config.config_id,status="qualified",pilot_500_compatible=True,
-                                   checks=(),environment=catalog_module.environment_id())
-    monkeypatch.setattr(catalog_module,"qualify_configuration",controlled_base)
+    monkeypatch.setattr(catalog_module,"qualify_configuration",base_report)
     calls=[]
     with local_api(tmp_path,fixture_transport([{"ok":True}],calls)) as (repo,client,address,token):
         store=catalog_module.CatalogStore(repo.path)

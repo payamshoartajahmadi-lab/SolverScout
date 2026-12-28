@@ -1,0 +1,32 @@
+{
+  "data_kind": "synthetic",
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "source": "frozen R1 fixture plus R3/R4 E/E2/F scenario builders",
+  "fresh_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "real_api_calls": 0,
+  "inputs": {
+    "benchmark_research.json": {
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "performance_matrix.jsonl": {
+      "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+      "bytes": 8701780
+    },
+    "performance_matrix.meta.json": {
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "references.json": {
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "run_performance_matrix.py": {
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "rows": 2880,
+  "expected_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48"
+}

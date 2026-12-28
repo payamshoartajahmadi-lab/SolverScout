@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "scope": "real product render functions + Streamlit AppTest (no browser)",
+  "A": {
+    "job_id": "98cf63b1-554f-4dce-a19c-0ef5a8ffdea7",
+    "configuration_count_display": "4",
+    "method_count_display": "3",
+    "snapshot_method_count": 3,
+    "snapshot_configuration_count": 4,
+    "best_x": [
+      1.0,
+      -1.0
+    ],
+    "objective": -1.0,
+    "source": {
+      "phase": "pilot",
+      "execution_id": "0a843b3d-33bb-487a-b8be-cf3222e4e55d",
+      "trial_id": "a5aec91d-d9ca-4d2b-bef3-5f2819582dcb",
+      "algorithm_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "evaluation_id": "edcbd5a4-897f-4d4b-a4ec-f6b45e63a207",
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "catalog_hash": "da4fd4a9c6a4e547c9ac182135a811113f547115b3c9b6f3aa12bdfda3f3e670",
+      "parameters": {
+        "cr": 0.9,
+        "epoch": 100000,
+        "pop_size": 40,
+        "strategy": 0,
+        "wf": 0.7
+      },
+      "effective_config_hash": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "effective_parameters": {
+        "cr": 0.9,
+        "epoch": 100000,
+        "pop_size": 40,
+        "strategy": 0,
+        "wf": 0.7
+      }
+    },
+    "fe_total": 5502,
+    "fe_display": {
+      "budget_allowed": 5502,
+      "total_started": 5502,
+      "main_started": 500,
+      "pilot_started": 4500,
+      "numeric_compute_seconds": 14.032097415997669,
+      "wall_seconds": 14.612618,
+      "llm_seconds": 0.0002880419997381978
+    },
+    "tie_break": [
+      "median_score",
+      "normalized_iqr",
+      "algorithm_id"
+    ],
+    "ranking": [
+      "mealpy:evolutionary_based.DE:OriginalDE",
+      "mealpy:swarm_based.ABC:OriginalABC",
+      "mealpy:swarm_based.PSO:OriginalPSO"
+    ]
+  },
+  "B": {
+    "job_id": "d6b7965c-1a5b-4153-8951-0449c7354374",
+    "solution": {
+      "x1": 2.0,
+      "x2": 2.0
+    },
+    "objectives": [
+      10.0
+    ],
+    "verification": "verified_feasible",
+    "known_verification_fe": 1,
+    "total_fe": null,
+    "historical_raw_objective_bound": 0.0,
+    "historical_lp_warning_displayed": true
+  },
+  "original_archive_sha256_before_after": {
+    "A/A-evidence.json": "6c4116dc61d994566873ef44ee60b45f093e2900995c2cc98dad0212c640dfbe",
+    "A/A-plan.json": "57781f6ac1eab86878148dcfffb48b9e83faf08347d122a789c21516ed6c8968",
+    "A/A-report-final-view.html": "eecc6760593e00f9dcff0837031272633c8eb35184997751a378bb3272417893",
+    "A/A-report.html": "ac8a8f0777911f6a337601ec89d9eab323ff7f562b2a3c19b1fa20d0daa67a4f",
+    "A/A-report.json": "bbe9fcc84683e954e8c1a0349bd3e1aa90619909e55f0fb6511ab588f5a01f1e",
+    "A/history-ui-final.json": "d6233a1d73fbbf52d719e1401cbec7f6bf59e721f0c305861c7b4227ff568700",
+    "A/history-ui.json": "d6233a1d73fbbf52d719e1401cbec7f6bf59e721f0c305861c7b4227ff568700",
+    "B/before-approval.json": "c7e6840a8bd2bc7e5292f4d2c14dc60d82e13c38cb878254025a326cdee65921",
+    "B/events.json": "015d65b267ca42ecfb8ab6c7d8d7b96a0326f5382c3dbbef9bb49f2ce04d2f62",
+    "B/history-ui-final.json": "fdf35bf34b7ea76c82d24086961a22526c51fe0642cb6431403e4e453b5999ce",
+    "B/history-ui.json": "fdf35bf34b7ea76c82d24086961a22526c51fe0642cb6431403e4e453b5999ce",
+    "B/report.html": "89cb03fdfb317709678c0888a0fe00866af3f571f7fec440b77c39ee4e3743d8",
+    "B/report.json": "cd6542b32e19d1f33f0d014113396accfe942f7c1259bcaaa86d723615244a0b",
+    "B/summary.json": "2b143fd353057345e7ba586d2567b1a85af0ec55337613591f276c00786a2745"
+  },
+  "derived_html_sha256": {
+    "A-report.html": "b2f05867343a66c8c4367bfbc4153f25380d73a27831f2a4bb80f5d32124b75a",
+    "B-report.html": "bd804932ace620f5cf3f5f2c89e34a695a675fab64c52289f83a8d0ede0fb0e3"
+  },
+  "provider_requests": 0,
+  "solver_dispatches": 0,
+  "objective_evaluations": 0
+}

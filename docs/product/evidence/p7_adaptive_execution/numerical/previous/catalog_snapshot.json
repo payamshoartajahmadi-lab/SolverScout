@@ -1,0 +1,316 @@
+{
+  "schema_version": "2.0",
+  "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+  "cards": [
+    {
+      "schema_version": "2.0",
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "family_id": "de",
+      "library_version": "3.0.3",
+      "adapter_version": "2.0",
+      "seed_identity": "de.original",
+      "configuration": {
+        "schema_version": "2.0",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "library_version": "3.0.3",
+        "adapter_version": "2.0",
+        "parameters": [
+          {
+            "name": "cr",
+            "value": 0.9
+          },
+          {
+            "name": "epoch",
+            "value": 100000
+          },
+          {
+            "name": "pop_size",
+            "value": 30
+          },
+          {
+            "name": "strategy",
+            "value": 0
+          },
+          {
+            "name": "wf",
+            "value": 0.7
+          }
+        ],
+        "boundary_repair": "MEALPY FloatVar clipping",
+        "mode": "single"
+      },
+      "qualified_report": {
+        "schema_version": "2.0",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "43b7dbe7c5c123b75c2761cf831bb838bf02ea09842316d3c7516cf6414426fe",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8254848329997913
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "3f71848433b6738a72062db2b7500731f16fd64868737f82f5f9200e15f95034",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8276636659993528
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "a776dd79ecddff588a531fe34fc8c53b4ca0426977d80f2ff15c89e6f0b16b52",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8544303329999821
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "a405b605a5c1df9d3a517d157c6fda7a23000bd0ad50c426c73f83ff9fc82fde",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7894127499985188
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "d9428862af1141fc6fe93175fbd4bf4b16db1bc183a9d4cd82684f249c4187db",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.7422218749998137
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "2bafa8ea40b4da76974339d3f1dedf3d3dd4f04223cc737bffd96676d622ed57",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.719767458998831
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      "min_dimension": 2,
+      "max_dimension": 30,
+      "deterministic_continuous_single_objective": true,
+      "pilot_500_compatible": true
+    },
+    {
+      "schema_version": "2.0",
+      "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "family_id": "abc",
+      "library_version": "3.0.3",
+      "adapter_version": "2.0",
+      "seed_identity": "abc.original",
+      "configuration": {
+        "schema_version": "2.0",
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "library_version": "3.0.3",
+        "adapter_version": "2.0",
+        "parameters": [
+          {
+            "name": "epoch",
+            "value": 100000
+          },
+          {
+            "name": "n_limits",
+            "value": 50
+          },
+          {
+            "name": "pop_size",
+            "value": 30
+          }
+        ],
+        "boundary_repair": "MEALPY FloatVar clipping",
+        "mode": "single"
+      },
+      "qualified_report": {
+        "schema_version": "2.0",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "0cebae36a1c7c94bd0a42f67f61231acd2162b04bcbabe9c03ca423a7182acd2",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.839967957999761
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "499bf528f0ac41c8f3e1fbded9a611c791a2b9f708d5b5da6f524318578dcb2e",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8496041250000417
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "05bec4f9aedec64d418e9e0d659449ac4ec7ed402575992076cb2d75c9c249d3",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.860790624999936
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "6545ba804b02ee9233605012a4c577e279fc2cc7e7c9ef1118438c7c46d5068c",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8187414590011031
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "32e32e09e0dd1a00017dfe35a9e0673c4e4c4b9052cb199b615f374c76320b67",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8312124999993102
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "cc3b8a714873d50957d6cd512f0c4cbdceadb8cb495b20c1b310986f2241b7fb",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.8304335000011633
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      "min_dimension": 2,
+      "max_dimension": 30,
+      "deterministic_continuous_single_objective": true,
+      "pilot_500_compatible": true
+    },
+    {
+      "schema_version": "2.0",
+      "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+      "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+      "family_id": "pso",
+      "library_version": "3.0.3",
+      "adapter_version": "2.0",
+      "seed_identity": "pso.original",
+      "configuration": {
+        "schema_version": "2.0",
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "library_version": "3.0.3",
+        "adapter_version": "2.0",
+        "parameters": [
+          {
+            "name": "c1",
+            "value": 2.05
+          },
+          {
+            "name": "c2",
+            "value": 2.05
+          },
+          {
+            "name": "epoch",
+            "value": 100000
+          },
+          {
+            "name": "pop_size",
+            "value": 30
+          },
+          {
+            "name": "w",
+            "value": 0.4
+          }
+        ],
+        "boundary_repair": "MEALPY uniform resampling then FloatVar clipping",
+        "mode": "single"
+      },
+      "qualified_report": {
+        "schema_version": "2.0",
+        "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+        "status": "qualified",
+        "pilot_500_compatible": true,
+        "checks": [
+          {
+            "check": "sphere_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "1731d6f1be010e1267a4c57a4ae5425671649939d78a01da89116a79a7e76c20",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8308653330004745
+          },
+          {
+            "check": "sphere_2d_replay",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e1eda3cc18dabc3cc528e35fbc35860482c36f1ac8b630925ecc828b5ed9e8ff",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8650696250006149
+          },
+          {
+            "check": "rosenbrock_2d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "b9b606495e4551c2936bd4a795cdad197d0db2860fe24f8a3260e22329348c89",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.8882667500001844
+          },
+          {
+            "check": "shifted_10d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "0e698e35a61d9df5deaacb3e827bd501e1396bcff28709e6ddd90154697c58ed",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9133904169993912
+          },
+          {
+            "check": "shifted_30d",
+            "status": "passed",
+            "started_evaluations": 500,
+            "charged_unknown": 0,
+            "history_sha256": "e73e00ed7b5a3556ae6a91732d7c179f1e66fc56f3909097aaa4003320cff508",
+            "outcome": "evaluation_budget",
+            "elapsed_seconds": 0.9471152080004686
+          },
+          {
+            "check": "controlled_failure",
+            "status": "passed",
+            "started_evaluations": 1,
+            "charged_unknown": 0,
+            "history_sha256": "900f5d65a1b0d69e6b11387994d95280376882bba31e3d8cd532c3d7b964e0d5",
+            "outcome": "OBJECTIVE_EVALUATION_FAILED",
+            "elapsed_seconds": 0.7610487919992011
+          }
+        ],
+        "environment": "2.0:Darwin:arm64:3.12:numpy1.26.0"
+      },
+      "min_dimension": 2,
+      "max_dimension": 30,
+      "deterministic_continuous_single_objective": true,
+      "pilot_500_compatible": true
+    }
+  ]
+}

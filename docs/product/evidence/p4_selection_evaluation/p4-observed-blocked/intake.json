@@ -1,0 +1,94 @@
+{
+  "schema_version": "solverscout.p4.intake/1",
+  "data_kind": "observed",
+  "permission": {
+    "status": "NOT_PROVIDED",
+    "allow_analysis": false,
+    "allow_training": false,
+    "professor_review": {
+      "status": "PENDING_PROFESSOR_REVIEW",
+      "reviewed_settings": {
+        "seed_aggregation": "NOT_REVIEWED",
+        "primary_effect": "NOT_REVIEWED",
+        "wilcoxon_direction": "NOT_REVIEWED",
+        "zero_treatment": "NOT_REVIEWED",
+        "multiple_comparisons": "NOT_REVIEWED",
+        "cost_treatment": "NOT_REVIEWED"
+      }
+    }
+  },
+  "before": {
+    "matrix": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "metadata": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "manifest": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "references": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "runner": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    }
+  },
+  "after": {
+    "matrix": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "metadata": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "manifest": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "references": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    },
+    "runner": {
+      "status": "MISSING",
+      "sha256": null,
+      "bytes": null
+    }
+  },
+  "authorization_before": {
+    "status": "MISSING",
+    "sha256": null,
+    "bytes": null
+  },
+  "authorization_after": {
+    "status": "MISSING",
+    "sha256": null,
+    "bytes": null
+  },
+  "unchanged": true,
+  "analyzer_hashes_match": null,
+  "analyzer_checkout_before": {
+    "commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "dirty": false
+  },
+  "analyzer_checkout_after": {
+    "commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "dirty": false
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "data_kind": "synthetic",
+  "plan": {
+    "ref": "a79c24b5-9e6c-4fc9-a832-61dbdfc08140",
+    "sha256": "05b67f2651e7de137b631e95ba80d1bb7d7c55dd3ffea3d8a4be687374c24a4b",
+    "kind": "execution_plan",
+    "schema_version": "execution_plan.v1",
+    "invocation_id": "main",
+    "job_id": "job",
+    "quota": 3000,
+    "seconds": 30.0,
+    "phase": "direct",
+    "problem_ref": "p"
+  },
+  "inflight": {
+    "known_fe": 1500,
+    "reserved_fe": 3000,
+    "unknown_fe_charged": 0,
+    "unknown_fe_unbounded": false,
+    "total_fe": null,
+    "fe_limit": 6000,
+    "free_fe": 1500,
+    "coverage": "partial",
+    "compute_seconds": 9.0,
+    "reserved_seconds": 30.0,
+    "reserved_active_seconds": 30.0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_active_seconds_charged": 0.0,
+    "free_seconds": 141.0,
+    "free_compute_seconds": 141.0,
+    "free_active_seconds": 560.0,
+    "model_timeout_seconds": 90,
+    "profile_breakdown": {
+      "preflight_known_fe": 8,
+      "profile_sample_known_fe": 492
+    },
+    "tool_used": 4,
+    "tool_limit": 20,
+    "tools_remaining": 16,
+    "model_used": 0,
+    "model_limit": 10,
+    "models_remaining": 10,
+    "unresolved": [
+      "main"
+    ],
+    "phases": {
+      "profile_problem": {
+        "known_fe": 500,
+        "compute_seconds": 3.0,
+        "invocations": 1
+      },
+      "run_solver": {
+        "known_fe": 1000,
+        "compute_seconds": 6.0,
+        "invocations": 2
+      },
+      "direct": {
+        "known_fe": 0,
+        "compute_seconds": 0.0,
+        "invocations": 1
+      }
+    }
+  },
+  "settled": {
+    "known_fe": 4200,
+    "reserved_fe": 0,
+    "unknown_fe_charged": 0,
+    "unknown_fe_unbounded": false,
+    "total_fe": 4200,
+    "fe_limit": 6000,
+    "free_fe": 1800,
+    "coverage": "complete",
+    "compute_seconds": 12.0,
+    "reserved_seconds": 0.0,
+    "reserved_active_seconds": 0.0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_active_seconds_charged": 0.0,
+    "free_seconds": 168.0,
+    "free_compute_seconds": 168.0,
+    "free_active_seconds": 590.0,
+    "model_timeout_seconds": 90,
+    "profile_breakdown": {
+      "preflight_known_fe": 8,
+      "profile_sample_known_fe": 492
+    },
+    "tool_used": 4,
+    "tool_limit": 20,
+    "tools_remaining": 16,
+    "model_used": 0,
+    "model_limit": 10,
+    "models_remaining": 10,
+    "unresolved": [],
+    "phases": {
+      "profile_problem": {
+        "known_fe": 500,
+        "compute_seconds": 3.0,
+        "invocations": 1
+      },
+      "run_solver": {
+        "known_fe": 1000,
+        "compute_seconds": 6.0,
+        "invocations": 2
+      },
+      "direct": {
+        "known_fe": 2700,
+        "compute_seconds": 3.0,
+        "invocations": 1
+      }
+    }
+  },
+  "outcome": {
+    "ref": "fffc8387-c2ac-4e95-a8c8-9a0e8d66f779",
+    "kind": "execution_outcome",
+    "sha256": "a583a5b5f16be108d4a899692fffd1518687b7d5cfa89fac311236d4c72682c4",
+    "base_config_id": null,
+    "binding_status": "NO_RESULT",
+    "candidate_refs": [],
+    "effective_config_id": null,
+    "invocation_id": "main",
+    "invocation_outcome_sha256": "1d9ff10bab76fb1819b54829bd257b39ce80058973a95e40c2310c9705df07e7",
+    "job_id": "job",
+    "ledger_after": {
+      "compute_seconds": 12.0,
+      "coverage": "complete",
+      "fe_limit": 6000,
+      "free_active_seconds": 590.0,
+      "free_compute_seconds": 168.0,
+      "free_fe": 1800,
+      "free_seconds": 168.0,
+      "known_fe": 4200,
+      "model_limit": 10,
+      "model_timeout_seconds": 90,
+      "model_used": 0,
+      "models_remaining": 10,
+      "phases": {
+        "direct": {
+          "compute_seconds": 3.0,
+          "invocations": 1,
+          "known_fe": 2700
+        },
+        "profile_problem": {
+          "compute_seconds": 3.0,
+          "invocations": 1,
+          "known_fe": 500
+        },
+        "run_solver": {
+          "compute_seconds": 6.0,
+          "invocations": 2,
+          "known_fe": 1000
+        }
+      },
+      "profile_breakdown": {
+        "preflight_known_fe": 8,
+        "profile_sample_known_fe": 492
+      },
+      "reserved_active_seconds": 0.0,
+      "reserved_fe": 0,
+      "reserved_seconds": 0.0,
+      "tool_limit": 20,
+      "tool_used": 4,
+      "tools_remaining": 16,
+      "total_fe": 4200,
+      "unknown_active_seconds_charged": 0.0,
+      "unknown_compute_seconds_charged": 0.0,
+      "unknown_fe_charged": 0,
+      "unknown_fe_unbounded": false,
+      "unresolved": []
+    },
+    "phase": "direct",
+    "plan_ref": "a79c24b5-9e6c-4fc9-a832-61dbdfc08140",
+    "plan_sha256": "05b67f2651e7de137b631e95ba80d1bb7d7c55dd3ffea3d8a4be687374c24a4b",
+    "problem_ref": "p",
+    "problem_revision": null,
+    "problem_sha256": null,
+    "run_ref": null,
+    "run_sha256": null,
+    "schema_version": "execution_outcome.v1",
+    "seed": null,
+    "settled": true,
+    "status": "succeeded",
+    "supersedes_outcome_ref": null,
+    "termination_reason": null,
+    "usage": {
+      "compute_seconds": 3.0,
+      "evaluation_accounting": "metered",
+      "objective_evaluations": 2700
+    },
+    "verification_ref": null,
+    "verification_sha256": null
+  }
+}

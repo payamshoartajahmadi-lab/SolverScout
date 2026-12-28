@@ -75,9 +75,7 @@ class LibraryJobs(ResearchJobs):
     def freeze(self, request):
         if request.policy.policy_version != "2.1":
             return super().freeze(request)
-        catalog = self.catalog.snapshot()
-        if catalog.catalog_hash != request.catalog_hash:
-            raise ApiError(409, "STALE_CATALOG", "کاتالوگ تغییر کرده است. آن را بازخوانی کنید.")
+        catalog, catalog_data = self.freeze_catalog(request)
         sources = self.settings.get_sources(request.source_revision)
         if sources.revision != self.settings.get_sources().revision:
             raise ApiError(409, "SOURCE_CONFIG_CHANGED", "فهرست منابع تغییر کرده است.")
@@ -107,9 +105,7 @@ class LibraryJobs(ResearchJobs):
         )
         profile = self.llm.profile_snapshot(request.llm_profile.profile_id, request.llm_profile.revision,
                                             require_ready=False)
-        return {"catalog": catalog.model_dump(mode="json"), "research": snapshot.model_dump(mode="json"),
-                "llm_profile": profile, "numeric_execution": self.catalog.numeric_execution_snapshot(catalog),
-                "catalog_readiness": self.catalog_readiness(catalog)}
+        return {**catalog_data, "research": snapshot.model_dump(mode="json"), "llm_profile": profile}
 
     def _ready(self, job, snapshot):
         self.llm.require_ready(job["llm_profile"])

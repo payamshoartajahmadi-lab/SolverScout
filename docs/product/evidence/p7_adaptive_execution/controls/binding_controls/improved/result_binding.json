@@ -1,0 +1,128 @@
+{
+  "job_id": "bbd0bd06-5187-452e-aab3-36de31ee6f0d",
+  "objective_sense": "minimize",
+  "previous": {
+    "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "candidate_ref": "22dcea58-f857-452f-9932-051832d53890",
+    "candidate_sha256": "973beb18893bdcafc90fc2feadb2def070d166e06614c40e84e177107ece09ef",
+    "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "objective_value": 5.0,
+    "phase": "main",
+    "plan_ref": "d9c1f633-448b-49bb-aed1-23bd9b0a12e8",
+    "plan_sha256": "a1ede0499bcd0bda001e5dba90e37ba86f58e26dd0de19a9dc95cb9748401b5f",
+    "run_ref": "b2a2e40a-621a-4061-9446-ead1497d9140",
+    "run_sha256": "458513da27245faa2f727d0950d9b30006d8302a8d35709931fbc4c0dcd7ebb8",
+    "seed": 1405,
+    "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+    "values": {
+      "a": 2.0,
+      "z": 1.0
+    },
+    "verification_ref": "4a79d3df-95d4-4331-a9a8-6746ae49d083",
+    "verification_sha256": "103777390ba613ace626fd9619bdb352ba8682be728926737ef2c85d30b20abc",
+    "version": "3.0.3"
+  },
+  "problem_ref": "82dac121-7060-40a0-923c-2ce89eab7df8",
+  "problem_revision": 1,
+  "problem_sha256": "deaebd110961aff46a2db864bba40c23067de8b0035dfdbf4596dcb7a949b6a8",
+  "reason_code": null,
+  "refinement": {
+    "base_config_id": null,
+    "candidate_ref": "1ba16c85-5267-4c7e-9e52-a8d0e9a3fbc4",
+    "candidate_sha256": "ec2f8b80737e259a5f0de723d96d6b67f42590be4dba712b2838818b353e86cf",
+    "catalog_hash": null,
+    "config_id": null,
+    "effective_config_id": null,
+    "objective_value": 1.0,
+    "phase": "refinement",
+    "plan_ref": "7dc43af6-e43e-4164-a708-8c5bc0514655",
+    "plan_sha256": "91b2885f47b988d9812efeac637d14248e878345a2a79f8c81bebb4d3d290340",
+    "run_ref": "deada3e9-f219-4c2a-83b2-7c930800e9c2",
+    "run_sha256": "5ad2cdb7e01aca9f7c5d6df314252af5004ac6102b40870252bc08180b816ccf",
+    "seed": 1405,
+    "solver_id": "scipy.minimize.slsqp",
+    "values": {
+      "a": 0.0,
+      "z": 1.0
+    },
+    "verification_ref": "70d3eeee-b897-4d78-9407-788e3e3cee96",
+    "verification_sha256": "4188a277a586927cea346f0614dedbdf14e38bdaa4df96657efffd6bb64c9202",
+    "version": "1.16.3"
+  },
+  "refinement_decision": "REFINEMENT_IMPROVED",
+  "schema_version": "result_binding.v1",
+  "selected": {
+    "base_config_id": null,
+    "candidate_ref": "1ba16c85-5267-4c7e-9e52-a8d0e9a3fbc4",
+    "candidate_sha256": "ec2f8b80737e259a5f0de723d96d6b67f42590be4dba712b2838818b353e86cf",
+    "catalog_hash": null,
+    "config_id": null,
+    "effective_config_id": null,
+    "objective_value": 1.0,
+    "phase": "refinement",
+    "plan_ref": "7dc43af6-e43e-4164-a708-8c5bc0514655",
+    "plan_sha256": "91b2885f47b988d9812efeac637d14248e878345a2a79f8c81bebb4d3d290340",
+    "run_ref": "deada3e9-f219-4c2a-83b2-7c930800e9c2",
+    "run_sha256": "5ad2cdb7e01aca9f7c5d6df314252af5004ac6102b40870252bc08180b816ccf",
+    "seed": 1405,
+    "solver_id": "scipy.minimize.slsqp",
+    "values": {
+      "a": 0.0,
+      "z": 1.0
+    },
+    "verification_ref": "70d3eeee-b897-4d78-9407-788e3e3cee96",
+    "verification_sha256": "4188a277a586927cea346f0614dedbdf14e38bdaa4df96657efffd6bb64c9202",
+    "version": "1.16.3"
+  },
+  "status": "VERIFIED",
+  "verified": [
+    {
+      "base_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "candidate_ref": "22dcea58-f857-452f-9932-051832d53890",
+      "candidate_sha256": "973beb18893bdcafc90fc2feadb2def070d166e06614c40e84e177107ece09ef",
+      "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "effective_config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "objective_value": 5.0,
+      "phase": "main",
+      "plan_ref": "d9c1f633-448b-49bb-aed1-23bd9b0a12e8",
+      "plan_sha256": "a1ede0499bcd0bda001e5dba90e37ba86f58e26dd0de19a9dc95cb9748401b5f",
+      "run_ref": "b2a2e40a-621a-4061-9446-ead1497d9140",
+      "run_sha256": "458513da27245faa2f727d0950d9b30006d8302a8d35709931fbc4c0dcd7ebb8",
+      "seed": 1405,
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "values": {
+        "a": 2.0,
+        "z": 1.0
+      },
+      "verification_ref": "4a79d3df-95d4-4331-a9a8-6746ae49d083",
+      "verification_sha256": "103777390ba613ace626fd9619bdb352ba8682be728926737ef2c85d30b20abc",
+      "version": "3.0.3"
+    },
+    {
+      "base_config_id": null,
+      "candidate_ref": "1ba16c85-5267-4c7e-9e52-a8d0e9a3fbc4",
+      "candidate_sha256": "ec2f8b80737e259a5f0de723d96d6b67f42590be4dba712b2838818b353e86cf",
+      "catalog_hash": null,
+      "config_id": null,
+      "effective_config_id": null,
+      "objective_value": 1.0,
+      "phase": "refinement",
+      "plan_ref": "7dc43af6-e43e-4164-a708-8c5bc0514655",
+      "plan_sha256": "91b2885f47b988d9812efeac637d14248e878345a2a79f8c81bebb4d3d290340",
+      "run_ref": "deada3e9-f219-4c2a-83b2-7c930800e9c2",
+      "run_sha256": "5ad2cdb7e01aca9f7c5d6df314252af5004ac6102b40870252bc08180b816ccf",
+      "seed": 1405,
+      "solver_id": "scipy.minimize.slsqp",
+      "values": {
+        "a": 0.0,
+        "z": 1.0
+      },
+      "verification_ref": "70d3eeee-b897-4d78-9407-788e3e3cee96",
+      "verification_sha256": "4188a277a586927cea346f0614dedbdf14e38bdaa4df96657efffd6bb64c9202",
+      "version": "1.16.3"
+    }
+  ]
+}

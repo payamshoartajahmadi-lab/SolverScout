@@ -1,0 +1,18 @@
+{
+  "status": "APPROVED",
+  "user_approval": "تایید میکنم. پذیرش عددی P5 رو طبق طرح فریز‌شده و سقف‌های پیشنهادی اجرا کن، تمام معیارها و رگرسیون آفلاین رو بررسی کن و گزارش نهایی رو روی همین شاخه پوش کن. تماس واقعی API نگیر و وارد P6 نشو.",
+  "verified_at_utc": "2026-12-20T08:37:40.383438+00:00",
+  "tested_head": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+  "frozen_code": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "frozen_plan_sha256": "f9b6fd7333de459527f9d05119d534be904ce0b6a74236b0e4501a17316fc3f0",
+  "suite_hashes": {
+    "tests/fixtures/agent_acceptance/assignment_costs.csv": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+    "tests/fixtures/agent_acceptance/dynamic/D04_tsp.json": "68f13b8844893bb9ce69253b920ccefabb37333eecd6e841489bda3c444fdf23",
+    "tests/fixtures/agent_acceptance/dynamic/D05_job_shop.csv": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488",
+    "tests/agent/p5_numeric_acceptance.py": "3f794a248ddedb377d2e7c1ed5d5b12e5a1430bdd78942cfb8dcc7858a24f034",
+    "tests/agent/p5_catalog_acceptance.py": "78d1cc546a445cee1e9b227132575e78a25da7c392414140aa888b1a979b13b7",
+    "requirements-agent-ortools.lock": "d98806896834474c1152a570ad76ac4fade358b2f6da2b943fd34fa6b249c3f9"
+  },
+  "numerical_budget_unchanged": true,
+  "real_api_permitted": false
+}

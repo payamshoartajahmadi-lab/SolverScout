@@ -1,0 +1,34 @@
+{
+  "seed": 1405,
+  "problem": {
+    "title": "جست‌وجوی سراسری تقریبی",
+    "variables": [
+      {
+        "name": "x",
+        "type": "real",
+        "lower": -1,
+        "upper": 1
+      },
+      {
+        "name": "y",
+        "type": "real",
+        "lower": -1,
+        "upper": 1
+      }
+    ],
+    "objectives": [
+      {
+        "name": "f",
+        "sense": "minimize",
+        "expression": "x*y"
+      }
+    ]
+  },
+  "qualification_max_fe": 9000,
+  "qualification_max_seconds": 120,
+  "job_max_fe": 5502,
+  "solve_max_seconds": 30,
+  "selection_rule": "Random(1405) chooses among returned qualified exact cards in sorted order; no quality oracle in context",
+  "model": "offline_fixture",
+  "actual_api_calls": 0
+}

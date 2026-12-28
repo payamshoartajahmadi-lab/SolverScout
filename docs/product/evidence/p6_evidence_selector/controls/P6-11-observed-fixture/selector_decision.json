@@ -1,0 +1,343 @@
+{
+  "decisions": [
+    {
+      "applied": false,
+      "eligible_options": [
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO",
+          "solver_id": "mealpy:swarm_based.GWO:OriginalGWO",
+          "version": "fixture-version"
+        }
+      ],
+      "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "excluded_options": [],
+      "family": "bounded_continuous",
+      "hard_fe": true,
+      "inference_seconds": 0.0001,
+      "invocation_id": "solve",
+      "job_id": "3c977aae-d098-4604-ae40-f64c260ab52a",
+      "kind": "selector_decision",
+      "mode": "observe",
+      "model_data_kind": "synthetic_contract",
+      "model_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "model_version": "fixture-v1",
+      "neighbors": [
+        {
+          "distance_squared": 1.0,
+          "instance_id": "synthetic-4",
+          "problem_math_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "source_refs": [
+            "row-4|seed-1405"
+          ]
+        },
+        {
+          "distance_squared": 1.25,
+          "instance_id": "synthetic-5",
+          "problem_math_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "source_refs": [
+            "row-5|seed-1405"
+          ]
+        },
+        {
+          "distance_squared": 1.5,
+          "instance_id": "synthetic-6",
+          "problem_math_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+          "source_refs": [
+            "row-6|seed-1405"
+          ]
+        }
+      ],
+      "objective_evaluations": 0,
+      "observation_seconds": 0.0002,
+      "options": [
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO",
+          "score": null,
+          "score_exact": null,
+          "solver_id": "mealpy:swarm_based.GWO:OriginalGWO",
+          "status": "NO_HISTORY",
+          "support_count": 0,
+          "version": "fixture-version"
+        }
+      ],
+      "p5_policy_version": "routing_policy.v1",
+      "p5_proposed": {
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "version": "fixture-version"
+      },
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "policy_version": "selector_observe.v1",
+      "problem_ref": "78129086-1c3c-48d2-b953-366c9cbaf8dc",
+      "problem_revision": 1,
+      "problem_sha256": "396c7b456d57a94fd514a43c9a2109e866e87f03365ac7a614187e89aa8dfd0f",
+      "profile_reason": null,
+      "profile_record_sha256": "d6266287b8cdb949c8ac251d9397413029185add475ed4f7d50b34cfae0caa20",
+      "profile_ref": "7a8424a3-8a2a-4d95-8347-a9a2e9f3183a",
+      "profile_sha256": "b96a9cfc9edc7913042ae55f0d294d68dc8eda2690590df7d78cfa31de89d1b5",
+      "profile_status": "AVAILABLE",
+      "ranking": [
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        },
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "fixture-version"
+      },
+      "ref": "2c0ee1c3-0876-4de3-bb57-a3e4e26c000f",
+      "remaining_budget": {
+        "compute_seconds": 200,
+        "objective_evaluations": 9500
+      },
+      "routing_decision_ref": "906f10db-adca-457d-905a-86267977bb0a",
+      "routing_decision_sha256": "e1833ffa55b62824ca271c91249a31c501aff23d63a9590e2a12fc6cecace3ad",
+      "routing_requirement": "global_approximate",
+      "schema_version": "selector_decision.v1",
+      "scope": {
+        "dimension": 2,
+        "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+        "evaluator_version": "fixture-v1",
+        "objective_sense": "minimize",
+        "profile_fe": 500,
+        "remaining_fe": 9500,
+        "remaining_seconds": 200,
+        "total_fe": 10000,
+        "total_seconds": 300
+      },
+      "sha256": "403a7468ad7de7ca94b0a380f58e73970f132f890c66869dcd6bc6c4ee7a47de",
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "fixture-version"
+        }
+      ],
+      "training_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "outcomes": [
+    {
+      "actual": {
+        "backend_status": "converged",
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "optimality_status": "not_proven",
+        "reported_objective_values": [
+          -1.0
+        ],
+        "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "solver_version": "fixture-version"
+      },
+      "candidate_refs": [
+        "2034c97a-5a22-4b77-8284-914b6e05ce90"
+      ],
+      "decision_ref": "2c0ee1c3-0876-4de3-bb57-a3e4e26c000f",
+      "decision_sha256": "403a7468ad7de7ca94b0a380f58e73970f132f890c66869dcd6bc6c4ee7a47de",
+      "difference_reason": "OBSERVATION_MODE_P5_ROUTE_PRESERVED",
+      "error_code": null,
+      "invocation_id": "solve",
+      "job_id": "3c977aae-d098-4604-ae40-f64c260ab52a",
+      "kind": "selector_outcome",
+      "phase": "dispatch",
+      "problem_ref": "78129086-1c3c-48d2-b953-366c9cbaf8dc",
+      "problem_sha256": "396c7b456d57a94fd514a43c9a2109e866e87f03365ac7a614187e89aa8dfd0f",
+      "recommendation_matches_execution": false,
+      "ref": "5814ced8-edd8-44ec-b90c-7f4761574bfe",
+      "routing_decision_ref": "906f10db-adca-457d-905a-86267977bb0a",
+      "routing_decision_sha256": "e1833ffa55b62824ca271c91249a31c501aff23d63a9590e2a12fc6cecace3ad",
+      "routing_outcome_ref": "68c17a11-1793-469f-907a-7c494dfc5b45",
+      "routing_outcome_sha256": "3aa7f9be63da76117b263b5d9a82ee5e1faf437e182d9edbbe166062060ec97f",
+      "run_ref": "67a78871-0222-4468-8792-3e8b41ea97b7",
+      "run_sha256": "743d65cb229d3330fdb44f51e39fd968f92ca6657e95adf35bd5e99c394d6123",
+      "schema_version": "selector_outcome.v1",
+      "sha256": "66c1b990925b0331c1ef7e05beaf938dd97a096b8428abd326c4828ce3a37a26",
+      "status": "succeeded",
+      "usage": {
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 123
+      }
+    },
+    {
+      "actual": {
+        "backend_status": "converged",
+        "catalog_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "optimality_status": "not_proven",
+        "reported_objective_values": [
+          -1.0
+        ],
+        "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "solver_version": "fixture-version"
+      },
+      "candidate_refs": [
+        "2034c97a-5a22-4b77-8284-914b6e05ce90"
+      ],
+      "checks": [
+        {
+          "candidate_ref": "2034c97a-5a22-4b77-8284-914b6e05ce90",
+          "candidate_sha256": "0bd6823b697d71f383ab92aea08f98ab74db484d6423131b3f3be9ab121461e5",
+          "feasible": true,
+          "objective_values": [
+            -1.0
+          ],
+          "status": "verified_feasible",
+          "validation_status": "passed",
+          "verification_level": "registered_expression"
+        }
+      ],
+      "decision_ref": "2c0ee1c3-0876-4de3-bb57-a3e4e26c000f",
+      "decision_sha256": "403a7468ad7de7ca94b0a380f58e73970f132f890c66869dcd6bc6c4ee7a47de",
+      "difference_reason": "OBSERVATION_MODE_P5_ROUTE_PRESERVED",
+      "dispatch_outcome_ref": "5814ced8-edd8-44ec-b90c-7f4761574bfe",
+      "dispatch_outcome_sha256": "66c1b990925b0331c1ef7e05beaf938dd97a096b8428abd326c4828ce3a37a26",
+      "error_code": null,
+      "invocation_id": "verify",
+      "job_id": "3c977aae-d098-4604-ae40-f64c260ab52a",
+      "kind": "selector_outcome",
+      "phase": "verification",
+      "problem_ref": "78129086-1c3c-48d2-b953-366c9cbaf8dc",
+      "problem_sha256": "396c7b456d57a94fd514a43c9a2109e866e87f03365ac7a614187e89aa8dfd0f",
+      "recommendation_matches_execution": false,
+      "ref": "e9d1c704-6a99-4b49-9a2d-994da7f9ccfa",
+      "routing_decision_ref": "906f10db-adca-457d-905a-86267977bb0a",
+      "routing_decision_sha256": "e1833ffa55b62824ca271c91249a31c501aff23d63a9590e2a12fc6cecace3ad",
+      "routing_outcome_ref": "235e25b2-8f3b-4a43-80d8-c95e25a9ed00",
+      "routing_outcome_sha256": "e95fbf7b6e2c61126cc048ed602d2d61ac79cd1c85e9ecf714e88bf37aaa8097",
+      "run_ref": "67a78871-0222-4468-8792-3e8b41ea97b7",
+      "run_sha256": "743d65cb229d3330fdb44f51e39fd968f92ca6657e95adf35bd5e99c394d6123",
+      "schema_version": "selector_outcome.v1",
+      "sha256": "5a1329c1047349280bc58872ac34476a0c2f41254d8a6ff2daf99fc63d34172d",
+      "status": "succeeded",
+      "usage": {
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      },
+      "verification_ref": "a7be5091-e362-4f4f-a6ff-af47fae5e2f1",
+      "verification_sha256": "9f2063adc967ffe26518bfd3740ca0d2692a96075a21a8905e7174f400748e49",
+      "verification_status": "verified_feasible"
+    }
+  ],
+  "schema_version": "selector_decision.v1"
+}

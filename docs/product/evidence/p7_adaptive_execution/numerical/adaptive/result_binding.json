@@ -1,0 +1,128 @@
+{
+  "job_id": "4104fa49-f6e0-44c3-b8b3-1361938e31e9",
+  "objective_sense": "minimize",
+  "previous": {
+    "base_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "candidate_ref": "bf8ed480-9f4d-4a42-8167-e14c15c3b4b1",
+    "candidate_sha256": "63e37e433224ed7781710fd50047c5feda5128bef272e75ff40e4c8dd4bc2ede",
+    "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+    "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "effective_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "objective_value": 1.7389260511732316e-08,
+    "phase": "main",
+    "plan_ref": "5bcf4b94-2d1b-43f6-80a9-eb3464602ac8",
+    "plan_sha256": "bd52c2eb7d321c8388e8abdea3b6b3e276092a2e3d0e438637949c7525883679",
+    "run_ref": "fef600aa-40e1-48be-b95e-e1cf01c7c1b1",
+    "run_sha256": "9f228b6aaeb145ae20fa9f66234b760d9143578ec5dfcb9088bf3fe1f2dd9507",
+    "seed": 1405,
+    "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+    "values": {
+      "x": 1.2500923105123776,
+      "y": -0.7499456307997229
+    },
+    "verification_ref": "2e69d803-7c2a-49a1-9511-68bcf4b47657",
+    "verification_sha256": "30ed1786d868bf2b46b4e3f5c838d0079fb156116e23991caa1cc46a08ee0fc4",
+    "version": "3.0.3"
+  },
+  "problem_ref": "02ebe1ad-e0a7-4b47-b506-0bbaed2485f8",
+  "problem_revision": 1,
+  "problem_sha256": "05cba5d0ac8c1f18833d7675c103866b53b7da9be77937715afde2b5785e3df3",
+  "reason_code": null,
+  "refinement": {
+    "base_config_id": null,
+    "candidate_ref": "6573f9fc-2f99-4c9d-b2af-0e978e2792ce",
+    "candidate_sha256": "9cfa5e0bf12dda163093cdb03770fc7fe5fd7f3215ca20a597c4ffcb2f55eee4",
+    "catalog_hash": null,
+    "config_id": null,
+    "effective_config_id": null,
+    "objective_value": 1.7389260511732316e-08,
+    "phase": "refinement",
+    "plan_ref": "6735dc1b-92ce-482e-9efc-ac284570daa1",
+    "plan_sha256": "1d9f199c410a894a735784e11088d71e6a8412089a0ac97e42cbe2961d523e90",
+    "run_ref": "f5f51707-effa-4019-a441-16a1525891c8",
+    "run_sha256": "0f28851ab1de0d12b9ea9f6f0400627026eff6298d77e8ade44d5be1816061fb",
+    "seed": 1405,
+    "solver_id": "scipy.minimize.slsqp",
+    "values": {
+      "x": 1.2500923105123776,
+      "y": -0.7499456307997229
+    },
+    "verification_ref": "05a6e6dc-d505-4f4a-960e-ed09b36548f3",
+    "verification_sha256": "103dfec749623090a42e6a0d32e9e7678931a7e395390f264a842091b0b21825",
+    "version": "1.16.3"
+  },
+  "refinement_decision": "PREVIOUS_NOT_WORSE",
+  "schema_version": "result_binding.v1",
+  "selected": {
+    "base_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "candidate_ref": "bf8ed480-9f4d-4a42-8167-e14c15c3b4b1",
+    "candidate_sha256": "63e37e433224ed7781710fd50047c5feda5128bef272e75ff40e4c8dd4bc2ede",
+    "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+    "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "effective_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+    "objective_value": 1.7389260511732316e-08,
+    "phase": "main",
+    "plan_ref": "5bcf4b94-2d1b-43f6-80a9-eb3464602ac8",
+    "plan_sha256": "bd52c2eb7d321c8388e8abdea3b6b3e276092a2e3d0e438637949c7525883679",
+    "run_ref": "fef600aa-40e1-48be-b95e-e1cf01c7c1b1",
+    "run_sha256": "9f228b6aaeb145ae20fa9f66234b760d9143578ec5dfcb9088bf3fe1f2dd9507",
+    "seed": 1405,
+    "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+    "values": {
+      "x": 1.2500923105123776,
+      "y": -0.7499456307997229
+    },
+    "verification_ref": "2e69d803-7c2a-49a1-9511-68bcf4b47657",
+    "verification_sha256": "30ed1786d868bf2b46b4e3f5c838d0079fb156116e23991caa1cc46a08ee0fc4",
+    "version": "3.0.3"
+  },
+  "status": "VERIFIED",
+  "verified": [
+    {
+      "base_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "candidate_ref": "bf8ed480-9f4d-4a42-8167-e14c15c3b4b1",
+      "candidate_sha256": "63e37e433224ed7781710fd50047c5feda5128bef272e75ff40e4c8dd4bc2ede",
+      "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "effective_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "objective_value": 1.7389260511732316e-08,
+      "phase": "main",
+      "plan_ref": "5bcf4b94-2d1b-43f6-80a9-eb3464602ac8",
+      "plan_sha256": "bd52c2eb7d321c8388e8abdea3b6b3e276092a2e3d0e438637949c7525883679",
+      "run_ref": "fef600aa-40e1-48be-b95e-e1cf01c7c1b1",
+      "run_sha256": "9f228b6aaeb145ae20fa9f66234b760d9143578ec5dfcb9088bf3fe1f2dd9507",
+      "seed": 1405,
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "values": {
+        "x": 1.2500923105123776,
+        "y": -0.7499456307997229
+      },
+      "verification_ref": "2e69d803-7c2a-49a1-9511-68bcf4b47657",
+      "verification_sha256": "30ed1786d868bf2b46b4e3f5c838d0079fb156116e23991caa1cc46a08ee0fc4",
+      "version": "3.0.3"
+    },
+    {
+      "base_config_id": null,
+      "candidate_ref": "6573f9fc-2f99-4c9d-b2af-0e978e2792ce",
+      "candidate_sha256": "9cfa5e0bf12dda163093cdb03770fc7fe5fd7f3215ca20a597c4ffcb2f55eee4",
+      "catalog_hash": null,
+      "config_id": null,
+      "effective_config_id": null,
+      "objective_value": 1.7389260511732316e-08,
+      "phase": "refinement",
+      "plan_ref": "6735dc1b-92ce-482e-9efc-ac284570daa1",
+      "plan_sha256": "1d9f199c410a894a735784e11088d71e6a8412089a0ac97e42cbe2961d523e90",
+      "run_ref": "f5f51707-effa-4019-a441-16a1525891c8",
+      "run_sha256": "0f28851ab1de0d12b9ea9f6f0400627026eff6298d77e8ade44d5be1816061fb",
+      "seed": 1405,
+      "solver_id": "scipy.minimize.slsqp",
+      "values": {
+        "x": 1.2500923105123776,
+        "y": -0.7499456307997229
+      },
+      "verification_ref": "05a6e6dc-d505-4f4a-960e-ed09b36548f3",
+      "verification_sha256": "103dfec749623090a42e6a0d32e9e7678931a7e395390f264a842091b0b21825",
+      "version": "1.16.3"
+    }
+  ]
+}

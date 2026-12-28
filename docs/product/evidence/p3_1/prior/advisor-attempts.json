@@ -1,0 +1,213 @@
+[
+  {
+    "attempt_no": 1,
+    "status": "failed",
+    "error": {
+      "error_code": "LLM_SCHEMA_INVALID",
+      "field_errors": [
+        "candidates.0: value_error",
+        "candidates.1: value_error",
+        "candidates.2: value_error"
+      ],
+      "message_fa": "خروجی مدل با قالب یا قواعد مورد انتظار سازگار نیست.",
+      "provider_http_status": null,
+      "retry_after": null,
+      "retryable": false
+    },
+    "model": "gpt-6-luna",
+    "model_returned": "gpt-6-luna",
+    "usage": {
+      "completion_tokens": 995,
+      "prompt_tokens": 4598,
+      "total_tokens": 5593
+    },
+    "usage_status": "reported",
+    "require_web": false,
+    "evidence": [],
+    "solver_cards": [
+      {
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+      },
+      {
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+      },
+      {
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b"
+      }
+    ],
+    "configuration_profile": {
+      "landscape_features": {
+        "dimension": 2,
+        "feature_status": {
+          "linear_model": "available",
+          "objective_correlations": "available",
+          "objective_distribution": "available",
+          "quadratic_model": "available",
+          "variable_correlations": "available"
+        },
+        "interaction_strength": 1.0,
+        "linear_model_r2": 0.0012023727273147156,
+        "objective_coefficient_of_variation": 30.667032446504486,
+        "objective_correlation_max": 0.03465597050661913,
+        "objective_correlation_mean": 0.017361880432141992,
+        "objective_excess_kurtosis": 0.3069386085822665,
+        "objective_skewness": 0.06603087397372034,
+        "quadratic_model_r2": 1.0,
+        "quadratic_r2_gain": 0.9987976272726853,
+        "sample_count": 492,
+        "schema_version": "ela.v1",
+        "valid": true,
+        "variable_correlation_max": 0.0313851604694176,
+        "variable_correlation_mean": 0.0313851604694176
+      },
+      "landscape_interpretation": {
+        "evidence": {
+          "interaction_strength": 1.0,
+          "linear_model_r2": 0.0012023727273147156,
+          "quadratic_model_r2": 1.0,
+          "quadratic_r2_gain": 0.9987976272726853
+        },
+        "indicators": {
+          "nonlinearity": "high",
+          "quadratic_approximation": "strong",
+          "variable_interaction": "high"
+        },
+        "schema_version": "1.0"
+      },
+      "sample_count": 492,
+      "schema_version": "configuration_profile.v1"
+    },
+    "repair": null,
+    "response": {
+      "candidates": [
+        {
+          "card_ref": "mealpy:evolutionary_based.DE:OriginalDE",
+          "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "evidence_refs": [
+            "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+          ],
+          "evidence_scope": null,
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "rationale_fa": "این پیاده‌سازی پیوسته و تک‌هدفه برای بُعد ۲ واجد شرایط است و گزارش آن سازگاری با بودجهٔ ۵۰۰ ارزیابی را تأیید می‌کند. به‌عنوان گزینه‌ای از خانوادهٔ تفاضلی، در کنار دو پیاده‌سازی با سازوکارهای متفاوت تنوع ایجاد می‌کند؛ این انتخاب به‌معنای برتری عددی نیست."
+        },
+        {
+          "card_ref": "mealpy:swarm_based.ABC:OriginalABC",
+          "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+          "evidence_refs": [
+            "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+          ],
+          "evidence_scope": null,
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "rationale_fa": "گزارش صلاحیت این پیاده‌سازی برای مسئلهٔ پیوستهٔ تک‌هدفه، بُعد ۲ و بودجهٔ ۵۰۰ ارزیابی وضعیت واجد شرایط را ثبت کرده است. انتخاب آن در کنار DE و PSO تنوع روشی فراهم می‌کند، بدون ادعای برتری عددی."
+        },
+        {
+          "card_ref": "mealpy:swarm_based.PSO:OriginalPSO",
+          "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+          "evidence_refs": [
+            "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b"
+          ],
+          "evidence_scope": null,
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "rationale_fa": "این پیاده‌سازی برای بُعد ۲ و اجرای پیوستهٔ تک‌هدفه واجد شرایط است و گزارش، سازگاری با بودجهٔ ۵۰۰ ارزیابی را نشان می‌دهد. سنجه‌های مکمل چشم‌انداز، برهم‌کنش و تقریب درجه‌دو در نمونه را مطرح می‌کنند؛ از آن‌ها دربارهٔ جدایی‌پذیری یا برتری عددی نتیجه‌گیری نمی‌شود."
+        }
+      ],
+      "reason_codes": [],
+      "research_findings": [],
+      "schema_version": "2.0",
+      "status": "ready",
+      "uncertainty_notes": "require_web خاموش است و شواهد بیرونی ارائه نشده است. سنجه‌های چشم‌انداز تخمینی و مبتنی بر نمونه‌اند؛ تقریب درجه‌دو درون‌نمونه‌ای، به‌تنهایی، ویژگی‌های کلی تابع یا برندهٔ عددی را اثبات نمی‌کند."
+    }
+  },
+  {
+    "attempt_no": 2,
+    "status": "succeeded",
+    "error": null,
+    "model": "gpt-6-luna",
+    "model_returned": "gpt-6-luna",
+    "usage": {
+      "completion_tokens": 1038,
+      "prompt_tokens": 5416,
+      "total_tokens": 6454
+    },
+    "usage_status": "reported",
+    "require_web": false,
+    "evidence": [],
+    "solver_cards": [
+      {
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+      },
+      {
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+      },
+      {
+        "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+        "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b"
+      }
+    ],
+    "configuration_profile": {
+      "landscape_features": {
+        "dimension": 2,
+        "feature_status": {
+          "linear_model": "available",
+          "objective_correlations": "available",
+          "objective_distribution": "available",
+          "quadratic_model": "available",
+          "variable_correlations": "available"
+        },
+        "interaction_strength": 1.0,
+        "linear_model_r2": 0.0012023727273147156,
+        "objective_coefficient_of_variation": 30.667032446504486,
+        "objective_correlation_max": 0.03465597050661913,
+        "objective_correlation_mean": 0.017361880432141992,
+        "objective_excess_kurtosis": 0.3069386085822665,
+        "objective_skewness": 0.06603087397372034,
+        "quadratic_model_r2": 1.0,
+        "quadratic_r2_gain": 0.9987976272726853,
+        "sample_count": 492,
+        "schema_version": "ela.v1",
+        "valid": true,
+        "variable_correlation_max": 0.0313851604694176,
+        "variable_correlation_mean": 0.0313851604694176
+      },
+      "landscape_interpretation": {
+        "evidence": {
+          "interaction_strength": 1.0,
+          "linear_model_r2": 0.0012023727273147156,
+          "quadratic_model_r2": 1.0,
+          "quadratic_r2_gain": 0.9987976272726853
+        },
+        "indicators": {
+          "nonlinearity": "high",
+          "quadratic_approximation": "strong",
+          "variable_interaction": "high"
+        },
+        "schema_version": "1.0"
+      },
+      "sample_count": 492,
+      "schema_version": "configuration_profile.v1"
+    },
+    "repair": {
+      "field_errors": [
+        "candidates.0: value_error",
+        "candidates.1: value_error",
+        "candidates.2: value_error"
+      ],
+      "previous_output": "{\"candidates\":[{\"card_ref\":\"mealpy:evolutionary_based.DE:OriginalDE\",\"config_id\":\"714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2\",\"evidence_refs\":[\"714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2\"],\"evidence_scope\":null,\"implementation_id\":\"mealpy:evolutionary_based.DE:OriginalDE\",\"rationale_fa\":\"این پیاده‌سازی پیوسته و تک‌هدفه برای بُعد ۲ واجد شرایط است و گزارش آن سازگاری با بودجهٔ ۵۰۰ ارزیابی را تأیید می‌کند. به‌عنوان گزینه‌ای از خانوادهٔ تفاضلی، در کنار دو پیاده‌سازی با سازوکارهای متفاوت تنوع ایجاد می‌کند؛ این انتخاب به‌معنای برتری عددی نیست.\"},{\"card_ref\":\"mealpy:swarm_based.ABC:OriginalABC\",\"config_id\":\"2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6\",\"evidence_refs\":[\"2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6\"],\"evidence_scope\":null,\"implementation_id\":\"mealpy:swarm_based.ABC:OriginalABC\",\"rationale_fa\":\"گزارش صلاحیت این پیاده‌سازی برای مسئلهٔ پیوستهٔ تک‌هدفه، بُعد ۲ و بودجهٔ ۵۰۰ ارزیابی وضعیت واجد شرایط را ثبت کرده است. انتخاب آن در کنار DE و PSO تنوع روشی فراهم می‌کند، بدون ادعای برتری عددی.\"},{\"card_ref\":\"mealpy:swarm_based.PSO:OriginalPSO\",\"config_id\":\"3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b\",\"evidence_refs\":[\"3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b\"],\"evidence_scope\":null,\"implementation_id\":\"mealpy:swarm_based.PSO:OriginalPSO\",\"rationale_fa\":\"این پیاده‌سازی برای بُعد ۲ و اجرای پیوستهٔ تک‌هدفه واجد شرایط است و گزارش، سازگاری با بودجهٔ ۵۰۰ ارزیابی را نشان می‌دهد. سنجه‌های مکمل چشم‌انداز، برهم‌کنش و تقریب درجه‌دو در نمونه را مطرح می‌کنند؛ از آن‌ها دربارهٔ جدایی‌پذیری یا برتری عددی نتیجه‌گیری نمی‌شود.\"}],\"reason_codes\":[],\"research_findings\":[],\"schema_version\":\"2.0\",\"status\":\"ready\",\"uncertainty_notes\":\"require_web خاموش است و شواهد بیرونی ارائه نشده است. سنجه‌های چشم‌انداز تخمینی و مبتنی بر نمونه‌اند؛ تقریب درجه‌دو درون‌نمونه‌ای، به‌تنهایی، ویژگی‌های کلی تابع یا برندهٔ عددی را اثبات نمی‌کند.\"}"
+    },
+    "response": {
+      "candidates": [],
+      "reason_codes": [
+        "no_evidence_refs"
+      ],
+      "research_findings": [],
+      "schema_version": "2.0",
+      "status": "insufficient_evidence",
+      "uncertainty_notes": "سه کارت واجد شرایط‌اند، اما فهرست شواهد ارائه‌شده خالی است و بنابراین شناسهٔ شواهد معتبری برای ارجاع در نامزدها وجود ندارد. از این رو نامزدی انتخاب نشده است."
+    }
+  }
+]

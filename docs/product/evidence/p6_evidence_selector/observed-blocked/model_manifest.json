@@ -1,0 +1,148 @@
+{
+  "schema_version": "solverscout.p6.training_manifest/1",
+  "policy_version": "selector_observe.v1",
+  "data_kind": "observed",
+  "status": "BLOCKED",
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "training_status": "NOT_RUN",
+  "dataset_sha256": null,
+  "model_version": null,
+  "provenance": {
+    "p4_evidence": {
+      "plan.json": {
+        "status": "READ",
+        "sha256": "eae96ee9ef8fa0dd5c70b26207b21e1e2ce32cefd3f8fcef81dee84d2650e38c",
+        "bytes": 3714
+      },
+      "intake.json": {
+        "status": "READ",
+        "sha256": "bd68bc9035937717ae47c0ff1f952c3367928a8ef40ce951623ad7dde73c1b42",
+        "bytes": 2007
+      },
+      "run_status.json": {
+        "status": "READ",
+        "sha256": "1add82a36a4b16fb3142af5152198308b2c65ca120781d1fcb301cd0686de475",
+        "bytes": 1639
+      },
+      "handoff/eligibility.json": {
+        "status": "READ",
+        "sha256": "b744f4bb2c1215e4dd721ea520cdd40183b62421d13f6db2ca4156244de8d1fc",
+        "bytes": 1688
+      },
+      "scientific_decision.json": {
+        "status": "READ",
+        "sha256": "6f22d0ede5b475db001d3268515891e7ebe3a41e4f34da121e6129d865c33dd0",
+        "bytes": 2324
+      }
+    }
+  },
+  "p4_eligibility": {
+    "schema_version": "solverscout.p4.training_eligibility/1",
+    "status": "BLOCKED",
+    "training_allowed": false,
+    "data_kind": "observed",
+    "producer_commit": null,
+    "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "product_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+    "authorization_sha256": null,
+    "domain": {
+      "families": [
+        "sphere",
+        "rosenbrock",
+        "rastrigin",
+        "ackley"
+      ],
+      "dimensions": [
+        5,
+        10,
+        20
+      ],
+      "features": [
+        "linear_model_r2",
+        "quadratic_model_r2",
+        "interaction_strength",
+        "objective_skewness",
+        "objective_excess_kurtosis",
+        "objective_correlation_mean"
+      ],
+      "budgets": [
+        10000,
+        20000
+      ]
+    },
+    "budgets": {
+      "10000": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED",
+        "deployment_eligible": false
+      },
+      "20000": {
+        "eligible": false,
+        "reason": "MISSING_OR_UNREADABLE_INPUTS:matrix,metadata,manifest,references,runner;EXPECTED_PRODUCER_COMMIT_REQUIRED;EXPLICIT_ELA_PATH_REQUIRED;AUTHORIZATION_REQUIRED",
+        "deployment_eligible": false
+      }
+    },
+    "official_gate2": "NOT_EVALUATED",
+    "deployment_eligible": false,
+    "training_index": null,
+    "limitations": [
+      "Only authorized offline research training; no activation in product.",
+      "Use records in each fold independently; never train with that fold's held-out family.",
+      "Solver cards are research identities; require a separately verified product implementation/config mapping."
+    ]
+  },
+  "mapped_product_pairs": {},
+  "actual_training_authorized": false,
+  "research_replay_authorized": false,
+  "scientific_gate2": "NOT_EVALUATED",
+  "product_candidate": {
+    "status": "BLOCKED",
+    "reason": "NO_AUTHORIZED_COMPARABLE_PRODUCT_DATA"
+  },
+  "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+  "product": {
+    "commit": "f474a629a959c07c666026c744b648b09218ea0a",
+    "dirty": false
+  },
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "numpy": "1.26.0",
+    "openblas_threads": 1
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "files": {
+    "activation.json": {
+      "status": "READ",
+      "sha256": "78022b418f9ca9f1a1ec02bc40c061f91df506c401f0f711c754e4190c99fa4c",
+      "bytes": 1114
+    },
+    "coverage.csv": {
+      "status": "READ",
+      "sha256": "7047beae91a0766aec6a8a67579049100664b667bbbef1b157538e309473d5ad",
+      "bytes": 237
+    },
+    "exclusions.csv": {
+      "status": "READ",
+      "sha256": "f104b162a936fdb7ccf7a10eebb5ed82a75e05a5cd904dd9eb3a4d5ffd133a99",
+      "bytes": 647
+    },
+    "training_plan.json": {
+      "status": "READ",
+      "sha256": "a022bda36963a1747f5c0984278e445d931e51ed73c20b07f3877f4dcb27ea1a",
+      "bytes": 1227
+    },
+    "version_mapping.json": {
+      "status": "READ",
+      "sha256": "e10429f0da57395aa193bb6dffe8b74714ff82593e090547373b4eafb299df40",
+      "bytes": 978
+    }
+  }
+}

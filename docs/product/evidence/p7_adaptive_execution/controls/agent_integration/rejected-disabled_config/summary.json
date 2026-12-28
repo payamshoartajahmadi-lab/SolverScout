@@ -1,0 +1,33 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "expected_error": "CATALOG_QUALIFICATION_REQUIRED",
+  "result": {
+    "artifact_refs": [],
+    "data": null,
+    "error": {
+      "code": "CATALOG_QUALIFICATION_REQUIRED",
+      "details": {
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "field_path": "config_id",
+        "repair_hint": "list_capabilities را برای همین روش بخوان و config_id یک ردیف مجاز را کپی کن.",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "message_fa": "پیکربندی در کاتالوگ تأییدشدهٔ این اجرا وجود ندارد.",
+      "retryable": false
+    },
+    "invocation_id": "8952f8e2-70dd-4267-aede-07ee7cb4fe78",
+    "schema_version": "agent.tool_result/1",
+    "status": "rejected",
+    "tool": "run_solver",
+    "usage": {
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.0,
+      "elapsed_seconds": 0.0,
+      "evaluation_accounting": "not_applicable",
+      "objective_evaluations": null
+    }
+  }
+}

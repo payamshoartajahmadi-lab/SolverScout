@@ -1,0 +1,12 @@
+id,software_status,control_fa,evidence_paths
+P6-01,PASS,کنترل مجوز، هش و پارامتر مؤثر,observed-blocked/exclusions.csv; controls/training_probes/changed_input_hash/exclusions.csv; controls/training_probes/different_population/exclusions.csv
+P6-02,PASS,حذف تکرار، تغییر نام فایل و جداسازی مسئله در هر fold,controls/training_probes/duplicate_reference/control.json; controls/training_probes/renamed_source/control.json; controls/training_probes/equivalent_hash/control.json; synthetic-E2/synthetic_index.csv
+P6-03,PASS,تغییر NR پنهان آزمون با ویژگی/مدل/پیشنهاد ثابت,synthetic-E2/leakage_control.json; synthetic-F/leakage_control.json
+P6-04,PASS,۷۲۰/۷۲۰ E2 و ۷۲۰/۷۲۰ F با همسایه‌ها، امتیاز، تساوی و تصمیم دقیق R3,synthetic-E2/r3_row_comparison.csv; synthetic-F/r3_row_comparison.csv
+P6-05,PASS,DE=0.15 ABC=0.20 PSO=0.25؛ پس از خروج DE، ABC,controls/example-three-neighbors.json
+P6-06,PASS,حفظ اولویت P5، انتخاب صریح کاربر، سازگاری و FE؛ آزمون قرارداد و بازپخش mock,controls/replay-comparison.json; controls/selector_decision.json; final-pytest.xml
+P6-07,PASS,تک‌روش، بُعد/بودجه/زمان/محیط نامشاهد، پروفایل کهنه و مخدوش به خودداری منجر شدند,controls/abstention-controls.json; final-pytest.xml
+P6-08,PASS,چهار دفتر بازپخش mock برابر؛ صفر مصرف واقعی تازه,controls/replay-comparison.json
+P6-09,PASS,ممانعت فعال‌سازی در نبود تأیید و نتیجهٔ منفی F در دو بودجه,observed-blocked/activation.json; synthetic-F/activation.json
+P6-10,PASS,خرابی، خاموشی، بازگشت pointer در fixture دارای mock مجوز و بازخوانی بدون مدل,controls/selector-corruption.json; final-pytest.xml
+P6-11,PASS,دو حالت پیشنهاد و خودداری با رکورد یکسان در JSON، HTML و AppTest رابط,controls/P6-11-observed-fixture/; controls/P6-11-abstained-fixture/

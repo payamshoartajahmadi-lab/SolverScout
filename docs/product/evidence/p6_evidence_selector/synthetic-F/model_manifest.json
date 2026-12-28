@@ -1,0 +1,220 @@
+{
+  "schema_version": "solverscout.p6.training_manifest/1",
+  "policy_version": "selector_observe.v1",
+  "data_kind": "synthetic_contract",
+  "status": "SYNTHETIC_CONTRACT_COMPLETE",
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "training_status": "SYNTHETIC_CONTRACT_ONLY",
+  "dataset_sha256": "342ff504f3b4115ad827810beb3fb291782c92f013d8604acf1ee1b065225281",
+  "model_version": "342ff504f3b4115ad827810beb3fb291782c92f013d8604acf1ee1b065225281",
+  "provenance": {
+    "p4_evidence": {
+      "plan.json": {
+        "status": "READ",
+        "sha256": "77865d2f11690334b05d2f1a51e1992e9db49be9847b36b595ec3b0d045862a9",
+        "bytes": 3776
+      },
+      "intake.json": {
+        "status": "READ",
+        "sha256": "4307275009833a8c3589e68c5c8f14a640cd7f81a68dc326e153a6d6900fca65",
+        "bytes": 2615
+      },
+      "run_status.json": {
+        "status": "READ",
+        "sha256": "67202b969c778efaf776a9d64c389b169d45c156882a58688647b908439ef1b3",
+        "bytes": 1417
+      },
+      "handoff/eligibility.json": {
+        "status": "READ",
+        "sha256": "93549d6195e616c4254b2ec327cee09689ed448b19ede507231d4e0660fad4a4",
+        "bytes": 1455
+      },
+      "scientific_decision.json": {
+        "status": "READ",
+        "sha256": "b64916bbe6319074010783123438d3aae0b709d396dfcb4275c63f74d7048a9c",
+        "bytes": 2153
+      },
+      "analysis/validation.json": {
+        "status": "READ",
+        "sha256": "be79d180dd309bfe974dd0333338286142b04368f545dbda805c921b95a4ad5e",
+        "bytes": 2978
+      },
+      "analysis/policy_folds.json": {
+        "status": "READ",
+        "sha256": "5ee23ec92ffed06895cfe9101d5355deb9a4a037dfd87f4f83579bc79b0d7702",
+        "bytes": 180145
+      },
+      "analysis/predictions.csv": {
+        "status": "READ",
+        "sha256": "848588f7ac747b62f56480b0a981a90833be35345ccfdf11093c8e3ee402c985",
+        "bytes": 1035128
+      }
+    },
+    "source_inputs": {
+      "matrix": {
+        "status": "READ",
+        "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+        "bytes": 8701780
+      },
+      "metadata": {
+        "status": "READ",
+        "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+        "bytes": 1105
+      },
+      "manifest": {
+        "status": "READ",
+        "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+        "bytes": 10514
+      },
+      "references": {
+        "status": "READ",
+        "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+        "bytes": 9022
+      },
+      "runner": {
+        "status": "READ",
+        "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+        "bytes": 27151
+      }
+    }
+  },
+  "p4_eligibility": {
+    "schema_version": "solverscout.p4.training_eligibility/1",
+    "status": "BLOCKED",
+    "training_allowed": false,
+    "data_kind": "synthetic",
+    "producer_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+    "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "product_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+    "authorization_sha256": null,
+    "domain": {
+      "families": [
+        "sphere",
+        "rosenbrock",
+        "rastrigin",
+        "ackley"
+      ],
+      "dimensions": [
+        5,
+        10,
+        20
+      ],
+      "features": [
+        "linear_model_r2",
+        "quadratic_model_r2",
+        "interaction_strength",
+        "objective_skewness",
+        "objective_excess_kurtosis",
+        "objective_correlation_mean"
+      ],
+      "budgets": [
+        10000,
+        20000
+      ]
+    },
+    "budgets": {
+      "10000": {
+        "eligible": false,
+        "reason": "SYNTHETIC_TEST_ONLY",
+        "deployment_eligible": false
+      },
+      "20000": {
+        "eligible": false,
+        "reason": "SYNTHETIC_TEST_ONLY",
+        "deployment_eligible": false
+      }
+    },
+    "official_gate2": "NOT_EVALUATED",
+    "deployment_eligible": false,
+    "training_index": null,
+    "limitations": [
+      "Only authorized offline research training; no activation in product.",
+      "Use records in each fold independently; never train with that fold's held-out family.",
+      "Solver cards are research identities; require a separately verified product implementation/config mapping."
+    ]
+  },
+  "mapped_product_pairs": {},
+  "actual_training_authorized": false,
+  "research_replay_authorized": false,
+  "scientific_gate2": "NOT_EVALUATED",
+  "product_candidate": {
+    "status": "BLOCKED",
+    "reason": "NO_AUTHORIZED_COMPARABLE_PRODUCT_DATA"
+  },
+  "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+  "product": {
+    "commit": "f474a629a959c07c666026c744b648b09218ea0a",
+    "dirty": false
+  },
+  "research_analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "numpy": "1.26.0",
+    "openblas_threads": 1
+  },
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "files": {
+    "activation.json": {
+      "status": "READ",
+      "sha256": "a51ef36fe37ad55be34ec77ac1e50a37656ea6e33c452bf2814ca412ab3e1ea4",
+      "bytes": 1098
+    },
+    "coverage.csv": {
+      "status": "READ",
+      "sha256": "9e46ad4b0b0c7bbdd86e3d41548e082aeb4905c0253f98c0c13f3c4aa152c5fe",
+      "bytes": 315
+    },
+    "exclusions.csv": {
+      "status": "READ",
+      "sha256": "7ca1ad39a40f4c1db2c411189b84873866ca0402dd52f3437f560813c59120a2",
+      "bytes": 218
+    },
+    "leakage_control.json": {
+      "status": "READ",
+      "sha256": "bdb5b2c2d0d213366ca9f297d0ed1876cc5f38a20925b720d54feb71bc1832dc",
+      "bytes": 2284
+    },
+    "r1_recheck/issues.csv": {
+      "status": "READ",
+      "sha256": "8f204292f2ca50f22fc803b431845d072bdb5008f0d556cab2219aaf458a364d",
+      "bytes": 44
+    },
+    "r1_recheck/validation.json": {
+      "status": "READ",
+      "sha256": "be79d180dd309bfe974dd0333338286142b04368f545dbda805c921b95a4ad5e",
+      "bytes": 2978
+    },
+    "r3_row_comparison.csv": {
+      "status": "READ",
+      "sha256": "736f1136e221a92ac71a4811f64ee1d4027a5ea83de42178b12fcc2045e973b7",
+      "bytes": 842589
+    },
+    "synthetic_index.csv": {
+      "status": "READ",
+      "sha256": "2c20d62e22583822932468a5f85d159e9e32982c45eee6b1ae25f4e672e05435",
+      "bytes": 2300086
+    },
+    "training_folds.json": {
+      "status": "READ",
+      "sha256": "3d207b08a9a40e9640eaecc17eb9155d9ec37303029beabdc87a95434851f75f",
+      "bytes": 2586204
+    },
+    "training_plan.json": {
+      "status": "READ",
+      "sha256": "aa44ed2da647de9a0e94597e2bac4d964af3b050384c9d44702be8bfbf2114bd",
+      "bytes": 1237
+    },
+    "version_mapping.json": {
+      "status": "READ",
+      "sha256": "fb05becdfe66692bb377a0fd7dfde45d6086dad19ca78709b2a86262762272d3",
+      "bytes": 1050
+    }
+  }
+}

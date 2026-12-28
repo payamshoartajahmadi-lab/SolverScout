@@ -1,0 +1,21 @@
+{
+  "id": "adaptive",
+  "policy": "P7 explicit adaptive_v1; compare fixed DE and ABC, choose observed winner by registered tie rule then verify main, refine via SLSQP from verified candidate, verify refinement, preserve better checked candidate",
+  "comparison_cards": [
+    {
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+    },
+    {
+      "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6"
+    }
+  ],
+  "comparison_fe_each": 250,
+  "comparison_seconds_each": 10,
+  "main_fe": 1100,
+  "main_seconds": 20,
+  "refinement_fe": 100,
+  "refinement_seconds": 10,
+  "verify_fe_each": 1
+}

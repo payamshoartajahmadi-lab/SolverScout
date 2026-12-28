@@ -1,0 +1,616 @@
+{
+  "schema": "solverscout.p3_1.public_evidence/1",
+  "tested_code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "first_failed_code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "source_manifest_sha256": {
+    "reacceptance": "662aadf4d62b3fda62cd6863dc2d490223997d307b23902eb2714a8ca16a66b7",
+    "fix": "9f3f592a418b4f6892308317e823e9aa76ed9fd017a7b4efeb8353e98cfca7d3",
+    "prior": "502a2597a7adfc904dfdc9e88a2d847ae9bc03d65f18b0d49cb08de3918b6d07"
+  },
+  "notes": [
+    "All original SHA256SUMS verified for selected files before publication. Source hashes are for local original bytes; published hashes for redacted derivative bytes may differ.",
+    "Original JSON report/core hashes and history comparison hashes are retained as recorded and refer to original bytes, not redacted derivative.",
+    "Mock/provider replay evidence proves contract handling only. Actual A/B/C results are separately stored in reacceptance evidence."
+  ],
+  "files": [
+    {
+      "published_path": "B-human-approval.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "B-human-approval.json",
+      "source_sha256": "3b19fbafff1bc3cef6239c0eaf9ab23eae5023072747d9c1ecaa4304b241d15a",
+      "published_sha256": "e8eaf8de1c0f7145df711e6e1556aaa91f63d1f80400b1ea7bf1ff76245adb56",
+      "representation": "redacted_derivative",
+      "changes": "Removed raw private chat reply; kept operator_confirmation_recorded=true, exact model hash/ref, job, timestamp and preapproval evaluations."
+    },
+    {
+      "published_path": "B-tool-control.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "B-tool-control.json",
+      "source_sha256": "971946171c34c94079254352b21d4cd7aad7a9b536fc2448f5c3d5c607f2df1e",
+      "published_sha256": "971946171c34c94079254352b21d4cd7aad7a9b536fc2448f5c3d5c607f2df1e",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-history/C-browser.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-history/C-browser.json",
+      "source_sha256": "b809361fca89c6e72d765df7b839337526bcb67bff67cc2253c0c609231aefda",
+      "published_sha256": "b809361fca89c6e72d765df7b839337526bcb67bff67cc2253c0c609231aefda",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-history/C-history-A-identity.png",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-history/C-history-A-identity.png",
+      "source_sha256": "74926080bc0ab36e055456a94519dccad3da1f0b0fce1703b2e6c2406148c889",
+      "published_sha256": "74926080bc0ab36e055456a94519dccad3da1f0b0fce1703b2e6c2406148c889",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-history/C-history-A.png",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-history/C-history-A.png",
+      "source_sha256": "afb22669409754e582b151a59a0025472f3c8ae4c21e75625c7455e3720aa996",
+      "published_sha256": "afb22669409754e582b151a59a0025472f3c8ae4c21e75625c7455e3720aa996",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-history/C-history-B.png",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-history/C-history-B.png",
+      "source_sha256": "aad8ef9169a225ce73f2a86ec6509258b3fdc3566fd01169fb428e83b9921020",
+      "published_sha256": "aad8ef9169a225ce73f2a86ec6509258b3fdc3566fd01169fb428e83b9921020",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-history/C-history.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-history/C-history.json",
+      "source_sha256": "22210c0819b6b1bf384d4e52aac63b176de6edef58a6506105ce9439dc6d670d",
+      "published_sha256": "22210c0819b6b1bf384d4e52aac63b176de6edef58a6506105ce9439dc6d670d",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "C-preparation/history-browser.cjs",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-preparation/history-browser.cjs",
+      "source_sha256": "a7ee14ec2abcebcc6600cc9166fb7ed7a85feba6e9fa66ae39a81dd507d97995",
+      "published_sha256": "0dfc66e30384cf9860470119be78819a273fb2a0f53fb159b5169c2046b7f83b",
+      "representation": "redacted_derivative",
+      "changes": "Replaced the machine-specific Playwright import path with the standard package import; the source hash describes the actual script executed. The published portable import was not executed."
+    },
+    {
+      "published_path": "C-preparation/reopen_history.py",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "C-preparation/reopen_history.py",
+      "source_sha256": "f25a8ae87819f29711eb086e08f26e9e4e0cd0c3bd89183ad017df4a75e6257f",
+      "published_sha256": "f25a8ae87819f29711eb086e08f26e9e4e0cd0c3bd89183ad017df4a75e6257f",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "acceptance.csv",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "acceptance.csv",
+      "source_sha256": "a11088496e7da7c3ac58e9b6ff64e4fe1126764e5e9bd6881720a448062c0d1d",
+      "published_sha256": "a11088496e7da7c3ac58e9b6ff64e4fe1126764e5e9bd6881720a448062c0d1d",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "approval.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "approval.json",
+      "source_sha256": "2f7dcb24bdc25b73c7d318159e64b70b308f4df715d8c814c8be93e9f21b0913",
+      "published_sha256": "2d55ae39cf66e90ad87c36521a8651c5c084baf0b098f70670f52d426080ac72",
+      "representation": "redacted_derivative",
+      "changes": "Removed raw private chat reply; kept explicit operator_confirmation_recorded=true plus approved plan, rates, limits and timestamp."
+    },
+    {
+      "published_path": "campaign/A-qualification.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/A-qualification.json",
+      "source_sha256": "f750ad88280cb1b35215ffb9c02a388e4caffdeaf334bb8ca376cc97b37deb46",
+      "published_sha256": "f750ad88280cb1b35215ffb9c02a388e4caffdeaf334bb8ca376cc97b37deb46",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/A-report.html",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/A-report.html",
+      "source_sha256": "2e4f570f84f8822aa282fe3f377982d3184a3f582127541806cd768a814fa183",
+      "published_sha256": "2e4f570f84f8822aa282fe3f377982d3184a3f582127541806cd768a814fa183",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/A-report.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/A-report.json",
+      "source_sha256": "1773ddc8e8949fed944e621c6e07681a06059b02353baae4cd83a845043d0925",
+      "published_sha256": "8eded399be3cbaacf18a8d1c428b3eb0adb833df535e08308d24204b568701c0",
+      "representation": "redacted_derivative",
+      "changes": "Replaced 3 repeated internal profile UUIDs and the one provider trace ID; all mathematical, configuration, call, result and verification data retained. Embedded original report and replay binding hashes refer to the unredacted source and must not be interpreted as hashes of this derivative."
+    },
+    {
+      "published_path": "campaign/B-before-review.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/B-before-review.json",
+      "source_sha256": "0f0d9c74fdb9cec6a160042666ffa3a38598f5c6e308b3de4a847d59cd35996e",
+      "published_sha256": "0f0d9c74fdb9cec6a160042666ffa3a38598f5c6e308b3de4a847d59cd35996e",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/B-report.html",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/B-report.html",
+      "source_sha256": "98686cee44207037e844c0a162bd7bae394043dd3f6478476b11b76d14cc71d3",
+      "published_sha256": "98686cee44207037e844c0a162bd7bae394043dd3f6478476b11b76d14cc71d3",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/B-report.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/B-report.json",
+      "source_sha256": "af0a591786d626502eb88cb9211724ba61dcd4d5264f2dfb627363cd15aeab68",
+      "published_sha256": "af0a591786d626502eb88cb9211724ba61dcd4d5264f2dfb627363cd15aeab68",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/dispatches.jsonl",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/dispatches.jsonl",
+      "source_sha256": "5f8b8ba1d4ea05038a1abe0ec0eb0434c419276cec01e875046bebfddddc3ac7",
+      "published_sha256": "5f8b8ba1d4ea05038a1abe0ec0eb0434c419276cec01e875046bebfddddc3ac7",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/frozen-plan.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/frozen-plan.json",
+      "source_sha256": "b159fb714072b60bf025308d8516c7083a5657fcd660b4ecee52711470be16f1",
+      "published_sha256": "b159fb714072b60bf025308d8516c7083a5657fcd660b4ecee52711470be16f1",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "campaign/summary.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "campaign/summary.json",
+      "source_sha256": "aed3dc54da0847606ef216bf02418e0e0bedd69dfa6b7cb9d6ad204f2faa8219",
+      "published_sha256": "aed3dc54da0847606ef216bf02418e0e0bedd69dfa6b7cb9d6ad204f2faa8219",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/P3_1_FIX_REVIEW_FA.md",
+      "source_campaign": "fix",
+      "source_relative_path": "P3_1_FIX_REVIEW_FA.md",
+      "source_sha256": "18eec57ec830404422218982ded333264bc0b404efaa88e278ccb4ad385fd631",
+      "published_sha256": "18eec57ec830404422218982ded333264bc0b404efaa88e278ccb4ad385fd631",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/P3_1_REACCEPTANCE_PLAN_FA.md",
+      "source_campaign": "fix",
+      "source_relative_path": "P3_1_REACCEPTANCE_PLAN_FA.md",
+      "source_sha256": "e805ac8d05956603be6b121f11d74465ffdf7a682d26e458e290a1c4740cb731",
+      "published_sha256": "39cfb15fd168007464048de62205d89cbc5be0edc64002b83a4b95bda0189688",
+      "representation": "redacted_derivative",
+      "changes": "Replaced private local executable and data directory paths with named placeholders. Technical plan and exact plan SHA unchanged."
+    },
+    {
+      "published_path": "fix/acceptance.csv",
+      "source_campaign": "fix",
+      "source_relative_path": "acceptance.csv",
+      "source_sha256": "8320ddf79a5bfaa894517a5fbebd1710106a2246ed9d95ae23e436b8cba4a7b1",
+      "published_sha256": "8320ddf79a5bfaa894517a5fbebd1710106a2246ed9d95ae23e436b8cba4a7b1",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/campaign-history.json",
+      "source_campaign": "fix",
+      "source_relative_path": "campaign-history.json",
+      "source_sha256": "164ddb4820b4dceaf0c350974cd726ef11f6f4f0f6a0b81e0632e1c143ffa789",
+      "published_sha256": "164ddb4820b4dceaf0c350974cd726ef11f6f4f0f6a0b81e0632e1c143ffa789",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor-baseline-exact.json",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor-baseline-exact.json",
+      "source_sha256": "34bc4b778806b68cd63febcad95df117ffeb6c4a35dc5cbfe09eba62d4f96eda",
+      "published_sha256": "34bc4b778806b68cd63febcad95df117ffeb6c4a35dc5cbfe09eba62d4f96eda",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor-fixed-exact.json",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor-fixed-exact.json",
+      "source_sha256": "1c00af8dc24d0a956aba47a7618e45ed4964eafebea74aad6b75c87d3021d54c",
+      "published_sha256": "1c00af8dc24d0a956aba47a7618e45ed4964eafebea74aad6b75c87d3021d54c",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor/baseline-probe.json",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor/baseline-probe.json",
+      "source_sha256": "c92ca6d1e5bc7c9d8047231a02c98c95c6820278b2256a16e327892f4a26e53b",
+      "published_sha256": "c92ca6d1e5bc7c9d8047231a02c98c95c6820278b2256a16e327892f4a26e53b",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor/catalog-context.log",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor/catalog-context.log",
+      "source_sha256": "e6771c1ad295387678761f990ee2c9b46269649983d99d77e0f2a1fef878641f",
+      "published_sha256": "e6771c1ad295387678761f990ee2c9b46269649983d99d77e0f2a1fef878641f",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor/catalog-context.xml",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor/catalog-context.xml",
+      "source_sha256": "5aec09a4bc0619da125c54370aa5c30a75b4d2417f82095d6ed8fe6bd3a3e533",
+      "published_sha256": "deb30b882146b06e04a1cea09538b66c5de8d0dfe79ead07e5128b326fcba6bf",
+      "representation": "redacted_derivative",
+      "changes": "Redacted local machine hostname and any absolute worktree prefixes; preserved test case IDs, counts and outcomes."
+    },
+    {
+      "published_path": "fix/evidence/advisor/related.log",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor/related.log",
+      "source_sha256": "8d88e9969248d5948543e27311068a084e156c5a19c0a51317f916a7d448cee2",
+      "published_sha256": "8d88e9969248d5948543e27311068a084e156c5a19c0a51317f916a7d448cee2",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/advisor/related.xml",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/advisor/related.xml",
+      "source_sha256": "4fb8dcdbcfe40e38d830723db71ae1cedb57512ada25c235cb7b211a99a57de8",
+      "published_sha256": "df727f571a80e61109c4cea02de5a3ae6fe623bb04fa8970f741eccb4f7094f6",
+      "representation": "redacted_derivative",
+      "changes": "Redacted local machine hostname and any absolute worktree prefixes; preserved test case IDs, counts and outcomes."
+    },
+    {
+      "published_path": "fix/evidence/runner-after.log",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/runner-after.log",
+      "source_sha256": "f9c797bb025cb4e596f53e3f2a5dd9e60e72925910a8830b41e372b8390580fb",
+      "published_sha256": "f9c797bb025cb4e596f53e3f2a5dd9e60e72925910a8830b41e372b8390580fb",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/evidence/runner-after.xml",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/runner-after.xml",
+      "source_sha256": "561310657ae6c79c234074b6cef847cedc8ff31e130644fe1ed970c6cfcaab22",
+      "published_sha256": "c717ab31e1f1c739dff6718a9c9f05335b071006dc61439fb713906fe41913f6",
+      "representation": "redacted_derivative",
+      "changes": "Redacted local machine hostname and any absolute worktree prefixes; preserved test case IDs, counts and outcomes."
+    },
+    {
+      "published_path": "fix/evidence/runner-before.log",
+      "source_campaign": "fix",
+      "source_relative_path": "evidence/runner-before.log",
+      "source_sha256": "4d470744a2e79bbdd7674df6964e1b43b59b03f6610db2c92b114537dabbb0df",
+      "published_sha256": "4d470744a2e79bbdd7674df6964e1b43b59b03f6610db2c92b114537dabbb0df",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/historical-integrity-after.json",
+      "source_campaign": "fix",
+      "source_relative_path": "historical-integrity-after.json",
+      "source_sha256": "afadead61f26e328e05c77b91d1dcc59cc18382d9bd4f561ecb381e69e484c9b",
+      "published_sha256": "afadead61f26e328e05c77b91d1dcc59cc18382d9bd4f561ecb381e69e484c9b",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/plans/plan-comparison.json",
+      "source_campaign": "fix",
+      "source_relative_path": "plans/plan-comparison.json",
+      "source_sha256": "aa70b22054a060af6a2a71791b09ab7181b59997c09df7ed384210addfe8eda8",
+      "published_sha256": "aa70b22054a060af6a2a71791b09ab7181b59997c09df7ed384210addfe8eda8",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/plans/reacceptance-plan.json",
+      "source_campaign": "fix",
+      "source_relative_path": "plans/reacceptance-plan.json",
+      "source_sha256": "5470dbf0ab254f5b81740c6e877757c5732b008b35b861942087018acfeffe95",
+      "published_sha256": "5470dbf0ab254f5b81740c6e877757c5732b008b35b861942087018acfeffe95",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/summary.json",
+      "source_campaign": "fix",
+      "source_relative_path": "summary.json",
+      "source_sha256": "2b217361d9d80166af4876bc9269d0d1d1897de052e21032890dcd1e8a5ee872",
+      "published_sha256": "2b217361d9d80166af4876bc9269d0d1d1897de052e21032890dcd1e8a5ee872",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/tests/regression.log",
+      "source_campaign": "fix",
+      "source_relative_path": "tests/regression.log",
+      "source_sha256": "97fedfb8fba1aceae547d80b31228492839f8b3b13c7112fe12adc7329ef47dc",
+      "published_sha256": "97fedfb8fba1aceae547d80b31228492839f8b3b13c7112fe12adc7329ef47dc",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "fix/tests/regression.xml",
+      "source_campaign": "fix",
+      "source_relative_path": "tests/regression.xml",
+      "source_sha256": "8603b839823fc7360e88e2f87e8baed77bb59844970b2703138ded489b467f3b",
+      "published_sha256": "7cce72c88b79e2caf33d2f2560b452d78349daffbecf7b510985ba4f445ade06",
+      "representation": "redacted_derivative",
+      "changes": "Redacted local machine hostname and any absolute worktree prefixes; preserved test case IDs, counts and outcomes."
+    },
+    {
+      "published_path": "fix/tests/tested-sha.txt",
+      "source_campaign": "fix",
+      "source_relative_path": "tests/tested-sha.txt",
+      "source_sha256": "0c16dcacd9561b32f498e7f958db77aa93d8762748e5ad194e32b2bf0dcb49b2",
+      "published_sha256": "0c16dcacd9561b32f498e7f958db77aa93d8762748e5ad194e32b2bf0dcb49b2",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "install-exact/archive-verification.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/archive-verification.json",
+      "source_sha256": "8b8eb6916880e09dd4b4d050b23366774214634ac280487c0533e02b323e5b45",
+      "published_sha256": "7bdd061e56fd812fd7a8f94ed312caf5ea00cab45127826ba117c204a4c1a573",
+      "representation": "redacted_derivative",
+      "changes": "Omitted per-file source_hashes array, preserved commit, archive SHA and count of every verified regular file."
+    },
+    {
+      "published_path": "install-exact/clean-install.log",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/clean-install.log",
+      "source_sha256": "abe1950c4f7fba05bd9b0a93c4db81de9ebad84e5b98a174431777f041cc700b",
+      "published_sha256": "97e4ca6575c7fd01a82345c0980f2d185976dba3a785b55586f9dcfd70db04f3",
+      "representation": "redacted_derivative",
+      "changes": "Replaced one private build cache path."
+    },
+    {
+      "published_path": "install-exact/doctor.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/doctor.json",
+      "source_sha256": "50fd19014f520c20ae2061d8329dc8adf1cf1d243029f91f106f60bff9b6c0c5",
+      "published_sha256": "50fd19014f520c20ae2061d8329dc8adf1cf1d243029f91f106f60bff9b6c0c5",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "install-exact/install-verification.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/install-verification.json",
+      "source_sha256": "0d9e1aa2ab7d19fcdb660c50f9952caec4482548a00a19059d8276631f424250",
+      "published_sha256": "0d9e1aa2ab7d19fcdb660c50f9952caec4482548a00a19059d8276631f424250",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "install-exact/installed-source-proof.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/installed-source-proof.json",
+      "source_sha256": "8a8d729d8119ba5ac6dd64cd7f8a77925d06cd2e74a5ebe482f6000f7edd8c3d",
+      "published_sha256": "8a8d729d8119ba5ac6dd64cd7f8a77925d06cd2e74a5ebe482f6000f7edd8c3d",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "install-exact/ui-cycle-1.png",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/ui-cycle-1.png",
+      "source_sha256": "fabf588cd21b77a9df48822d38b153c3f0c0a8c0466b0f0e4a3f4a063d632aea",
+      "published_sha256": "fabf588cd21b77a9df48822d38b153c3f0c0a8c0466b0f0e4a3f4a063d632aea",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "install-exact/ui-cycle-2.png",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "install-exact/ui-cycle-2.png",
+      "source_sha256": "fabf588cd21b77a9df48822d38b153c3f0c0a8c0466b0f0e4a3f4a063d632aea",
+      "published_sha256": "fabf588cd21b77a9df48822d38b153c3f0c0a8c0466b0f0e4a3f4a063d632aea",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "integrity.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "integrity.json",
+      "source_sha256": "016ac1fea26b9595b6386c3990f2815e1d86a8e63583059a3680edbf996ae2e4",
+      "published_sha256": "016ac1fea26b9595b6386c3990f2815e1d86a8e63583059a3680edbf996ae2e4",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "pre-run-plan.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "pre-run-plan.json",
+      "source_sha256": "5470dbf0ab254f5b81740c6e877757c5732b008b35b861942087018acfeffe95",
+      "published_sha256": "5470dbf0ab254f5b81740c6e877757c5732b008b35b861942087018acfeffe95",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/P3_1_ACCEPTANCE_FA.md",
+      "source_campaign": "prior",
+      "source_relative_path": "P3_1_ACCEPTANCE_FA.md",
+      "source_sha256": "ed10dd467711f9e76029620d8a22c85f38bf3c0eb5399d56d7617ba8b5eb58e0",
+      "published_sha256": "ed10dd467711f9e76029620d8a22c85f38bf3c0eb5399d56d7617ba8b5eb58e0",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/acceptance.csv",
+      "source_campaign": "prior",
+      "source_relative_path": "acceptance.csv",
+      "source_sha256": "fb91847be9ad30df3b28777ad788ae35e8835a3949afd432e9e9c0cc86191db5",
+      "published_sha256": "fb91847be9ad30df3b28777ad788ae35e8835a3949afd432e9e9c0cc86191db5",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/advisor-attempts.json",
+      "source_campaign": "prior",
+      "source_relative_path": "advisor-attempts.json",
+      "source_sha256": "ae2a9f6884b2134be9938e5fa311a2300003c79ceaa1ea41a6db8671184b288b",
+      "published_sha256": "ae2a9f6884b2134be9938e5fa311a2300003c79ceaa1ea41a6db8671184b288b",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/approval.json",
+      "source_campaign": "prior",
+      "source_relative_path": "approval.json",
+      "source_sha256": "0d54a630556b360b24fbd1eeef8f0d9eb8c50a6977cf971a00e6a83121709e2a",
+      "published_sha256": "b1b2fee0a83a8789daf4d0c00a8dd1ee79fcd99aa334ae332c37a2d3a6861710",
+      "representation": "redacted_derivative",
+      "changes": "Removed raw private chat reply; preserved approved plan, timestamp, rates and explicit operator_confirmation_recorded=true."
+    },
+    {
+      "published_path": "prior/campaign/A-qualification.json",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/A-qualification.json",
+      "source_sha256": "67260efca14460348e812b7f97e18336f20d66f8eb72ce5d405938fec8ad3dd9",
+      "published_sha256": "67260efca14460348e812b7f97e18336f20d66f8eb72ce5d405938fec8ad3dd9",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/campaign/A-report.html",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/A-report.html",
+      "source_sha256": "26a51129416b3169871472f34bf3c518324c5782a08b0f3ec48fa712fafb9b1b",
+      "published_sha256": "26a51129416b3169871472f34bf3c518324c5782a08b0f3ec48fa712fafb9b1b",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/campaign/A-report.json",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/A-report.json",
+      "source_sha256": "d006bfdaed561de0e3eae156fec3753ee73b97cc7f45bba4b724663882f6aa27",
+      "published_sha256": "86ddb19055c189f0a16016f0b988bd03f0d47d6b1262fa2f273854693747ddc3",
+      "representation": "redacted_derivative",
+      "changes": "Replaced 5 repeated internal profile UUIDs and two provider trace IDs only. Original failed result, problem, ELA, budget, error, proposal and verification data retained. Source hash still refers to intact local original."
+    },
+    {
+      "published_path": "prior/campaign/dispatches.jsonl",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/dispatches.jsonl",
+      "source_sha256": "fb996075d3610e2b3f2f30efb6b3b17813cf6ead0bdfa78bce27d65e4a678ed5",
+      "published_sha256": "fb996075d3610e2b3f2f30efb6b3b17813cf6ead0bdfa78bce27d65e4a678ed5",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/campaign/frozen-plan.json",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/frozen-plan.json",
+      "source_sha256": "b72a0db5086ed69335ec8914a84638465553d9270abd82fa166d9efb2719a92b",
+      "published_sha256": "b72a0db5086ed69335ec8914a84638465553d9270abd82fa166d9efb2719a92b",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/campaign/summary.json",
+      "source_campaign": "prior",
+      "source_relative_path": "campaign/summary.json",
+      "source_sha256": "cf262fe03ab664aed9555b3d6bee5b2d05973dd13e4fb10c48d5307e21e22f91",
+      "published_sha256": "cf262fe03ab664aed9555b3d6bee5b2d05973dd13e4fb10c48d5307e21e22f91",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/offline-failure-diagnosis.json",
+      "source_campaign": "prior",
+      "source_relative_path": "offline-failure-diagnosis.json",
+      "source_sha256": "e7ad7f7dc47926a09dfd89d0f16a80b39a405a551c2e5818636389d1e10ad106",
+      "published_sha256": "e7ad7f7dc47926a09dfd89d0f16a80b39a405a551c2e5818636389d1e10ad106",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/pre-run-plan.json",
+      "source_campaign": "prior",
+      "source_relative_path": "pre-run-plan.json",
+      "source_sha256": "160fc56236e7cf84e1e5887dc6c50be9a6d4216ba91e4724a5247e5e063b6949",
+      "published_sha256": "160fc56236e7cf84e1e5887dc6c50be9a6d4216ba91e4724a5247e5e063b6949",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/preflight-reference/historical-replay-result.json",
+      "source_campaign": "prior",
+      "source_relative_path": "preflight-reference/historical-replay-result.json",
+      "source_sha256": "f6b6d7759e9a46dcd486888bd71e0dcd7bedfe25186318fc0c0c1ab16bc3adb2",
+      "published_sha256": "f6b6d7759e9a46dcd486888bd71e0dcd7bedfe25186318fc0c0c1ab16bc3adb2",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/preflight-reference/install-verification.json",
+      "source_campaign": "prior",
+      "source_relative_path": "preflight-reference/install-verification.json",
+      "source_sha256": "671ed06694e2f9c8601ce16682600cf96f07916da8875a12a2bde7c2c2c4a7d6",
+      "published_sha256": "671ed06694e2f9c8601ce16682600cf96f07916da8875a12a2bde7c2c2c4a7d6",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/preflight-reference/preflight.json",
+      "source_campaign": "prior",
+      "source_relative_path": "preflight-reference/preflight.json",
+      "source_sha256": "7f60d32de925d23212ca8c4094b275e1a90db5321242f6be283e7e305be5fbc7",
+      "published_sha256": "7f60d32de925d23212ca8c4094b275e1a90db5321242f6be283e7e305be5fbc7",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/preflight-reference/targeted.xml",
+      "source_campaign": "prior",
+      "source_relative_path": "preflight-reference/targeted.xml",
+      "source_sha256": "e4b7f4172236774d6db575edcc04ab4afd1b156bbdc3792efc0f07f1d0c7a788",
+      "published_sha256": "a47f6e0560251cce23f75d3f20038c5dd8fdd6f0515a285e2f59bd7f8b3d4d87",
+      "representation": "redacted_derivative",
+      "changes": "Redacted local machine hostname and any absolute worktree prefixes. Preserved test case IDs, counts and outcomes."
+    },
+    {
+      "published_path": "prior/private-backup-verification.json",
+      "source_campaign": "prior",
+      "source_relative_path": "private-backup-verification.json",
+      "source_sha256": "54a6f792f1ba5ab84201b202b6d69b19cbee2eeaeb8549a1257680f03ae73ce8",
+      "published_sha256": "54a6f792f1ba5ab84201b202b6d69b19cbee2eeaeb8549a1257680f03ae73ce8",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/runner-failure.txt",
+      "source_campaign": "prior",
+      "source_relative_path": "runner-failure.txt",
+      "source_sha256": "8c0089c4c9eab6c1d7420924a45915674e7c4979eaf3db361ad2f81074f981b8",
+      "published_sha256": "8c0089c4c9eab6c1d7420924a45915674e7c4979eaf3db361ad2f81074f981b8",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "prior/summary.json",
+      "source_campaign": "prior",
+      "source_relative_path": "summary.json",
+      "source_sha256": "b1a156ae4164157d0e7d1b26e66bef6c3a64b099d38be1c3718c253dcd480bad",
+      "published_sha256": "b1a156ae4164157d0e7d1b26e66bef6c3a64b099d38be1c3718c253dcd480bad",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "reference-replay/replay-result.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "reference-replay/replay-result.json",
+      "source_sha256": "f6b6d7759e9a46dcd486888bd71e0dcd7bedfe25186318fc0c0c1ab16bc3adb2",
+      "published_sha256": "f6b6d7759e9a46dcd486888bd71e0dcd7bedfe25186318fc0c0c1ab16bc3adb2",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "references/fix-summary.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "references/fix-summary.json",
+      "source_sha256": "2b217361d9d80166af4876bc9269d0d1d1897de052e21032890dcd1e8a5ee872",
+      "published_sha256": "2b217361d9d80166af4876bc9269d0d1d1897de052e21032890dcd1e8a5ee872",
+      "representation": "exact_bytes"
+    },
+    {
+      "published_path": "references/regression.xml",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "references/regression.xml",
+      "source_sha256": "8603b839823fc7360e88e2f87e8baed77bb59844970b2703138ded489b467f3b",
+      "published_sha256": "7cce72c88b79e2caf33d2f2560b452d78349daffbecf7b510985ba4f445ade06",
+      "representation": "redacted_derivative",
+      "changes": "Replaced local machine hostname and absolute worktree prefixes; all test case IDs, counts, timings, skips and outcomes retained."
+    },
+    {
+      "published_path": "summary.json",
+      "source_campaign": "reacceptance",
+      "source_relative_path": "summary.json",
+      "source_sha256": "2d4aaff60f4e8018e16e837a7ad4d06ea94fab543f2cd2cb6939aa88e68c1b34",
+      "published_sha256": "2d4aaff60f4e8018e16e837a7ad4d06ea94fab543f2cd2cb6939aa88e68c1b34",
+      "representation": "exact_bytes"
+    }
+  ]
+}

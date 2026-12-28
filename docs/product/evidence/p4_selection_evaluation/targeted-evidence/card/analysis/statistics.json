@@ -1,0 +1,195 @@
+{
+  "status": "NOT_EVALUATED",
+  "reason": "R1_VALIDATION_FAILED",
+  "budgets": {
+    "10000": {
+      "gate1": "NOT_EVALUATED",
+      "r2_status": "NOT_EVALUATED",
+      "r2_reason": "R1_VALIDATION_FAILED",
+      "r3_status": "NOT_EVALUATED",
+      "r3_reason": "R1_VALIDATION_FAILED",
+      "detail": null,
+      "qualified_raw": [],
+      "qualified_holm": [],
+      "status": "NOT_EVALUATED",
+      "reason": "R1_VALIDATION_FAILED",
+      "gate2_simulated_raw": "NOT_EVALUATED",
+      "gate2_simulated_holm": "NOT_EVALUATED"
+    },
+    "20000": {
+      "gate1": "NOT_EVALUATED",
+      "r2_status": "NOT_EVALUATED",
+      "r2_reason": "R1_VALIDATION_FAILED",
+      "r3_status": "NOT_EVALUATED",
+      "r3_reason": "R1_VALIDATION_FAILED",
+      "detail": null,
+      "qualified_raw": [],
+      "qualified_holm": [],
+      "status": "NOT_EVALUATED",
+      "reason": "R1_VALIDATION_FAILED",
+      "gate2_simulated_raw": "NOT_EVALUATED",
+      "gate2_simulated_holm": "NOT_EVALUATED"
+    }
+  },
+  "bootstrap": null,
+  "numpy_version": null,
+  "comparisons": [],
+  "families": [],
+  "holm": {
+    "planned": 6,
+    "observed": 0,
+    "comparisons": [
+      {
+        "budget": 10000,
+        "policy": "random_solver",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      },
+      {
+        "budget": 10000,
+        "policy": "rule_based",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      },
+      {
+        "budget": 10000,
+        "policy": "ela_knn",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      },
+      {
+        "budget": 20000,
+        "policy": "random_solver",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      },
+      {
+        "budget": 20000,
+        "policy": "rule_based",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      },
+      {
+        "budget": 20000,
+        "policy": "ela_knn",
+        "p_raw": null,
+        "p_holm": null,
+        "p_raw_exact": null,
+        "p_holm_exact": null
+      }
+    ],
+    "available": 0,
+    "missing": 6
+  },
+  "schema_version": "solverscout.paired_statistics/1",
+  "data_kind": "synthetic",
+  "gate2": "NOT_EVALUATED",
+  "research_result": "NOT_EVALUATED",
+  "r1_status": "FAIL",
+  "r2_status": "REJECTED",
+  "r3_status": "NOT_EVALUATED",
+  "reason_detail": "See validation.json and issues.csv.",
+  "producer_commit": null,
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "files": {
+    "matrix": {
+      "name": "performance_matrix.jsonl",
+      "sha256": "357b3a4e85c6772921d16838a31e8b7cb147efef65e323bb6b1ae41ab0514f33",
+      "bytes": 8756852
+    },
+    "metadata": {
+      "name": "performance_matrix.meta.json",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "name": "benchmark_research.json",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "name": "references.json",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "name": "run_performance_matrix.py",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "evidence": {
+    "r1": "validation.json",
+    "r2": "summary.json",
+    "r3": "policy_summary.json"
+  },
+  "python_version": "3.12.16",
+  "r3_numpy_version": null,
+  "settings": {
+    "budgets": [
+      10000,
+      20000
+    ],
+    "policy_order": [
+      "random_solver",
+      "rule_based",
+      "ela_knn"
+    ],
+    "family_order": [
+      "sphere",
+      "rosenbrock",
+      "rastrigin",
+      "ackley"
+    ],
+    "dimensions": [
+      5,
+      10,
+      20
+    ],
+    "seeds": [
+      1405,
+      1406,
+      1407,
+      1408,
+      1409,
+      1410,
+      1411,
+      1412,
+      1413,
+      1414
+    ],
+    "wilcoxon": "Two-sided exact conditional signed-rank; average ties; drop exact zeros from ranks only.",
+    "primary_effect": "ratio_of_sums",
+    "secondary_effect": "mean_defined_ratios",
+    "gate2_thresholds": {
+      "minimum_complete_pairs": 30,
+      "ratio_at_least_exact": "3/10",
+      "p_below_exact": "1/20"
+    },
+    "bootstrap": {
+      "seed": 1405,
+      "replicates": 10000,
+      "generator": "PCG64",
+      "strata": "family x dimension",
+      "confidence": 0.95,
+      "quantile_method": "linear"
+    },
+    "review_status": "PENDING_PROFESSOR_REVIEW"
+  },
+  "limitations": [
+    "36 held-out instances in four families with possible within-family and shared-training dependence.",
+    "Bootstrap is conditional on fixed strata and fixed predictions; it does not refit or measure generalization.",
+    "Holm is a sensitivity analysis using six planned comparisons, including unobserved tests in the family size.",
+    "Gate 2 simulations are restricted to synthetic inputs. Real policy deployability and online costs are unevaluated."
+  ]
+}

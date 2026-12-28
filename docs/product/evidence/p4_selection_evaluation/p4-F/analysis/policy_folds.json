@@ -1,0 +1,5798 @@
+{
+  "data_kind": "synthetic",
+  "r2_folds": "folds.csv",
+  "folds": [
+    {
+      "fold_id": "10000|sphere",
+      "budget": 10000,
+      "test_family": "sphere",
+      "train_ids": [
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#10000|sphere",
+      "sbs_solver": "cma_es.mealpy",
+      "sbs_training_means": {
+        "abc.original": 0.35,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.25,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "cma_es.mealpy",
+        "de.original",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "10000|rosenbrock",
+      "budget": 10000,
+      "test_family": "rosenbrock",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#10000|rosenbrock",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.35,
+        "de.original": 0.25,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "abc.original",
+        "de.original",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "10000|rastrigin",
+      "budget": 10000,
+      "test_family": "rastrigin",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#10000|rastrigin",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.35,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "abc.original",
+        "cma_es.mealpy",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "10000|ackley",
+      "budget": 10000,
+      "test_family": "ackley",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2"
+      ],
+      "test_ids": [
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#10000|ackley",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.25,
+        "pso.original": 0.35
+      },
+      "sbs_ties": [
+        "abc.original",
+        "cma_es.mealpy",
+        "de.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "20000|sphere",
+      "budget": 20000,
+      "test_family": "sphere",
+      "train_ids": [
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#20000|sphere",
+      "sbs_solver": "cma_es.mealpy",
+      "sbs_training_means": {
+        "abc.original": 0.35,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.25,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "cma_es.mealpy",
+        "de.original",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "20000|rosenbrock",
+      "budget": 20000,
+      "test_family": "rosenbrock",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#20000|rosenbrock",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.35,
+        "de.original": 0.25,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "abc.original",
+        "de.original",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "20000|rastrigin",
+      "budget": 20000,
+      "test_family": "rastrigin",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "test_ids": [
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#20000|rastrigin",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.35,
+        "pso.original": 0.25
+      },
+      "sbs_ties": [
+        "abc.original",
+        "cma_es.mealpy",
+        "pso.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "ackley_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "ackley_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.05
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "1/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    },
+    {
+      "fold_id": "20000|ackley",
+      "budget": 20000,
+      "test_family": "ackley",
+      "train_ids": [
+        "sphere_10d_0",
+        "sphere_10d_1",
+        "sphere_10d_2",
+        "sphere_20d_0",
+        "sphere_20d_1",
+        "sphere_20d_2",
+        "sphere_5d_0",
+        "sphere_5d_1",
+        "sphere_5d_2",
+        "rosenbrock_10d_0",
+        "rosenbrock_10d_1",
+        "rosenbrock_10d_2",
+        "rosenbrock_20d_0",
+        "rosenbrock_20d_1",
+        "rosenbrock_20d_2",
+        "rosenbrock_5d_0",
+        "rosenbrock_5d_1",
+        "rosenbrock_5d_2",
+        "rastrigin_10d_0",
+        "rastrigin_10d_1",
+        "rastrigin_10d_2",
+        "rastrigin_20d_0",
+        "rastrigin_20d_1",
+        "rastrigin_20d_2",
+        "rastrigin_5d_0",
+        "rastrigin_5d_1",
+        "rastrigin_5d_2"
+      ],
+      "test_ids": [
+        "ackley_10d_0",
+        "ackley_10d_1",
+        "ackley_10d_2",
+        "ackley_20d_0",
+        "ackley_20d_1",
+        "ackley_20d_2",
+        "ackley_5d_0",
+        "ackley_5d_1",
+        "ackley_5d_2"
+      ],
+      "seeds": [
+        1405,
+        1406,
+        1407,
+        1408,
+        1409,
+        1410,
+        1411,
+        1412,
+        1413,
+        1414
+      ],
+      "train_count": 27,
+      "test_count": 9,
+      "train_profile_count": 270,
+      "r2_fold": "folds.csv#20000|ackley",
+      "sbs_solver": "abc.original",
+      "sbs_training_means": {
+        "abc.original": 0.25,
+        "cma_es.mealpy": 0.25,
+        "de.original": 0.25,
+        "pso.original": 0.35
+      },
+      "sbs_ties": [
+        "abc.original",
+        "cma_es.mealpy",
+        "de.original"
+      ],
+      "status": "TRAINED",
+      "reason": null,
+      "active_features": [
+        "linear_model_r2"
+      ],
+      "feature_statistics": {
+        "linear_model_r2": {
+          "imputation_median": 0.5,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.5,
+          "scale": 0.3265986323710905,
+          "reason": null
+        },
+        "quadratic_model_r2": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "interaction_strength": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_skewness": {
+          "imputation_median": 0.0,
+          "missing_count": 0,
+          "missing_profile_count": 0,
+          "mean": 0.0,
+          "scale": 0.0,
+          "reason": "CONSTANT"
+        },
+        "objective_excess_kurtosis": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        },
+        "objective_correlation_mean": {
+          "imputation_median": null,
+          "missing_count": 27,
+          "missing_profile_count": 270,
+          "mean": null,
+          "scale": null,
+          "reason": "ALL_MISSING"
+        }
+      },
+      "training": {
+        "rastrigin_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rastrigin_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.05,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "1/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "rosenbrock_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.35,
+            "cma_es.mealpy": 0.05,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "7/20",
+            "cma_es.mealpy": "1/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_0": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_1": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_10d_2": {
+          "features": {
+            "linear_model_r2": 0.5,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_0": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_1": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_20d_2": {
+          "features": {
+            "linear_model_r2": 0.9,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_0": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_1": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        },
+        "sphere_5d_2": {
+          "features": {
+            "linear_model_r2": 0.1,
+            "quadratic_model_r2": null,
+            "interaction_strength": null,
+            "objective_skewness": 0.0,
+            "objective_excess_kurtosis": null,
+            "objective_correlation_mean": null
+          },
+          "normalized_regret_means": {
+            "abc.original": 0.05,
+            "cma_es.mealpy": 0.35,
+            "de.original": 0.35,
+            "pso.original": 0.35
+          },
+          "normalized_regret_means_exact": {
+            "abc.original": "1/20",
+            "cma_es.mealpy": "7/20",
+            "de.original": "7/20",
+            "pso.original": "7/20"
+          }
+        }
+      }
+    }
+  ]
+}

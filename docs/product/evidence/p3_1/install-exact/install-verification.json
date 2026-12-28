@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "criterion": "P31-01",
+  "code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "offline_dependency_install": "PASS",
+  "project_version": "2.3.0a2",
+  "cache_wheels_verified": 92,
+  "pip_check": "PASS",
+  "core_doctor": "PASS",
+  "runtime_backend": "local_process",
+  "guarded_non_loopback": true,
+  "data_initial_state": "fresh isolated empty directory",
+  "sqlite_before_first_start": {
+    "counts": {
+      "jobs": 0,
+      "agent_jobs": 0,
+      "trials": 0,
+      "trial_attempts": 0,
+      "stage_executions": 0,
+      "qualification_runs": 0,
+      "qualification_checks": 0,
+      "qualification_reports": 0,
+      "llm_calls": 0,
+      "agent_model_calls": 0,
+      "agent_invocations": 0,
+      "provider_profiles": 0
+    },
+    "sqlite_quick_check": "ok"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "startup_seconds": 4.982,
+      "instance_id": "6a625510-92e1-431d-998f-70eb3684fd91",
+      "supervisor_pid": 8714,
+      "api_status": 200,
+      "ui_health_status": 200,
+      "ui_http_status": 200,
+      "rendered_ui": {
+        "http_status": 200,
+        "observed": "حل مسئله با عامل",
+        "page_exceptions": 0,
+        "non_loopback_requests_blocked": 0
+      },
+      "ui_screenshot": "ui-cycle-1.png",
+      "ledger_during": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      },
+      "stop_output": "برنامه متوقف شد.",
+      "stop_seconds": 1.353,
+      "listener_ports_closed": true,
+      "instance_marker_removed": true,
+      "ledger_after": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      }
+    },
+    {
+      "cycle": 2,
+      "startup_seconds": 3.078,
+      "instance_id": "dd5f4079-6867-41cb-b392-048a33ba6638",
+      "supervisor_pid": 8738,
+      "api_status": 200,
+      "ui_health_status": 200,
+      "ui_http_status": 200,
+      "rendered_ui": {
+        "http_status": 200,
+        "observed": "حل مسئله با عامل",
+        "page_exceptions": 0,
+        "non_loopback_requests_blocked": 0
+      },
+      "ui_screenshot": "ui-cycle-2.png",
+      "ledger_during": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      },
+      "stop_output": "برنامه متوقف شد.",
+      "stop_seconds": 0.925,
+      "listener_ports_closed": true,
+      "instance_marker_removed": true,
+      "ledger_after": {
+        "counts": {
+          "jobs": 0,
+          "agent_jobs": 0,
+          "trials": 0,
+          "trial_attempts": 0,
+          "stage_executions": 0,
+          "qualification_runs": 0,
+          "qualification_checks": 0,
+          "qualification_reports": 0,
+          "llm_calls": 0,
+          "agent_model_calls": 0,
+          "agent_invocations": 0,
+          "provider_profiles": 0
+        },
+        "sqlite_quick_check": "ok"
+      }
+    }
+  ],
+  "objective_evaluations": 0,
+  "solver_runs": 0,
+  "provider_api_calls": 0,
+  "provider_connection_tests": 0,
+  "non_loopback_python_attempts": 0,
+  "setup_shell_script": "NOT_RUN_SOLVES_1002_FE"
+}

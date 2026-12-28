@@ -8,6 +8,7 @@ from threading import Event, Thread
 from uuid import uuid4
 
 from p_mc_optimizer.workflow.graph import Workflow
+from filelock import Timeout
 
 
 def run_claimed(repo, job, worker_id, *, api_url=None, token=None, stopped=lambda: False):
@@ -43,6 +44,10 @@ def run_claimed(repo, job, worker_id, *, api_url=None, token=None, stopped=lambd
     except Exception as exc:
         if lost.is_set() or stopped():
             return
+        from p_mc_optimizer.persistence.repository import OutcomeIdentityError, TERMINAL_JOB
+
+        if isinstance(exc, OutcomeIdentityError) and repo.get_job(job_id)["job_status"] in TERMINAL_JOB:
+            return  # The execution transaction has already reconciled and reported the failure.
         if any(row["execution_status"] == "running" for row in repo.list_executions(job_id)):
             # The supervisor reaps its child before propagating an exception.
             # Reconcile the durable reservation without retrying that execution.
@@ -74,11 +79,19 @@ def serve(repo, *, api_url, token, stop_file: Path | None):
 
     signal.signal(signal.SIGTERM, end)
     signal.signal(signal.SIGINT, end)
+    from p_mc_optimizer.agent.engine import computation_lock, unresolved_compute
+
     repo.recover_expired_jobs(force=True)
     while not stopped():
         repo.recover_expired_jobs()
-        job = repo.claim_job(worker_id)
-        if job:
-            run_claimed(repo, job, worker_id, api_url=api_url, token=token, stopped=stopped)
-        else:
-            stop.wait(0.25)
+        try:
+            with computation_lock(repo):
+                with repo.connect() as conn:
+                    blocked = unresolved_compute(conn)
+                job = None if blocked else repo.claim_job(worker_id)
+                if job:
+                    run_claimed(repo, job, worker_id, api_url=api_url, token=token, stopped=stopped)
+                    continue
+        except Timeout:
+            pass
+        stop.wait(0.25)

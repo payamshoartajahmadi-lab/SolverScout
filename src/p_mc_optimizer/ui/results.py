@@ -8,6 +8,7 @@ from html import escape
 import streamlit as st
 
 from p_mc_optimizer.reporting import CLAIM_FA, EVALUATION_COLUMNS, csv_bytes, progress_figure
+from p_mc_optimizer.reporting.catalog_result import catalog_result_html
 from p_mc_optimizer.ui.web_research import research_report_panel
 
 
@@ -119,6 +120,9 @@ def _summary(report, job, point, objective, verified, tab_key):
         # only trusted layout plus numeric SVG. st.html strips the SVG chart.
         st.markdown(render_view_model_html(build_report_view_model(report)), unsafe_allow_html=True)
         return
+    from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
+    if analysis := render_configuration_analysis(configuration_analysis_view(report)):
+        st.html(analysis)
     state = job["job_status"]
     if state == "cancelled":
         st.error("اجرا به درخواست کاربر لغو شد.", icon=":material/stop_circle:")
@@ -156,6 +160,23 @@ def _summary(report, job, point, objective, verified, tab_key):
 
     explanation = report.get("explanation") or {}
     solver = report.get("selected_algorithm_id")
+    if config_id := report.get("selected_config_id"):
+        st.caption("پیکربندی منتخب")
+        st.text(config_id)
+    origin = report.get("solution_origin") or {}
+    trial = next((trial for trial in report.get("trials") or []
+                  if origin.get("trial_id") and trial.get("trial_id") == origin["trial_id"]), None)
+    if trial and trial.get("catalog_hash") and trial.get("config_id"):
+        with st.expander("پیکربندی مولد جواب"):
+            st.text(trial["config_id"])
+            st.caption(f"مرحله · {trial.get('phase', '—')} · اجرا · {origin.get('execution_id') or '—'}")
+            numeric = trial.get("numeric_execution") or {}
+            if effective := numeric.get("effective_configuration"):
+                if digest := numeric.get("effective_config_hash"):
+                    st.text(digest)
+                st.json({item["name"]: item["value"] for item in effective["parameters"]}, expanded=False)
+            elif "configuration_snapshot" in trial:
+                st.json(trial["configuration_snapshot"], expanded=False)
     evidence_bound = report.get("explanation_contract_version") == "2.0"
     if evidence_bound:
         st.divider()
@@ -187,6 +208,9 @@ def _summary(report, job, point, objective, verified, tab_key):
         for line in explanation.get("limitations_fa") or []:
             st.text(line)
         st.caption(CLAIM_FA)
+
+    if evidence := catalog_result_html(report):
+        st.html(evidence)
 
     research = report.get("research") or {}
     sources = sum(item.get("fetch_status") in {"read", "revalidated", "cached"}

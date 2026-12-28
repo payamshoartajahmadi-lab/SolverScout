@@ -1,0 +1,47 @@
+{
+  "first_campaign": {
+    "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+    "plan_sha256": "1124ce443258064d29086593641c32050aa48251a50855d3b2296f1d18e40ccc",
+    "status": "FAIL",
+    "scenarios": {
+      "A": "FAIL",
+      "B": "NOT_RUN",
+      "C": "NOT_RUN"
+    },
+    "consumption": {
+      "A_sends": 2,
+      "B_sends": 0,
+      "total_sends": 2,
+      "max_total_sends": 10,
+      "prompt_tokens": 10014,
+      "completion_tokens": 2033,
+      "all_tokens": 12047,
+      "unknown_token_calls": 0,
+      "http_200_responses": 2,
+      "estimated_usd_at_approved_rates": "0.0020179",
+      "actual_wallet_charge_usd": null,
+      "qualification_fe": 10004,
+      "A_preflight_fe": 8,
+      "A_profile_fe": 492,
+      "A_pilot_fe": 0,
+      "A_main_fe": 0,
+      "A_verify_fe": 0,
+      "total_known_fe": 10504,
+      "unknown_fe": 0,
+      "extra_connection_tests": 0,
+      "new_model_sends_after_failure": 0,
+      "new_solver_runs_after_failure": 0
+    },
+    "job_id": "abdd3c50-87b8-4b8c-9fa3-71ba217b8a8c",
+    "original_summary_sha256": "b1a156ae4164157d0e7d1b26e66bef6c3a64b099d38be1c3718c253dcd480bad"
+  },
+  "reacceptance": {
+    "status": "NOT_RUN",
+    "fresh_live_sends": 0,
+    "fresh_live_cost_usd": "0",
+    "approval": "pending",
+    "fresh_campaign_numeric_rounds": 0,
+    "code_sha": "f024400e3fe22ab685363dd5b9446ffa420b174e",
+    "plan_sha256": "e69ffff8bab395c737f30a9a0ebda3bcf19998ad735c2bfeea88f2bc04db14c6"
+  }
+}

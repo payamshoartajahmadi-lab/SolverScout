@@ -1,0 +1,132 @@
+{
+  "schema_version": "solverscout.p4.plan/1",
+  "planned_at_utc": "2026-12-20T07:22:56.408919+00:00",
+  "data_kind": "observed",
+  "product_base_commit": "a7643300ce71f30d9309308f3d7a4744cd981aaf",
+  "protocol_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+  "product_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+  "product_dirty": false,
+  "analyzer_expected_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "analyzer_dirty": false,
+  "producer_commit": null,
+  "settings": {
+    "budgets": [
+      10000,
+      20000
+    ],
+    "seed_count": 10,
+    "fixed_seeds": [
+      1405,
+      1406,
+      1407,
+      1408,
+      1409,
+      1410,
+      1411,
+      1412,
+      1413,
+      1414
+    ],
+    "solver_order": [
+      "abc.original",
+      "cma_es.mealpy",
+      "de.original",
+      "pso.original"
+    ],
+    "families": [
+      "sphere",
+      "rosenbrock",
+      "rastrigin",
+      "ackley"
+    ],
+    "dimensions": [
+      5,
+      10,
+      20
+    ],
+    "ela_path": null,
+    "profile_samples": 492,
+    "wall_limit_seconds": 300,
+    "policies": [
+      "random_solver",
+      "rule_based",
+      "ela_knn"
+    ],
+    "reference_only": [
+      "sbs",
+      "vbs"
+    ],
+    "exploratory_policies": [
+      "product_catalog",
+      "pilot_racing",
+      "llm_without_ela",
+      "llm_with_ela",
+      "hybrid"
+    ],
+    "features": [
+      "linear_model_r2",
+      "quadratic_model_r2",
+      "interaction_strength",
+      "objective_skewness",
+      "objective_excess_kurtosis",
+      "objective_correlation_mean"
+    ],
+    "knn_k": 3,
+    "seed_aggregation": "Equal arithmetic mean of ten recorded NR values.",
+    "tie_break": "Exact ties in fixed solver order; retain tied methods.",
+    "missing_numeric": "Affected budget not evaluable; healthy budget independent.",
+    "failure_with_nr": "Keep NR; count as failure of attainment.",
+    "gate1_minimum_exact": "1/10",
+    "targets_exact": [
+      "1/10",
+      "1/100"
+    ],
+    "gate2_min_pairs": 30,
+    "gate2_ratio_minimum_exact": "3/10",
+    "gate2_p_below_exact": "1/20",
+    "wilcoxon": "Two-sided exact conditional signed-rank; drop zeros only from ranks.",
+    "primary_effect": "ratio_of_sums",
+    "secondary_effect": "mean_defined_ratios",
+    "holm_planned_comparisons": 6,
+    "bootstrap": {
+      "seed": 1405,
+      "replicates": 10000,
+      "strata": "family x dimension"
+    },
+    "historical_product_example": {
+      "pilot_fe": 4500,
+      "total_fe": 5502,
+      "use": "cost illustration only; excluded from matrix comparison"
+    }
+  },
+  "permission": {
+    "status": "NOT_PROVIDED",
+    "allow_analysis": false,
+    "allow_training": false,
+    "professor_review": {
+      "status": "PENDING_PROFESSOR_REVIEW",
+      "reviewed_settings": {
+        "seed_aggregation": "NOT_REVIEWED",
+        "primary_effect": "NOT_REVIEWED",
+        "wilcoxon_direction": "NOT_REVIEWED",
+        "zero_treatment": "NOT_REVIEWED",
+        "multiple_comparisons": "NOT_REVIEWED",
+        "cost_treatment": "NOT_REVIEWED"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "numpy": "1.26.0",
+    "openblas_threads": 1
+  },
+  "command_template": "python -B -E -s <frozen-R4>/scripts/eval_policies.py --with-policies --with-statistics --matrix <matrix> --metadata <metadata> --manifest <manifest> --references <references> --runner <saved-runner-source> --expected-commit <producer> --ela-path <path> --seed-count 10 --data-kind <kind> --output-dir <new>/analysis",
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": "solverscout.p4.intake/1",
+  "data_kind": "synthetic",
+  "permission": {
+    "status": "SYNTHETIC_TEST_ONLY",
+    "allow_analysis": false,
+    "allow_training": false,
+    "professor_review": {
+      "status": "PENDING_PROFESSOR_REVIEW",
+      "reviewed_settings": {
+        "seed_aggregation": "NOT_REVIEWED",
+        "primary_effect": "NOT_REVIEWED",
+        "wilcoxon_direction": "NOT_REVIEWED",
+        "zero_treatment": "NOT_REVIEWED",
+        "multiple_comparisons": "NOT_REVIEWED",
+        "cost_treatment": "NOT_REVIEWED"
+      }
+    }
+  },
+  "before": {
+    "matrix": {
+      "status": "READ",
+      "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+      "bytes": 8701780
+    },
+    "metadata": {
+      "status": "READ",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "status": "READ",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "status": "READ",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "status": "READ",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "after": {
+    "matrix": {
+      "status": "READ",
+      "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+      "bytes": 8701780
+    },
+    "metadata": {
+      "status": "READ",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "status": "READ",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "status": "READ",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "status": "READ",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "authorization_before": {
+    "status": "MISSING",
+    "sha256": null,
+    "bytes": null
+  },
+  "authorization_after": {
+    "status": "MISSING",
+    "sha256": null,
+    "bytes": null
+  },
+  "unchanged": true,
+  "analyzer_hashes_match": true,
+  "analyzer_checkout_before": {
+    "commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "dirty": false
+  },
+  "analyzer_checkout_after": {
+    "commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+    "dirty": false
+  }
+}

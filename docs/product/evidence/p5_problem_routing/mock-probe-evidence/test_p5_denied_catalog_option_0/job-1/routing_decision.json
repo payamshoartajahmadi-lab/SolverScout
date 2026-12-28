@@ -1,0 +1,77 @@
+{
+  "schema_version": "routing_decision.v1",
+  "decisions": [
+    {
+      "ref": "57146fc5-57ce-4d97-8388-0fc270974ae1",
+      "kind": "routing_decision",
+      "sha256": "966f94801ace35d47b497c45d5e28505466966acb4c494a601055194e2d7a0c5",
+      "decision": "rejected",
+      "eligible": [
+        {
+          "catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "config_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:fixture:DE",
+          "solver_id": "mealpy:fixture:DE",
+          "version": "fixture"
+        }
+      ],
+      "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "evidence": {},
+      "excluded": [],
+      "family": "unknown",
+      "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "hard_fe": true,
+      "input_bindings": [],
+      "invocation_id": "rejected",
+      "job_id": "21ccdb26-9946-4280-af83-570007a58608",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": null,
+      "problem_revision": null,
+      "problem_schema_version": null,
+      "problem_sha256": null,
+      "proposed": {
+        "catalog_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:fixture:DE",
+        "solver_id": "mealpy:fixture:DE",
+        "version": "fixture"
+      },
+      "question_fa": null,
+      "reason_codes": [
+        "CATALOG_CONFIG_NOT_FOUND"
+      ],
+      "recommended": null,
+      "remaining_budget": {
+        "objective_evaluations": 50
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    }
+  ],
+  "outcomes": [
+    {
+      "ref": "10dcbe09-8156-4503-80d0-168baaf017e7",
+      "kind": "routing_outcome",
+      "sha256": "572aa0d48e09571a28441b3432d74b9b86a954da0bbeaeef7eb36cc43908cca6",
+      "actual": null,
+      "candidate_refs": [],
+      "decision_ref": "57146fc5-57ce-4d97-8388-0fc270974ae1",
+      "decision_sha256": "966f94801ace35d47b497c45d5e28505466966acb4c494a601055194e2d7a0c5",
+      "error_code": "CATALOG_CONFIG_NOT_FOUND",
+      "invocation_id": "rejected",
+      "job_id": "21ccdb26-9946-4280-af83-570007a58608",
+      "phase": "dispatch",
+      "problem_ref": null,
+      "problem_sha256": null,
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "routing_outcome.v1",
+      "status": "rejected",
+      "usage": {
+        "objective_evaluations": 0
+      }
+    }
+  ]
+}

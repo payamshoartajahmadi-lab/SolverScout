@@ -1,0 +1,60 @@
+{
+  "schema_version": "routing_decision.v1",
+  "decisions": [
+    {
+      "ref": "ead5cdc4-4fd2-4653-911e-81c02efa4ff6",
+      "kind": "routing_decision",
+      "sha256": "257c59ae2d4ca7480c68fa166d6093264152e1ae7c252e568090e163198d7eb1",
+      "decision": "dispatch",
+      "eligible": [],
+      "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "evidence": {},
+      "excluded": [],
+      "family": "executable_general",
+      "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "hard_fe": false,
+      "input_bindings": [],
+      "invocation_id": "python",
+      "job_id": "909d84e7-c268-4bde-94b0-285aea9de8b3",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": "e0d98954-0b95-4f07-9ec3-40a88740069f",
+      "problem_revision": 1,
+      "problem_schema_version": "agent.problem/1",
+      "problem_sha256": "30c40a606f0e387249b8858bf422332b098c796d05b0b0ed8d67920ea217817d",
+      "proposed": {
+        "solver_id": "run_python"
+      },
+      "question_fa": null,
+      "reason_codes": [],
+      "recommended": null,
+      "remaining_budget": {},
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    }
+  ],
+  "outcomes": [
+    {
+      "ref": "b54eaf38-37f7-4765-942a-166c5879b0db",
+      "kind": "routing_outcome",
+      "sha256": "b735de10ae6ebbae7d70c7012a72848fc07d29088cc453028c66b966bf660746",
+      "actual": {
+        "generated_method_metadata_recorded": true,
+        "solver_id": "python.generated"
+      },
+      "candidate_refs": [],
+      "decision_ref": "ead5cdc4-4fd2-4653-911e-81c02efa4ff6",
+      "decision_sha256": "257c59ae2d4ca7480c68fa166d6093264152e1ae7c252e568090e163198d7eb1",
+      "error_code": null,
+      "invocation_id": "python",
+      "job_id": "909d84e7-c268-4bde-94b0-285aea9de8b3",
+      "phase": "dispatch",
+      "problem_ref": "e0d98954-0b95-4f07-9ec3-40a88740069f",
+      "problem_sha256": "30c40a606f0e387249b8858bf422332b098c796d05b0b0ed8d67920ea217817d",
+      "run_ref": "4f9919f3-9005-4a17-be10-8e1c585dc056",
+      "run_sha256": "914645156696f92ee8133ff66a9ded754f36817e93d859f96b17c9eedfbe473f",
+      "schema_version": "routing_outcome.v1",
+      "status": "succeeded",
+      "usage": {}
+    }
+  ]
+}

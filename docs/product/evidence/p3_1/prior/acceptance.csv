@@ -1,0 +1,10 @@
+﻿معیار,نتیجه,توضیح,شاهد
+P31-01,PASS,شاهد پیش‌پرواز روی همین SHA؛ نصب و دو راه‌اندازی,preflight-reference/install-verification.json
+P31-02,PASS,تعرفه و طرح توسط کاربر تأیید و تطبیق دقیق قبل از شروع ثبت شد,approval.json; pre-run-plan.json; campaign/frozen-plan.json
+P31-03,FAIL,هر چهار پیکربندی صلاحیت یافتند؛ مشاور هیچ نامزد اجرایی معتبر نهایی نداد و ۹ پایلوت آغاز نشدند,campaign/A-qualification.json; campaign/A-report.json; advisor-attempts.json
+P31-04,FAIL,A با وضعیت failed پایان یافت و جواب، اجرای اصلی و بررسی مستقل وجود ندارد,campaign/A-report.json; campaign/A-report.html
+P31-05,NOT_RUN,B به علت شکست A آغاز نشد,campaign/summary.json
+P31-06,NOT_RUN,حل و بررسی B آغاز نشد,campaign/summary.json
+P31-07,NOT_RUN,C نیازمند پایان موفق A و B بود,campaign/summary.json
+P31-08,PASS,دو رزرو و دو پاسخ معلوم با گزارش A و شمار summary تطبیق دارند؛ سقف‌ها و توقف رعایت شدند. شناسهٔ کار ناموفق در summary خام تهی است.,campaign/dispatches.jsonl; campaign/summary.json; summary.json
+P31-09,PASS,شاهد ۲۶ آزمون متمرکز و بازنمایش آفلاین روی همین SHA؛ بازخوانی خطای واقعی با validator,preflight-reference/targeted.xml; preflight-reference/historical-replay-result.json; offline-failure-diagnosis.json

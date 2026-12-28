@@ -1,0 +1,214 @@
+{
+  "job_id": "a2dae3e0-7e47-481f-a5a8-02cf4f366647",
+  "source": "actual local worker; model scripted using httpx.MockTransport",
+  "runtime": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "identity": {
+    "code_sha": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+    "created_at": "2026-12-20T08:38:03.451214+00:00",
+    "execution_mode": "offline_fixture",
+    "job_id": "a2dae3e0-7e47-481f-a5a8-02cf4f366647",
+    "model": "offline-tool-fixture",
+    "package_version": "2.3.0a2",
+    "representation": "agent.problem/1",
+    "source_manifest_sha256": "df10fd9557ac22e652743b16fe1f875ef5f7b5eb86de40f67f4e17d6af23284f"
+  },
+  "solver": "scipy.milp.highs",
+  "solver_version": "1.16.3",
+  "effective_parameters": {
+    "mip_rel_gap": null,
+    "presolve": true
+  },
+  "budget": {
+    "model_calls": 7,
+    "tool_invocations": 6,
+    "active_seconds": 120,
+    "compute_seconds": 65,
+    "verification_reserve_seconds": 10,
+    "per_tool_seconds": 30,
+    "model_timeout_seconds": 10
+  },
+  "usage": {
+    "active_seconds": 0.506725125002049,
+    "cleanup_seconds": 0.0,
+    "compute_seconds": 0.4284132499997213,
+    "cost": null,
+    "evaluation_coverage": "partial",
+    "fresh_documents": 0,
+    "known_input_tokens": 200,
+    "known_objective_evaluations": 1,
+    "known_output_tokens": 75,
+    "known_solver_objective_evaluations": 0,
+    "live_api_attempts": 0,
+    "model_call_records": 5,
+    "model_calls": 5,
+    "offline_model_calls": 5,
+    "python_invocations": 0,
+    "replay_model_calls": 0,
+    "reserved_compute_seconds": 0.0,
+    "responses_received": 5,
+    "search_invocations": 0,
+    "tool_invocations": 4,
+    "unadmitted_tool_calls": 0,
+    "unknown_active_seconds_charged": 0.0,
+    "unknown_compute_calls": 0,
+    "unknown_compute_seconds_charged": 0.0,
+    "unknown_model_calls": 0,
+    "unknown_token_calls": 0,
+    "unmetered_compute_calls": 1
+  },
+  "status": "optimal",
+  "optimality_status": "solver_reported_optimal",
+  "verification": "verified_feasible",
+  "problem_ref": "0e4f0ec1-ba37-4b18-992f-50db97ff27a7",
+  "run_ref": "c976416b-ff8d-4a89-99f9-b961d97a60ae",
+  "verification_ref": "f0384401-149a-41f4-a0c5-3ea0010ccbc6",
+  "inputs": [],
+  "selected": {
+    "candidate": {
+      "invocation_id": "9cef2072-4b55-4ad7-b8fa-de910187d31d",
+      "kind": "candidate",
+      "origin": "registered_solver",
+      "problem_ref": "0e4f0ec1-ba37-4b18-992f-50db97ff27a7",
+      "ref": "c9fefc40-bff7-419f-97b9-c3f5756be45a",
+      "reported_objective_values": [
+        160.0
+      ],
+      "sha256": "d764fd8b45a2a0d50d3952e03c5f10c669d464ad5577bb31bce205f30fa9c598",
+      "status": "unknown",
+      "values": {
+        "A": 2.0,
+        "B": 2.0
+      }
+    },
+    "check": {
+      "constraints": [
+        {
+          "lhs": 6.0,
+          "name": "r1",
+          "passed": true,
+          "relation": "le",
+          "rhs": 8.0,
+          "threshold": 9e-08,
+          "violation": 0.0
+        },
+        {
+          "lhs": 8.0,
+          "name": "r2",
+          "passed": true,
+          "relation": "le",
+          "rhs": 8.0,
+          "threshold": 9e-08,
+          "violation": 0.0
+        }
+      ],
+      "domains": [
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "A",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 2,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 2.0,
+          "variable": "A",
+          "violation": 0.0
+        },
+        {
+          "kind": "bound",
+          "lhs": 2.0,
+          "passed": true,
+          "relation": "ge",
+          "rhs": 0.0,
+          "threshold": 3.0000000000000004e-08,
+          "variable": "B",
+          "violation": 0.0
+        },
+        {
+          "kind": "integrality",
+          "nearest_integer": 2,
+          "passed": true,
+          "threshold": 1e-08,
+          "value": 2.0,
+          "variable": "B",
+          "violation": 0.0
+        }
+      ],
+      "errors": [],
+      "failed_constraint_count": 0,
+      "max_constraint_violation": 0.0,
+      "objective_values": [
+        160.0
+      ],
+      "objectives": [
+        {
+          "lhs": 160.0,
+          "name": "profit",
+          "passed": true,
+          "relation": "eq",
+          "rhs": 160.0,
+          "threshold": 1.6099999999999998e-06,
+          "value": 160.0,
+          "violation": 0.0
+        }
+      ],
+      "status": "verified_feasible",
+      "values": {
+        "A": 2.0,
+        "B": 2.0
+      }
+    },
+    "run": {
+      "backend_code": 0,
+      "backend_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "backend_status": "optimal",
+      "candidate_refs": [
+        "c9fefc40-bff7-419f-97b9-c3f5756be45a"
+      ],
+      "evaluation_limit": null,
+      "invocation_id": "9cef2072-4b55-4ad7-b8fa-de910187d31d",
+      "iterations": null,
+      "kind": "run",
+      "mip_gap": 0.0,
+      "nodes": 1,
+      "objective_bound": 160.0,
+      "optimality_status": "solver_reported_optimal",
+      "origin": "registered_solver",
+      "parameters": {
+        "mip_rel_gap": null,
+        "presolve": true
+      },
+      "problem_ref": "0e4f0ec1-ba37-4b18-992f-50db97ff27a7",
+      "ref": "c976416b-ff8d-4a89-99f9-b961d97a60ae",
+      "reported_objective_values": [
+        160.0
+      ],
+      "runtime_fingerprint": "70b38ed80820adfae17d20dfa547934667bc1b1da41fedbb4e71982722beb060",
+      "seed": 1405,
+      "sha256": "51d814ff4a710448d20aa7fad9c55bbccdac7f18339efb9c4827ee93d80a46cf",
+      "solver_id": "scipy.milp.highs",
+      "solver_tolerances": {
+        "mip_rel_gap": 0.0001
+      },
+      "solver_version": "1.16.3",
+      "status": "succeeded",
+      "termination_reason": "solver_stop",
+      "trusted": true,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.29806016700058535,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    "verification_ref": "f0384401-149a-41f4-a0c5-3ea0010ccbc6"
+  }
+}

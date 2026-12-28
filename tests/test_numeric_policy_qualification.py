@@ -3,10 +3,11 @@ import json
 
 import pytest
 
+from qualification_fixtures import base_report
 from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.catalog import store as module
 from p_mc_optimizer.catalog.budget_policy import POLICY_HASH
-from p_mc_optimizer.catalog.models import QualificationReport, digest
+from p_mc_optimizer.catalog.models import digest
 from p_mc_optimizer.catalog.qualification import NUMERIC_POLICY_CASES, numeric_check_request
 from p_mc_optimizer.domain.models import DomainError
 from test_catalog_v2 import _GWO, _WOA, _store
@@ -21,11 +22,7 @@ def base_fixture(tmp_path, monkeypatch):
     chosen = [row for row in candidates if row["implementation_id"] in {_GWO, _WOA}]
     ids = sorted(row["config_id"] for row in chosen)
 
-    def passed(config, **kwargs):
-        return QualificationReport(config_id=config.config_id, status="qualified", checks=(),
-                                   pilot_500_compatible=True, environment=module.environment_id())
-
-    monkeypatch.setattr(module, "qualify_configuration", passed)
+    monkeypatch.setattr(module, "qualify_configuration", base_report)
     run, _ = store.reserve_batch(ids, max_seconds=120, idempotency_key="TEST FIXTURE base")
     store.run_batch(run)
     return store, ids, run
@@ -64,9 +61,11 @@ def test_numeric_reservation_freezes_matrix_and_replays_old_environment(base_fix
     assert [entry["check_id"] for entry in snapshot["check_matrix"]] == [case[0] for case in NUMERIC_POLICY_CASES]
     assert row["max_evaluations"] == 63992
     assert set(snapshot["base_configurations"]) == set(snapshot["base_qualification_reports"]) == set(ids)
+    assert snapshot["reservation_binding_version"] == "1.0"
     assert row["request_hash"] == digest({"scope":"budget_horizon.v1", "config_ids":ids, "max_seconds":300,
                                          "policy_hash":snapshot["policy_hash"],
-                                         "numeric_runtime_fingerprint_sha256":snapshot["numeric_runtime_fingerprint_sha256"]})
+                                         "numeric_runtime_fingerprint_sha256":snapshot["numeric_runtime_fingerprint_sha256"],
+                                         "reservation_binding_version":"1.0"})
 
     def forbidden():
         pytest.fail("Replaying a run inspected the current numeric environment")

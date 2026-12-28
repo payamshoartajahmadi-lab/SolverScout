@@ -1,0 +1,129 @@
+{
+  "phase": "P5",
+  "status": "CODE_REVIEW_READY_NUMERICAL_ACCEPTANCE_BLOCKED",
+  "branch": "product/p5-problem-routing",
+  "base_sha": "54725635c8d010e2582a093f1796284224ad2d27",
+  "tested_sha": "4a7c07bc9ef65240f7832b79c3644f3a3ed1f532",
+  "tests": {
+    "base": {
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 16.611,
+      "passed": 105
+    },
+    "addon": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.399,
+      "passed": 39
+    },
+    "focused": {
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.228,
+      "passed": 45
+    }
+  },
+  "note": "Counts overlap; not summed. All running tests are offline mock/structural and stored-evidence regressions.",
+  "offline_criteria": {
+    "PASS": 12,
+    "FAIL": 0
+  },
+  "full_acceptance": {
+    "PASS": 3,
+    "BLOCKED": 9,
+    "FAIL": 0
+  },
+  "criteria": [
+    {
+      "id": "P5-01",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "linear classification, LP recommendation; real maximum 10 and null MIP metadata pending"
+    },
+    {
+      "id": "P5-02",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "two model revisions preserve real vs integer variables and recommend MILP; real solutions pending"
+    },
+    {
+      "id": "P5-03",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "structural smoothness, SLSQP recommendation, no global proof; actual local solve pending"
+    },
+    {
+      "id": "P5-04",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "bounded approximate global route, qualified mock pairs exposed separately; actual qualification and solve pending"
+    },
+    {
+      "id": "P5-05",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "same-name distinct CSV snapshots, binary MILP and independent file check unit probes; actual solves pending"
+    },
+    {
+      "id": "P5-06",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "native TSP contract, missing addon refusal, locked addon availability, directed/repeated route checker tests; actual adapter solve pending"
+    },
+    {
+      "id": "P5-07",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "native job-shop contract, locked addon availability, operation/overlap checker; actual CP-SAT solve pending"
+    },
+    {
+      "id": "P5-08",
+      "offline_contract": "PASS",
+      "full_acceptance": "PASS",
+      "result": "LP denied for nonlinear constraint, invalid bounds and missing sense wait and resume same job with zero numerical dispatch"
+    },
+    {
+      "id": "P5-09",
+      "offline_contract": "PASS",
+      "full_acceptance": "PASS",
+      "result": "hard FE no HiGHS/Python bypass, stale supplied cap/time clamped, missing addon and disabled exact config rejected before numeric execution"
+    },
+    {
+      "id": "P5-10",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "early timeout distinct and no process admitted; real HiGHS infeasible/unbounded and deadline acceptance pending"
+    },
+    {
+      "id": "P5-11",
+      "offline_contract": "PASS",
+      "full_acceptance": "PASS",
+      "result": "multiobjective has no eligible registered scalar solver, no hidden scalarization, direct dispatch refused"
+    },
+    {
+      "id": "P5-12",
+      "offline_contract": "PASS",
+      "full_acceptance": "BLOCKED",
+      "result": "archived fixture report JSON/HTML/UI unchanged across restart with zero calls; actual solver case replay part of pending numerical exercise"
+    }
+  ],
+  "actual_numerical_acceptance": "NOT_RUN",
+  "blocking_reason": "PENDING_EXPLICIT_LOCAL_NUMERICAL_APPROVAL_PER_P5_SPEC",
+  "addon_install": "PASS",
+  "addon_actual_solve": "NOT_RUN",
+  "full_product_regression": "BLOCKED_PENDING_NUMERICAL_APPROVAL",
+  "consumption": {
+    "real_api_calls": 0,
+    "solver_runs": 0,
+    "fresh_solver_objective_evaluations": 0,
+    "performance_matrix_runs": 0
+  },
+  "p6_started": false
+}

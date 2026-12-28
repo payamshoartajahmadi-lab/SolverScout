@@ -1,0 +1,164 @@
+{
+  "schema_version": "routing_decision.v1",
+  "decisions": [
+    {
+      "ref": "6f52ba59-fd8b-4643-a56a-2b45a201e740",
+      "kind": "routing_decision",
+      "sha256": "c831243edf1e102921d5e72c73818f972947ed9881a26efd53f43a4ebe34fd2f",
+      "decision": "dispatch",
+      "eligible": [
+        {
+          "evaluation_accounting": "unmetered",
+          "parameter_schema": {},
+          "reason_codes": [],
+          "solver_id": "scipy.milp.highs",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "fixture-version"
+        }
+      ],
+      "environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "evidence": {
+        "affine_constraints": true,
+        "affine_objectives": true,
+        "variable_type_counts": {
+          "integer": 1
+        }
+      },
+      "excluded": [
+        {
+          "reason_codes": [
+            "UNSUPPORTED_DECISION_TYPE"
+          ],
+          "solver_id": "scipy.linprog.highs",
+          "version": "fixture-version"
+        }
+      ],
+      "family": "mixed_integer_linear",
+      "frozen_environment_fingerprint": "b3176a3e059ad77587d207d5d112d0b0cedaf9ca473a420b12600402a1da2420",
+      "hard_fe": false,
+      "input_bindings": [
+        {
+          "alias": "input_1",
+          "artifact_ref": "3c2fcd53-e90e-4a3e-9a61-71d3a32646f5",
+          "filename": "costs.csv",
+          "size_bytes": 16,
+          "snapshot_sha256": "47183aed8a40f9d172b02dea071ea4f5dd904f2421d372fe55874c59f203f1f2"
+        }
+      ],
+      "invocation_id": "solve",
+      "job_id": "9ea0c6df-e553-4d09-b5f0-b6d74ae05551",
+      "policy_version": "routing_policy.v1",
+      "problem_ref": "6bebc945-f618-48eb-92eb-6eeeff095f75",
+      "problem_revision": 1,
+      "problem_schema_version": "agent.problem/1",
+      "problem_sha256": "c844b1069e9d9f862d713534f8154071f6f947ba12e2511e4220a58fc7251ced",
+      "proposed": {
+        "evaluation_accounting": "unmetered",
+        "parameter_schema": {},
+        "reason_codes": [],
+        "solver_id": "scipy.milp.highs",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "fixture-version"
+      },
+      "question_fa": null,
+      "reason_codes": [],
+      "recommended": {
+        "evaluation_accounting": "unmetered",
+        "parameter_schema": {},
+        "reason_codes": [],
+        "solver_id": "scipy.milp.highs",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "fixture-version"
+      },
+      "remaining_budget": {
+        "compute_seconds": 10
+      },
+      "routing_requirement": "auto",
+      "schema_version": "routing_decision.v1"
+    }
+  ],
+  "outcomes": [
+    {
+      "ref": "9876bf86-98b7-4504-8c3c-3ea0cfe9bcfc",
+      "kind": "routing_outcome",
+      "sha256": "7bb2611347a5ac396e49e7aae1c1c7d1bbc712cac0d34acaa5a613b15ee9e3ed",
+      "actual": {
+        "backend_status": "optimal",
+        "optimality_status": "solver_reported_optimal",
+        "parameters": {
+          "presolve": false
+        },
+        "reported_objective_values": [
+          6.0
+        ],
+        "solver_id": "scipy.milp.highs",
+        "solver_version": "fixture-version",
+        "trusted": true
+      },
+      "candidate_refs": [
+        "0494345a-91e2-45db-88e4-e5219423d044"
+      ],
+      "decision_ref": "6f52ba59-fd8b-4643-a56a-2b45a201e740",
+      "decision_sha256": "c831243edf1e102921d5e72c73818f972947ed9881a26efd53f43a4ebe34fd2f",
+      "error_code": null,
+      "invocation_id": "solve",
+      "job_id": "9ea0c6df-e553-4d09-b5f0-b6d74ae05551",
+      "phase": "dispatch",
+      "problem_ref": "6bebc945-f618-48eb-92eb-6eeeff095f75",
+      "problem_sha256": "c844b1069e9d9f862d713534f8154071f6f947ba12e2511e4220a58fc7251ced",
+      "run_ref": "26482867-ce46-46ea-aeb0-b88eeb0d5bea",
+      "run_sha256": "1774ea97ede2aecfc218ac68351bbbd3332a19dc47e75790ac76ebca6f51e475",
+      "schema_version": "routing_outcome.v1",
+      "status": "succeeded",
+      "usage": {
+        "compute_seconds": 0.1,
+        "evaluation_accounting": "unmetered",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "ref": "53bb6cff-5281-401d-bb19-59b37bb432ba",
+      "kind": "routing_outcome",
+      "sha256": "508b2508906efe3c8c9982614723ce26614761cf4c30e8cef2d8b1005d6e1f97",
+      "checks": [
+        {
+          "candidate_ref": "0494345a-91e2-45db-88e4-e5219423d044",
+          "candidate_sha256": "4b1f8f103102adc94d0a7bb60054a46a5f907a9b080ccc028da74fda7e380a55",
+          "feasible": true,
+          "objective_values": [
+            6.0
+          ],
+          "status": "verified_feasible",
+          "validation_status": "passed",
+          "verification_level": "registered_expression"
+        }
+      ],
+      "decision_ref": "6f52ba59-fd8b-4643-a56a-2b45a201e740",
+      "decision_sha256": "c831243edf1e102921d5e72c73818f972947ed9881a26efd53f43a4ebe34fd2f",
+      "error_code": null,
+      "invocation_id": "verify",
+      "job_id": "9ea0c6df-e553-4d09-b5f0-b6d74ae05551",
+      "phase": "verification",
+      "problem_ref": "6bebc945-f618-48eb-92eb-6eeeff095f75",
+      "problem_sha256": "c844b1069e9d9f862d713534f8154071f6f947ba12e2511e4220a58fc7251ced",
+      "recorded_verification_status": "verified_feasible",
+      "run_ref": "26482867-ce46-46ea-aeb0-b88eeb0d5bea",
+      "schema_version": "routing_outcome.v1",
+      "status": "succeeded",
+      "target_ref": "26482867-ce46-46ea-aeb0-b88eeb0d5bea",
+      "usage": {
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      },
+      "verification_ref": "eb796e41-0d69-4520-a59b-92dffc7bd92b",
+      "verification_sha256": "2b68bcdae1dff0fee4ca4a195d65d8332428cd87ab3209dc146a38304ac5cfb3",
+      "verification_status": "verified_feasible"
+    }
+  ]
+}

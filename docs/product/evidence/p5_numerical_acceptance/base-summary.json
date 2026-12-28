@@ -1,0 +1,738 @@
+{
+  "status": "PASS",
+  "product_commit": "3bbfd4c8ec19e59c45a03fe9dcccf649d72dd991",
+  "attempts": 1,
+  "passed": 9,
+  "deselected": 2,
+  "duration_seconds": 7.67,
+  "cases": {
+    "P5-01": {
+      "status": "PASS",
+      "job_id": "a4eb9978-16dc-4a80-9210-ea5e3fe010ab",
+      "solver": "scipy.linprog.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x": 2.0,
+        "y": 2.0
+      },
+      "objective": [
+        10.0
+      ],
+      "reference_check": {
+        "expected_objective": 10,
+        "actual_objective": 10.0,
+        "upper_bound": 10,
+        "solution": {
+          "x": 2.0,
+          "y": 2.0
+        },
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 1,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.42386666599850287
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "01d4b3b0-1a89-442a-8bec-ed5c3841fdb1",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "43e5cf50418348bb9b58b637fb8613b022e5d83f2b96ea1c650ff4f99bfea85f",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2871902079987194,
+            "elapsed_seconds": 0.31068408300052397,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "0c2d3c10-90f2-44ac-81c7-6e5617f129c7",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "cc04b8b00b31c142de6b143669fc5dee99d3d72e7bb8b0dd37bee57e97cffc36",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13667645799978345,
+            "elapsed_seconds": 0.15184766600032162,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "32d5965df90a82e5597063aa7514c245c5f4f15efbdc60a5cc5c6fd60c6387d7",
+        "summary.json": "150d8e9b75141c1f59545b02aa7823518c9041ac2bf4bd2e886a8c753fd44b5f",
+        "routing_decision.json": "ecbefcb51bed06f3efa1b1ebb932397c8d426ee69a3eba6870525974a5a1bb72",
+        "report.json": "bcb1c6aab2fd9d2c9ffc7ea783f74ae75c8c7ec150a5346b8a524f5646192d88",
+        "events.json": "60216d8541311d8bdb813feb73c690f69f096497caac52f97a6065d06f82b50b",
+        "replay.json": "d4acd8798ef97cb08bd975e154a6f060a8f06f6304d9c71c954e27e100626c70",
+        "reference-check.json": "a55e76fcf5f1f15bb1bddda67aa9036e329222a92be1c31d8a53f47be58e244e",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "1f60d11232e9c68b7eaf16dfa457004bc64b9f796c8daa0c89607f7c4abef8ae",
+        "reopened-ui-routing.html": "b13fa71b4f1a44c00500aa1aef825fc95dd1bfcae5ecbe5b923e388224360b99"
+      },
+      "replay": {
+        "json_equal": true,
+        "html_byte_equal": true,
+        "before_calls": [
+          5,
+          2
+        ],
+        "after_calls": [
+          5,
+          2
+        ],
+        "html_sha256": "1f60d11232e9c68b7eaf16dfa457004bc64b9f796c8daa0c89607f7c4abef8ae",
+        "ui_shared_routing_equal": true,
+        "job_id": "a4eb9978-16dc-4a80-9210-ea5e3fe010ab"
+      }
+    },
+    "P5-02-integer": {
+      "status": "PASS",
+      "job_id": "a2dae3e0-7e47-481f-a5a8-02cf4f366647",
+      "solver": "scipy.milp.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "A": 2.0,
+        "B": 2.0
+      },
+      "objective": [
+        160.0
+      ],
+      "reference_check": {
+        "expected_point": {
+          "A": 2,
+          "B": 2
+        },
+        "actual_point": {
+          "A": 2.0,
+          "B": 2.0
+        },
+        "expected_objective": 160,
+        "actual_objective": 160.0,
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 1,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.4284132499997213
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "9cef2072-4b55-4ad7-b8fa-de910187d31d",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "521d1a10a6be4778734a35478ceb218c04809a7582ed3132cf7cdbf6d5701bfb",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.29806016700058535,
+            "elapsed_seconds": 0.31994858300095075,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "2f096f8b-2937-4f90-8e08-bc4491f01a29",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "7e02401c7f309bf8be47282958fdbf3831eb3236273459777b0e6ae28f4cf1c8",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13035308299913595,
+            "elapsed_seconds": 0.14554533299997274,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "f94836e17e7825b3b553161ad3b2ac38b3120e63fd8e18070377d5775db5443f",
+        "summary.json": "d6fe51e89f2f998a0357084cc551809fab31a44384dccf2b80cab24f3fdb90a6",
+        "routing_decision.json": "7ac3414ef1eac5730dcdb6bd10910970a763322576d545a32a8b46885e81d66b",
+        "report.json": "7973294c14d068329515c1ef58f25cb6704f7da99a36d1d61df575b9d9c27eba",
+        "events.json": "b794129938c4ae4679041fcffcb505b12718cb629ff794718d852f7d67302e28",
+        "reference-check.json": "241070182bbdf5bf276df7decf276279a36327c2dd1564956b917c06be7d68db",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "e83d42798c4d4a7ac29f5f67117a296d1612ca688f7f5f38b607b7a67e3644c3"
+      }
+    },
+    "P5-02-mixed": {
+      "status": "PASS",
+      "job_id": "38c5e9ad-1d9f-48dc-929e-37bc377ffc22",
+      "solver": "scipy.milp.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "A": 3.0,
+        "B": 1.6666666666666667
+      },
+      "objective": [
+        173.33333333333334
+      ],
+      "reference_check": {
+        "expected_point": {
+          "A": 3,
+          "B": 1.6666666666666667
+        },
+        "actual_point": {
+          "A": 3.0,
+          "B": 1.6666666666666667
+        },
+        "expected_objective": 173.33333333333334,
+        "actual_objective": 173.33333333333334,
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 1,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.40764170799957355
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "087c63fe-dc12-49ac-bac1-0c9b6c639000",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "1ca9592e81b945d9bc4c99259c86e769ec0c98c9e376f6eeac128c5e500f7558",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2804720409985748,
+            "elapsed_seconds": 0.302316958001029,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "3f52009f-b457-48b1-a71f-8f81603f7182",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "bb3b470053e599aa22b819e68e652f7eea6c6b64a18c9457267c6dd924858cdf",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.12716966700099874,
+            "elapsed_seconds": 0.1417617919996701,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "461e9f0bd5b42c33b90bf55129c154054d1ecd6003554356b6a648203a4c1e6f",
+        "summary.json": "3562358687e2c2c5820ee6129a47208e39beea8f1926db4d1eac7e4eaf8dce23",
+        "routing_decision.json": "850408532e38289f4d6908442ab60235c4f4253d74074056e77e071eef248a40",
+        "report.json": "80b55d429872faf7aab70293a68719b7c4ef8bd24e0c775c1b59e48cd3af6a21",
+        "events.json": "dab32507e6526bbe36c1b3bd16d924f5b71547130f6acc126c922b00d83ba15f",
+        "reference-check.json": "d59a2fd2439d3118dd729f786d6243c0ae3b1e9c71bbd56287f83eda4795e7b1",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "f084bfa1b7c70b5e1e99bed454cab1361cff2ca831783ccf2e23e42c5e70c16a"
+      }
+    },
+    "P5-03": {
+      "status": "PASS",
+      "job_id": "41bb8789-8804-4cff-b63e-96c994be9977",
+      "solver": "scipy.minimize.slsqp",
+      "solver_version": "1.16.3",
+      "backend_status": "converged",
+      "optimality_status": "not_proven",
+      "verification": "verified_feasible",
+      "values": {
+        "x": 3.0
+      },
+      "objective": [
+        2.0
+      ],
+      "reference_check": {
+        "x": 3.0,
+        "expected_x": 3,
+        "objective": 2.0,
+        "expected_objective": 2,
+        "optimality": "not_proven",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 6,
+        "known_solver_objective_evaluations": 5,
+        "unmetered_compute_calls": 0,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.4123382500001753
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "6b7ce543-4a76-42e9-a5c2-46204853eda2",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "858f670a95a4ddf469b9c2904f4a43cb194e0f898a2298ffd4b261ecf1463a8a",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.27728100000058475,
+            "elapsed_seconds": 0.2987940000002709,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 5
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "52507942-e2fa-49f9-8373-11a84c6e766f",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "cfc320dc1d884b4728910da8e69ef0c6e19054c1d5623af57ffd72b4cbf2b4f5",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13505724999959057,
+            "elapsed_seconds": 0.14970912500029954,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "fb1c0efaad9e279035b01233e9610ffd43b55d041e8dc0937c1372a9bc8ed4a7",
+        "summary.json": "2c30189ff1faf56162242b77ec78e0ceb8079f15f61d96715ad1ccaa759c25ea",
+        "routing_decision.json": "b5d4f529bc1c572d2306faea9a943227920991071b43349cc32e5e0b6e6b5378",
+        "report.json": "9bd49473b1d2a3ebb4ac7e52e59c72e33ce2d562e3557f80197b17edece6d11d",
+        "events.json": "e6e00bd9f127313c83e4debdf687f726d2410869730074c542b5792c3339a28f",
+        "reference-check.json": "874aa54c3ae41a6f223eef075c97c4d385946a014ec824302fe818a5e0cede0b",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "a4e4dfa84162c2304daed12094cdb1b183074f1e639d3ebf494a2f1d458e1559"
+      }
+    },
+    "P5-05-original": {
+      "status": "PASS",
+      "job_id": "d489b2ec-16a5-4a25-a2dd-91f24b595ece",
+      "solver": "scipy.milp.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": -0.0,
+        "x_1_2": 0.0,
+        "x_2_0": -0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      },
+      "objective": [
+        9.0
+      ],
+      "reference_check": {
+        "expected_pairs": {
+          "A": "job2",
+          "B": "job1",
+          "C": "job3"
+        },
+        "actual_pairs": {
+          "A": "job2",
+          "B": "job1",
+          "C": "job3"
+        },
+        "expected_cost": 9,
+        "actual_cost": 9.0,
+        "source_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+        "other_sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 2,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 6,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.42773729100008495
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "d8d21e2c-2beb-49a0-bd45-d775b41e6a6c",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "6218a664af8aa00e10d483bf4a13426364daf0c829fc5a7a6929a64095b65153",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2960853330005193,
+            "elapsed_seconds": 0.31985591700140503,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "2f0614cd-fd63-464a-af51-2aacb93663bb",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "9d78c74a232be47eb12bab2f1dbfc852785e22e3ccc05812e8994cf9b6ee7008",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13165195799956564,
+            "elapsed_seconds": 0.14727533400036918,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 2
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "679a6453b73d6f2abd3c936b86f7cc2476f0336a83450182ac2228c6db902752",
+        "summary.json": "3dd94c5972c2e8f6503fdd7f110e15b55f0d1916d3259453a1394eafd29f410f",
+        "routing_decision.json": "2fedf56d767cbacebb00ac6e4d79ea048fddfcec8b0898ef5d9115306e2df32e",
+        "report.json": "8ac9fe33f77913dbdaeb3fa57d43c78e0360f88556b3c284f8dc771fa9f6103f",
+        "events.json": "4194aa73e5ad311a9116534de6b4d07549f23b6dd823628f161ba777cc40bdee",
+        "reference-check.json": "243822a09f29f6fb8b5ca5c278bb569cfc558a236bdcd8d174a1ed96df3aa63a",
+        "uploads.json": "018c23bebcdae96f108c96b3be4242a4f5c11e4f94dadeb6ba9cdedefcd5154b",
+        "report.html": "72a9406d37f5b5e4f69c8de9a3c3213cbbca5577e9c1aea269e296f552910140"
+      }
+    },
+    "P5-05-swapped": {
+      "status": "PASS",
+      "job_id": "7dd1b5eb-5851-48f0-ba2c-c27aa1da90c5",
+      "solver": "scipy.milp.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "optimal",
+      "optimality_status": "solver_reported_optimal",
+      "verification": "verified_feasible",
+      "values": {
+        "x_0_0": 1.0,
+        "x_0_1": 0.0,
+        "x_0_2": 0.0,
+        "x_1_0": -0.0,
+        "x_1_1": 1.0,
+        "x_1_2": 0.0,
+        "x_2_0": 0.0,
+        "x_2_1": -0.0,
+        "x_2_2": 1.0
+      },
+      "objective": [
+        9.0
+      ],
+      "reference_check": {
+        "expected_pairs": {
+          "A": "job1",
+          "B": "job2",
+          "C": "job3"
+        },
+        "actual_pairs": {
+          "A": "job1",
+          "B": "job2",
+          "C": "job3"
+        },
+        "expected_cost": 9,
+        "actual_cost": 9.0,
+        "source_sha256": "c13e5aa840bca25dcf37c68069edc2031411de7e0e95e6e8c81c3f56934077da",
+        "other_sha256": "7791f92e448f19630acdaeef21b79746d1420ce19a7417ccec5d3f9ee45ee0e7",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 2,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 6,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.41861354100001336
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "ca24210c-e652-4063-9f6b-5205247bf4e9",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "f16a4361516ae62b1a52db06907fd10d865799739283205eac45256af3fa18e4",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.28617833300086204,
+            "elapsed_seconds": 0.30899508299989975,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "e1a106b7-a572-47bc-a777-24d695a28ec6",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "388a939f2997b00a65f6ab16153045312b57a10eb9f38fb86772fb84b49fbd3b",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13243520799915132,
+            "elapsed_seconds": 0.1481738749989745,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 2
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "403ff92cb661d2f76f2e5645f29d653f5cdbe4ed5077e70dd4e0055f04794c58",
+        "summary.json": "64da2dcc245cb57e674db35b5c5da49ef63c9baf7e148484703b76590acfd848",
+        "routing_decision.json": "5d692ad8d5def9de94f5067275c64e1d6ef0e2414788472f908feee9788ccb00",
+        "report.json": "807b59b2e18b0cc7d95990dfed9ad3e759172378ae25fe3794fda02ae5aab84b",
+        "events.json": "e5428de0b84f1b5bdba7ad6c2526823f848e9f19da8f03f20d3403f629d83e45",
+        "reference-check.json": "6d8397daaa3d93343d75c407f6c8ecc829252c816edaec47d812c54d9eb5e27c",
+        "uploads.json": "42ee7a780bcd7c9a4009fa49ad0be9874b08ae512f74b9d633a9d0294588b3ef",
+        "report.html": "9c17b9834eb5b515812477ee7c6243b37641bf24b2b9535baa5b98feb148cb8e"
+      }
+    },
+    "P5-10-infeasible": {
+      "status": "PASS",
+      "job_id": "38e66824-569d-4d0b-b1f8-257cf7528112",
+      "solver": "scipy.linprog.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "infeasible",
+      "optimality_status": "unknown",
+      "verification": "solver_reported_infeasible",
+      "values": null,
+      "objective": null,
+      "reference_check": {
+        "expected_status": "succeeded",
+        "actual_status": "succeeded",
+        "expected_backend": "infeasible",
+        "actual_backend": "infeasible",
+        "verification": "solver_reported_infeasible",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 0,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.42368762400110427
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "9261eea0-aa4d-486d-b0cd-aba4a947f282",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "10b8e6cec1d31e9d1876b1d2d515de44da874a09cc2f7159dda27d8765b20b24",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2879809160003788,
+            "elapsed_seconds": 0.31271545800154854,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "f0236896-d063-4ff1-bbfb-3c8d1262ab7f",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "bcb3cdd095941757577eb8b178698cd3593cb9808687c69fc04d3d5e2d30e533",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13570670800072548,
+            "elapsed_seconds": 0.15073620800103527,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 0
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "0441458f8e03879cc1390d0ceb50ce03bc28c60114a2a215072bca81ef105494",
+        "summary.json": "4a5906a041012ae24bd993beacb41c8e83cd817e6e7265b063adb7a56f99e801",
+        "routing_decision.json": "69a403d1fb8c00034b72d97b8de0e081efd4cbd69201ad0e148badf4afb9fd31",
+        "report.json": "e60f78b0356ea7c75a5f609026f15ae4470ebd340c56e2ad9b6e227efd9ab703",
+        "events.json": "959070443079d82aded703c632eb9093a2949c6dad6093eb97fc382572cff841",
+        "reference-check.json": "70f369ef29e9f3dbf1d32571431a8880e37efa4f3b5dbdf22b03bde61b063794",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "973eb1b2565bc9774ba97ad94af0160d8c0794ecc60eddf1a20725a472c1fa35"
+      }
+    },
+    "P5-10-timeout": {
+      "status": "PASS",
+      "job_id": "484d0f5a-5d52-4acb-818f-a0c7bb70dad0",
+      "solver": "scipy.linprog.highs",
+      "solver_version": null,
+      "backend_status": "unknown",
+      "optimality_status": "unknown",
+      "verification": "no_feasible_found",
+      "values": null,
+      "objective": null,
+      "reference_check": {
+        "expected_status": "timed_out",
+        "actual_status": "timed_out",
+        "expected_backend": "unknown",
+        "actual_backend": "unknown",
+        "verification": "no_feasible_found",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 0,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.14816816699931223
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "ab718bc0-0a75-4372-b311-4b4e9ef13a2c",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "e747511dd2e74ec813e3133a6aeefa46f64e5bb987a237564606cc69bb5316d6",
+          "tool_status": "timed_out",
+          "usage": {
+            "cleanup_seconds": 0.001331666999249137,
+            "compute_seconds": 0.01243724999949336,
+            "elapsed_seconds": 0.03743091699834622,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": {
+            "code": "COMPUTE_TIMEOUT",
+            "details": {},
+            "message_fa": "پردازهٔ عددی در مهلت تعیین‌شده پایان نیافت.",
+            "retryable": false
+          }
+        },
+        "verify_solution": {
+          "invocation_id": "0d4c7c92-4b0f-4cc2-81d8-99f880ceb41e",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "a15acb61e6ff368c8700ba17fb76fa73daa9dce00d7c35bcef87ac653168ff9c",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.13573091699981887,
+            "elapsed_seconds": 0.15077945800112502,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 0
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "b45907215bb92f2f3526084540e59707c3ded23055e10c42c61363ccb4918e81",
+        "summary.json": "ba1113e50717365e719f00397448289cb01a7bc5363af701e515cb1433fe17bf",
+        "routing_decision.json": "540271993bc502b849b3e17eb403f5296123abb941f8586cc5b94bc5117bcb3e",
+        "report.json": "f68ed5431c348ee429615bdceb98b67476b8b0f9d62e6678f0f3e3b556d47394",
+        "events.json": "c7af95da7724927cf74b8ec72b30700e07d6e081bfc7c7316d5a91464587e0d0",
+        "reference-check.json": "da6f2f03b7288c5e141cb4e750b1729af65aac329afa6ce7af86fdf34b6bd161",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "94610aff8d7e4f8810d2793de756ea0d6e7cf8d945fd7cff76c7895caeccf40e"
+      }
+    },
+    "P5-10-unbounded": {
+      "status": "PASS",
+      "job_id": "cc953053-010c-42fb-8ad4-0c170639c53b",
+      "solver": "scipy.linprog.highs",
+      "solver_version": "1.16.3",
+      "backend_status": "unbounded",
+      "optimality_status": "unknown",
+      "verification": "solver_reported_unbounded",
+      "values": null,
+      "objective": null,
+      "reference_check": {
+        "expected_status": "succeeded",
+        "actual_status": "succeeded",
+        "expected_backend": "unbounded",
+        "actual_backend": "unbounded",
+        "verification": "solver_reported_unbounded",
+        "status": "PASS"
+      },
+      "usage": {
+        "known_objective_evaluations": 0,
+        "known_solver_objective_evaluations": 0,
+        "unmetered_compute_calls": 1,
+        "offline_model_calls": 5,
+        "live_api_attempts": 0,
+        "compute_seconds": 0.4209083339974313
+      },
+      "worker_evidence": {
+        "run_solver": {
+          "invocation_id": "95e302e8-7c21-4004-a412-ffaf2dab2c7e",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "253a68651ea6e217074f52a667f9a7d6da72a27e79514de88c494d0b142aa05c",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.2879037499988044,
+            "elapsed_seconds": 0.31187691600098333,
+            "evaluation_accounting": "unmetered",
+            "objective_evaluations": null
+          },
+          "error": null
+        },
+        "verify_solution": {
+          "invocation_id": "62b51b6b-20ec-42c7-8834-c08188dedeca",
+          "child_started": true,
+          "dispatch_ended": true,
+          "owner_sha256": "2a2894e305dc2d557bb871ac48ef0c0d646681afceede83870e16c065a8b1722",
+          "tool_status": "succeeded",
+          "usage": {
+            "cleanup_seconds": 0.0,
+            "compute_seconds": 0.1330045839986269,
+            "elapsed_seconds": 0.14868570900034683,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 0
+          },
+          "error": null
+        }
+      },
+      "artifact_sha256": {
+        "dispatches.json": "f92e1a92ffcdb85530878f40ad54d6acbeb6fdfd1983883e4a218b1892d094af",
+        "summary.json": "956f7cd0b042e79a4aea5cc47b697cc793afd34342ee4f8cc5d6f5e2b140be5a",
+        "routing_decision.json": "4d2b2f440212b210b67a6f8241244086a278aca081b7f276621fcc74e3ccd382",
+        "report.json": "c35901faf0d9d5d9265f2496e6bde5a3a81485882984b891175d2466ba388807",
+        "events.json": "dd9c6b6551533c5b0a33c7670f67367ed6a11a6d23ceae88a79c9a1bc47e356a",
+        "reference-check.json": "0e2c3a7e916064ca8048f232e8a2e8f697ecb0765a4e3023fe02c911efa127aa",
+        "uploads.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "report.html": "f229208101d27d9e91ff856257cd4a1a8cec8eda3df6fa57f6f579e2f301554c"
+      }
+    }
+  },
+  "totals": {
+    "known_objective_evaluations": 13,
+    "known_solver_objective_evaluations": 5,
+    "unmetered_compute_calls": 8,
+    "offline_model_calls": 47,
+    "live_api_attempts": 0,
+    "compute_seconds": 3.511374830995919,
+    "worker_children_started": 18,
+    "worker_dispatches_ended": 18
+  },
+  "base-acceptance.log-sha256": "068d368d0c524e24ba8542e237b5848c8bbf7b322a8c1c15e7e5422ef2272c1c",
+  "base-acceptance.xml-sha256": "6ff6cdfb4e0ee1fb4ea26a6722703a2422e5bf3a4a63fc11c068116ee07d3309"
+}

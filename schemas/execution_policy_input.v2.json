@@ -94,6 +94,15 @@
       "minimum": 1,
       "title": "Max Cache Age Hours",
       "type": "integer"
+    },
+    "configuration_policy": {
+      "default": "off",
+      "enum": [
+        "off",
+        "ela_de_v1"
+      ],
+      "title": "Configuration Policy",
+      "type": "string"
     }
   },
   "required": [

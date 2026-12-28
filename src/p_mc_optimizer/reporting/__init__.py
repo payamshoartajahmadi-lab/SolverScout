@@ -23,6 +23,8 @@ TRIAL_COLUMNS = (
     "elapsed_compute_seconds", "error_code",
     "policy_id", "effective_config_hash", "effective_epoch", "effective_pop_size", "derivation_reason",
 )
+CATALOG_TRIAL_COLUMNS = (*TRIAL_COLUMNS, "execution_id", "implementation_id", "catalog_hash",
+                         "configuration_snapshot", "effective_parameters", "solution_origin")
 
 
 def json_bytes(value: Any, *, pretty: bool = True) -> bytes:
@@ -36,6 +38,16 @@ def csv_bytes(rows: Iterable[dict], columns: tuple[str, ...]) -> bytes:
     for row in rows:
         writer.writerow({key: _csv_cell(row.get(key)) for key in columns})
     return stream.getvalue().encode("utf-8")
+
+
+def trial_report_csv(report: dict) -> bytes:
+    trials = report.get("trials") or []
+    origin = report.get("solution_origin") or {}
+    if not (report.get("selected_configuration") or origin.get("catalog_hash")):
+        return csv_bytes(trials, TRIAL_COLUMNS)
+    source = origin.get("trial_id")
+    rows = ({**trial, "solution_origin": source is not None and trial.get("trial_id") == source} for trial in trials)
+    return csv_bytes(rows, CATALOG_TRIAL_COLUMNS)
 
 
 def _csv_cell(value: Any) -> Any:
@@ -131,6 +143,10 @@ def progress_figure(points: list[dict], *, number_formatter=None, axis_scale="li
 
 
 def html_bytes(report: dict) -> bytes:
+    from p_mc_optimizer.reporting.catalog_result import catalog_result_html
+    from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
+    from p_mc_optimizer.reporting.presentation import catalog_configuration_html
+
     if report.get("explanation_contract_version") == "3.0" and report.get("narrative_v3"):
         from p_mc_optimizer.reporting.presentation import build_report_view_model, render_view_model_html
         view = build_report_view_model(report)
@@ -216,8 +232,10 @@ svg {{width:100%;max-height:320px;direction:ltr}} .table {{overflow:auto}} summa
 <div>روش منتخب <code>{escaped(report.get("selected_algorithm_id"))}</code></div>
 <div>منشأ جواب <code>{escaped(report.get("solution_origin"))}</code></div>
 <div>بردار جواب تأییدشده <code>{escaped(report.get("best_x"))}</code></div>
-<div>مقدار اصلی تابع هدف <code>{escaped(report.get("objective_raw"))}</code></div>
+<div>مقدار اصلی تابع هدف <code>{escaped(report.get("objective_raw"))}</code></div>{catalog_configuration_html(report.get("selected_configuration"), report.get("solution_origin"))}
 </section>
+{catalog_result_html(report)}
+{render_configuration_analysis(configuration_analysis_view(report))}
 {progress_figure(report.get("progress", []))}
 <section class="table"><h2>اجرای الگوریتم‌ها</h2><table><thead><tr>
 {"".join(f"<th>{heading}</th>" for heading in headings)}</tr></thead>

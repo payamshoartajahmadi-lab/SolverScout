@@ -1,0 +1,585 @@
+{
+  "$defs": {
+    "ExecutionPolicyInputV21": {
+      "additionalProperties": false,
+      "properties": {
+        "policy_version": {
+          "const": "2.1",
+          "title": "Policy Version",
+          "type": "string"
+        },
+        "portfolio_id": {
+          "const": "continuous_catalog_v2",
+          "title": "Portfolio Id",
+          "type": "string"
+        },
+        "selection_policy": {
+          "const": "evidence_research_then_pilot",
+          "title": "Selection Policy",
+          "type": "string"
+        },
+        "max_objective_evaluations": {
+          "maximum": 1000000,
+          "minimum": 5502,
+          "title": "Max Objective Evaluations",
+          "type": "integer"
+        },
+        "max_compute_seconds": {
+          "maximum": 3600,
+          "minimum": 11,
+          "title": "Max Compute Seconds",
+          "type": "integer"
+        },
+        "master_seed": {
+          "exclusiveMaximum": 4294967296,
+          "minimum": 0,
+          "title": "Master Seed",
+          "type": "integer"
+        },
+        "explain_via_llm": {
+          "title": "Explain Via Llm",
+          "type": "boolean"
+        },
+        "retrieval_mode": {
+          "default": "local_only",
+          "enum": [
+            "local_only",
+            "direct_refresh",
+            "web_search"
+          ],
+          "title": "Retrieval Mode",
+          "type": "string"
+        },
+        "max_evidence_age_hours": {
+          "default": 168,
+          "maximum": 8760,
+          "minimum": 1,
+          "title": "Max Evidence Age Hours",
+          "type": "integer"
+        },
+        "stale_evidence_policy": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "allow_with_warning"
+          ],
+          "title": "Stale Evidence Policy",
+          "type": "string"
+        },
+        "on_research_failure": {
+          "default": "stop",
+          "enum": [
+            "stop",
+            "continue_with_catalog"
+          ],
+          "title": "On Research Failure",
+          "type": "string"
+        },
+        "sync_limits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SyncLimits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "configuration_policy": {
+          "default": "off",
+          "enum": [
+            "off",
+            "ela_de_v1"
+          ],
+          "title": "Configuration Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_version",
+        "portfolio_id",
+        "selection_policy",
+        "max_objective_evaluations",
+        "max_compute_seconds",
+        "master_seed",
+        "explain_via_llm"
+      ],
+      "title": "ExecutionPolicyInputV21",
+      "type": "object"
+    },
+    "ExpressionSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "expression",
+          "title": "Kind",
+          "type": "string"
+        },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "expression"
+      ],
+      "title": "ExpressionSource",
+      "type": "object"
+    },
+    "FrozenArray_LibrarySourceRef__MaxLen_max_length_300_": {
+      "items": {
+        "$ref": "#/$defs/LibrarySourceRef"
+      },
+      "type": "array"
+    },
+    "LibrarySourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source_id",
+        "revision"
+      ],
+      "title": "LibrarySourceRef",
+      "type": "object"
+    },
+    "NaturalLanguageInput": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "natural_language",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "NaturalLanguageInput",
+      "type": "object"
+    },
+    "Objective": {
+      "additionalProperties": false,
+      "properties": {
+        "sense": {
+          "enum": [
+            "minimize",
+            "maximize"
+          ],
+          "title": "Sense",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "source": {
+          "discriminator": {
+            "mapping": {
+              "expression": "#/$defs/ExpressionSource",
+              "registered_function": "#/$defs/RegisteredFunctionSource"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ExpressionSource"
+            },
+            {
+              "$ref": "#/$defs/RegisteredFunctionSource"
+            }
+          ],
+          "title": "Source"
+        }
+      },
+      "required": [
+        "sense",
+        "source"
+      ],
+      "title": "Objective",
+      "type": "object"
+    },
+    "ProblemInput": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "variables": {
+          "items": {
+            "$ref": "#/$defs/Variable"
+          },
+          "maxItems": 30,
+          "minItems": 2,
+          "title": "Variables",
+          "type": "array"
+        },
+        "objective": {
+          "$ref": "#/$defs/Objective"
+        },
+        "parameters": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,31}$": {
+              "type": "number"
+            }
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "constraints": {
+          "items": {},
+          "maxItems": 0,
+          "title": "Constraints",
+          "type": "array"
+        },
+        "deterministic": {
+          "const": true,
+          "title": "Deterministic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "variables",
+        "objective",
+        "parameters",
+        "constraints",
+        "deterministic"
+      ],
+      "title": "ProblemInput",
+      "type": "object"
+    },
+    "ProblemRevisionInput": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "problem_revision",
+          "title": "Kind",
+          "type": "string"
+        },
+        "problem_revision_id": {
+          "title": "Problem Revision Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "problem_revision_id"
+      ],
+      "title": "ProblemRevisionInput",
+      "type": "object"
+    },
+    "ProfileReference": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile_id",
+        "revision"
+      ],
+      "title": "ProfileReference",
+      "type": "object"
+    },
+    "RegisteredFunctionSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "registered_function",
+          "title": "Kind",
+          "type": "string"
+        },
+        "function_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+          "title": "Function Id",
+          "type": "string"
+        },
+        "function_version": {
+          "title": "Function Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "function_id",
+        "function_version"
+      ],
+      "title": "RegisteredFunctionSource",
+      "type": "object"
+    },
+    "StructuredProblemInput": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "structured_problem",
+          "title": "Kind",
+          "type": "string"
+        },
+        "problem": {
+          "$ref": "#/$defs/ProblemInput"
+        }
+      },
+      "required": [
+        "kind",
+        "problem"
+      ],
+      "title": "StructuredProblemInput",
+      "type": "object"
+    },
+    "SyncLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_sources": {
+          "default": 5,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Max Sources",
+          "type": "integer"
+        },
+        "max_urls_per_source": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Max Urls Per Source",
+          "type": "integer"
+        },
+        "max_documents_per_source": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Documents Per Source",
+          "type": "integer"
+        },
+        "max_http_requests_per_source": {
+          "default": 120,
+          "maximum": 400,
+          "minimum": 1,
+          "title": "Max Http Requests Per Source",
+          "type": "integer"
+        },
+        "max_source_seconds": {
+          "default": 120.0,
+          "gt": 0,
+          "le": 300,
+          "title": "Max Source Seconds",
+          "type": "number"
+        },
+        "max_active_seconds": {
+          "default": 300.0,
+          "gt": 0,
+          "le": 600,
+          "title": "Max Active Seconds",
+          "type": "number"
+        },
+        "request_timeout_seconds": {
+          "default": 20.0,
+          "gt": 0,
+          "le": 30,
+          "title": "Request Timeout Seconds",
+          "type": "number"
+        },
+        "max_document_bytes": {
+          "default": 5242880,
+          "maximum": 10485760,
+          "minimum": 1,
+          "title": "Max Document Bytes",
+          "type": "integer"
+        },
+        "max_sitemap_bytes": {
+          "default": 2097152,
+          "maximum": 5242880,
+          "minimum": 1,
+          "title": "Max Sitemap Bytes",
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "default": 52428800,
+          "maximum": 104857600,
+          "minimum": 1,
+          "title": "Max Total Bytes",
+          "type": "integer"
+        },
+        "max_text_chars": {
+          "default": 100000,
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Max Text Chars",
+          "type": "integer"
+        },
+        "max_redirects": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Max Redirects",
+          "type": "integer"
+        }
+      },
+      "title": "SyncLimits",
+      "type": "object"
+    },
+    "Variable": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label_fa": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Fa"
+        },
+        "type": {
+          "const": "real",
+          "title": "Type",
+          "type": "string"
+        },
+        "lower": {
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "title": "Upper",
+          "type": "number"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "lower",
+        "upper"
+      ],
+      "title": "Variable",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.1",
+      "default": "2.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "input": {
+      "discriminator": {
+        "mapping": {
+          "natural_language": "#/$defs/NaturalLanguageInput",
+          "problem_revision": "#/$defs/ProblemRevisionInput",
+          "structured_problem": "#/$defs/StructuredProblemInput"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NaturalLanguageInput"
+        },
+        {
+          "$ref": "#/$defs/StructuredProblemInput"
+        },
+        {
+          "$ref": "#/$defs/ProblemRevisionInput"
+        }
+      ],
+      "title": "Input"
+    },
+    "policy": {
+      "$ref": "#/$defs/ExecutionPolicyInputV21"
+    },
+    "llm_profile": {
+      "$ref": "#/$defs/ProfileReference"
+    },
+    "catalog_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Catalog Hash",
+      "type": "string"
+    },
+    "source_revision": {
+      "minimum": 1,
+      "title": "Source Revision",
+      "type": "integer"
+    },
+    "source_config_refs": {
+      "$ref": "#/$defs/FrozenArray_LibrarySourceRef__MaxLen_max_length_300_",
+      "default": [],
+      "maxLength": 300
+    },
+    "search_provider_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProfileReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "input",
+    "policy",
+    "llm_profile",
+    "catalog_hash",
+    "source_revision"
+  ],
+  "title": "CreateJobV21",
+  "type": "object"
+}

@@ -1,0 +1,28 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "expected_error": "P7_FIXED_OR_EXACT",
+  "result": {
+    "artifact_refs": [],
+    "data": null,
+    "error": {
+      "code": "P7_FIXED_OR_EXACT",
+      "details": {},
+      "message_fa": "درخواست روش ثابت یا مسیر دقیق بدون تغییر تطبیقی اجرا می‌شود.",
+      "retryable": false
+    },
+    "invocation_id": "6af8ac7b-e0f7-4755-9050-2210482e8ec7",
+    "schema_version": "agent.tool_result/1",
+    "status": "rejected",
+    "tool": "run_solver",
+    "usage": {
+      "cleanup_seconds": 0.0,
+      "compute_seconds": 0.0,
+      "elapsed_seconds": 0.03464025000357651,
+      "evaluation_accounting": "not_applicable",
+      "objective_evaluations": null
+    }
+  }
+}

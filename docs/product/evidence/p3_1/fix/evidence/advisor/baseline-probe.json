@@ -1,0 +1,24 @@
+{
+  "scope": "offline replay of two historical response fixtures through baseline provider; no live request, no solver",
+  "code_sha": "ccb01f65628513927040cb5378bd5582901b24a4",
+  "baseline_first_status": "failed",
+  "baseline_first_error": {
+    "error_code": "LLM_SCHEMA_INVALID",
+    "message_fa": "خروجی مدل با قالب یا قواعد مورد انتظار سازگار نیست.",
+    "field_errors": [
+      "candidates.0: value_error",
+      "candidates.1: value_error",
+      "candidates.2: value_error"
+    ],
+    "retryable": false,
+    "provider_http_status": null,
+    "retry_after": null
+  },
+  "baseline_second_contract_status": "succeeded",
+  "baseline_second_business_status": "insufficient_evidence",
+  "baseline_second_reason_codes": [
+    "no_evidence_refs"
+  ],
+  "explicit_empty_evidence_prompt_guidance": false,
+  "baseline_prompt_sha256": "d4832b44ee050dbabba07fb11875dc899ada4bfdd0e98c913ebf28cc7eae9d19"
+}

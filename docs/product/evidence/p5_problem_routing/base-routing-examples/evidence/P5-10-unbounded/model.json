@@ -1,0 +1,46 @@
+{
+  "ref": "6ecb6c9f-f5b5-48e3-9bf3-850ab11a7727",
+  "kind": "problem",
+  "sha256": "b3b399463a4570596d6fcf70e51511dc7a4b970074aa32ab9caaefe6a4d0db8e",
+  "input_bindings": [],
+  "problem": {
+    "assumptions": [],
+    "constraints": [],
+    "data_refs": [],
+    "deterministic": true,
+    "objectives": [
+      {
+        "expression": "x",
+        "name": "f",
+        "sense": "maximize"
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.problem/1",
+    "title": "",
+    "tolerances": {
+      "constraint_atol": 1e-08,
+      "constraint_rtol": 1e-08,
+      "integrality_atol": 1e-08,
+      "objective_atol": 1e-08,
+      "objective_rtol": 1e-08
+    },
+    "variables": [
+      {
+        "label_fa": null,
+        "lower": 0.0,
+        "name": "x",
+        "type": "real",
+        "upper": null
+      }
+    ]
+  },
+  "provenance": {
+    "assistant_message_id": "e7f2c014-3e3b-41b2-bf43-647a23fcea3a",
+    "invocation_id": "aaa82a7c-9c36-4a0a-a7d6-8b9215984b98",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "supersedes_ref": null
+}

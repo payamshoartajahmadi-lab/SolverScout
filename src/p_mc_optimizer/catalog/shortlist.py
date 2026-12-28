@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 import unicodedata
+from collections import Counter
 from contextlib import closing
 from dataclasses import dataclass
 
@@ -46,10 +47,17 @@ def _fts_ranks(cards: list[SolverCardV2], query: str) -> dict[tuple[str, str], f
 
 
 def shortlist(snapshot: CatalogSnapshot, *, dimension: int, query: str = "", limit: int = 20,
-              numeric_exclusions: dict[str, str] | None = None) -> Shortlist:
+              numeric_exclusions: dict[str, str] | None = None,
+              default_config_ids: dict[str, str] | None = None) -> Shortlist:
     if not 1 <= limit <= 20:
         raise ValueError("A shortlist contains at most twenty cards")
-    eligible, excluded = [], []
+    defaults = default_config_ids
+    if defaults is None:
+        counts = Counter(card.implementation_id for card in snapshot.cards)
+        defaults = {card.implementation_id: card.config_id for card in snapshot.cards
+                    if counts[card.implementation_id] == 1}
+
+    compatible, excluded = [], []
     for card in snapshot.cards:
         if numeric_exclusions and card.config_id in numeric_exclusions:
             excluded.append({"implementation_id": card.implementation_id, "config_id": card.config_id,
@@ -61,18 +69,22 @@ def shortlist(snapshot: CatalogSnapshot, *, dimension: int, query: str = "", lim
                 else "PILOT_500_UNQUALIFIED",
             })
         else:
-            eligible.append(card)
+            compatible.append(card)
+
+    eligible = [card for card in compatible if defaults.get(card.implementation_id) == card.config_id]
+    represented = {card.implementation_id for card in eligible}
+    for card in compatible:
+        if defaults.get(card.implementation_id) != card.config_id:
+            reason = ("ALTERNATE_CONFIGURATION" if card.implementation_id in represented
+                      else "DEFAULT_CONFIGURATION_UNAVAILABLE")
+            excluded.append({"implementation_id": card.implementation_id, "config_id": card.config_id,
+                             "reason": reason})
     ranks = _fts_ranks(eligible, query)
     eligible.sort(key=lambda card: (
         ranks.get((card.implementation_id, card.config_id), 0.0), card.implementation_id, card.config_id,
     ))
-    representatives, remainder, families, implementations = [], [], set(), set()
+    representatives, remainder, families = [], [], set()
     for card in eligible:
-        if card.implementation_id in implementations:
-            excluded.append({"implementation_id": card.implementation_id, "config_id": card.config_id,
-                             "reason": "ALTERNATE_CONFIGURATION"})
-            continue
-        implementations.add(card.implementation_id)
         if card.family_id in families:
             remainder.append(card)
         else:

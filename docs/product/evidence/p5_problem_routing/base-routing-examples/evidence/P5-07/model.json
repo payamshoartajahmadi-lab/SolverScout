@@ -1,0 +1,140 @@
+{
+  "ref": "4d9513d8-e9e4-4dde-a5af-adaaafd09cf5",
+  "kind": "problem",
+  "sha256": "90dc2d2d582db9952f4b2141e66c1d3eb6251e130fbd99a803a6ebfe1b5ec9b8",
+  "checker_binding": {
+    "id": "scheduling.job_shop.v1",
+    "sha256": "471046a2b3bf8ef7ae52ee8c0c94a441be1e167aaa0c2787a249fc4bea9b4a66",
+    "version": 1
+  },
+  "evaluator_seed": 1405,
+  "input_bindings": [
+    {
+      "alias": "input_1",
+      "artifact_ref": "ee995f60-37bd-475a-a8e8-03a74c7a95ed",
+      "filename": "D05_job_shop.csv",
+      "size_bytes": 71,
+      "snapshot_sha256": "9de1da7fbb9a36004de5eb9c10dca8c1d856274c5c925f49c10298e96185f488"
+    }
+  ],
+  "problem": {
+    "assumptions": [],
+    "checks": [
+      {
+        "description_fa": "all_operations",
+        "kind": "predicate",
+        "name": "all_operations"
+      },
+      {
+        "description_fa": "machine_assignment",
+        "kind": "predicate",
+        "name": "machine_assignment"
+      },
+      {
+        "description_fa": "durations",
+        "kind": "predicate",
+        "name": "durations"
+      },
+      {
+        "description_fa": "precedence",
+        "kind": "predicate",
+        "name": "precedence"
+      },
+      {
+        "description_fa": "machine_no_overlap",
+        "kind": "predicate",
+        "name": "machine_no_overlap"
+      },
+      {
+        "description_fa": "nonnegative_integer_times",
+        "kind": "predicate",
+        "name": "nonnegative_integer_times"
+      }
+    ],
+    "data_refs": [
+      "ee995f60-37bd-475a-a8e8-03a74c7a95ed"
+    ],
+    "deterministic": true,
+    "evaluator": {
+      "code": "def evaluate(solution, ctx):\n    raise RuntimeError('must not run')",
+      "entrypoint": "evaluate",
+      "language": "python"
+    },
+    "objectives": [
+      {
+        "label_fa": "makespan",
+        "name": "makespan",
+        "sense": "minimize",
+        "unit": null
+      }
+    ],
+    "parameters": {},
+    "schema_version": "agent.executable_problem/1",
+    "solution_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "tasks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "type": "integer"
+              },
+              "job": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "machine": {
+                "maxLength": 100,
+                "type": "string"
+              },
+              "operation": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "job",
+              "machine",
+              "operation",
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "tasks"
+      ],
+      "type": "object"
+    },
+    "source_refs": [],
+    "statement_markdown": "test input",
+    "title": "File problem",
+    "verification": {
+      "checker_id": "scheduling.job_shop.v1",
+      "input_alias": "input_1"
+    }
+  },
+  "provenance": {
+    "assistant_message_id": "bd1002f5-2687-4ffb-9e9d-c480204769f3",
+    "invocation_id": "37068081-d269-4bac-a5e2-2cf4b302b76f",
+    "origin": "model",
+    "stage": "register_problem"
+  },
+  "revision": 1,
+  "source_bindings": [],
+  "supersedes_ref": null,
+  "tolerances": {
+    "constraint_atol": 1e-08,
+    "constraint_rtol": 1e-08,
+    "integrality_atol": 1e-08,
+    "objective_atol": 1e-08,
+    "objective_rtol": 1e-08
+  }
+}

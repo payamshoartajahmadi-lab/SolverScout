@@ -1,0 +1,3052 @@
+{
+  "data_kind": "synthetic_contract_fixture",
+  "actual_api_calls": 0,
+  "actual_solver_runs": 0,
+  "fresh_objective_evaluations": 0,
+  "mock_model_calls": 10,
+  "mock_ledger_FE": 3712,
+  "execution_plans": [
+    {
+      "ref": "85c7c1ef-24d4-4311-a42b-4000e3e29b6b",
+      "kind": "execution_plan",
+      "sha256": "8d0065a76989bc4b44ce2aa323f733f3e40c1e350febb359071a17e2dafd02a9",
+      "chosen": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": true,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 30,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "comparison_winner": null,
+      "eligible": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": false,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 40,
+                "default": 40
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": true,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        }
+      ],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 542,
+      "future_comparison_main_seconds": 11.0,
+      "future_model_active_seconds": 360,
+      "future_model_calls": 4,
+      "future_tools": 3,
+      "input_binding": null,
+      "invocation_id": "ecccdc53-842e-412a-8a02-50c35d28d510",
+      "invocation_reserved_seconds": 10.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.0,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.9512081260036,
+        "free_compute_seconds": 180.0,
+        "free_fe": 6000,
+        "free_seconds": 180.0,
+        "known_fe": 0,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 3,
+        "models_remaining": 9,
+        "phases": {
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 3,
+        "tools_remaining": 37,
+        "total_fe": 0,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "e4464e28-2922-4d32-a09e-be0528d2842a",
+      "objective_sense": "minimize",
+      "peer": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": false,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 40,
+              "default": 40
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 40,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "phase": "comparison",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": null,
+      "prior_plan_sha256": null,
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 500,
+      "reason_code": "COMPARISON_FIRST_EQUAL_PAIR_FROZEN",
+      "routing_decision_ref": "51b937ea-e079-444b-8648-16242da9c67c",
+      "routing_decision_sha256": "8ace9323a6d8b332cfc0f3e9f5ccc44b61fd99bcd4a62e287d9c441215a024e3",
+      "schema_version": "execution_plan.v1",
+      "seconds": 10.0,
+      "seed": 1405,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "fresh_worker",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": {
+          "basis": "explicit",
+          "peer_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "peer_solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "phase": "comparison",
+          "source_candidate_ref": null
+        },
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 1,
+      "verification_reserve_seconds": 10
+    },
+    {
+      "ref": "0ba83003-8553-46db-b50a-6a4482bf83cf",
+      "kind": "execution_plan",
+      "sha256": "5a193cda3f195f9ff5d0ad7b9cc3283fcc3129f884222226dfda466dd92caf6d",
+      "chosen": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": false,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 40,
+              "default": 40
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 40,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "comparison_winner": null,
+      "eligible": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": false,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 40,
+                "default": 40
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": true,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        }
+      ],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 42,
+      "future_comparison_main_seconds": 1,
+      "future_model_active_seconds": 270,
+      "future_model_calls": 3,
+      "future_tools": 2,
+      "input_binding": null,
+      "invocation_id": "7b1bf246-dd28-41f5-8bf3-852de8ec5fa8",
+      "invocation_reserved_seconds": 10.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.003228333000151906,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.9061735420037,
+        "free_compute_seconds": 179.99677166699985,
+        "free_fe": 5500,
+        "free_seconds": 179.99677166699985,
+        "known_fe": 500,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 4,
+        "models_remaining": 8,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.003228333000151906,
+            "invocations": 1,
+            "known_fe": 500
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 4,
+        "tools_remaining": 36,
+        "total_fe": 500,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "83e18501-0fbf-4eac-8437-1249977c2255",
+      "objective_sense": "minimize",
+      "peer": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": true,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 30,
+              "default": 30
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 30,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "phase": "comparison",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": "85c7c1ef-24d4-4311-a42b-4000e3e29b6b",
+      "prior_plan_sha256": "8d0065a76989bc4b44ce2aa323f733f3e40c1e350febb359071a17e2dafd02a9",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 500,
+      "reason_code": "COMPARISON_SECOND_EQUAL_PAIR",
+      "routing_decision_ref": "5404ffa5-58be-4a92-bf8f-27bc4b1cd9a5",
+      "routing_decision_sha256": "7c38bfa1ce1dfd374f3912c69d5360bcebc7903679f1589f3f0b2265ffe0b299",
+      "schema_version": "execution_plan.v1",
+      "seconds": 10.0,
+      "seed": 1405,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "fresh_worker",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": {
+          "basis": "explicit",
+          "peer_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+          "peer_solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "phase": "comparison",
+          "source_candidate_ref": null
+        },
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 1,
+      "verification_reserve_seconds": 10
+    },
+    {
+      "ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+      "kind": "execution_plan",
+      "sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+      "chosen": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": false,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 40,
+              "default": 40
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 40,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "comparison_winner": {
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "configuration_status": "qualified",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "is_default": false,
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "cr": {
+              "const": 0.9,
+              "default": 0.9
+            },
+            "epoch": {
+              "const": 100000,
+              "default": 100000
+            },
+            "pop_size": {
+              "const": 40,
+              "default": 40
+            },
+            "strategy": {
+              "const": 0,
+              "default": 0
+            },
+            "wf": {
+              "const": 0.7,
+              "default": 0.7
+            }
+          },
+          "type": "object"
+        },
+        "parameters": {
+          "cr": 0.9,
+          "epoch": 100000,
+          "pop_size": 40,
+          "strategy": 0,
+          "wf": 0.7
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "3.0.3"
+      },
+      "eligible": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": false,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 40,
+                "default": 40
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": true,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        }
+      ],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 0,
+      "future_comparison_main_seconds": 0,
+      "future_model_active_seconds": 180,
+      "future_model_calls": 2,
+      "future_tools": 1,
+      "input_binding": null,
+      "invocation_id": "f64d563c-53d4-45a8-8964-6a0e8a23bc64",
+      "invocation_reserved_seconds": 10.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.006152041001769248,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.8598518330036,
+        "free_compute_seconds": 179.99384795899823,
+        "free_fe": 5000,
+        "free_seconds": 179.99384795899823,
+        "known_fe": 1000,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 5,
+        "models_remaining": 7,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 5,
+        "tools_remaining": 35,
+        "total_fe": 1000,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "1749c482-f1ae-468c-9d14-c93924f915d1",
+      "objective_sense": "minimize",
+      "peer": null,
+      "phase": "main",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": "0ba83003-8553-46db-b50a-6a4482bf83cf",
+      "prior_plan_sha256": "5a193cda3f195f9ff5d0ad7b9cc3283fcc3129f884222226dfda466dd92caf6d",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 3000,
+      "reason_code": "COMPARISON_WINNER_MAIN",
+      "routing_decision_ref": "f1c66b1e-fb9e-4c4d-953c-8b0d6f12e4a5",
+      "routing_decision_sha256": "94a2d5e44a64f39bf16ab371b729c24ae08316298af298ff41e3b5ae91ec67c8",
+      "schema_version": "execution_plan.v1",
+      "seconds": 10.0,
+      "seed": 1407,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "fresh_worker",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": {
+          "basis": "comparison",
+          "peer_config_id": null,
+          "peer_solver_id": null,
+          "phase": "main",
+          "source_candidate_ref": null
+        },
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 1,
+      "verification_reserve_seconds": 10
+    },
+    {
+      "ref": "cf013f23-cb67-40d5-a3f0-520da59b764b",
+      "kind": "execution_plan",
+      "sha256": "46adc7923a2b52043b3a606e064eaa300b8d5316194880d056d35fb484f0a0eb",
+      "chosen": null,
+      "comparison_winner": null,
+      "eligible": [],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 0,
+      "future_comparison_main_seconds": 0,
+      "future_model_active_seconds": 0,
+      "future_model_calls": 0,
+      "future_tools": 0,
+      "input_binding": null,
+      "invocation_id": "355d9466-ee40-4eb9-91ec-417586c3ca4d",
+      "invocation_reserved_seconds": 30.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.009340249001979828,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.8114836250024,
+        "free_compute_seconds": 179.99065975099802,
+        "free_fe": 2300,
+        "free_seconds": 179.99065975099802,
+        "known_fe": 3700,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 6,
+        "models_remaining": 6,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 6,
+        "tools_remaining": 34,
+        "total_fe": 3700,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "d96ed2d4-2a98-44e2-9190-b094ba6d65a9",
+      "objective_sense": "minimize",
+      "peer": null,
+      "phase": "verification",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+      "prior_plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 1,
+      "reason_code": "INDEPENDENT_VERIFICATION_RESERVED",
+      "routing_decision_ref": null,
+      "routing_decision_sha256": null,
+      "schema_version": "execution_plan.v1",
+      "seconds": 30,
+      "seed": null,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "verification",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": null,
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 0,
+      "verification_reserve_seconds": 0
+    },
+    {
+      "ref": "548c972a-4509-4a13-8d59-d6d3963a5e46",
+      "kind": "execution_plan",
+      "sha256": "b4c381851731461d725e5fd4d0c44ec052462585525a799a5ea9ec3db13a4174",
+      "chosen": {
+        "evaluation_accounting": "metered",
+        "parameter_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "ftol": {
+              "default": 1e-06,
+              "gt": 0,
+              "title": "Ftol",
+              "type": "number"
+            },
+            "maxiter": {
+              "default": 100,
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Maxiter",
+              "type": "integer"
+            },
+            "x0": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2000,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "X0"
+            }
+          },
+          "title": "SLSQPParameters",
+          "type": "object"
+        },
+        "reason_codes": [
+          "ROUTE_COMPATIBLE"
+        ],
+        "solver_id": "scipy.minimize.slsqp",
+        "verification_level": "expression_recompute",
+        "verification_support": [
+          "expression"
+        ],
+        "version": "1.16.3"
+      },
+      "comparison_winner": null,
+      "eligible": [
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "n_limits": {
+                "const": 50,
+                "default": 50
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "abc.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "cma_es.mealpy",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "de.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "c1": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "c2": {
+                "const": 2.05,
+                "default": 2.05
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "w": {
+                "const": 0.4,
+                "default": 0.4
+              }
+            },
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "pso.original",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": false,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 40,
+                "default": 40
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+          "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+          "configuration_status": "qualified",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "is_default": true,
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "cr": {
+                "const": 0.9,
+                "default": 0.9
+              },
+              "epoch": {
+                "const": 100000,
+                "default": 100000
+              },
+              "pop_size": {
+                "const": 30,
+                "default": 30
+              },
+              "strategy": {
+                "const": 0,
+                "default": 0
+              },
+              "wf": {
+                "const": 0.7,
+                "default": 0.7
+              }
+            },
+            "type": "object"
+          },
+          "parameters": {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "3.0.3"
+        },
+        {
+          "evaluation_accounting": "metered",
+          "parameter_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "ftol": {
+                "default": 1e-06,
+                "gt": 0,
+                "title": "Ftol",
+                "type": "number"
+              },
+              "maxiter": {
+                "default": 100,
+                "maximum": 100000,
+                "minimum": 1,
+                "title": "Maxiter",
+                "type": "integer"
+              },
+              "x0": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "X0"
+              }
+            },
+            "title": "SLSQPParameters",
+            "type": "object"
+          },
+          "reason_codes": [
+            "ROUTE_COMPATIBLE"
+          ],
+          "solver_id": "scipy.minimize.slsqp",
+          "verification_level": "expression_recompute",
+          "verification_support": [
+            "expression"
+          ],
+          "version": "1.16.3"
+        }
+      ],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 0,
+      "future_comparison_main_seconds": 0,
+      "future_model_active_seconds": 180,
+      "future_model_calls": 2,
+      "future_tools": 1,
+      "input_binding": {
+        "effective_parameters": {
+          "ftol": 1e-06,
+          "maxiter": 100,
+          "x0": [
+            1.0,
+            1.0
+          ]
+        },
+        "objective_value": 1.0,
+        "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+        "problem_revision": 1,
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "refinement_input.v1",
+        "source_candidate_ref": "6ee1694a-88f2-4d8a-b305-78f11113f6bf",
+        "source_candidate_sha256": "11282baedeb84ef0a6d13a864be0585fc471a8848d655a811d74fe5421133471",
+        "source_plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+        "source_plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+        "source_run_ref": "4182bbec-cebb-443d-ba60-c363d0eb5e51",
+        "source_run_sha256": "05b59e493abb396bc0e41effadaf4cfd236ea70e398250e6d9d7685685ed9d29",
+        "source_verification_ref": "2aa647ac-ea20-4100-8885-2e68bacbdbd0",
+        "source_verification_sha256": "f8faf02db232a3374ab15edfd25ae526283a8b8ac017a0dd3afb34728f466b09",
+        "values": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "x0": [
+          1.0,
+          1.0
+        ]
+      },
+      "invocation_id": "8504c99f-086b-44e1-a743-12a0256b13fd",
+      "invocation_reserved_seconds": 10.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.01934024900197983,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.7961964160058,
+        "free_compute_seconds": 179.98065975099803,
+        "free_fe": 2299,
+        "free_seconds": 179.98065975099803,
+        "known_fe": 3701,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 7,
+        "models_remaining": 5,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "verification": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 1
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 7,
+        "tools_remaining": 33,
+        "total_fe": 3701,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "7aef6602-ba90-4b84-b49b-dd4a1dd83888",
+      "objective_sense": "minimize",
+      "peer": null,
+      "phase": "refinement",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": "cf013f23-cb67-40d5-a3f0-520da59b764b",
+      "prior_plan_sha256": "46adc7923a2b52043b3a606e064eaa300b8d5316194880d056d35fb484f0a0eb",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 100,
+      "reason_code": "VERIFIED_CATALOG_POINT_LOCAL_REFINEMENT",
+      "routing_decision_ref": "f75001ef-1bd1-4460-9b64-cff054f6c374",
+      "routing_decision_sha256": "59febf37e3844f18462d8ad6873982044117d8e9ea524688aad73336772c6500",
+      "schema_version": "execution_plan.v1",
+      "seconds": 10.0,
+      "seed": 1408,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "fresh_worker",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": {
+          "basis": "explicit",
+          "peer_config_id": null,
+          "peer_solver_id": null,
+          "phase": "refinement",
+          "source_candidate_ref": "6ee1694a-88f2-4d8a-b305-78f11113f6bf"
+        },
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 1,
+      "verification_reserve_seconds": 10
+    },
+    {
+      "ref": "b61cf5e6-f519-47b3-8ca3-33dd341536ee",
+      "kind": "execution_plan",
+      "sha256": "f00488d94b5622ef57896e07e65fd8c994b9a632457984a134416f393a06e79b",
+      "chosen": null,
+      "comparison_winner": null,
+      "eligible": [],
+      "evaluation_contract": {
+        "deterministic": true,
+        "input_bindings": [],
+        "objective_senses": [
+          "minimize"
+        ],
+        "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+        "schema_version": "agent.problem/1",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variable_order": [
+          "x",
+          "y"
+        ],
+        "variables": [
+          {
+            "lower": -5.0,
+            "name": "x",
+            "type": "real",
+            "upper": 5.0
+          },
+          {
+            "lower": -5.0,
+            "name": "y",
+            "type": "real",
+            "upper": 5.0
+          }
+        ]
+      },
+      "future_comparison_main_fe": 0,
+      "future_comparison_main_seconds": 0,
+      "future_model_active_seconds": 0,
+      "future_model_calls": 0,
+      "future_tools": 0,
+      "input_binding": null,
+      "invocation_id": "1127c525-9937-49da-b169-e0cd07708837",
+      "invocation_reserved_seconds": 30.0,
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger": {
+        "compute_seconds": 0.029340249001979832,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.7429298750067,
+        "free_compute_seconds": 179.970659750998,
+        "free_fe": 2289,
+        "free_seconds": 179.970659750998,
+        "known_fe": 3711,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 8,
+        "models_remaining": 4,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "refinement": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 10
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "verification": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 1
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 8,
+        "tools_remaining": 32,
+        "total_fe": 3711,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "message_id": "ddd587bc-3e48-46e1-aaa2-2b5a068bfee8",
+      "objective_sense": "minimize",
+      "peer": null,
+      "phase": "verification",
+      "policy_id": "adaptive_v1",
+      "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+      "prior_plan_ref": "548c972a-4509-4a13-8d59-d6d3963a5e46",
+      "prior_plan_sha256": "b4c381851731461d725e5fd4d0c44ec052462585525a799a5ea9ec3db13a4174",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "quota": 1,
+      "reason_code": "INDEPENDENT_VERIFICATION_RESERVED",
+      "routing_decision_ref": null,
+      "routing_decision_sha256": null,
+      "schema_version": "execution_plan.v1",
+      "seconds": 30,
+      "seed": null,
+      "selector_applied": false,
+      "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "selector_policy_version": "selector_observe.v1",
+      "start_kind": "verification",
+      "status": "reserved",
+      "user_request": {
+        "adaptive_stage": null,
+        "execution_policy": "adaptive_v1",
+        "fixed_method_requested": false,
+        "formulation_review": null,
+        "message_ref": "bccc2a0d-6fb8-479e-a03a-de3b4fa2109f",
+        "review_formulation": false
+      },
+      "variable_order": [
+        "x",
+        "y"
+      ],
+      "verification_reserve_fe": 0,
+      "verification_reserve_seconds": 0
+    }
+  ],
+  "execution_outcomes": [
+    {
+      "ref": "3a1099d2-98cf-4fd9-a666-a0fd090e2888",
+      "kind": "execution_outcome",
+      "sha256": "37aa82a5aff7f69aed5bf6bf2fdaa4bfcb22c005eb502b6deac2f23948e8191e",
+      "base_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "9b64d78b-0074-41ba-ad6b-64846eccb2e6"
+      ],
+      "effective_config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "invocation_id": "ecccdc53-842e-412a-8a02-50c35d28d510",
+      "invocation_outcome_sha256": "4bf7dceda6e114d7cef391f95edd92b4f09e66e6f9844fe1c9d3909070321936",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.003228333000151906,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.9097238340037,
+        "free_compute_seconds": 179.99677166699985,
+        "free_fe": 5500,
+        "free_seconds": 179.99677166699985,
+        "known_fe": 500,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 3,
+        "models_remaining": 9,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.003228333000151906,
+            "invocations": 1,
+            "known_fe": 500
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 3,
+        "tools_remaining": 37,
+        "total_fe": 500,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "comparison",
+      "plan_ref": "85c7c1ef-24d4-4311-a42b-4000e3e29b6b",
+      "plan_sha256": "8d0065a76989bc4b44ce2aa323f733f3e40c1e350febb359071a17e2dafd02a9",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": "e120571b-a7e4-4824-8634-bdc065922163",
+      "run_sha256": "0a48e77d5a6aebbe6e20503468ae2020061389068c14b8dbf05f9432234b39a3",
+      "schema_version": "execution_outcome.v1",
+      "seed": 1405,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.003228333000151906,
+        "elapsed_seconds": 0.041484291999950074,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 500
+      },
+      "verification_ref": null,
+      "verification_sha256": null
+    },
+    {
+      "ref": "9ecabb90-3e5e-4427-8d34-f19e25379bb9",
+      "kind": "execution_outcome",
+      "sha256": "403615840821e1d49ffe365ff74c709877e6b98316dcf735ec5b2899f6764998",
+      "base_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "43895608-e817-478b-9b8b-86b476f9bcb9"
+      ],
+      "effective_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "invocation_id": "7b1bf246-dd28-41f5-8bf3-852de8ec5fa8",
+      "invocation_outcome_sha256": "f9152faabe2aa701f7b7ba75370022992716400d9f3bfd03179d505d4a246d3a",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.006152041001769248,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.8638249170035,
+        "free_compute_seconds": 179.99384795899823,
+        "free_fe": 5000,
+        "free_seconds": 179.99384795899823,
+        "known_fe": 1000,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 4,
+        "models_remaining": 8,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 4,
+        "tools_remaining": 36,
+        "total_fe": 1000,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "comparison",
+      "plan_ref": "0ba83003-8553-46db-b50a-6a4482bf83cf",
+      "plan_sha256": "5a193cda3f195f9ff5d0ad7b9cc3283fcc3129f884222226dfda466dd92caf6d",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": "bfce331c-5670-4361-ab86-433b903770ce",
+      "run_sha256": "7759f30bdc0327915611f699e0419ababb90aa1afe04d376f1d183c0c6701da6",
+      "schema_version": "execution_outcome.v1",
+      "seed": 1405,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0029237080016173422,
+        "elapsed_seconds": 0.04234862500015879,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 500
+      },
+      "verification_ref": null,
+      "verification_sha256": null
+    },
+    {
+      "ref": "98b9d6c2-0ff5-4a8f-bdc6-1d0cfa14f72b",
+      "kind": "execution_outcome",
+      "sha256": "fd40383f06d42417fb4a77648931cd9b23e37a09195b4e984972aa7704dc6b93",
+      "base_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "6ee1694a-88f2-4d8a-b305-78f11113f6bf"
+      ],
+      "effective_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "invocation_id": "f64d563c-53d4-45a8-8964-6a0e8a23bc64",
+      "invocation_outcome_sha256": "c369ba56a246453aa4c7026c0670364ed774adfecdd61997130392441e8a02d5",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.009340249001979828,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.8151779580039,
+        "free_compute_seconds": 179.99065975099802,
+        "free_fe": 2300,
+        "free_seconds": 179.99065975099802,
+        "known_fe": 3700,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 5,
+        "models_remaining": 7,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 5,
+        "tools_remaining": 35,
+        "total_fe": 3700,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "main",
+      "plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+      "plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": "4182bbec-cebb-443d-ba60-c363d0eb5e51",
+      "run_sha256": "05b59e493abb396bc0e41effadaf4cfd236ea70e398250e6d9d7685685ed9d29",
+      "schema_version": "execution_outcome.v1",
+      "seed": 1407,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0031882080002105795,
+        "elapsed_seconds": 0.044673874999716645,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 2700
+      },
+      "verification_ref": null,
+      "verification_sha256": null
+    },
+    {
+      "ref": "1d6397d3-9598-4979-a1ab-5536f6f7964c",
+      "kind": "execution_outcome",
+      "sha256": "f29789533a6c2e40a9f06991b6d9000fb05fa1796c7bc71b8e73582b524a783f",
+      "base_config_id": null,
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "6ee1694a-88f2-4d8a-b305-78f11113f6bf"
+      ],
+      "effective_config_id": null,
+      "invocation_id": "355d9466-ee40-4eb9-91ec-417586c3ca4d",
+      "invocation_outcome_sha256": "0cae9356d3a179d779292b7cca9c886d0f774978a71cdbcb2144b6b6eaa65610",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.01934024900197983,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.7999486660046,
+        "free_compute_seconds": 179.98065975099803,
+        "free_fe": 2299,
+        "free_seconds": 179.98065975099803,
+        "known_fe": 3701,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 6,
+        "models_remaining": 6,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "verification": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 1
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 6,
+        "tools_remaining": 34,
+        "total_fe": 3701,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "verification",
+      "plan_ref": "cf013f23-cb67-40d5-a3f0-520da59b764b",
+      "plan_sha256": "46adc7923a2b52043b3a606e064eaa300b8d5316194880d056d35fb484f0a0eb",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "execution_outcome.v1",
+      "seed": null,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": null,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.01,
+        "elapsed_seconds": 0.01153495899779955,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      },
+      "verification_ref": "2aa647ac-ea20-4100-8885-2e68bacbdbd0",
+      "verification_sha256": "f8faf02db232a3374ab15edfd25ae526283a8b8ac017a0dd3afb34728f466b09"
+    },
+    {
+      "ref": "06aa2617-5fcb-4e56-aa53-7415a085c91e",
+      "kind": "execution_outcome",
+      "sha256": "c5186b747d9209ea82e4775d123a50bdfbd0444ae6184fdcc0d432ce68c28d83",
+      "base_config_id": null,
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "727f229f-4c03-42c5-aadf-c9a871e172a6"
+      ],
+      "effective_config_id": null,
+      "invocation_id": "8504c99f-086b-44e1-a743-12a0256b13fd",
+      "invocation_outcome_sha256": "66cc428890d84bcb87c6cbe32a6ad36f6bef578649423e1325318a4cc5cdf85d",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.029340249001979832,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.7469754170052,
+        "free_compute_seconds": 179.970659750998,
+        "free_fe": 2289,
+        "free_seconds": 179.970659750998,
+        "known_fe": 3711,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 7,
+        "models_remaining": 5,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "refinement": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 10
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "verification": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 1
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 7,
+        "tools_remaining": 33,
+        "total_fe": 3711,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "refinement",
+      "plan_ref": "548c972a-4509-4a13-8d59-d6d3963a5e46",
+      "plan_sha256": "b4c381851731461d725e5fd4d0c44ec052462585525a799a5ea9ec3db13a4174",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": "505e5b74-0ac2-4a22-9042-9c7562111b70",
+      "run_sha256": "f6ffd28edd001b9fe104434e73da8e11918430a5fb149d05ebe1e0e79b2bacb2",
+      "schema_version": "execution_outcome.v1",
+      "seed": 1408,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": "converged",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.01,
+        "elapsed_seconds": 0.04922099900068133,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 10
+      },
+      "verification_ref": null,
+      "verification_sha256": null
+    },
+    {
+      "ref": "927c0f30-379d-4092-97b9-ffb7c669981f",
+      "kind": "execution_outcome",
+      "sha256": "5399a40c29882405f8bd4f69090e1c71b7a505ec1bb4d16730103e2e0908b3a8",
+      "base_config_id": null,
+      "binding_status": "BOUND",
+      "candidate_refs": [
+        "727f229f-4c03-42c5-aadf-c9a871e172a6"
+      ],
+      "effective_config_id": null,
+      "invocation_id": "1127c525-9937-49da-b169-e0cd07708837",
+      "invocation_outcome_sha256": "df84b7c79ec5ccd6d768c1e8a81c4f8a1706d34f21d6cd37a33c6bbb84763dac",
+      "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+      "ledger_after": {
+        "compute_seconds": 0.039340249001979834,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 599.7296853340085,
+        "free_compute_seconds": 179.96065975099802,
+        "free_fe": 2288,
+        "free_seconds": 179.96065975099802,
+        "known_fe": 3712,
+        "model_limit": 12,
+        "model_timeout_seconds": 90,
+        "model_used": 8,
+        "models_remaining": 4,
+        "phases": {
+          "comparison": {
+            "compute_seconds": 0.006152041001769248,
+            "invocations": 2,
+            "known_fe": 1000
+          },
+          "list_capabilities": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "main": {
+            "compute_seconds": 0.0031882080002105795,
+            "invocations": 1,
+            "known_fe": 2700
+          },
+          "refinement": {
+            "compute_seconds": 0.01,
+            "invocations": 1,
+            "known_fe": 10
+          },
+          "register_problem": {
+            "compute_seconds": 0.0,
+            "invocations": 1,
+            "known_fe": 0
+          },
+          "verification": {
+            "compute_seconds": 0.02,
+            "invocations": 2,
+            "known_fe": 2
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 40,
+        "tool_used": 8,
+        "tools_remaining": 32,
+        "total_fe": 3712,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "phase": "verification",
+      "plan_ref": "b61cf5e6-f519-47b3-8ca3-33dd341536ee",
+      "plan_sha256": "f00488d94b5622ef57896e07e65fd8c994b9a632457984a134416f393a06e79b",
+      "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+      "problem_revision": 1,
+      "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+      "run_ref": null,
+      "run_sha256": null,
+      "schema_version": "execution_outcome.v1",
+      "seed": null,
+      "settled": true,
+      "status": "succeeded",
+      "supersedes_outcome_ref": null,
+      "termination_reason": null,
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.01,
+        "elapsed_seconds": 0.013244540998130105,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      },
+      "verification_ref": "3ea9c8ab-2149-4ccc-a26f-a11ec94bf159",
+      "verification_sha256": "ff705d71064b30e4cfd1f798c9d4a2406ae421ca13412211f6aef920cde5adb8"
+    }
+  ],
+  "selected_binding": {
+    "job_id": "cba0d81b-9320-45ea-89bc-d16512754e9a",
+    "objective_sense": "minimize",
+    "previous": {
+      "base_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "candidate_ref": "6ee1694a-88f2-4d8a-b305-78f11113f6bf",
+      "candidate_sha256": "11282baedeb84ef0a6d13a864be0585fc471a8848d655a811d74fe5421133471",
+      "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+      "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "effective_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "objective_value": 1.0,
+      "phase": "main",
+      "plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+      "plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+      "run_ref": "4182bbec-cebb-443d-ba60-c363d0eb5e51",
+      "run_sha256": "05b59e493abb396bc0e41effadaf4cfd236ea70e398250e6d9d7685685ed9d29",
+      "seed": 1407,
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "values": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "verification_ref": "2aa647ac-ea20-4100-8885-2e68bacbdbd0",
+      "verification_sha256": "f8faf02db232a3374ab15edfd25ae526283a8b8ac017a0dd3afb34728f466b09",
+      "version": "3.0.3"
+    },
+    "problem_ref": "375943cf-9d0a-4e66-8ac2-4615820e8694",
+    "problem_revision": 1,
+    "problem_sha256": "331eac6d0449c9b08d89f1bf1d300a77693c49c40d93bbd2a836c622f84874e8",
+    "reason_code": null,
+    "refinement": {
+      "base_config_id": null,
+      "candidate_ref": "727f229f-4c03-42c5-aadf-c9a871e172a6",
+      "candidate_sha256": "86b6216354c68bc9031ac6c76320db18a6e70ce93aca0d0274047354059d9dc9",
+      "catalog_hash": null,
+      "config_id": null,
+      "effective_config_id": null,
+      "objective_value": 4.0,
+      "phase": "refinement",
+      "plan_ref": "548c972a-4509-4a13-8d59-d6d3963a5e46",
+      "plan_sha256": "b4c381851731461d725e5fd4d0c44ec052462585525a799a5ea9ec3db13a4174",
+      "run_ref": "505e5b74-0ac2-4a22-9042-9c7562111b70",
+      "run_sha256": "f6ffd28edd001b9fe104434e73da8e11918430a5fb149d05ebe1e0e79b2bacb2",
+      "seed": 1408,
+      "solver_id": "scipy.minimize.slsqp",
+      "values": {
+        "x": 3.0,
+        "y": 2.0
+      },
+      "verification_ref": "3ea9c8ab-2149-4ccc-a26f-a11ec94bf159",
+      "verification_sha256": "ff705d71064b30e4cfd1f798c9d4a2406ae421ca13412211f6aef920cde5adb8",
+      "version": "1.16.3"
+    },
+    "refinement_decision": "PREVIOUS_NOT_WORSE",
+    "schema_version": "result_binding.v1",
+    "selected": {
+      "base_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "candidate_ref": "6ee1694a-88f2-4d8a-b305-78f11113f6bf",
+      "candidate_sha256": "11282baedeb84ef0a6d13a864be0585fc471a8848d655a811d74fe5421133471",
+      "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+      "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "effective_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+      "objective_value": 1.0,
+      "phase": "main",
+      "plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+      "plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+      "run_ref": "4182bbec-cebb-443d-ba60-c363d0eb5e51",
+      "run_sha256": "05b59e493abb396bc0e41effadaf4cfd236ea70e398250e6d9d7685685ed9d29",
+      "seed": 1407,
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "values": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "verification_ref": "2aa647ac-ea20-4100-8885-2e68bacbdbd0",
+      "verification_sha256": "f8faf02db232a3374ab15edfd25ae526283a8b8ac017a0dd3afb34728f466b09",
+      "version": "3.0.3"
+    },
+    "status": "VERIFIED",
+    "verified": [
+      {
+        "base_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "candidate_ref": "6ee1694a-88f2-4d8a-b305-78f11113f6bf",
+        "candidate_sha256": "11282baedeb84ef0a6d13a864be0585fc471a8848d655a811d74fe5421133471",
+        "catalog_hash": "85bb7bb5451ec419311c6327ed88151994729c32a5c1207d09e73a3c85fecc00",
+        "config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "effective_config_id": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2",
+        "objective_value": 1.0,
+        "phase": "main",
+        "plan_ref": "b5c56589-c8b7-4086-8850-0b6a15a6bf19",
+        "plan_sha256": "61c86cd42d4aeba79eafc2aa0429d9b46b878740edb38f8974979c6f414f76a7",
+        "run_ref": "4182bbec-cebb-443d-ba60-c363d0eb5e51",
+        "run_sha256": "05b59e493abb396bc0e41effadaf4cfd236ea70e398250e6d9d7685685ed9d29",
+        "seed": 1407,
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "values": {
+          "x": 1.0,
+          "y": 1.0
+        },
+        "verification_ref": "2aa647ac-ea20-4100-8885-2e68bacbdbd0",
+        "verification_sha256": "f8faf02db232a3374ab15edfd25ae526283a8b8ac017a0dd3afb34728f466b09",
+        "version": "3.0.3"
+      },
+      {
+        "base_config_id": null,
+        "candidate_ref": "727f229f-4c03-42c5-aadf-c9a871e172a6",
+        "candidate_sha256": "86b6216354c68bc9031ac6c76320db18a6e70ce93aca0d0274047354059d9dc9",
+        "catalog_hash": null,
+        "config_id": null,
+        "effective_config_id": null,
+        "objective_value": 4.0,
+        "phase": "refinement",
+        "plan_ref": "548c972a-4509-4a13-8d59-d6d3963a5e46",
+        "plan_sha256": "b4c381851731461d725e5fd4d0c44ec052462585525a799a5ea9ec3db13a4174",
+        "run_ref": "505e5b74-0ac2-4a22-9042-9c7562111b70",
+        "run_sha256": "f6ffd28edd001b9fe104434e73da8e11918430a5fb149d05ebe1e0e79b2bacb2",
+        "seed": 1408,
+        "solver_id": "scipy.minimize.slsqp",
+        "values": {
+          "x": 3.0,
+          "y": 2.0
+        },
+        "verification_ref": "3ea9c8ab-2149-4ccc-a26f-a11ec94bf159",
+        "verification_sha256": "ff705d71064b30e4cfd1f798c9d4a2406ae421ca13412211f6aef920cde5adb8",
+        "version": "1.16.3"
+      }
+    ]
+  },
+  "warm_start_received": [
+    1.0,
+    1.0
+  ],
+  "reopened_report_equal": true
+}

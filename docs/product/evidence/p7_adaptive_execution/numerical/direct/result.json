@@ -1,0 +1,75 @@
+{
+  "scenario": "direct",
+  "data_kind": "synthetic_local_product_acceptance",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "fixture_model_calls": 5,
+  "live_api_attempts": 0,
+  "known_fe": 12,
+  "evaluation_coverage": "complete",
+  "compute_seconds": 0.4082023759983713,
+  "active_seconds": 0.5172002889885334,
+  "wall_seconds": 0.6191020000005665,
+  "tools": 4,
+  "numeric_runs": 1,
+  "profile_fe": 0,
+  "new_qualification_fe": 0,
+  "verified_objective": 4.5199617489553245e-17,
+  "selected_run_ref": "0540c356-769d-4972-a965-f50dabe67983",
+  "selected_method": "scipy.minimize.slsqp",
+  "steps": [
+    {
+      "error": null,
+      "invocation_id": "436f5075-4021-4d24-b97d-d7a13acddfb8",
+      "status": "succeeded",
+      "tool": "register_problem",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.0005117079999763519,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "f27450c1-72e8-4c65-8745-043610868222",
+      "status": "succeeded",
+      "tool": "list_capabilities",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.04183283399470383,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "5057f3bd-31b5-4452-8b93-e8f850dcc499",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.2810696669985191,
+        "elapsed_seconds": 0.3228971240023384,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 11
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "a54b4df1-d6f7-46cf-aa5a-02dd6a304d17",
+      "status": "succeeded",
+      "tool": "verify_solution",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.12713270899985218,
+        "elapsed_seconds": 0.14027208300103666,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      }
+    }
+  ],
+  "policy_sha256": null
+}

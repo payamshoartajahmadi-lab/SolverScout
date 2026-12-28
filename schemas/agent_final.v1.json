@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "final",
+      "title": "Kind",
+      "type": "string"
+    },
+    "answer_type": {
+      "enum": [
+        "conceptual",
+        "computed_result",
+        "partial_result"
+      ],
+      "title": "Answer Type",
+      "type": "string"
+    },
+    "answer_markdown": {
+      "maxLength": 16000,
+      "minLength": 1,
+      "title": "Answer Markdown",
+      "type": "string"
+    },
+    "problem_ref": {
+      "anyOf": [
+        {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Problem Ref"
+    },
+    "result_refs": {
+      "items": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Result Refs",
+      "type": "array"
+    },
+    "verification_refs": {
+      "items": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Verification Refs",
+      "type": "array"
+    },
+    "source_refs": {
+      "items": {
+        "maxLength": 160,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Source Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind",
+    "answer_type",
+    "answer_markdown"
+  ],
+  "title": "Final",
+  "type": "object"
+}

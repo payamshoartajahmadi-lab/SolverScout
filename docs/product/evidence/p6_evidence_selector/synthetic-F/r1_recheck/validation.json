@@ -1,0 +1,121 @@
+{
+  "schema_version": "solverscout.performance_matrix_validation/1",
+  "status": "PASS",
+  "all_sections_validated": true,
+  "mode": "full",
+  "seed_count": 10,
+  "research_result": "NOT_EVALUATED",
+  "sections": {
+    "coverage": {
+      "expected_keys": 2880,
+      "expected_groups": 720,
+      "seen_keys": 2880,
+      "seen_groups": 720,
+      "unique_input_keys": 2880,
+      "duplicate_keys": 0,
+      "duplicate_rows": 0,
+      "missing_keys": 0,
+      "extra_keys": 0,
+      "expected_pilot_keys": 20,
+      "seen_pilot_keys": 20,
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "structure": {
+      "rows_checked": 2880,
+      "run_status_counts": {
+        "completed": 2880,
+        "failed": 0,
+        "timed_out": 0,
+        "budget_violation": 0,
+        "invalid": 0
+      },
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "provenance": {
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "accounting": {
+      "rows_checked": 2880,
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "regret": {
+      "valid_values": 2880,
+      "values_above_one": 0,
+      "unavailable_no_objective": 0,
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    },
+    "ela": {
+      "path": "landscape_features",
+      "rows_with_features": 2880,
+      "rows_missing_features": 0,
+      "rows_invalid_features": 0,
+      "groups_checked": 720,
+      "groups_incomplete": 0,
+      "status": "PASS",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed_rows": 2880,
+  "run_status_counts": {
+    "completed": 2880
+  },
+  "files": {
+    "matrix": {
+      "name": "performance_matrix.jsonl",
+      "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+      "bytes": 8701780
+    },
+    "metadata": {
+      "name": "performance_matrix.meta.json",
+      "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+      "bytes": 1105
+    },
+    "manifest": {
+      "name": "benchmark_research.json",
+      "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+      "bytes": 10514
+    },
+    "references": {
+      "name": "references.json",
+      "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+      "bytes": 9022
+    },
+    "runner": {
+      "name": "run_performance_matrix.py",
+      "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+      "bytes": 27151
+    }
+  },
+  "expected_keys": 2880,
+  "unique_keys": 2880,
+  "missing_keys": 0,
+  "unexpected_keys": 0,
+  "duplicate_rows": 0,
+  "valid_regret_rows": 2880,
+  "ela_status": "PASS",
+  "ela_path": "landscape_features",
+  "section_status": {
+    "coverage": "PASS",
+    "structure": "PASS",
+    "provenance": "PASS",
+    "accounting": "PASS",
+    "regret": "PASS",
+    "ela": "PASS",
+    "budget": "PASS",
+    "timing": "PASS"
+  },
+  "issue_counts": {},
+  "errors": 0,
+  "warnings": 0
+}

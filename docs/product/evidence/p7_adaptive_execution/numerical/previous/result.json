@@ -1,0 +1,81 @@
+{
+  "scenario": "previous",
+  "data_kind": "synthetic_local_product_acceptance",
+  "status": "completed",
+  "termination_reason": "final_answer",
+  "fixture_model_calls": 5,
+  "live_api_attempts": 0,
+  "known_fe": 1800,
+  "evaluation_coverage": "complete",
+  "compute_seconds": 1.0532114999987243,
+  "active_seconds": 1.1614609150019533,
+  "wall_seconds": 1.2698175420009647,
+  "tools": 4,
+  "numeric_runs": 1,
+  "profile_fe": 0,
+  "new_qualification_fe": 0,
+  "verified_objective": 1.883584153307972e-09,
+  "selected_run_ref": "aea08cad-0ea4-4550-bfb9-92365934812e",
+  "selected_method": "mealpy:swarm_based.ABC:OriginalABC",
+  "steps": [
+    {
+      "error": null,
+      "invocation_id": "3f6aaeb7-877d-4dc1-831c-c34703c38b7e",
+      "status": "succeeded",
+      "tool": "register_problem",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.00043370799903641455,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "21cc6258-af9a-483f-9849-654253a9c08e",
+      "status": "succeeded",
+      "tool": "list_capabilities",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.0,
+        "elapsed_seconds": 0.04173016599816037,
+        "evaluation_accounting": "not_applicable",
+        "objective_evaluations": null
+      }
+    },
+    {
+      "catalog_configuration": {
+        "catalog_hash": "9ae8451c5fc6f2fe3097f3d6b98416800f166f18abd7c4940b95ace800359e7e",
+        "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "selection_origin": "explicit"
+      },
+      "error": null,
+      "invocation_id": "fef5cfed-37cd-4a84-8590-e4e917efa826",
+      "status": "succeeded",
+      "tool": "run_solver",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.9198324999997567,
+        "elapsed_seconds": 0.9607015830006276,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1799
+      }
+    },
+    {
+      "error": null,
+      "invocation_id": "22cc097d-1f2b-48ed-a210-990a72c75adc",
+      "status": "succeeded",
+      "tool": "verify_solution",
+      "usage": {
+        "cleanup_seconds": 0.0,
+        "compute_seconds": 0.13337899999896763,
+        "elapsed_seconds": 0.14681908400234533,
+        "evaluation_accounting": "metered",
+        "objective_evaluations": 1
+      }
+    }
+  ],
+  "policy_sha256": null
+}

@@ -206,6 +206,10 @@ def create_app(
     research_fetch=None,
     library_transport=None,
     instance_id: str | None = None,
+    llm_campaign_guard=None,
+    agent_campaign_guard=None,
+    agent_campaign_tool_guard=None,
+    agent_autostart=True,
 ) -> FastAPI:
     from p_mc_optimizer.runtime_provenance import startup, runtime_status
 
@@ -227,7 +231,7 @@ def create_app(
     if not internal_token:
         raise ValueError("An instance token is required")
     repo = Repository(data_dir)
-    gateway = LLMGateway(repo, transport=transport, internal_token=internal_token)
+    gateway = LLMGateway(repo, transport=transport, internal_token=internal_token, campaign_guard=llm_campaign_guard)
     research_store = ResearchStore(repo.path, repo.data_dir / "artifacts" / "research")
     research_gateway = ResearchGateway(research_store, search=research_search, fetch=research_fetch)
     search_settings = SearchSettings(research_store, gateway.broker, research_gateway)
@@ -239,7 +243,28 @@ def create_app(
     research_jobs = LibraryJobs(repo, gateway, search_settings, catalog, library, retriever, retrieval, synchronizer)
     service = ApplicationService(repo, profile_snapshot=gateway.profile_snapshot,
                                  resume_check=research_jobs.resume, freeze_v2=research_jobs.freeze)
-    app = FastAPI(title="SolverScout", version="2.1", redirect_slashes=False, lifespan=sync_lifespan(synchronizer))
+    from contextlib import asynccontextmanager
+
+    from p_mc_optimizer.agent.engine import Engine
+    from p_mc_optimizer.api.agent import agent_router
+
+    agent = Engine(repo, gateway, library, search_settings, campaign_guard=agent_campaign_guard,
+                   campaign_tool_guard=agent_campaign_tool_guard)
+    library_lifespan = sync_lifespan(synchronizer)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async with library_lifespan(app):
+            worker = agent.start_worker() if agent_autostart else None
+            try:
+                yield
+            finally:
+                agent.stop.set()
+                if worker:
+                    worker.join(timeout=3)
+
+    app = FastAPI(title="SolverScout", version="2.1", redirect_slashes=False, lifespan=lifespan)
+    app.state.agent = agent
     app.state.repo = repo
     app.state.gateway = gateway
     app.state.service = service
@@ -263,6 +288,14 @@ def create_app(
         try:
             if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
                 length = request.headers.get("Content-Length")
+                if request.url.path == "/agent/artifacts" and request.method == "POST":
+                    if (length is None or not 0 < int(length) <= 21 * 1024 * 1024
+                            or not request.headers.get("content-type", "").startswith("multipart/form-data;")):
+                        return error_response(request, ApiError(422, "UPLOAD_SIZE_OR_TYPE",
+                                              "بارگذاری باید multipart و حداکثر ۲۰ MiB برای فایل باشد."))
+                    response = await call_next(request)
+                    response.headers.setdefault("Cache-Control", "no-store")
+                    return response
                 if length is not None and not 0 <= int(length) <= MAX_REQUEST_BYTES:
                     raise ValueError("Invalid request body length")
                 body = await request.body()
@@ -339,6 +372,7 @@ def create_app(
     app.include_router(catalog_router(catalog))
     app.include_router(demo_router(preparation))
     app.include_router(create_llm_router(gateway))
+    app.include_router(agent_router(agent))
     return app
 
 
