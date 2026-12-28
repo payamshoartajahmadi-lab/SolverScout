@@ -1,0 +1,280 @@
+{
+  "E2": {
+    "data_kind": "synthetic_contract_probe_on_immutable_records",
+    "decision_key": "sphere_10d_0|10000|1405|ela_knn",
+    "mutation": "Only one held-out NR changed in a disposable in-memory row",
+    "before": {
+      "solver_id": "cma_es.mealpy",
+      "status": "SELECTED",
+      "reason": null,
+      "evidence": {
+        "active_values": {
+          "linear_model_r2": 0.5
+        },
+        "imputed_features": {},
+        "neighbors": [
+          {
+            "instance_id": "ackley_10d_0",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_1",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_2",
+            "distance_squared": 0.0
+          }
+        ],
+        "scores": {
+          "abc.original": 0.35,
+          "cma_es.mealpy": 0.05,
+          "de.original": 0.35,
+          "pso.original": 0.35
+        },
+        "scores_exact": {
+          "abc.original": "7/20",
+          "cma_es.mealpy": "1/20",
+          "de.original": "7/20",
+          "pso.original": "7/20"
+        },
+        "solver_ties": [
+          "cma_es.mealpy"
+        ]
+      }
+    },
+    "after": {
+      "solver_id": "cma_es.mealpy",
+      "status": "SELECTED",
+      "reason": null,
+      "evidence": {
+        "active_values": {
+          "linear_model_r2": 0.5
+        },
+        "imputed_features": {},
+        "neighbors": [
+          {
+            "instance_id": "ackley_10d_0",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_1",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_2",
+            "distance_squared": 0.0
+          }
+        ],
+        "scores": {
+          "abc.original": 0.35,
+          "cma_es.mealpy": 0.05,
+          "de.original": 0.35,
+          "pso.original": 0.35
+        },
+        "scores_exact": {
+          "abc.original": "7/20",
+          "cma_es.mealpy": "1/20",
+          "de.original": "7/20",
+          "pso.original": "7/20"
+        },
+        "solver_ties": [
+          "cma_es.mealpy"
+        ]
+      }
+    },
+    "features_sha256": "7932fc293e7ac63a3ad5e78cdec9342f133ad7e25a96bdb93fe2322eb64c38b0",
+    "training_sha256_before": "db292499772b525f06ea07ea7ef2d7f84faf3ffacf4149ad96a784f80884befe",
+    "training_sha256_after": "db292499772b525f06ea07ea7ef2d7f84faf3ffacf4149ad96a784f80884befe",
+    "unchanged": true,
+    "equivalent_problem_probes": [
+      {
+        "fold_id": "10000|sphere",
+        "train_id": "rosenbrock_10d_0",
+        "test_id": "sphere_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|rosenbrock",
+        "train_id": "sphere_10d_0",
+        "test_id": "rosenbrock_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|rastrigin",
+        "train_id": "sphere_10d_0",
+        "test_id": "rastrigin_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|ackley",
+        "train_id": "sphere_10d_0",
+        "test_id": "ackley_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|sphere",
+        "train_id": "rosenbrock_10d_0",
+        "test_id": "sphere_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|rosenbrock",
+        "train_id": "sphere_10d_0",
+        "test_id": "rosenbrock_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|rastrigin",
+        "train_id": "sphere_10d_0",
+        "test_id": "rastrigin_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|ackley",
+        "train_id": "sphere_10d_0",
+        "test_id": "ackley_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      }
+    ]
+  },
+  "F": {
+    "data_kind": "synthetic_contract_probe_on_immutable_records",
+    "decision_key": "sphere_10d_0|10000|1405|ela_knn",
+    "mutation": "Only one held-out NR changed in a disposable in-memory row",
+    "before": {
+      "solver_id": "pso.original",
+      "status": "SELECTED",
+      "reason": null,
+      "evidence": {
+        "active_values": {
+          "linear_model_r2": 0.5
+        },
+        "imputed_features": {},
+        "neighbors": [
+          {
+            "instance_id": "ackley_10d_0",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_1",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_2",
+            "distance_squared": 0.0
+          }
+        ],
+        "scores": {
+          "abc.original": 0.35,
+          "cma_es.mealpy": 0.35,
+          "de.original": 0.35,
+          "pso.original": 0.05
+        },
+        "scores_exact": {
+          "abc.original": "7/20",
+          "cma_es.mealpy": "7/20",
+          "de.original": "7/20",
+          "pso.original": "1/20"
+        },
+        "solver_ties": [
+          "pso.original"
+        ]
+      }
+    },
+    "after": {
+      "solver_id": "pso.original",
+      "status": "SELECTED",
+      "reason": null,
+      "evidence": {
+        "active_values": {
+          "linear_model_r2": 0.5
+        },
+        "imputed_features": {},
+        "neighbors": [
+          {
+            "instance_id": "ackley_10d_0",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_1",
+            "distance_squared": 0.0
+          },
+          {
+            "instance_id": "ackley_10d_2",
+            "distance_squared": 0.0
+          }
+        ],
+        "scores": {
+          "abc.original": 0.35,
+          "cma_es.mealpy": 0.35,
+          "de.original": 0.35,
+          "pso.original": 0.05
+        },
+        "scores_exact": {
+          "abc.original": "7/20",
+          "cma_es.mealpy": "7/20",
+          "de.original": "7/20",
+          "pso.original": "1/20"
+        },
+        "solver_ties": [
+          "pso.original"
+        ]
+      }
+    },
+    "features_sha256": "7932fc293e7ac63a3ad5e78cdec9342f133ad7e25a96bdb93fe2322eb64c38b0",
+    "training_sha256_before": "1755db3d669d4a93b2522d2b4d35be240db2968f63e0888d48ceb8f870fe348b",
+    "training_sha256_after": "1755db3d669d4a93b2522d2b4d35be240db2968f63e0888d48ceb8f870fe348b",
+    "unchanged": true,
+    "equivalent_problem_probes": [
+      {
+        "fold_id": "10000|sphere",
+        "train_id": "rosenbrock_10d_0",
+        "test_id": "sphere_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|rosenbrock",
+        "train_id": "sphere_10d_0",
+        "test_id": "rosenbrock_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|rastrigin",
+        "train_id": "sphere_10d_0",
+        "test_id": "rastrigin_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "10000|ackley",
+        "train_id": "sphere_10d_0",
+        "test_id": "ackley_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|sphere",
+        "train_id": "rosenbrock_10d_0",
+        "test_id": "sphere_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|rosenbrock",
+        "train_id": "sphere_10d_0",
+        "test_id": "rosenbrock_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|rastrigin",
+        "train_id": "sphere_10d_0",
+        "test_id": "rastrigin_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      },
+      {
+        "fold_id": "20000|ackley",
+        "train_id": "sphere_10d_0",
+        "test_id": "ackley_10d_0",
+        "rejected": "TRAIN_TEST_LEAKAGE"
+      }
+    ]
+  }
+}

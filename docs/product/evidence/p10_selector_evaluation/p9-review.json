@@ -1,0 +1,41 @@
+{
+  "catalog_hash": "c1b5e53c7dfdc47acba0cd20486927156a8be3f4e90330c660a0a07a297b624f",
+  "checksums": 20,
+  "invalid_reports_rejected": {
+    "config_id": 63,
+    "seed": 63,
+    "verification_ref": 63
+  },
+  "live_model_calls": 0,
+  "new_fe": 0,
+  "new_solver_runs": 0,
+  "offline_passed": 23,
+  "p9_base": "1e301e102565ec585341e626fb0ad4f60cfa624e",
+  "plan_sha256": "d9a5df728063c509beb2c1dcdd404d785cc094224c4678892fffff127c71565e",
+  "public_check": {
+    "consistent": true,
+    "inconsistencies": {},
+    "observed": {
+      "failed_jobs": 0,
+      "incomplete_pairs": 0,
+      "jobs_csv": 63,
+      "known_fe": 378000,
+      "live_api_attempts": 0,
+      "paired_csv": 42,
+      "profiles": 21,
+      "reports": 63,
+      "reserved_fe": 378000,
+      "settled": 63,
+      "solver_runs": 105,
+      "verifications": 63
+    },
+    "oracle_used": false
+  },
+  "replayed_files": [
+    "jobs.csv",
+    "paired.csv",
+    "summary.json",
+    "analysis-hashes.json"
+  ],
+  "report_links_checked": 63
+}

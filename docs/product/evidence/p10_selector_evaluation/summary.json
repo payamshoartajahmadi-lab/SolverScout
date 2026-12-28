@@ -1,0 +1,72 @@
+{
+  "acceptance": "7/7",
+  "activation": "BLOCKED",
+  "branch": "product/p10-selector-evaluation",
+  "code_sha": "cd1ad809e7591572c288e93523c5a7324db575f5",
+  "consumption": {
+    "llm_calls": 0,
+    "matrix_runs": 0,
+    "new_data_collection": 0,
+    "objective_evaluations": 0,
+    "observed_training_rows": 0,
+    "solver_runs": 0
+  },
+  "data_permission": "BLOCKED",
+  "observed_training": "NOT_RUN",
+  "p10_tests": 64,
+  "p9_review": "INTERNAL_NO_BLOCKER",
+  "product_base": "1e301e102565ec585341e626fb0ad4f60cfa624e",
+  "real_p5_comparison": "NOT_EVALUATED",
+  "reason": "P4_TRAINING_BLOCKED",
+  "related_regression": {
+    "errors": 0,
+    "failures": 0,
+    "junit_seconds": "90.462",
+    "passed": 411,
+    "skipped": 0,
+    "tests": 411
+  },
+  "replay_files_identical": 7,
+  "review": "READY_FOR_REVIEW",
+  "schema": "selector_evaluation.v1",
+  "scientific_result": "NOT_EVALUATED",
+  "software": "PASS",
+  "supported_modes": [
+    "off",
+    "observe"
+  ],
+  "synthetic_product_control": [
+    {
+      "abstained": 1,
+      "budget": 10000,
+      "coverage": 1.0,
+      "eligible": 5,
+      "excluded_reasons": {
+        "INSUFFICIENT_ELIGIBLE_OPTIONS": 1,
+        "SELECTOR_MISSING_OUTCOME": 1,
+        "SELECTOR_NO_OBJECTIVE_VALUE": 1,
+        "UNEQUAL_CHARGED_COST": 1
+      },
+      "failed": 1,
+      "family": "toy-test",
+      "mean_delta_vs_p5": "0",
+      "mean_p5_nr": "1/4",
+      "mean_selector_nr": "1/4",
+      "paired": 2,
+      "recommended": 5,
+      "total": 6,
+      "unpaired": 4
+    }
+  ],
+  "synthetic_software_controls": {
+    "E2": {
+      "decisions": 720,
+      "exact_r3_matches": 720
+    },
+    "F": {
+      "decisions": 720,
+      "exact_r3_matches": 720
+    }
+  },
+  "training_allowed": false
+}
