@@ -1,0 +1,165 @@
+{
+  "synthetic": true,
+  "external_requests": 0,
+  "mock_requests": [
+    "https://docs.example.test/robots.txt",
+    "https://docs.example.test/guide/de",
+    "https://other.example.test/robots.txt",
+    "https://other.example.test/guide/methods",
+    "https://docs.example.test/guide/de",
+    "https://other.example.test/guide/methods",
+    "https://docs.example.test/guide/de"
+  ],
+  "runs": [
+    {
+      "run_id": "90f069f1-e644-415f-b7d5-cb483934a914",
+      "status": "completed",
+      "reason_codes": [],
+      "sources": [
+        {
+          "source_id": "docs",
+          "documents_checked": 1,
+          "budget_limited": false,
+          "changed": 0,
+          "discovered_urls": 1,
+          "failed": 0,
+          "new": 1,
+          "reason_codes": [],
+          "skipped_urls": 0,
+          "status": "completed",
+          "unchanged": 0,
+          "usage": {
+            "http_requests": 2,
+            "expanded_bytes": 170,
+            "unknown_bytes": 0,
+            "reserved_bytes": 0,
+            "network_seconds": 0.001074083997082198
+          }
+        },
+        {
+          "source_id": "other",
+          "documents_checked": 1,
+          "budget_limited": false,
+          "changed": 0,
+          "discovered_urls": 1,
+          "failed": 0,
+          "new": 1,
+          "reason_codes": [],
+          "skipped_urls": 0,
+          "status": "completed",
+          "unchanged": 0,
+          "usage": {
+            "http_requests": 2,
+            "expanded_bytes": 12,
+            "unknown_bytes": 0,
+            "reserved_bytes": 0,
+            "network_seconds": 0.0011300420010229573
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "c901efce-8332-4db7-af0b-7e791e111734",
+      "status": "partial",
+      "reason_codes": [
+        "SOURCE_UNREACHABLE"
+      ],
+      "sources": [
+        {
+          "source_id": "docs",
+          "documents_checked": 1,
+          "budget_limited": false,
+          "changed": 1,
+          "discovered_urls": 1,
+          "failed": 0,
+          "new": 0,
+          "reason_codes": [],
+          "skipped_urls": 0,
+          "status": "completed",
+          "unchanged": 0,
+          "usage": {
+            "http_requests": 1,
+            "expanded_bytes": 153,
+            "unknown_bytes": 0,
+            "reserved_bytes": 0,
+            "network_seconds": 0.0006035000005795155
+          }
+        },
+        {
+          "source_id": "other",
+          "documents_checked": 1,
+          "budget_limited": false,
+          "changed": 0,
+          "discarded": 0,
+          "discovered_urls": 1,
+          "failed": 1,
+          "new": 0,
+          "reason_codes": [
+            "SOURCE_UNREACHABLE"
+          ],
+          "skipped_urls": 0,
+          "status": "failed",
+          "unchanged": 0,
+          "usage": {
+            "http_requests": 1,
+            "expanded_bytes": 0,
+            "unknown_bytes": 0,
+            "reserved_bytes": 0,
+            "network_seconds": 0.00039770800140104257
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "de694a29-5323-4470-8f68-c87a0bdac246",
+      "status": "completed",
+      "reason_codes": [],
+      "sources": [
+        {
+          "source_id": "docs",
+          "documents_checked": 1,
+          "budget_limited": false,
+          "changed": 0,
+          "discovered_urls": 1,
+          "failed": 0,
+          "new": 0,
+          "reason_codes": [],
+          "skipped_urls": 0,
+          "status": "completed",
+          "unchanged": 1,
+          "usage": {
+            "http_requests": 1,
+            "expanded_bytes": 0,
+            "unknown_bytes": 0,
+            "reserved_bytes": 0,
+            "network_seconds": 0.0005763750014011748
+          }
+        }
+      ]
+    }
+  ],
+  "last_diff": {
+    "docs": {
+      "run_id": "de694a29-5323-4470-8f68-c87a0bdac246",
+      "status": "completed",
+      "new": 0,
+      "changed": 0,
+      "unchanged": 1,
+      "failed": 0,
+      "budget_limited": false,
+      "reason_codes": []
+    },
+    "other": {
+      "run_id": "c901efce-8332-4db7-af0b-7e791e111734",
+      "status": "failed",
+      "new": 0,
+      "changed": 0,
+      "unchanged": 0,
+      "failed": 1,
+      "budget_limited": false,
+      "reason_codes": [
+        "SOURCE_UNREACHABLE"
+      ]
+    }
+  }
+}

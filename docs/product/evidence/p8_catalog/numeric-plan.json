@@ -1,0 +1,4888 @@
+{
+  "schema_version": "portfolio-preparation.v1",
+  "request_id": "46d74abc-881f-483e-a974-33521bca49bf",
+  "catalog_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "revision": "691d1ddb3fdec455d22a2d6e0a1f8a0df06998a3bea42e08f939868209c5b511",
+  "environment": {
+    "python": "3.12.16",
+    "mealpy": "3.0.3",
+    "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+    "numeric_runtime_fingerprint": {
+      "schema_version": "1.0",
+      "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+      "python_major_minor": "3.12",
+      "platform_system": "Darwin",
+      "architecture": "arm64",
+      "numpy_version": "1.26.0",
+      "mealpy_version": "3.0.3",
+      "dtype": "float64",
+      "rng": "PCG64",
+      "mode": "single",
+      "mealpy_source_manifest_sha256": "aaa24917df47dba10db01ec9e2243c68deee87c51901b1d73206a86b96f6c649",
+      "numeric_source_manifest_sha256": "3a17103f312f9d27f7545ebac1dbbb08be5186d997ae8a607c1d441c29d5cd38"
+    },
+    "numeric_runtime_fingerprint_sha256": "051e92f070c2c1ca4783405938ff46b17d0b973a3f59343a680da628751f12dd",
+    "policy_hash": "2ec05450dbf5f35867bae2c7ad24b3bb2746489151c29283f4a8d4d3ef0a7b63"
+  },
+  "discovered_count": 234,
+  "inventory": [
+    {
+      "implementation_id": "mealpy:bio_based.BBO:DevBBO",
+      "class_name": "DevBBO",
+      "family_id": "bbo",
+      "config_id": "b853c2f8cfd70546ffdcbb4cffe7a327617f32c0bdb703d2946c2790b418c86f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BBO:OriginalBBO",
+      "class_name": "OriginalBBO",
+      "family_id": "bbo",
+      "config_id": "59c02ec8833ee97b9523effcc91df818dbd211ace1eae077bb2b8bd0dee39341",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BBOA:OriginalBBOA",
+      "class_name": "OriginalBBOA",
+      "family_id": "bboa",
+      "config_id": "e12badf721ecc906f0ca114b2bd840dd1eb46bbfd85fc6b993c739d1360bf4bd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BCO:OriginalBCO",
+      "class_name": "OriginalBCO",
+      "family_id": "bco",
+      "config_id": "542130caa635df79d09b2a52f956fecd8ed7e1ecc5f15fe69b1d51cb62e63bfb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BMO:OriginalBMO",
+      "class_name": "OriginalBMO",
+      "family_id": "bmo",
+      "config_id": "ccad7275eeb1f9b2b20797dbabab87657e61aafbecfaa6e3ff57396978385bb1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.EOA:OriginalEOA",
+      "class_name": "OriginalEOA",
+      "family_id": "eoa",
+      "config_id": "6562065c544bba42987aefa15afc9ff5d2f125879f4f0fd5634bbd0e142c8b31",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.IWO:OriginalIWO",
+      "class_name": "OriginalIWO",
+      "family_id": "iwo",
+      "config_id": "1e22c2fffa91195196e088bb1cb62ccebf66b871824ad9f254851201045e23b5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SBO:DevSBO",
+      "class_name": "DevSBO",
+      "family_id": "sbo",
+      "config_id": "c6c3236ef748b59a343e609edfffadaa9a11a40aa570ddaa0adc36cc70f3d71d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SBO:OriginalSBO",
+      "class_name": "OriginalSBO",
+      "family_id": "sbo",
+      "config_id": "0358e49ea912041c720685d6aa630f2c66dbfded73cd09ed00a10ffc9e30febd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SMA:DevSMA",
+      "class_name": "DevSMA",
+      "family_id": "sma",
+      "config_id": "6245d2ac02ac2e2cdd48e46a7415b30dee99e1f7b9228b5460ddded65f68518b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SMA:OriginalSMA",
+      "class_name": "OriginalSMA",
+      "family_id": "sma",
+      "config_id": "ee7f6d54e7bc3224c78cdd16d5f4e3639d9b31c7d4f3dbfa9252ef4785dc3439",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOA:DevSOA",
+      "class_name": "DevSOA",
+      "family_id": "soa",
+      "config_id": "0cf2c327354bdfd4bbab96816071a50b497a455ac209289a5179f0bc152f443f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOA:OriginalSOA",
+      "class_name": "OriginalSOA",
+      "family_id": "soa",
+      "config_id": "5ff0f46b26f7f6d8219897d303d0de76b0d95d05f11f33c37e2b700ff9a06bca",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOS:OriginalSOS",
+      "class_name": "OriginalSOS",
+      "family_id": "sos",
+      "config_id": "116da957715f72eeaed632a5931c873308ce70af0a97d32dad9fc3316b4ee122",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.TPO:DevTPO",
+      "class_name": "DevTPO",
+      "family_id": "tpo",
+      "config_id": "958761a4af205faceffeb2599d8ad5a5875cfe324370b928acb3434a44167c97",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.TSA:OriginalTSA",
+      "class_name": "OriginalTSA",
+      "family_id": "tsa",
+      "config_id": "3bf1cb2a600378cf88d0d55ab766a07a83e12603d23d4035ffdf05e5c4857bea",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.VCS:DevVCS",
+      "class_name": "DevVCS",
+      "family_id": "vcs",
+      "config_id": "bd3475b3af86946f4411e502ca7c67850c7226f127003f6ee3e053ee79b407e6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.VCS:OriginalVCS",
+      "class_name": "OriginalVCS",
+      "family_id": "vcs",
+      "config_id": "01ed9e46ff8db4d944f5b9c878a2af10eab61276ff6105452d63e022dfb5dec8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:bio_based.WHO:OriginalWHO",
+      "class_name": "OriginalWHO",
+      "family_id": "who",
+      "config_id": "36435ae0faa8e2d3c6783c958b12f5560542696016f30b42c1319e2f01177f2a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.CRO:OCRO",
+      "class_name": "OCRO",
+      "family_id": "cro",
+      "config_id": "3b4af17c86773f6a03ab1ce5172abd6467ae17de920cb6bd341f5b3da2b1c191",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.CRO:OriginalCRO",
+      "class_name": "OriginalCRO",
+      "family_id": "cro",
+      "config_id": "ee921591c0b811a3b07b8f50a02ff1b735f9d430977966c6a7eb1cc63efd8c5d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:JADE",
+      "class_name": "JADE",
+      "family_id": "de",
+      "config_id": "19f42139e2fe31dc18971dea17da7861ed549438f86d6e414e0af6254aa17232",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "class_name": "OriginalDE",
+      "family_id": "de",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:SADE",
+      "class_name": "SADE",
+      "family_id": "de",
+      "config_id": "571bba70f70d0b352e2c51ab655908d72a9ab51ea4a242a029d4a253202b3d90",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:SAP_DE",
+      "class_name": "SAP_DE",
+      "family_id": "de",
+      "config_id": "33e0f3321cec5232a166429654f40faf961ccbd293c4e438da4dcb341cd1be2b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.EP:LevyEP",
+      "class_name": "LevyEP",
+      "family_id": "ep",
+      "config_id": "d4a4ebf70cf67813554c0639143ecf8fd6533a3ff5857246ae5179eb5d0a94ed",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.EP:OriginalEP",
+      "class_name": "OriginalEP",
+      "family_id": "ep",
+      "config_id": "9ce6e5f892be512686bac8b0a5f89f3840c14b3c12213a81ccae507aa3e59cbe",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:CMA_ES",
+      "class_name": "CMA_ES",
+      "family_id": "es",
+      "config_id": "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:LevyES",
+      "class_name": "LevyES",
+      "family_id": "es",
+      "config_id": "a5aebae73b58f717a33f3226efd94dc9f408d7c051dfa29083bcc75c72866132",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:OriginalES",
+      "class_name": "OriginalES",
+      "family_id": "es",
+      "config_id": "18266e361c54192ff0ddb86db1ed2412b4c2d605906075dce8ba2f97b99ac534",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:Simple_CMA_ES",
+      "class_name": "Simple_CMA_ES",
+      "family_id": "es",
+      "config_id": "6440e3a2a36c2038fc885b3fe3d2ad9feff33fc2ebcb354a239d25f940fd869f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.FPA:OriginalFPA",
+      "class_name": "OriginalFPA",
+      "family_id": "fpa",
+      "config_id": "4802f9ba9e840a574812fad4ca9fe00209dc3b186ba6c57f9e1d320a7a87194f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:BaseGA",
+      "class_name": "BaseGA",
+      "family_id": "ga",
+      "config_id": "38bd859d9aa19837a22c8cb951831f30f75c3f4ccedb8f306047740e81891e3a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:EliteMultiGA",
+      "class_name": "EliteMultiGA",
+      "family_id": "ga",
+      "config_id": "9a950388a2b520e956440a511a4d627c7ae9935d3eed545b19d6274a68c2e39e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:EliteSingleGA",
+      "class_name": "EliteSingleGA",
+      "family_id": "ga",
+      "config_id": "5871d90419ac942fcfbf102e00e99f827e9e795b26a8d1ff725f966131aa9171",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:MultiGA",
+      "class_name": "MultiGA",
+      "family_id": "ga",
+      "config_id": "98bd08723919f766aeae8b29420d0f962dc855a178a2fa58aca02e8636a8d910",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:OriginalGA",
+      "class_name": "OriginalGA",
+      "family_id": "ga",
+      "config_id": "ef2806e4d33470a2a15aa6896da26bace57a55b250745f5f3af3370feca0ed20",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:SingleGA",
+      "class_name": "SingleGA",
+      "family_id": "ga",
+      "config_id": "bb0b243f93b9370ef374d8a753748253a170f053acfdccc6f811efb406e5ded2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.MA:OriginalMA",
+      "class_name": "OriginalMA",
+      "family_id": "ma",
+      "config_id": "f2dac2bdc9537aec6931558a15e40b3dc368f303b504aeb28044971b18515a1e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.SHADE:L_SHADE",
+      "class_name": "L_SHADE",
+      "family_id": "shade",
+      "config_id": "0c39ab23442b840f3ae39e04cc7d9bc7db24ac800813cacc164f7a55ef30f77a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.SHADE:OriginalSHADE",
+      "class_name": "OriginalSHADE",
+      "family_id": "shade",
+      "config_id": "d91fc8f234418302c85021c9d995e673e879bd432b7c8fae2c08af16001ed2e7",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.AFT:OriginalAFT",
+      "class_name": "OriginalAFT",
+      "family_id": "aft",
+      "config_id": "7acb05f0bba5404a0434a2ccb61fe9a12fd31a10faa7ce127a50ce82ebc06632",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.BRO:DevBRO",
+      "class_name": "DevBRO",
+      "family_id": "bro",
+      "config_id": "145da2aa8b1e10e1aec67f5e7dc08ca7adacad05cce35b0794bba2ee3b3e0efd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.BRO:OriginalBRO",
+      "class_name": "OriginalBRO",
+      "family_id": "bro",
+      "config_id": "7cf28580ea288fb6c04710e0e604df01e821a504da52f5e6d4b197d6e1d74e28",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.BSO:ImprovedBSO",
+      "class_name": "ImprovedBSO",
+      "family_id": "bso",
+      "config_id": "f106e3836b16a023cd21eb6b09c531ba17626b56e7b10a744e51202e4996e364",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.BSO:OriginalBSO",
+      "class_name": "OriginalBSO",
+      "family_id": "bso",
+      "config_id": "7046bc1669401ff4b3beed8d9738457116640df315dbb46b4106916ee21dddd2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.CA:OriginalCA",
+      "class_name": "OriginalCA",
+      "family_id": "ca",
+      "config_id": "eb44ab534cb89a2cbd68724d4968c47369278318e2f920a54777bdea8bc245ed",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.CDDO:OriginalCDDO",
+      "class_name": "OriginalCDDO",
+      "family_id": "cddo",
+      "config_id": "a309418f49451e0f00fd08011a5a513cdf93361357542360ad9b4c7ef96ab871",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.CHIO:DevCHIO",
+      "class_name": "DevCHIO",
+      "family_id": "chio",
+      "config_id": "7c30caa6fa727158d4ba03db7deec722443ed81360b5a1aa1d705fab31fda397",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.CHIO:OriginalCHIO",
+      "class_name": "OriginalCHIO",
+      "family_id": "chio",
+      "config_id": "a63bacc272ae79c6571968081ec078e6db501a365f411032bab4c41662f08e6d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.FBIO:DevFBIO",
+      "class_name": "DevFBIO",
+      "family_id": "fbio",
+      "config_id": "7af65148433fbc38b4da7c4768af3ebf2d56d840680b9210f9d2a5d59084d551",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.FBIO:OriginalFBIO",
+      "class_name": "OriginalFBIO",
+      "family_id": "fbio",
+      "config_id": "36458e6e68c378be66a6344c528145d785b4f6e31b8e5f349b4a8f3117f752f8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.GSKA:DevGSKA",
+      "class_name": "DevGSKA",
+      "family_id": "gska",
+      "config_id": "d7ddb4971d6bb3fb77a571d39908eb4b812fe94e19a14162f0ed9cec57d0031e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.GSKA:OriginalGSKA",
+      "class_name": "OriginalGSKA",
+      "family_id": "gska",
+      "config_id": "0fea5db93dc4825db8f2ec0ccc686a6fb201d4dfe90aa8f80b67c76b788625e0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.HBO:OriginalHBO",
+      "class_name": "OriginalHBO",
+      "family_id": "hbo",
+      "config_id": "7ece86c8e9f91355ced1cbf8893bf081e1466f048b061713db9a6064b011ee0e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.HCO:OriginalHCO",
+      "class_name": "OriginalHCO",
+      "family_id": "hco",
+      "config_id": "931a01c763a3a9857e787267239ab07fcf675cffc985fd24d67bc8e8ff529ebb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.ICA:OriginalICA",
+      "class_name": "OriginalICA",
+      "family_id": "ica",
+      "config_id": "f7337a2bccc92cbd5e0a46c7c35f5e75182bc64951af5ca985fc7cb795842ef7",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:DevLCO",
+      "class_name": "DevLCO",
+      "family_id": "lco",
+      "config_id": "4835076501c885c870661ec18e77bf343f472d7ae420672439fa92d87158109f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:ImprovedLCO",
+      "class_name": "ImprovedLCO",
+      "family_id": "lco",
+      "config_id": "fc7b98c31c242e868bcb1f2e7a5e631a8de6ecca20d91d8e9878d74b20f0f4e8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:OriginalLCO",
+      "class_name": "OriginalLCO",
+      "family_id": "lco",
+      "config_id": "563ff40d5f393a9e59711fe9120d2a64932f18668aa947461b69334f77a8f2b6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:DevQSA",
+      "class_name": "DevQSA",
+      "family_id": "qsa",
+      "config_id": "63559de9f12dd23bee85bcf6d797c5c7f0373b9f68a69da082c320a919047496",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:ImprovedQSA",
+      "class_name": "ImprovedQSA",
+      "family_id": "qsa",
+      "config_id": "1f2f3ddedf97831fe1abb6a68313801007a1c4d5bba88f66f727b531707e97b9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:LevyQSA",
+      "class_name": "LevyQSA",
+      "family_id": "qsa",
+      "config_id": "1f58782f014ba9b63706785133ee95b9c6e5225377eb9ca37ca01f9a5b65cb26",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:OppoQSA",
+      "class_name": "OppoQSA",
+      "family_id": "qsa",
+      "config_id": "4b6eded8616ca11b0e665edcd500e73a7a01629269813dc14bf7ad4e74f677d7",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:OriginalQSA",
+      "class_name": "OriginalQSA",
+      "family_id": "qsa",
+      "config_id": "447c33f3edb39944f0f21caab7ea62cf43f4877065ee199b40802410bb09d2e4",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.SARO:DevSARO",
+      "class_name": "DevSARO",
+      "family_id": "saro",
+      "config_id": "70a54461eda7a03489c292c26fe5f42606e950881bcc117ab201411096963eac",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.SARO:OriginalSARO",
+      "class_name": "OriginalSARO",
+      "family_id": "saro",
+      "config_id": "cd79a93565d4f564b5fc961705b29eda9e108fde7f3925880e0b10a306f55bea",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.SPBO:DevSPBO",
+      "class_name": "DevSPBO",
+      "family_id": "spbo",
+      "config_id": "69e0271cc1e3906276d44dc330e0fada3edd1b43625a96784e59cb9f57e536fb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.SPBO:OriginalSPBO",
+      "class_name": "OriginalSPBO",
+      "family_id": "spbo",
+      "config_id": "dcbdd1138b685c7004f4ded5c465492df8842fb1f49a6c92387912f94d727f49",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.SSDO:OriginalSSDO",
+      "class_name": "OriginalSSDO",
+      "family_id": "ssdo",
+      "config_id": "a55ad043e26389bd47511e32aeb941076fc22a0afd506b32281e497e76dab701",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:DevTLO",
+      "class_name": "DevTLO",
+      "family_id": "tlo",
+      "config_id": "37fc8c52933497e75baecddd859c596048fbbc11d12feaf1a9d20738f6ff8659",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:ImprovedTLO",
+      "class_name": "ImprovedTLO",
+      "family_id": "tlo",
+      "config_id": "0ffb52ada9bd7ecebf73a6fb813b83fba9b688df0cc7bdff167e98e7ff56c32e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:OriginalTLO",
+      "class_name": "OriginalTLO",
+      "family_id": "tlo",
+      "config_id": "7ab5280b1aa84462c7d2d58ae08cf4728bc6dc4687bce45da304d40d5d28c3fd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.TOA:OriginalTOA",
+      "class_name": "OriginalTOA",
+      "family_id": "toa",
+      "config_id": "354ea7603ec50f5ededb7faea4476154585b2e810a7750aad8ca8c2fecee0c03",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:human_based.WarSO:OriginalWarSO",
+      "class_name": "OriginalWarSO",
+      "family_id": "warso",
+      "config_id": "996b6df15162302351d695cd63d67146d13d04933b8f5d9df1c18456dbd3b431",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.AOA:OriginalAOA",
+      "class_name": "OriginalAOA",
+      "family_id": "aoa",
+      "config_id": "13d69ade97c0602806649f4b9c1c6f642dce1a27ed14a3373151af5915c9ea2d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.CEM:OriginalCEM",
+      "class_name": "OriginalCEM",
+      "family_id": "cem",
+      "config_id": "7c71e9ed4fce4ef5533a8022b67374adaea86ad519c352719f6a3fb92a8aa5c1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.CGO:OriginalCGO",
+      "class_name": "OriginalCGO",
+      "family_id": "cgo",
+      "config_id": "43a18c500c65f898fc18db238b414111134825ed7d841e6cd37148afa68c1a59",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.CircleSA:OriginalCircleSA",
+      "class_name": "OriginalCircleSA",
+      "family_id": "circlesa",
+      "config_id": "bdc629a4f9444d11994408f1d998822141b19cc1d1ead9c67b1ae4dec536a050",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.GBO:OriginalGBO",
+      "class_name": "OriginalGBO",
+      "family_id": "gbo",
+      "config_id": "762ec2171c4f6f5775659272aaf6c3f6f4f058873ac5aa64afdfd5c7ff5ecc23",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.HC:OriginalHC",
+      "class_name": "OriginalHC",
+      "family_id": "hc",
+      "config_id": "eed3c920a40373d9c18a0a39046f62217ee3674f341862b92a72b7128325a54b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.HC:SwarmHC",
+      "class_name": "SwarmHC",
+      "family_id": "hc",
+      "config_id": "2bfdaf138f6f128108f57cb7d087e442b5ac5a509e6cb844b5caacbd9620713d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.INFO:OriginalINFO",
+      "class_name": "OriginalINFO",
+      "family_id": "info",
+      "config_id": "805d9b29733df21a3b7275dd36026e507f96a078801b432f403fc61b850fd5c0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.PSS:OriginalPSS",
+      "class_name": "OriginalPSS",
+      "family_id": "pss",
+      "config_id": "2aa15d06cf71e315ae4f2c0f8ede906ead117f4bd5fb27bfe2714a34e88d2962",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.RUN:OriginalRUN",
+      "class_name": "OriginalRUN",
+      "family_id": "run",
+      "config_id": "fdfbdff1913c5a15721439f911e6b23314f35bc5ce8d7b9c69c53a1593300139",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:DevSCA",
+      "class_name": "DevSCA",
+      "family_id": "sca",
+      "config_id": "e1f65d7040efa9ef43220dc6bd1ef111f4e38622e036bee618a42369c2a39927",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:OriginalSCA",
+      "class_name": "OriginalSCA",
+      "family_id": "sca",
+      "config_id": "5b9a304e729afd7a19e05bb5e63cfe2086fa72deb08982bf77850f939aee635b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:QleSCA",
+      "class_name": "QleSCA",
+      "family_id": "sca",
+      "config_id": "b9c6ec6aeb7e308c4e910efdcc6c45944f7bc1e74366129c483cb0c50ce8d534",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.SHIO:OriginalSHIO",
+      "class_name": "OriginalSHIO",
+      "family_id": "shio",
+      "config_id": "ff7a6892804186a46129ee671c487138e37bc0a4dfda4b9c4c752b2ee3ed19c1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:math_based.TS:OriginalTS",
+      "class_name": "OriginalTS",
+      "family_id": "ts",
+      "config_id": "193ebd3ff11024d43b04a7094e75f9ac20504decf774b5b72893fbc6b976a062",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:music_based.HS:DevHS",
+      "class_name": "DevHS",
+      "family_id": "hs",
+      "config_id": "f963b7a2e8f3a4952396dd055b04b2d086da3307bd2cebaa394bdd2e08387688",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:music_based.HS:OriginalHS",
+      "class_name": "OriginalHS",
+      "family_id": "hs",
+      "config_id": "31731247c3cd3f775a291952a1ee2c15cb3bcdb56727d2bf7a5e418ef2f71ce0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ASO:OriginalASO",
+      "class_name": "OriginalASO",
+      "family_id": "aso",
+      "config_id": "511f5b6855d10177bc66e477c8a0eb280250246db64bb28ab7b2ee9ee5b2faf1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ArchOA:OriginalArchOA",
+      "class_name": "OriginalArchOA",
+      "family_id": "archoa",
+      "config_id": "12f8534ed7a342388cbd507d0d31854aab3de3e02881e62e37f06c228e2986e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.CDO:OriginalCDO",
+      "class_name": "OriginalCDO",
+      "family_id": "cdo",
+      "config_id": "132c356ec4e1685b4016dfe94a0657ece0e777d2998e380f07e4464a8563754c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EFO:DevEFO",
+      "class_name": "DevEFO",
+      "family_id": "efo",
+      "config_id": "498f06863867316c8054010bd0f9e6c40a8000e1770fabaa7cb9c26694de4199",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EFO:OriginalEFO",
+      "class_name": "OriginalEFO",
+      "family_id": "efo",
+      "config_id": "34486bddf834b4a1495bef6df5f3583a01ae1b96e58c3ebcd48a56583e6c95e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:AdaptiveEO",
+      "class_name": "AdaptiveEO",
+      "family_id": "eo",
+      "config_id": "53891c120f3ec44d5dc09c9743b96d0af8f44a9f4bcce77c68c2fde3d25c9b52",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:ModifiedEO",
+      "class_name": "ModifiedEO",
+      "family_id": "eo",
+      "config_id": "c1d8f634fd16e0544bc09321ea17b8dd9d8e0fd2b642818e9ea967c535ebf1e5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:OriginalEO",
+      "class_name": "OriginalEO",
+      "family_id": "eo",
+      "config_id": "ded767bc1a61a86cae89e6767b05bc8a488504794ca32ef13748f724b8b5a7ff",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ESO:OriginalESO",
+      "class_name": "OriginalESO",
+      "family_id": "eso",
+      "config_id": "06a1badd92f333cc930d29725322bf33488af91671e1420b0066ab1779f421a0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EVO:OriginalEVO",
+      "class_name": "OriginalEVO",
+      "family_id": "evo",
+      "config_id": "e9d4ebb0f98ce5720d592406a0cb8cad3934f8f5ca1d42e04392d228e14db46f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.FLA:OriginalFLA",
+      "class_name": "OriginalFLA",
+      "family_id": "fla",
+      "config_id": "5adf28a6099540ddd80e0ec4f5f3bb259034c0ba5278c66ff86a51d36ee3385a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.HGSO:OriginalHGSO",
+      "class_name": "OriginalHGSO",
+      "family_id": "hgso",
+      "config_id": "bcd9fc2ea11a95a8d7d15f670ed424a381e30e4b285725dff1115dd4f179c04c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.MVO:DevMVO",
+      "class_name": "DevMVO",
+      "family_id": "mvo",
+      "config_id": "5d81fdf9f37f1d0a627c5278ab31ef58ba9ae0f1ea61a1c813cc4c7c525d76cf",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.MVO:OriginalMVO",
+      "class_name": "OriginalMVO",
+      "family_id": "mvo",
+      "config_id": "ff691e242c06ef54f2f2e9cb22e24f126e538bd1232c2c3755a195e14defe1ac",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.NRO:OriginalNRO",
+      "class_name": "OriginalNRO",
+      "family_id": "nro",
+      "config_id": "d784b429fc7e4179b88528e3549138e7050965d992403826005353a7faa7d9b4",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.RIME:OriginalRIME",
+      "class_name": "OriginalRIME",
+      "family_id": "rime",
+      "config_id": "cf6f693e125e234a8f5900fc96c176e3dd47357d1fa322fcacbd9eb2f7ce14be",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:GaussianSA",
+      "class_name": "GaussianSA",
+      "family_id": "sa",
+      "config_id": "f066ada3c3aca3280a62d72072bc261ae8fbba8d553f3909e33e6a3a0472a6c2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:OriginalSA",
+      "class_name": "OriginalSA",
+      "family_id": "sa",
+      "config_id": "593251bc9de6420bfa743e6e9dd37b1fc7778c19be3830f91e98184cbb4079a9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:SwarmSA",
+      "class_name": "SwarmSA",
+      "family_id": "sa",
+      "config_id": "6729af61039ce39b4a88f5676e8e51f6ebca64238cef056faf67dbc17b5032e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:EnhancedTWO",
+      "class_name": "EnhancedTWO",
+      "family_id": "two",
+      "config_id": "7cf1ae52b27d4e0be01f41c0119c1c3a53c258ace849006a71b19c774423fb37",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:LevyTWO",
+      "class_name": "LevyTWO",
+      "family_id": "two",
+      "config_id": "8e422862aba20bd7afc19e48964174929aaf8935ca08c82a275406b7268ab331",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:OppoTWO",
+      "class_name": "OppoTWO",
+      "family_id": "two",
+      "config_id": "e7a621e1bed3a0c7d0c0924f4ad1a2443b850dce822025971b7f70470b7ef3f2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:OriginalTWO",
+      "class_name": "OriginalTWO",
+      "family_id": "two",
+      "config_id": "71c4b250fd533b785a9a2bca2146404ae0730934d1f7c87f57df850197b411a5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:physics_based.WDO:OriginalWDO",
+      "class_name": "OriginalWDO",
+      "family_id": "wdo",
+      "config_id": "16c8fea0c372035ad1e4a2e2e32dcf0a5bdd11af87e8d5934afbe69b569f568d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:sota_based.IMODE:OriginalIMODE",
+      "class_name": "OriginalIMODE",
+      "family_id": "imode",
+      "config_id": "c86580f4ec880f28cfa55d99c20191109b01c5939e197caf8cc862b56bd3b0ac",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:sota_based.LSHADEcnEpSin:OriginalLSHADEcnEpSin",
+      "class_name": "OriginalLSHADEcnEpSin",
+      "family_id": "lshadecnepsin",
+      "config_id": "09d36015f5b0e05d096e88af422dd4ab7bbc18d2b88601facbcb99c3d133d53a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "class_name": "OriginalABC",
+      "family_id": "abc",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ACOR:OriginalACOR",
+      "class_name": "OriginalACOR",
+      "family_id": "acor",
+      "config_id": "cefe76b2d9e8ead9119c2d9cd593be5d3f0a9661ffae530324027cf67537be2a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AGTO:MGTO",
+      "class_name": "MGTO",
+      "family_id": "agto",
+      "config_id": "6f3034d29614e23e9ed41e1a81e1bca04a5e849d5c0e88e1514e8b847fe2a99e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AGTO:OriginalAGTO",
+      "class_name": "OriginalAGTO",
+      "family_id": "agto",
+      "config_id": "052e8e99260730bd4514be08c5604edbb3cf3e297d0165aacc57bc9b57d7b9e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ALO:DevALO",
+      "class_name": "DevALO",
+      "family_id": "alo",
+      "config_id": "5c7f9d7ae1ae0e94df4d524ea19f577a5e52ad36d201ecf32c44995481fa93d0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ALO:OriginalALO",
+      "class_name": "OriginalALO",
+      "family_id": "alo",
+      "config_id": "26832ebc0aed36445b2fcfaa6cb2e7d6c3c3d8d8149deac4b5b5809f06f0eee6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AO:AAO",
+      "class_name": "AAO",
+      "family_id": "ao",
+      "config_id": "02045d4111b963c4e9b7ccfca60ae7152c4b63eade7cc2704deb5ef1e88c409c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AO:OriginalAO",
+      "class_name": "OriginalAO",
+      "family_id": "ao",
+      "config_id": "81fe0c1c1b2b384f1de997fadd219a995ee49417acbc0ad81eff97a6de9bc0a2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:IARO",
+      "class_name": "IARO",
+      "family_id": "aro",
+      "config_id": "be74dcdb507ec0ef7864908da2b888b7d772f163a59a08e4c802e6889b40147c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:LARO",
+      "class_name": "LARO",
+      "family_id": "aro",
+      "config_id": "34e50ccaeec9f07f26d6bc58151170cf0b6a0cf585cae8203bccf9bbb31d4fc9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:OriginalARO",
+      "class_name": "OriginalARO",
+      "family_id": "aro",
+      "config_id": "abace73a23fc0cab48e3d76d192dc810165490c896a6c05f253b8339cd3e3d35",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AVOA:OriginalAVOA",
+      "class_name": "OriginalAVOA",
+      "family_id": "avoa",
+      "config_id": "04feb9e11d0d5d245a1d33320a9ebb0ce4b2b55d58b86d35e749233477bd1feb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:AdaptiveBA",
+      "class_name": "AdaptiveBA",
+      "family_id": "ba",
+      "config_id": "8129e88a464004a50c0e399842c0a72c2e4aba30f922a07589c4b11fb393f70d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:DevBA",
+      "class_name": "DevBA",
+      "family_id": "ba",
+      "config_id": "0c4d2a139d2a3c5bc8cd3117377719b286d55115954569e09c15265e950bced8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:OriginalBA",
+      "class_name": "OriginalBA",
+      "family_id": "ba",
+      "config_id": "ba902b372a54c368e5c38ff087141e474de75912da612c3e75917937c94b972f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BES:OriginalBES",
+      "class_name": "OriginalBES",
+      "family_id": "bes",
+      "config_id": "4f385975affed0c34163d79a452e6f8b5997a1dc645fa5821043b03170fa23cc",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BFO:ABFO",
+      "class_name": "ABFO",
+      "family_id": "bfo",
+      "config_id": "4586603ee4f331922ca381f282af24266c2eb559c81000b1f23bea56147c0be4",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BFO:OriginalBFO",
+      "class_name": "OriginalBFO",
+      "family_id": "bfo",
+      "config_id": "cc70e511dff1c77f14fede795812bea8233ed843d9eb316f5dc0dfef2e9b3363",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BSA:OriginalBSA",
+      "class_name": "OriginalBSA",
+      "family_id": "bsa",
+      "config_id": "7efc1476217a4a99a0b8a6def4d9f6dd65854dadc905d78ced0c533e479a5c2e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:CleverBookBeesA",
+      "class_name": "CleverBookBeesA",
+      "family_id": "beesa",
+      "config_id": "4b8375c2946812c2d3b5d3cbe728299bcb1e4dc80af327c2107384588a3bea57",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:OriginalBeesA",
+      "class_name": "OriginalBeesA",
+      "family_id": "beesa",
+      "config_id": "56120a4d4246b1dde76cb598a2ca27711be23fd39a849514f726d21444a95915",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:ProbBeesA",
+      "class_name": "ProbBeesA",
+      "family_id": "beesa",
+      "config_id": "07cb79311d61eaaf9aeeae6944629d5f5ec4eac0c6912e753908ed66efb7cee8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.COA:OriginalCOA",
+      "class_name": "OriginalCOA",
+      "family_id": "coa",
+      "config_id": "5004bee626f2397ff83f191f03361cadc0393a71acb88435dbca36483f49b847",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CSA:OriginalCSA",
+      "class_name": "OriginalCSA",
+      "family_id": "csa",
+      "config_id": "c3c44845ccd84ccfce26673018c25c370427612abdb37efca055bfd633f2417e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CSO:OriginalCSO",
+      "class_name": "OriginalCSO",
+      "family_id": "cso",
+      "config_id": "4ad0d2f2c71326cab9b03c2c0990ede838e353cd0afd821f21a9114096ddae6f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CoatiOA:OriginalCoatiOA",
+      "class_name": "OriginalCoatiOA",
+      "family_id": "coatioa",
+      "config_id": "edb7efe497c26b6bc21065711c5febef7f2a87a6f656c24796f221d8d28b267b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DMOA:DevDMOA",
+      "class_name": "DevDMOA",
+      "family_id": "dmoa",
+      "config_id": "434e08e93b820abed33ad405b0e0d21ea2b02b4ae2c3279634b712c89e34ce61",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DMOA:OriginalDMOA",
+      "class_name": "OriginalDMOA",
+      "family_id": "dmoa",
+      "config_id": "98ead7fe9868f5c9128cbf5ffd194307fae11c6019aa89a2c567ca6a120db8cd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DO:OriginalDO",
+      "class_name": "OriginalDO",
+      "family_id": "do",
+      "config_id": "fece784bea393b529125e67f76d60a452e5e3fe0e9cadc5430c42f822a225849",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.EHO:OriginalEHO",
+      "class_name": "OriginalEHO",
+      "family_id": "eho",
+      "config_id": "15b623202af4809159d6e75ef0156adee9b4cade457ca3966b4acf59adc906ba",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.EPC:DevEPC",
+      "class_name": "DevEPC",
+      "family_id": "epc",
+      "config_id": "90d83cc0b26a61b3296177be9d0e5f1456ca19f75bcf1f76496901919d2adfc3",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ESOA:OriginalESOA",
+      "class_name": "OriginalESOA",
+      "family_id": "esoa",
+      "config_id": "e5e33fb31c83f2c6ab242ef96b0e2989f29dfac4bb567d2a9713e7c47d0324c4",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FA:OriginalFA",
+      "class_name": "OriginalFA",
+      "family_id": "fa",
+      "config_id": "3c1dd434d5aef47f6273ebff49082c3c0cb62e920db37894e4357282c8f0b314",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FDO:OriginalFDO",
+      "class_name": "OriginalFDO",
+      "family_id": "fdo",
+      "config_id": "043b37465d4fb648b2380c556a0ea5bf68bd08579cf61b45e173e95ef9e38c85",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FFA:OriginalFFA",
+      "class_name": "OriginalFFA",
+      "family_id": "ffa",
+      "config_id": "bdee6bb48cf821d761c0f27277bd50b2dd9e22c90b25168a24c892afee89eeae",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FFO:OriginalFFO",
+      "class_name": "OriginalFFO",
+      "family_id": "ffo",
+      "config_id": "64e738503291c125030648756d86453b8276f4bc3b223c9218a52cfa74cbb05a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:DevFOA",
+      "class_name": "DevFOA",
+      "family_id": "foa",
+      "config_id": "8ac787bc27e51da8e8095824b0e6f600c65cab6e2d9a9d4053831f68b8a97206",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:OriginalFOA",
+      "class_name": "OriginalFOA",
+      "family_id": "foa",
+      "config_id": "ddcd03bc51730b898ccb7d9d05af33cbff3508b386784d8b0659cccc7f15eb19",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:WhaleFOA",
+      "class_name": "WhaleFOA",
+      "family_id": "foa",
+      "config_id": "671702088dfbcafb71f4d315f282b711836b599875d05906c1690d31236ec427",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOX:DevFOX",
+      "class_name": "DevFOX",
+      "family_id": "fox",
+      "config_id": "9624735182a8b373a5b48fd771273ade2271dadfdffd8512af02a89b0dde4f46",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOX:OriginalFOX",
+      "class_name": "OriginalFOX",
+      "family_id": "fox",
+      "config_id": "cdf070242b8193afe6aca4ca8f432ea9ab61499c9888b0106c0d579617a6faaf",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GJO:OriginalGJO",
+      "class_name": "OriginalGJO",
+      "family_id": "gjo",
+      "config_id": "10f1998ef7c1a64951fda587d4efa5c8ff00b2254d26c588e8b2e35ae12ec5fb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GOA:OriginalGOA",
+      "class_name": "OriginalGOA",
+      "family_id": "goa",
+      "config_id": "d50b5b6f0df3be3ad7093591cd469b2797990c517010ebeb9b3bb1cdfeac5661",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:Matlab101GTO",
+      "class_name": "Matlab101GTO",
+      "family_id": "gto",
+      "config_id": "4c6ca9e4dc6c38d5eea4480eb3a1899e39499c354ece1d952ad52eedf28660a9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:Matlab102GTO",
+      "class_name": "Matlab102GTO",
+      "family_id": "gto",
+      "config_id": "2f061f24f350957656bb55cee5b6b9e99242a7dd83856788999b790c0f1a7b01",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:OriginalGTO",
+      "class_name": "OriginalGTO",
+      "family_id": "gto",
+      "config_id": "e8b6243faa432aa87d70ae530edfdcf6a3c329794677857b3e252ab4b67f660a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:CG_GWO",
+      "class_name": "CG_GWO",
+      "family_id": "gwo",
+      "config_id": "bfa5900c58ad9ca979924839d37bc252e4f679b2d2e6a357c02d8a6b2eef088d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ChaoticGWO",
+      "class_name": "ChaoticGWO",
+      "family_id": "gwo",
+      "config_id": "e50fa7babfd4861ef3401c9589287fb24f27f293f92815768a529dfeb8fdf5a6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:DS_GWO",
+      "class_name": "DS_GWO",
+      "family_id": "gwo",
+      "config_id": "3c2567e12d2e419dbaee24825fbbc13152bb936749825094eed0a83d850402ad",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ER_GWO",
+      "class_name": "ER_GWO",
+      "family_id": "gwo",
+      "config_id": "cff2568675868d59ee586f9286025b832088e1410851ee2d0fa3de37a0bbf239",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ExGWO",
+      "class_name": "ExGWO",
+      "family_id": "gwo",
+      "config_id": "eb1be1d92628dabd62539ba8feb9035f38ced36d6d89c5b0321badcb92c6c6d8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:FuzzyGWO",
+      "class_name": "FuzzyGWO",
+      "family_id": "gwo",
+      "config_id": "d1ebc94108382c9fd9805b28bab15c4cf2798d38ffc3b7b404b6975f475495fe",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:GWO_WOA",
+      "class_name": "GWO_WOA",
+      "family_id": "gwo",
+      "config_id": "71f5b8d6951d0bc07f067ae8fb2e07095d7ed7f1b4bd8a4f535334d46049c7f0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IGWO",
+      "class_name": "IGWO",
+      "family_id": "gwo",
+      "config_id": "a5f9879ef43d7f4462594f4191c0e1405709a08c59eee2dcd18b822beb001ee8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IOBL_GWO",
+      "class_name": "IOBL_GWO",
+      "family_id": "gwo",
+      "config_id": "cb11c2f0c03d8d1829165629af5b41d8d19d96037b79fda5bc959caf8e4d3fb5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IncrementalGWO",
+      "class_name": "IncrementalGWO",
+      "family_id": "gwo",
+      "config_id": "7f48f6792fad010954cf92bb3fb1af2070c17a63cb3ad99217ea355787df021d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:OGWO",
+      "class_name": "OGWO",
+      "family_id": "gwo",
+      "config_id": "c526f82bfdac0efdbf3e7faee27988e8ff41a3d15ee53c82765803729d737b80",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO",
+      "class_name": "OriginalGWO",
+      "family_id": "gwo",
+      "config_id": "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:RW_GWO",
+      "class_name": "RW_GWO",
+      "family_id": "gwo",
+      "config_id": "d4004086e5ef5d4254ed18f2ad0675376e03d7d5f1fb4e157a9994c5b95e9561",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HBA:OriginalHBA",
+      "class_name": "OriginalHBA",
+      "family_id": "hba",
+      "config_id": "d1dd60460edcf2507ae500145e99ef859e3731a8b6b368a81182a630799ebe51",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HGS:OriginalHGS",
+      "class_name": "OriginalHGS",
+      "family_id": "hgs",
+      "config_id": "bb2fcbcbaff05717529149d6c765a5794070d0303293e4d014cc3ad6eab219a2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HHO:OriginalHHO",
+      "class_name": "OriginalHHO",
+      "family_id": "hho",
+      "config_id": "9bf80d2e74e890a5fef6114ec92c00ef303c38cbbd6738a4393cc207b0298ac8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:DevJA",
+      "class_name": "DevJA",
+      "family_id": "ja",
+      "config_id": "31e6da95a46daeb519f8683a4de4a1b3f4914714287d94e9163b083d3216581f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:LevyJA",
+      "class_name": "LevyJA",
+      "family_id": "ja",
+      "config_id": "e0e36a83bdcb9eb495ae4383c6706b702c65126292dfc696d645dd33fd64b6a9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:OriginalJA",
+      "class_name": "OriginalJA",
+      "family_id": "ja",
+      "config_id": "2189b201441a0dd784aa835bdee320e22ce99e587891b4a4a416aa0266773601",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MFO:OriginalMFO",
+      "class_name": "OriginalMFO",
+      "family_id": "mfo",
+      "config_id": "a7aadfa5325ae0fbc8236661797813080bff0289a5dc6bf9872916fcc1138297",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MGO:OriginalMGO",
+      "class_name": "OriginalMGO",
+      "family_id": "mgo",
+      "config_id": "0e3b63ecdcf905e4f956b882f992c821f594397fe564ab58fd5463b2e226cd09",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MPA:OriginalMPA",
+      "class_name": "OriginalMPA",
+      "family_id": "mpa",
+      "config_id": "88942fe9d0f395686d5fec3c3bf82e999c4ba4501c955986dc2167f68aaecd7b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MRFO:OriginalMRFO",
+      "class_name": "OriginalMRFO",
+      "family_id": "mrfo",
+      "config_id": "0ea8244e731f495c98b827bd37775e3e1a61698ea4f9b915eaa8522cbab45e2f",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MRFO:WMQIMRFO",
+      "class_name": "WMQIMRFO",
+      "family_id": "mrfo",
+      "config_id": "be73db1c2156c8e8865269ee7ceb60d9368df63840b13517a06cb6cc28a96f80",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MSA:OriginalMSA",
+      "class_name": "OriginalMSA",
+      "family_id": "msa",
+      "config_id": "34678f3f1b8fefe833cb6851390bedad41d559c0f71f85903c9ee26bc7da9374",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NGO:OriginalNGO",
+      "class_name": "OriginalNGO",
+      "family_id": "ngo",
+      "config_id": "6ae52df4dd2349b13b56de06bacbb7da1c0f7253aef61412391a101185949131",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NMRA:ImprovedNMRA",
+      "class_name": "ImprovedNMRA",
+      "family_id": "nmra",
+      "config_id": "1e4c2e635934ea7ed6502656a4f5849c5e5789a9205c00f883b6d526a3988e07",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NMRA:OriginalNMRA",
+      "class_name": "OriginalNMRA",
+      "family_id": "nmra",
+      "config_id": "62cb7c4b3d07c73414c1976367eb792ddff20912831ae7d3de1e3e79af041e01",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.OOA:OriginalOOA",
+      "class_name": "OriginalOOA",
+      "family_id": "ooa",
+      "config_id": "98440b955fc4edb77ac6e713e3d586a7c66b9c9e1ee7810166576879c1e9316a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PFA:OriginalPFA",
+      "class_name": "OriginalPFA",
+      "family_id": "pfa",
+      "config_id": "a009cbd5fd8bc867f90361fa547110964fafff02261fe03388bc6c30fec1c101",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.POA:OriginalPOA",
+      "class_name": "OriginalPOA",
+      "family_id": "poa",
+      "config_id": "5b8630fc2f93eee4cb2d77eecf95985fcf2c17a904ccea33206954ca20bab5c5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:AIW_PSO",
+      "class_name": "AIW_PSO",
+      "family_id": "pso",
+      "config_id": "35a0207d835d3947306fb34a073e3f59a9cd9aff9e197d53a37ce8e0b71a00bf",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:CL_PSO",
+      "class_name": "CL_PSO",
+      "family_id": "pso",
+      "config_id": "2f202ce37153d5beb74b18dfb34a22fd164fd12fd2ce29946439160cea8ad342",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:C_PSO",
+      "class_name": "C_PSO",
+      "family_id": "pso",
+      "config_id": "720efceb3dcc4f071dfc185572be7c9811bc98c9e255a94d0e02c17e7dbbe68d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:HPSO_TVAC",
+      "class_name": "HPSO_TVAC",
+      "family_id": "pso",
+      "config_id": "aa5555f090ad1c3b453a1b6316a91d44216eabd1c5ecad9cb641ea0eb969e61c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:LDW_PSO",
+      "class_name": "LDW_PSO",
+      "family_id": "pso",
+      "config_id": "2652ee3ac1321ad59898def92353d44514ddbc8193abe2ee7ebb00c80ec4f393",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+      "class_name": "OriginalPSO",
+      "family_id": "pso",
+      "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:P_PSO",
+      "class_name": "P_PSO",
+      "family_id": "pso",
+      "config_id": "3e23da9f3cc627f5ddf5bf3b20b09cd1b2d11df8ce0f873d8e2f436e7e9f7c40",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SCSO:OriginalSCSO",
+      "class_name": "OriginalSCSO",
+      "family_id": "scso",
+      "config_id": "7e32b0736ea068bbd651c081e411a690f46bc4cc5fc1a0000dfa031433b19b9c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SFO:ImprovedSFO",
+      "class_name": "ImprovedSFO",
+      "family_id": "sfo",
+      "config_id": "b2ea284e3e96a6bfbbeb68a9307c9894584d43a18476dffc632d1da4a5b59b8b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SFO:OriginalSFO",
+      "class_name": "OriginalSFO",
+      "family_id": "sfo",
+      "config_id": "53188a6ff12de5b963b539ec95af62326a2a3d2b89d3df7ec4e6cf2a341a1bc1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SHO:OriginalSHO",
+      "class_name": "OriginalSHO",
+      "family_id": "sho",
+      "config_id": "e6a76df2552ef9ed6371ffcaae11eb5ca55439b4373c13fc681898a1ff8a5559",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:ImprovedSLO",
+      "class_name": "ImprovedSLO",
+      "family_id": "slo",
+      "config_id": "69e23a48a422d43a4765b6e764ddd4daa8392ee488e7c66409524bf227d18579",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:ModifiedSLO",
+      "class_name": "ModifiedSLO",
+      "family_id": "slo",
+      "config_id": "489ef01bf41bb2ff4f5cffa11751bb4596a46b32447b01f95ad4cf28c61fd0e5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:OriginalSLO",
+      "class_name": "OriginalSLO",
+      "family_id": "slo",
+      "config_id": "ee8d8c16176bdead26d2056b7efeee061e2efb189b3faeb1816a91836f1970b1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SMO:DevSMO",
+      "class_name": "DevSMO",
+      "family_id": "smo",
+      "config_id": "304ae86cf5877eee907c073aa711bb2a7a0a8cf82991e824aa1a37e5bc026115",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SRSR:OriginalSRSR",
+      "class_name": "OriginalSRSR",
+      "family_id": "srsr",
+      "config_id": "dd345d6203e6031c913fa0c4ca97b632c50d49dbaf0965f9b129819ed8478aca",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSA:DevSSA",
+      "class_name": "DevSSA",
+      "family_id": "ssa",
+      "config_id": "b2f8f3e6597011e78be6a87e054e161fba5272199804c336a212097f1c08adef",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSA:OriginalSSA",
+      "class_name": "OriginalSSA",
+      "family_id": "ssa",
+      "config_id": "18590a49b8339d63488afc74ae498be5dbc48cf71d44737f4d34ce5428e55b93",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSO:OriginalSSO",
+      "class_name": "OriginalSSO",
+      "family_id": "sso",
+      "config_id": "0175f341d5747dc75c5d539a72b05ba7cf74f9dbd0cd0fe1719155d468e20aec",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSpiderA:OriginalSSpiderA",
+      "class_name": "OriginalSSpiderA",
+      "family_id": "sspidera",
+      "config_id": "b2ed15ca02f15bdfebdce825b2df7de4c8f3551aa84a1b9593dabf1e6946f921",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSpiderO:OriginalSSpiderO",
+      "class_name": "OriginalSSpiderO",
+      "family_id": "sspidero",
+      "config_id": "604045526059b1e7e28573c07c14befeb496b1c89ddfe1608b42a8065428fddd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.STO:OriginalSTO",
+      "class_name": "OriginalSTO",
+      "family_id": "sto",
+      "config_id": "54b5004e7c8f6551063953614b10d6d77154cfc5d2c1394f8e10ea0f2d45dfe8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SeaHO:OriginalSeaHO",
+      "class_name": "OriginalSeaHO",
+      "family_id": "seaho",
+      "config_id": "1b1f523d4c2566ece49e7bc0fc3ba47aeb0728089be1982d764ac4fb2405250b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ServalOA:OriginalServalOA",
+      "class_name": "OriginalServalOA",
+      "family_id": "servaloa",
+      "config_id": "3c35473672161ea97adfa8281c9225bbbbfe9f8e611d03fdb7b86301b2a2d368",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SquirrelSA:OriginalSquirrelSA",
+      "class_name": "OriginalSquirrelSA",
+      "family_id": "squirrelsa",
+      "config_id": "b7fde887754b92db3bb865ac1c88da4069ef313b7054a8779570dd23fa136096",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.TDO:OriginalTDO",
+      "class_name": "OriginalTDO",
+      "family_id": "tdo",
+      "config_id": "47136a1d449541a938f698db84aa1f025ec0e8cb9da123ed3150693d1637bbff",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.TSO:OriginalTSO",
+      "class_name": "OriginalTSO",
+      "family_id": "tso",
+      "config_id": "ba07fd86d386a9c6e2cec82abdede23a25142e6beb936d1d7393be36e5f0afb5",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WOA:HI_WOA",
+      "class_name": "HI_WOA",
+      "family_id": "woa",
+      "config_id": "1cd11f75a900f56ffbebf54f2a93df3698690c8dd1934f2cfd00b8299976b054",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WOA:OriginalWOA",
+      "class_name": "OriginalWOA",
+      "family_id": "woa",
+      "config_id": "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WaOA:OriginalWaOA",
+      "class_name": "OriginalWaOA",
+      "family_id": "waoa",
+      "config_id": "e3579a4cf595776e37df7675edc71888c691e73ef1413e7bfbcc4fe745975de9",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ZOA:OriginalZOA",
+      "class_name": "OriginalZOA",
+      "family_id": "zoa",
+      "config_id": "3e86bf19edfd65ddb2dbbb43ebd5dc8f49df6db1463b3392460b810ef15b890e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:AugmentedAEO",
+      "class_name": "AugmentedAEO",
+      "family_id": "aeo",
+      "config_id": "a50830c74575bde5f3307d63ec3895d9028e91886aa399dd25a7c1c4b0f34e1a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:EnhancedAEO",
+      "class_name": "EnhancedAEO",
+      "family_id": "aeo",
+      "config_id": "62fd1ae8f86ba4fcc982af88d4771369598841c3f95c29fb22a533632cfde325",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:ImprovedAEO",
+      "class_name": "ImprovedAEO",
+      "family_id": "aeo",
+      "config_id": "43f913399fffd328f0f1c02561dcca70489a54e71454d42fb75949103e135619",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:ModifiedAEO",
+      "class_name": "ModifiedAEO",
+      "family_id": "aeo",
+      "config_id": "7e5dfbf3156fe3f52710d0d129b2e9e72ec1044cf2a10906284bdf258a3cf9cc",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:OriginalAEO",
+      "class_name": "OriginalAEO",
+      "family_id": "aeo",
+      "config_id": "bd6faa5602cbb28a4e1048143e05aed3804e87ce0addec9d81044ebd971620b2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.GCO:DevGCO",
+      "class_name": "DevGCO",
+      "family_id": "gco",
+      "config_id": "4512c22ddd91dc8f3db98a910f6d756f030e1df8a6acf32e0e5eefa734ac9dde",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.GCO:OriginalGCO",
+      "class_name": "OriginalGCO",
+      "family_id": "gco",
+      "config_id": "b1069df11e31cc65cd64195a79767cc5fa710014b0d2eb211213fb753fe9e30e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    },
+    {
+      "implementation_id": "mealpy:system_based.WCA:OriginalWCA",
+      "class_name": "OriginalWCA",
+      "family_id": "wca",
+      "config_id": "b2d28ccc4f914e1bc78f39f18ba32c6545af2e72a39cdd382c56b3c662b0df5a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null
+    }
+  ],
+  "counts": {
+    "implementations": 0,
+    "families": 0,
+    "configurations": 0,
+    "pilot_compatible": 0
+  },
+  "selected_counts": {
+    "implementations": 0,
+    "families": 0,
+    "configurations": 0,
+    "pilot_compatible": 0
+  },
+  "previous_usage": {
+    "started_evaluations": 0,
+    "charged_unknown": 0,
+    "reserved_active": 0
+  },
+  "targets": [
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "class_name": "OriginalDE",
+      "family_id": "de",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "class_name": "OriginalABC",
+      "family_id": "abc",
+      "config_id": "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:OriginalGWO",
+      "class_name": "OriginalGWO",
+      "family_id": "gwo",
+      "config_id": "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base+certificate"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+      "class_name": "OriginalPSO",
+      "family_id": "pso",
+      "config_id": "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WOA:OriginalWOA",
+      "class_name": "OriginalWOA",
+      "family_id": "woa",
+      "config_id": "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base+certificate"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:CMA_ES",
+      "class_name": "CMA_ES",
+      "family_id": "es",
+      "config_id": "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BBO:OriginalBBO",
+      "class_name": "OriginalBBO",
+      "family_id": "bbo",
+      "config_id": "59c02ec8833ee97b9523effcc91df818dbd211ace1eae077bb2b8bd0dee39341",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.CRO:OriginalCRO",
+      "class_name": "OriginalCRO",
+      "family_id": "cro",
+      "config_id": "ee921591c0b811a3b07b8f50a02ff1b735f9d430977966c6a7eb1cc63efd8c5d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:human_based.AFT:OriginalAFT",
+      "class_name": "OriginalAFT",
+      "family_id": "aft",
+      "config_id": "7acb05f0bba5404a0434a2ccb61fe9a12fd31a10faa7ce127a50ce82ebc06632",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:math_based.AOA:OriginalAOA",
+      "class_name": "OriginalAOA",
+      "family_id": "aoa",
+      "config_id": "13d69ade97c0602806649f4b9c1c6f642dce1a27ed14a3373151af5915c9ea2d",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:music_based.HS:OriginalHS",
+      "class_name": "OriginalHS",
+      "family_id": "hs",
+      "config_id": "31731247c3cd3f775a291952a1ee2c15cb3bcdb56727d2bf7a5e418ef2f71ce0",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ASO:OriginalASO",
+      "class_name": "OriginalASO",
+      "family_id": "aso",
+      "config_id": "511f5b6855d10177bc66e477c8a0eb280250246db64bb28ab7b2ee9ee5b2faf1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:sota_based.IMODE:OriginalIMODE",
+      "class_name": "OriginalIMODE",
+      "family_id": "imode",
+      "config_id": "c86580f4ec880f28cfa55d99c20191109b01c5939e197caf8cc862b56bd3b0ac",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ACOR:OriginalACOR",
+      "class_name": "OriginalACOR",
+      "family_id": "acor",
+      "config_id": "cefe76b2d9e8ead9119c2d9cd593be5d3f0a9661ffae530324027cf67537be2a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:OriginalAEO",
+      "class_name": "OriginalAEO",
+      "family_id": "aeo",
+      "config_id": "bd6faa5602cbb28a4e1048143e05aed3804e87ce0addec9d81044ebd971620b2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BBOA:OriginalBBOA",
+      "class_name": "OriginalBBOA",
+      "family_id": "bboa",
+      "config_id": "e12badf721ecc906f0ca114b2bd840dd1eb46bbfd85fc6b993c739d1360bf4bd",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.EP:OriginalEP",
+      "class_name": "OriginalEP",
+      "family_id": "ep",
+      "config_id": "9ce6e5f892be512686bac8b0a5f89f3840c14b3c12213a81ccae507aa3e59cbe",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:human_based.BRO:OriginalBRO",
+      "class_name": "OriginalBRO",
+      "family_id": "bro",
+      "config_id": "7cf28580ea288fb6c04710e0e604df01e821a504da52f5e6d4b197d6e1d74e28",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:math_based.CEM:OriginalCEM",
+      "class_name": "OriginalCEM",
+      "family_id": "cem",
+      "config_id": "7c71e9ed4fce4ef5533a8022b67374adaea86ad519c352719f6a3fb92a8aa5c1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ArchOA:OriginalArchOA",
+      "class_name": "OriginalArchOA",
+      "family_id": "archoa",
+      "config_id": "12f8534ed7a342388cbd507d0d31854aab3de3e02881e62e37f06c228e2986e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:sota_based.LSHADEcnEpSin:OriginalLSHADEcnEpSin",
+      "class_name": "OriginalLSHADEcnEpSin",
+      "family_id": "lshadecnepsin",
+      "config_id": "09d36015f5b0e05d096e88af422dd4ab7bbc18d2b88601facbcb99c3d133d53a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AGTO:OriginalAGTO",
+      "class_name": "OriginalAGTO",
+      "family_id": "agto",
+      "config_id": "052e8e99260730bd4514be08c5604edbb3cf3e297d0165aacc57bc9b57d7b9e1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:system_based.GCO:OriginalGCO",
+      "class_name": "OriginalGCO",
+      "family_id": "gco",
+      "config_id": "b1069df11e31cc65cd64195a79767cc5fa710014b0d2eb211213fb753fe9e30e",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BCO:OriginalBCO",
+      "class_name": "OriginalBCO",
+      "family_id": "bco",
+      "config_id": "542130caa635df79d09b2a52f956fecd8ed7e1ecc5f15fe69b1d51cb62e63bfb",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:human_based.BSO:OriginalBSO",
+      "class_name": "OriginalBSO",
+      "family_id": "bso",
+      "config_id": "7046bc1669401ff4b3beed8d9738457116640df315dbb46b4106916ee21dddd2",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:math_based.CGO:OriginalCGO",
+      "class_name": "OriginalCGO",
+      "family_id": "cgo",
+      "config_id": "43a18c500c65f898fc18db238b414111134825ed7d841e6cd37148afa68c1a59",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.CDO:OriginalCDO",
+      "class_name": "OriginalCDO",
+      "family_id": "cdo",
+      "config_id": "132c356ec4e1685b4016dfe94a0657ece0e777d2998e380f07e4464a8563754c",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ALO:OriginalALO",
+      "class_name": "OriginalALO",
+      "family_id": "alo",
+      "config_id": "26832ebc0aed36445b2fcfaa6cb2e7d6c3c3d8d8149deac4b5b5809f06f0eee6",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:system_based.WCA:OriginalWCA",
+      "class_name": "OriginalWCA",
+      "family_id": "wca",
+      "config_id": "b2d28ccc4f914e1bc78f39f18ba32c6545af2e72a39cdd382c56b3c662b0df5a",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BMO:OriginalBMO",
+      "class_name": "OriginalBMO",
+      "family_id": "bmo",
+      "config_id": "ccad7275eeb1f9b2b20797dbabab87657e61aafbecfaa6e3ff57396978385bb1",
+      "is_default": true,
+      "status": "discovered",
+      "budget_policy_status": "not_applicable",
+      "pilot_500_compatible": null,
+      "eligible": false,
+      "reason": "CATALOG_QUALIFICATION_REQUIRED",
+      "qualification_sha256": null,
+      "certificate_sha256": null,
+      "action": "base"
+    }
+  ],
+  "exclusions": [
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:OriginalES",
+      "config_id": "18266e361c54192ff0ddb86db1ed2412b4c2d605906075dce8ba2f97b99ac534",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.FPA:OriginalFPA",
+      "config_id": "4802f9ba9e840a574812fad4ca9fe00209dc3b186ba6c57f9e1d320a7a87194f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.CA:OriginalCA",
+      "config_id": "eb44ab534cb89a2cbd68724d4968c47369278318e2f920a54777bdea8bc245ed",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.CircleSA:OriginalCircleSA",
+      "config_id": "bdc629a4f9444d11994408f1d998822141b19cc1d1ead9c67b1ae4dec536a050",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EFO:OriginalEFO",
+      "config_id": "34486bddf834b4a1495bef6df5f3583a01ae1b96e58c3ebcd48a56583e6c95e1",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AO:OriginalAO",
+      "config_id": "81fe0c1c1b2b384f1de997fadd219a995ee49417acbc0ad81eff97a6de9bc0a2",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.EOA:OriginalEOA",
+      "config_id": "6562065c544bba42987aefa15afc9ff5d2f125879f4f0fd5634bbd0e142c8b31",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:OriginalGA",
+      "config_id": "ef2806e4d33470a2a15aa6896da26bace57a55b250745f5f3af3370feca0ed20",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.CDDO:OriginalCDDO",
+      "config_id": "a309418f49451e0f00fd08011a5a513cdf93361357542360ad9b4c7ef96ab871",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.GBO:OriginalGBO",
+      "config_id": "762ec2171c4f6f5775659272aaf6c3f6f4f058873ac5aa64afdfd5c7ff5ecc23",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:OriginalEO",
+      "config_id": "ded767bc1a61a86cae89e6767b05bc8a488504794ca32ef13748f724b8b5a7ff",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:OriginalARO",
+      "config_id": "abace73a23fc0cab48e3d76d192dc810165490c896a6c05f253b8339cd3e3d35",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.IWO:OriginalIWO",
+      "config_id": "1e22c2fffa91195196e088bb1cb62ccebf66b871824ad9f254851201045e23b5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.MA:OriginalMA",
+      "config_id": "f2dac2bdc9537aec6931558a15e40b3dc368f303b504aeb28044971b18515a1e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.CHIO:OriginalCHIO",
+      "config_id": "a63bacc272ae79c6571968081ec078e6db501a365f411032bab4c41662f08e6d",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.HC:OriginalHC",
+      "config_id": "eed3c920a40373d9c18a0a39046f62217ee3674f341862b92a72b7128325a54b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.ESO:OriginalESO",
+      "config_id": "06a1badd92f333cc930d29725322bf33488af91671e1420b0066ab1779f421a0",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AVOA:OriginalAVOA",
+      "config_id": "04feb9e11d0d5d245a1d33320a9ebb0ce4b2b55d58b86d35e749233477bd1feb",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SBO:OriginalSBO",
+      "config_id": "0358e49ea912041c720685d6aa630f2c66dbfded73cd09ed00a10ffc9e30febd",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.SHADE:OriginalSHADE",
+      "config_id": "d91fc8f234418302c85021c9d995e673e879bd432b7c8fae2c08af16001ed2e7",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.FBIO:OriginalFBIO",
+      "config_id": "36458e6e68c378be66a6344c528145d785b4f6e31b8e5f349b4a8f3117f752f8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.INFO:OriginalINFO",
+      "config_id": "805d9b29733df21a3b7275dd36026e507f96a078801b432f403fc61b850fd5c0",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EVO:OriginalEVO",
+      "config_id": "e9d4ebb0f98ce5720d592406a0cb8cad3934f8f5ca1d42e04392d228e14db46f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:OriginalBA",
+      "config_id": "ba902b372a54c368e5c38ff087141e474de75912da612c3e75917937c94b972f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SMA:OriginalSMA",
+      "config_id": "ee7f6d54e7bc3224c78cdd16d5f4e3639d9b31c7d4f3dbfa9252ef4785dc3439",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.GSKA:OriginalGSKA",
+      "config_id": "0fea5db93dc4825db8f2ec0ccc686a6fb201d4dfe90aa8f80b67c76b788625e0",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.PSS:OriginalPSS",
+      "config_id": "2aa15d06cf71e315ae4f2c0f8ede906ead117f4bd5fb27bfe2714a34e88d2962",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.FLA:OriginalFLA",
+      "config_id": "5adf28a6099540ddd80e0ec4f5f3bb259034c0ba5278c66ff86a51d36ee3385a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BES:OriginalBES",
+      "config_id": "4f385975affed0c34163d79a452e6f8b5997a1dc645fa5821043b03170fa23cc",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOA:OriginalSOA",
+      "config_id": "5ff0f46b26f7f6d8219897d303d0de76b0d95d05f11f33c37e2b700ff9a06bca",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.HBO:OriginalHBO",
+      "config_id": "7ece86c8e9f91355ced1cbf8893bf081e1466f048b061713db9a6064b011ee0e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.RUN:OriginalRUN",
+      "config_id": "fdfbdff1913c5a15721439f911e6b23314f35bc5ce8d7b9c69c53a1593300139",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.HGSO:OriginalHGSO",
+      "config_id": "bcd9fc2ea11a95a8d7d15f670ed424a381e30e4b285725dff1115dd4f179c04c",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BFO:OriginalBFO",
+      "config_id": "cc70e511dff1c77f14fede795812bea8233ed843d9eb316f5dc0dfef2e9b3363",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOS:OriginalSOS",
+      "config_id": "116da957715f72eeaed632a5931c873308ce70af0a97d32dad9fc3316b4ee122",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.HCO:OriginalHCO",
+      "config_id": "931a01c763a3a9857e787267239ab07fcf675cffc985fd24d67bc8e8ff529ebb",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:OriginalSCA",
+      "config_id": "5b9a304e729afd7a19e05bb5e63cfe2086fa72deb08982bf77850f939aee635b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.MVO:OriginalMVO",
+      "config_id": "ff691e242c06ef54f2f2e9cb22e24f126e538bd1232c2c3755a195e14defe1ac",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BSA:OriginalBSA",
+      "config_id": "7efc1476217a4a99a0b8a6def4d9f6dd65854dadc905d78ced0c533e479a5c2e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.TSA:OriginalTSA",
+      "config_id": "3bf1cb2a600378cf88d0d55ab766a07a83e12603d23d4035ffdf05e5c4857bea",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.ICA:OriginalICA",
+      "config_id": "f7337a2bccc92cbd5e0a46c7c35f5e75182bc64951af5ca985fc7cb795842ef7",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.SHIO:OriginalSHIO",
+      "config_id": "ff7a6892804186a46129ee671c487138e37bc0a4dfda4b9c4c752b2ee3ed19c1",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.NRO:OriginalNRO",
+      "config_id": "d784b429fc7e4179b88528e3549138e7050965d992403826005353a7faa7d9b4",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:OriginalBeesA",
+      "config_id": "56120a4d4246b1dde76cb598a2ca27711be23fd39a849514f726d21444a95915",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.VCS:OriginalVCS",
+      "config_id": "01ed9e46ff8db4d944f5b9c878a2af10eab61276ff6105452d63e022dfb5dec8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:OriginalLCO",
+      "config_id": "563ff40d5f393a9e59711fe9120d2a64932f18668aa947461b69334f77a8f2b6",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.TS:OriginalTS",
+      "config_id": "193ebd3ff11024d43b04a7094e75f9ac20504decf774b5b72893fbc6b976a062",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.RIME:OriginalRIME",
+      "config_id": "cf6f693e125e234a8f5900fc96c176e3dd47357d1fa322fcacbd9eb2f7ce14be",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.COA:OriginalCOA",
+      "config_id": "5004bee626f2397ff83f191f03361cadc0393a71acb88435dbca36483f49b847",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.WHO:OriginalWHO",
+      "config_id": "36435ae0faa8e2d3c6783c958b12f5560542696016f30b42c1319e2f01177f2a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:OriginalQSA",
+      "config_id": "447c33f3edb39944f0f21caab7ea62cf43f4877065ee199b40802410bb09d2e4",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:OriginalSA",
+      "config_id": "593251bc9de6420bfa743e6e9dd37b1fc7778c19be3830f91e98184cbb4079a9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CSA:OriginalCSA",
+      "config_id": "c3c44845ccd84ccfce26673018c25c370427612abdb37efca055bfd633f2417e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.SARO:OriginalSARO",
+      "config_id": "cd79a93565d4f564b5fc961705b29eda9e108fde7f3925880e0b10a306f55bea",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:OriginalTWO",
+      "config_id": "71c4b250fd533b785a9a2bca2146404ae0730934d1f7c87f57df850197b411a5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CSO:OriginalCSO",
+      "config_id": "4ad0d2f2c71326cab9b03c2c0990ede838e353cd0afd821f21a9114096ddae6f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.SPBO:OriginalSPBO",
+      "config_id": "dcbdd1138b685c7004f4ded5c465492df8842fb1f49a6c92387912f94d727f49",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.WDO:OriginalWDO",
+      "config_id": "16c8fea0c372035ad1e4a2e2e32dcf0a5bdd11af87e8d5934afbe69b569f568d",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.CoatiOA:OriginalCoatiOA",
+      "config_id": "edb7efe497c26b6bc21065711c5febef7f2a87a6f656c24796f221d8d28b267b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.SSDO:OriginalSSDO",
+      "config_id": "a55ad043e26389bd47511e32aeb941076fc22a0afd506b32281e497e76dab701",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DMOA:OriginalDMOA",
+      "config_id": "98ead7fe9868f5c9128cbf5ffd194307fae11c6019aa89a2c567ca6a120db8cd",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:OriginalTLO",
+      "config_id": "7ab5280b1aa84462c7d2d58ae08cf4728bc6dc4687bce45da304d40d5d28c3fd",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DO:OriginalDO",
+      "config_id": "fece784bea393b529125e67f76d60a452e5e3fe0e9cadc5430c42f822a225849",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.TOA:OriginalTOA",
+      "config_id": "354ea7603ec50f5ededb7faea4476154585b2e810a7750aad8ca8c2fecee0c03",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.EHO:OriginalEHO",
+      "config_id": "15b623202af4809159d6e75ef0156adee9b4cade457ca3966b4acf59adc906ba",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.WarSO:OriginalWarSO",
+      "config_id": "996b6df15162302351d695cd63d67146d13d04933b8f5d9df1c18456dbd3b431",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ESOA:OriginalESOA",
+      "config_id": "e5e33fb31c83f2c6ab242ef96b0e2989f29dfac4bb567d2a9713e7c47d0324c4",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FA:OriginalFA",
+      "config_id": "3c1dd434d5aef47f6273ebff49082c3c0cb62e920db37894e4357282c8f0b314",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FDO:OriginalFDO",
+      "config_id": "043b37465d4fb648b2380c556a0ea5bf68bd08579cf61b45e173e95ef9e38c85",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FFA:OriginalFFA",
+      "config_id": "bdee6bb48cf821d761c0f27277bd50b2dd9e22c90b25168a24c892afee89eeae",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FFO:OriginalFFO",
+      "config_id": "64e738503291c125030648756d86453b8276f4bc3b223c9218a52cfa74cbb05a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:OriginalFOA",
+      "config_id": "ddcd03bc51730b898ccb7d9d05af33cbff3508b386784d8b0659cccc7f15eb19",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOX:OriginalFOX",
+      "config_id": "cdf070242b8193afe6aca4ca8f432ea9ab61499c9888b0106c0d579617a6faaf",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GJO:OriginalGJO",
+      "config_id": "10f1998ef7c1a64951fda587d4efa5c8ff00b2254d26c588e8b2e35ae12ec5fb",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GOA:OriginalGOA",
+      "config_id": "d50b5b6f0df3be3ad7093591cd469b2797990c517010ebeb9b3bb1cdfeac5661",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:OriginalGTO",
+      "config_id": "e8b6243faa432aa87d70ae530edfdcf6a3c329794677857b3e252ab4b67f660a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HBA:OriginalHBA",
+      "config_id": "d1dd60460edcf2507ae500145e99ef859e3731a8b6b368a81182a630799ebe51",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HGS:OriginalHGS",
+      "config_id": "bb2fcbcbaff05717529149d6c765a5794070d0303293e4d014cc3ad6eab219a2",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.HHO:OriginalHHO",
+      "config_id": "9bf80d2e74e890a5fef6114ec92c00ef303c38cbbd6738a4393cc207b0298ac8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:OriginalJA",
+      "config_id": "2189b201441a0dd784aa835bdee320e22ce99e587891b4a4a416aa0266773601",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MFO:OriginalMFO",
+      "config_id": "a7aadfa5325ae0fbc8236661797813080bff0289a5dc6bf9872916fcc1138297",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MGO:OriginalMGO",
+      "config_id": "0e3b63ecdcf905e4f956b882f992c821f594397fe564ab58fd5463b2e226cd09",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MPA:OriginalMPA",
+      "config_id": "88942fe9d0f395686d5fec3c3bf82e999c4ba4501c955986dc2167f68aaecd7b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MRFO:OriginalMRFO",
+      "config_id": "0ea8244e731f495c98b827bd37775e3e1a61698ea4f9b915eaa8522cbab45e2f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MSA:OriginalMSA",
+      "config_id": "34678f3f1b8fefe833cb6851390bedad41d559c0f71f85903c9ee26bc7da9374",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NGO:OriginalNGO",
+      "config_id": "6ae52df4dd2349b13b56de06bacbb7da1c0f7253aef61412391a101185949131",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NMRA:OriginalNMRA",
+      "config_id": "62cb7c4b3d07c73414c1976367eb792ddff20912831ae7d3de1e3e79af041e01",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.OOA:OriginalOOA",
+      "config_id": "98440b955fc4edb77ac6e713e3d586a7c66b9c9e1ee7810166576879c1e9316a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PFA:OriginalPFA",
+      "config_id": "a009cbd5fd8bc867f90361fa547110964fafff02261fe03388bc6c30fec1c101",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.POA:OriginalPOA",
+      "config_id": "5b8630fc2f93eee4cb2d77eecf95985fcf2c17a904ccea33206954ca20bab5c5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SCSO:OriginalSCSO",
+      "config_id": "7e32b0736ea068bbd651c081e411a690f46bc4cc5fc1a0000dfa031433b19b9c",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SFO:OriginalSFO",
+      "config_id": "53188a6ff12de5b963b539ec95af62326a2a3d2b89d3df7ec4e6cf2a341a1bc1",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SHO:OriginalSHO",
+      "config_id": "e6a76df2552ef9ed6371ffcaae11eb5ca55439b4373c13fc681898a1ff8a5559",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:OriginalSLO",
+      "config_id": "ee8d8c16176bdead26d2056b7efeee061e2efb189b3faeb1816a91836f1970b1",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SRSR:OriginalSRSR",
+      "config_id": "dd345d6203e6031c913fa0c4ca97b632c50d49dbaf0965f9b129819ed8478aca",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSA:OriginalSSA",
+      "config_id": "18590a49b8339d63488afc74ae498be5dbc48cf71d44737f4d34ce5428e55b93",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSO:OriginalSSO",
+      "config_id": "0175f341d5747dc75c5d539a72b05ba7cf74f9dbd0cd0fe1719155d468e20aec",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSpiderA:OriginalSSpiderA",
+      "config_id": "b2ed15ca02f15bdfebdce825b2df7de4c8f3551aa84a1b9593dabf1e6946f921",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSpiderO:OriginalSSpiderO",
+      "config_id": "604045526059b1e7e28573c07c14befeb496b1c89ddfe1608b42a8065428fddd",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.STO:OriginalSTO",
+      "config_id": "54b5004e7c8f6551063953614b10d6d77154cfc5d2c1394f8e10ea0f2d45dfe8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SeaHO:OriginalSeaHO",
+      "config_id": "1b1f523d4c2566ece49e7bc0fc3ba47aeb0728089be1982d764ac4fb2405250b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ServalOA:OriginalServalOA",
+      "config_id": "3c35473672161ea97adfa8281c9225bbbbfe9f8e611d03fdb7b86301b2a2d368",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SquirrelSA:OriginalSquirrelSA",
+      "config_id": "b7fde887754b92db3bb865ac1c88da4069ef313b7054a8779570dd23fa136096",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.TDO:OriginalTDO",
+      "config_id": "47136a1d449541a938f698db84aa1f025ec0e8cb9da123ed3150693d1637bbff",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.TSO:OriginalTSO",
+      "config_id": "ba07fd86d386a9c6e2cec82abdede23a25142e6beb936d1d7393be36e5f0afb5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WaOA:OriginalWaOA",
+      "config_id": "e3579a4cf595776e37df7675edc71888c691e73ef1413e7bfbcc4fe745975de9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ZOA:OriginalZOA",
+      "config_id": "3e86bf19edfd65ddb2dbbb43ebd5dc8f49df6db1463b3392460b810ef15b890e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.BBO:DevBBO",
+      "config_id": "b853c2f8cfd70546ffdcbb4cffe7a327617f32c0bdb703d2946c2790b418c86f",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.CRO:OCRO",
+      "config_id": "3b4af17c86773f6a03ab1ce5172abd6467ae17de920cb6bd341f5b3da2b1c191",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.BRO:DevBRO",
+      "config_id": "145da2aa8b1e10e1aec67f5e7dc08ca7adacad05cce35b0794bba2ee3b3e0efd",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:math_based.HC:SwarmHC",
+      "config_id": "2bfdaf138f6f128108f57cb7d087e442b5ac5a509e6cb844b5caacbd9620713d",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:music_based.HS:DevHS",
+      "config_id": "f963b7a2e8f3a4952396dd055b04b2d086da3307bd2cebaa394bdd2e08387688",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EFO:DevEFO",
+      "config_id": "498f06863867316c8054010bd0f9e6c40a8000e1770fabaa7cb9c26694de4199",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AGTO:MGTO",
+      "config_id": "6f3034d29614e23e9ed41e1a81e1bca04a5e849d5c0e88e1514e8b847fe2a99e",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:AugmentedAEO",
+      "config_id": "a50830c74575bde5f3307d63ec3895d9028e91886aa399dd25a7c1c4b0f34e1a",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SBO:DevSBO",
+      "config_id": "c6c3236ef748b59a343e609edfffadaa9a11a40aa570ddaa0adc36cc70f3d71d",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:JADE",
+      "config_id": "19f42139e2fe31dc18971dea17da7861ed549438f86d6e414e0af6254aa17232",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.BSO:ImprovedBSO",
+      "config_id": "f106e3836b16a023cd21eb6b09c531ba17626b56e7b10a744e51202e4996e364",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:DevSCA",
+      "config_id": "e1f65d7040efa9ef43220dc6bd1ef111f4e38622e036bee618a42369c2a39927",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:AdaptiveEO",
+      "config_id": "53891c120f3ec44d5dc09c9743b96d0af8f44a9f4bcce77c68c2fde3d25c9b52",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ALO:DevALO",
+      "config_id": "5c7f9d7ae1ae0e94df4d524ea19f577a5e52ad36d201ecf32c44995481fa93d0",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:EnhancedAEO",
+      "config_id": "62fd1ae8f86ba4fcc982af88d4771369598841c3f95c29fb22a533632cfde325",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SMA:DevSMA",
+      "config_id": "6245d2ac02ac2e2cdd48e46a7415b30dee99e1f7b9228b5460ddded65f68518b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:SADE",
+      "config_id": "571bba70f70d0b352e2c51ab655908d72a9ab51ea4a242a029d4a253202b3d90",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.CHIO:DevCHIO",
+      "config_id": "7c30caa6fa727158d4ba03db7deec722443ed81360b5a1aa1d705fab31fda397",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:math_based.SCA:QleSCA",
+      "config_id": "b9c6ec6aeb7e308c4e910efdcc6c45944f7bc1e74366129c483cb0c50ce8d534",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.EO:ModifiedEO",
+      "config_id": "c1d8f634fd16e0544bc09321ea17b8dd9d8e0fd2b642818e9ea967c535ebf1e5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.AO:AAO",
+      "config_id": "02045d4111b963c4e9b7ccfca60ae7152c4b63eade7cc2704deb5ef1e88c409c",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:ImprovedAEO",
+      "config_id": "43f913399fffd328f0f1c02561dcca70489a54e71454d42fb75949103e135619",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.SOA:DevSOA",
+      "config_id": "0cf2c327354bdfd4bbab96816071a50b497a455ac209289a5179f0bc152f443f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.DE:SAP_DE",
+      "config_id": "33e0f3321cec5232a166429654f40faf961ccbd293c4e438da4dcb341cd1be2b",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.FBIO:DevFBIO",
+      "config_id": "7af65148433fbc38b4da7c4768af3ebf2d56d840680b9210f9d2a5d59084d551",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.MVO:DevMVO",
+      "config_id": "5d81fdf9f37f1d0a627c5278ab31ef58ba9ae0f1ea61a1c813cc4c7c525d76cf",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:IARO",
+      "config_id": "be74dcdb507ec0ef7864908da2b888b7d772f163a59a08e4c802e6889b40147c",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:system_based.AEO:ModifiedAEO",
+      "config_id": "7e5dfbf3156fe3f52710d0d129b2e9e72ec1044cf2a10906284bdf258a3cf9cc",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.TPO:DevTPO",
+      "config_id": "958761a4af205faceffeb2599d8ad5a5875cfe324370b928acb3434a44167c97",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.EP:LevyEP",
+      "config_id": "d4a4ebf70cf67813554c0639143ecf8fd6533a3ff5857246ae5179eb5d0a94ed",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.GSKA:DevGSKA",
+      "config_id": "d7ddb4971d6bb3fb77a571d39908eb4b812fe94e19a14162f0ed9cec57d0031e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:GaussianSA",
+      "config_id": "f066ada3c3aca3280a62d72072bc261ae8fbba8d553f3909e33e6a3a0472a6c2",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.ARO:LARO",
+      "config_id": "34e50ccaeec9f07f26d6bc58151170cf0b6a0cf585cae8203bccf9bbb31d4fc9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:system_based.GCO:DevGCO",
+      "config_id": "4512c22ddd91dc8f3db98a910f6d756f030e1df8a6acf32e0e5eefa734ac9dde",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:bio_based.VCS:DevVCS",
+      "config_id": "bd3475b3af86946f4411e502ca7c67850c7226f127003f6ee3e053ee79b407e6",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:LevyES",
+      "config_id": "a5aebae73b58f717a33f3226efd94dc9f408d7c051dfa29083bcc75c72866132",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:DevLCO",
+      "config_id": "4835076501c885c870661ec18e77bf343f472d7ae420672439fa92d87158109f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.SA:SwarmSA",
+      "config_id": "6729af61039ce39b4a88f5676e8e51f6ebca64238cef056faf67dbc17b5032e1",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:AdaptiveBA",
+      "config_id": "8129e88a464004a50c0e399842c0a72c2e4aba30f922a07589c4b11fb393f70d",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.ES:Simple_CMA_ES",
+      "config_id": "6440e3a2a36c2038fc885b3fe3d2ad9feff33fc2ebcb354a239d25f940fd869f",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:human_based.LCO:ImprovedLCO",
+      "config_id": "fc7b98c31c242e868bcb1f2e7a5e631a8de6ecca20d91d8e9878d74b20f0f4e8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:EnhancedTWO",
+      "config_id": "7cf1ae52b27d4e0be01f41c0119c1c3a53c258ace849006a71b19c774423fb37",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BA:DevBA",
+      "config_id": "0c4d2a139d2a3c5bc8cd3117377719b286d55115954569e09c15265e950bced8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:BaseGA",
+      "config_id": "38bd859d9aa19837a22c8cb951831f30f75c3f4ccedb8f306047740e81891e3a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:DevQSA",
+      "config_id": "63559de9f12dd23bee85bcf6d797c5c7f0373b9f68a69da082c320a919047496",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:LevyTWO",
+      "config_id": "8e422862aba20bd7afc19e48964174929aaf8935ca08c82a275406b7268ab331",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BFO:ABFO",
+      "config_id": "4586603ee4f331922ca381f282af24266c2eb559c81000b1f23bea56147c0be4",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:EliteMultiGA",
+      "config_id": "9a950388a2b520e956440a511a4d627c7ae9935d3eed545b19d6274a68c2e39e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:ImprovedQSA",
+      "config_id": "1f2f3ddedf97831fe1abb6a68313801007a1c4d5bba88f66f727b531707e97b9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:physics_based.TWO:OppoTWO",
+      "config_id": "e7a621e1bed3a0c7d0c0924f4ad1a2443b850dce822025971b7f70470b7ef3f2",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:CleverBookBeesA",
+      "config_id": "4b8375c2946812c2d3b5d3cbe728299bcb1e4dc80af327c2107384588a3bea57",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:EliteSingleGA",
+      "config_id": "5871d90419ac942fcfbf102e00e99f827e9e795b26a8d1ff725f966131aa9171",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:LevyQSA",
+      "config_id": "1f58782f014ba9b63706785133ee95b9c6e5225377eb9ca37ca01f9a5b65cb26",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.BeesA:ProbBeesA",
+      "config_id": "07cb79311d61eaaf9aeeae6944629d5f5ec4eac0c6912e753908ed66efb7cee8",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:MultiGA",
+      "config_id": "98bd08723919f766aeae8b29420d0f962dc855a178a2fa58aca02e8636a8d910",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.QSA:OppoQSA",
+      "config_id": "4b6eded8616ca11b0e665edcd500e73a7a01629269813dc14bf7ad4e74f677d7",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.DMOA:DevDMOA",
+      "config_id": "434e08e93b820abed33ad405b0e0d21ea2b02b4ae2c3279634b712c89e34ce61",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.GA:SingleGA",
+      "config_id": "bb0b243f93b9370ef374d8a753748253a170f053acfdccc6f811efb406e5ded2",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.SARO:DevSARO",
+      "config_id": "70a54461eda7a03489c292c26fe5f42606e950881bcc117ab201411096963eac",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.EPC:DevEPC",
+      "config_id": "90d83cc0b26a61b3296177be9d0e5f1456ca19f75bcf1f76496901919d2adfc3",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:evolutionary_based.SHADE:L_SHADE",
+      "config_id": "0c39ab23442b840f3ae39e04cc7d9bc7db24ac800813cacc164f7a55ef30f77a",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.SPBO:DevSPBO",
+      "config_id": "69e0271cc1e3906276d44dc330e0fada3edd1b43625a96784e59cb9f57e536fb",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:DevFOA",
+      "config_id": "8ac787bc27e51da8e8095824b0e6f600c65cab6e2d9a9d4053831f68b8a97206",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:DevTLO",
+      "config_id": "37fc8c52933497e75baecddd859c596048fbbc11d12feaf1a9d20738f6ff8659",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOA:WhaleFOA",
+      "config_id": "671702088dfbcafb71f4d315f282b711836b599875d05906c1690d31236ec427",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:human_based.TLO:ImprovedTLO",
+      "config_id": "0ffb52ada9bd7ecebf73a6fb813b83fba9b688df0cc7bdff167e98e7ff56c32e",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.FOX:DevFOX",
+      "config_id": "9624735182a8b373a5b48fd771273ade2271dadfdffd8512af02a89b0dde4f46",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:Matlab101GTO",
+      "config_id": "4c6ca9e4dc6c38d5eea4480eb3a1899e39499c354ece1d952ad52eedf28660a9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GTO:Matlab102GTO",
+      "config_id": "2f061f24f350957656bb55cee5b6b9e99242a7dd83856788999b790c0f1a7b01",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:CG_GWO",
+      "config_id": "bfa5900c58ad9ca979924839d37bc252e4f679b2d2e6a357c02d8a6b2eef088d",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ChaoticGWO",
+      "config_id": "e50fa7babfd4861ef3401c9589287fb24f27f293f92815768a529dfeb8fdf5a6",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:DS_GWO",
+      "config_id": "3c2567e12d2e419dbaee24825fbbc13152bb936749825094eed0a83d850402ad",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ER_GWO",
+      "config_id": "cff2568675868d59ee586f9286025b832088e1410851ee2d0fa3de37a0bbf239",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:ExGWO",
+      "config_id": "eb1be1d92628dabd62539ba8feb9035f38ced36d6d89c5b0321badcb92c6c6d8",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:FuzzyGWO",
+      "config_id": "d1ebc94108382c9fd9805b28bab15c4cf2798d38ffc3b7b404b6975f475495fe",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:GWO_WOA",
+      "config_id": "71f5b8d6951d0bc07f067ae8fb2e07095d7ed7f1b4bd8a4f535334d46049c7f0",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IGWO",
+      "config_id": "a5f9879ef43d7f4462594f4191c0e1405709a08c59eee2dcd18b822beb001ee8",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IOBL_GWO",
+      "config_id": "cb11c2f0c03d8d1829165629af5b41d8d19d96037b79fda5bc959caf8e4d3fb5",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:IncrementalGWO",
+      "config_id": "7f48f6792fad010954cf92bb3fb1af2070c17a63cb3ad99217ea355787df021d",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:OGWO",
+      "config_id": "c526f82bfdac0efdbf3e7faee27988e8ff41a3d15ee53c82765803729d737b80",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.GWO:RW_GWO",
+      "config_id": "d4004086e5ef5d4254ed18f2ad0675376e03d7d5f1fb4e157a9994c5b95e9561",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:DevJA",
+      "config_id": "31e6da95a46daeb519f8683a4de4a1b3f4914714287d94e9163b083d3216581f",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.JA:LevyJA",
+      "config_id": "e0e36a83bdcb9eb495ae4383c6706b702c65126292dfc696d645dd33fd64b6a9",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.MRFO:WMQIMRFO",
+      "config_id": "be73db1c2156c8e8865269ee7ceb60d9368df63840b13517a06cb6cc28a96f80",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.NMRA:ImprovedNMRA",
+      "config_id": "1e4c2e635934ea7ed6502656a4f5849c5e5789a9205c00f883b6d526a3988e07",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:AIW_PSO",
+      "config_id": "35a0207d835d3947306fb34a073e3f59a9cd9aff9e197d53a37ce8e0b71a00bf",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:CL_PSO",
+      "config_id": "2f202ce37153d5beb74b18dfb34a22fd164fd12fd2ce29946439160cea8ad342",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:C_PSO",
+      "config_id": "720efceb3dcc4f071dfc185572be7c9811bc98c9e255a94d0e02c17e7dbbe68d",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:HPSO_TVAC",
+      "config_id": "aa5555f090ad1c3b453a1b6316a91d44216eabd1c5ecad9cb641ea0eb969e61c",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:LDW_PSO",
+      "config_id": "2652ee3ac1321ad59898def92353d44514ddbc8193abe2ee7ebb00c80ec4f393",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.PSO:P_PSO",
+      "config_id": "3e23da9f3cc627f5ddf5bf3b20b09cd1b2d11df8ce0f873d8e2f436e7e9f7c40",
+      "reason": "FAMILY_REPRESENTED"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SFO:ImprovedSFO",
+      "config_id": "b2ea284e3e96a6bfbbeb68a9307c9894584d43a18476dffc632d1da4a5b59b8b",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:ImprovedSLO",
+      "config_id": "69e23a48a422d43a4765b6e764ddd4daa8392ee488e7c66409524bf227d18579",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SLO:ModifiedSLO",
+      "config_id": "489ef01bf41bb2ff4f5cffa11751bb4596a46b32447b01f95ad4cf28c61fd0e5",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SMO:DevSMO",
+      "config_id": "304ae86cf5877eee907c073aa711bb2a7a0a8cf82991e824aa1a37e5bc026115",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.SSA:DevSSA",
+      "config_id": "b2f8f3e6597011e78be6a87e054e161fba5272199804c336a212097f1c08adef",
+      "reason": "PORTFOLIO_LIMIT"
+    },
+    {
+      "implementation_id": "mealpy:swarm_based.WOA:HI_WOA",
+      "config_id": "1cd11f75a900f56ffbebf54f2a93df3698690c8dd1934f2cfd00b8299976b054",
+      "reason": "FAMILY_REPRESENTED"
+    }
+  ],
+  "batches": [
+    {
+      "scope": "base",
+      "config_ids": [
+        "2c4cf36fd0e40c2ef065e4ce80b34ce5a8084e271132bd30f852a03d1160c0c6",
+        "3bc694544b4307603a59b10a57cb655547ea942ac4b50a0bf76288fd372e437b",
+        "59c02ec8833ee97b9523effcc91df818dbd211ace1eae077bb2b8bd0dee39341",
+        "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c",
+        "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+        "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173",
+        "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "ee921591c0b811a3b07b8f50a02ff1b735f9d430977966c6a7eb1cc63efd8c5d"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 24000,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:0"
+    },
+    {
+      "scope": "base",
+      "config_ids": [
+        "13d69ade97c0602806649f4b9c1c6f642dce1a27ed14a3373151af5915c9ea2d",
+        "31731247c3cd3f775a291952a1ee2c15cb3bcdb56727d2bf7a5e418ef2f71ce0",
+        "511f5b6855d10177bc66e477c8a0eb280250246db64bb28ab7b2ee9ee5b2faf1",
+        "7acb05f0bba5404a0434a2ccb61fe9a12fd31a10faa7ce127a50ce82ebc06632",
+        "bd6faa5602cbb28a4e1048143e05aed3804e87ce0addec9d81044ebd971620b2",
+        "c86580f4ec880f28cfa55d99c20191109b01c5939e197caf8cc862b56bd3b0ac",
+        "cefe76b2d9e8ead9119c2d9cd593be5d3f0a9661ffae530324027cf67537be2a",
+        "e12badf721ecc906f0ca114b2bd840dd1eb46bbfd85fc6b993c739d1360bf4bd"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 24000,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:1"
+    },
+    {
+      "scope": "base",
+      "config_ids": [
+        "052e8e99260730bd4514be08c5604edbb3cf3e297d0165aacc57bc9b57d7b9e1",
+        "09d36015f5b0e05d096e88af422dd4ab7bbc18d2b88601facbcb99c3d133d53a",
+        "12f8534ed7a342388cbd507d0d31854aab3de3e02881e62e37f06c228e2986e1",
+        "542130caa635df79d09b2a52f956fecd8ed7e1ecc5f15fe69b1d51cb62e63bfb",
+        "7c71e9ed4fce4ef5533a8022b67374adaea86ad519c352719f6a3fb92a8aa5c1",
+        "7cf28580ea288fb6c04710e0e604df01e821a504da52f5e6d4b197d6e1d74e28",
+        "9ce6e5f892be512686bac8b0a5f89f3840c14b3c12213a81ccae507aa3e59cbe",
+        "b1069df11e31cc65cd64195a79767cc5fa710014b0d2eb211213fb753fe9e30e"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 24000,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:2"
+    },
+    {
+      "scope": "base",
+      "config_ids": [
+        "132c356ec4e1685b4016dfe94a0657ece0e777d2998e380f07e4464a8563754c",
+        "26832ebc0aed36445b2fcfaa6cb2e7d6c3c3d8d8149deac4b5b5809f06f0eee6",
+        "43a18c500c65f898fc18db238b414111134825ed7d841e6cd37148afa68c1a59",
+        "7046bc1669401ff4b3beed8d9738457116640df315dbb46b4106916ee21dddd2",
+        "b2d28ccc4f914e1bc78f39f18ba32c6545af2e72a39cdd382c56b3c662b0df5a",
+        "ccad7275eeb1f9b2b20797dbabab87657e61aafbecfaa6e3ff57396978385bb1"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 18000,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:3"
+    },
+    {
+      "scope": "budget_horizon.v1",
+      "config_ids": [
+        "a7d8466271683ebcc8ada66e14fc7e85ee0dfef1fe8712294ebe697baee4b173"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 31996,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:4"
+    },
+    {
+      "scope": "budget_horizon.v1",
+      "config_ids": [
+        "66cbf213298c4f65fb5f0cf90794397499f4b75a4ebd397bf23015fe601e6e3c"
+      ],
+      "max_seconds": 300,
+      "max_evaluations": 31996,
+      "idempotency_key": "portfolio:46d74abc-881f-483e-a974-33521bca49bf:5"
+    }
+  ],
+  "max_evaluations": 153992,
+  "max_seconds": 1800,
+  "plan_id": "a4193d87a007b2cfd6c8cf2471e1fdf579540cd2521f320a21f03fdce267d8f3",
+  "status": "preview",
+  "usage": {
+    "started_evaluations": 0,
+    "charged_unknown": 0,
+    "reserved_active": 0
+  }
+}

@@ -1,0 +1,15 @@
+criterion,status,scope,observed,test_or_control,evidence
+P8-01,PASS,offline,خواندن محلی با هش ثابت و صفر درخواست بیرونی,test_p8_01_04_05_local_hash_revalidation_and_independent_source_diffs,source-diff.json
+P8-02,PASS,offline,رد تغییرمسیر و لغو مجوز و عدم اجرای دستور داخل سند,test_p8_02_redirect_or_text_cannot_authorize_new_requests;test_p8_02_revoked_source_does_not_fall_back_to_remote_search,tests.json
+P8-03,PASS,offline,حذف متن و توضیح نقل‌کننده از خروجی عمومی و حفظ نسخه محلی,test_p8_03_export_never_republishes_unlicensed_content;test_public_projection_of_v21_downloads_preserves_history,tests.json
+P8-04,PASS,offline,یک شاهد برای دو خواندن هم‌پوشان و نسخه جدید پس از تغییر محتوا,test_p8_04_overlapping_reads_of_same_assertion_do_not_create_independent_sources;test_p8_01_04_05_local_hash_revalidation_and_independent_source_diffs,method-evidence.json;source-diff.json
+P8-05,PASS,offline,حفظ نسخه سالم در خطاهای انتشار و به‌روز شدن منبع دیگر,test_p8_05_failed_batch_preserves_original_and_allows_neighbour,source-diff.json;tests.json
+P8-06,PASS,offline,رد شاهد قدیمی در سیاست سخت‌گیرانه و نمایش هشدار در حالت مجاز,test_p8_06_stale_is_explicit_only;test_local_evidence_browsing_separates_claims_and_configuration_status,tests.json
+P8-07,PASS,offline,نام کوتاه و کلاس غایب و نسخه ناشناخته یا نامعتبر مجوز اجرا نساختند,test_p8_07_never_infer_by_short_name_or_unknown_version;test_incomplete_class_version_cannot_qualify,tests.json
+P8-08,PASS,offline,رد قبل از اجرا با صفر مصرف و بدون جانشینی تنظیم هم‌خانواده,test_p8_08_invalid_explicit_pair_never_runs_the_qualified_sibling,tests.json
+P8-09,PASS,offline,کشف پیکربندی تازه در کار بعدی و کنترل گواهی و مجوز پایلوت,test_p8_09_numeric_certificate_bound_at_discovery_and_dispatch;test_p8_09_newly_qualified_class_is_visible_only_to_new_decisions;test_p8_09_comparison_checks_both_pilot_permissions_before_dispatch,decision-trace.json;tests.json
+P8-10,PASS,offline,حفظ ادعاهای متعارض و امتناع از امتیازدهی بدون سابقه,test_p8_04_10_repeated_and_conflicting_evidence;test_p8_10_claims_cannot_supply_a_missing_empirical_score_or_a_winner,tests.json
+P8-11,PASS,offline,بازخوانی نسخه اصلی و رد خرابی یا لغو با صفر فراخوانی تازه,test_p8_bound_report_and_exact_historical_replay;test_p8_11_edited_history_or_missing_source_does_not_authorize_export;test_p8_11_legacy_gateway_replay_rechecks_rights_and_bytes,tests.json;example.html
+P8-12,PASS,offline,یکسانی هش تاریخچه قبل و بعد از مهاجرت و بازگردانی نسخه آزمایشی,test_p8_12_backup_lazy_policy_migration_and_restoration,backup-drill.json
+P8-13,PASS,offline,پیش‌نمایش و انصراف رایگان و شش رزرو یکتا در شبیه‌سازی تأیید و تکرار,test_preview_cancel_and_identity;test_durable_approval_and_replay;test_crash_after_reservation_never_relaunches_it;test_overlapping_plans_cannot_charge_or_cancel_each_other,cost-ledger.json;tests.json
+P8-14,BLOCKED,reference,صفر پیاده‌سازی دارای صلاحیت از ۳۰ هدف در محیط جداگانه و بدون مصرف تا تأیید مستقل طرح,AWAITING_NUMERICAL_APPROVAL,numeric-plan.json;catalog-manifest.json;cost-ledger.json
