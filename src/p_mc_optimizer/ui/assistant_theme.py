@@ -97,8 +97,25 @@ ASSISTANT_CSS = """
 .st-key-assistant-composer [data-testid="stChatInput"] > div > div > div:has(textarea) {min-width:0;}
 .st-key-assistant-composer [data-testid="stChatInput"] > div > div > div:last-child {width:auto;}
 .st-key-assistant-composer [data-testid="InputInstructions"] { color:var(--ss-soft); }
-.st-key-assistant-body:has(.ss-core.compact) .st-key-assistant-composer {
-  position:sticky; bottom:.5rem; z-index:3; border-radius:1.5rem; background:var(--ss-bg);
+/* Streamlit gives each container a wrapper. Make the wrapper sticky so the
+   message field stays reachable while scrolling a long saved report. */
+.st-key-assistant-body:has(.ss-core.compact) > [data-testid="stLayoutWrapper"]:has(> .st-key-assistant-composer) {
+  position:sticky; bottom:0; z-index:3; padding-block:.7rem;
+  background:linear-gradient(transparent,var(--ss-bg) .7rem);
+}
+[data-testid="stMain"]:has(.st-key-assistant-body .ss-core.compact) {scroll-padding-bottom:8rem;}
+.st-key-assistant-body .ss-core.compact img {width:4.3rem;}
+.st-key-assistant-body:has(.ss-core.compact) .ss-progress ol li {padding-block:.08rem;}
+.st-key-assistant-body:has(.ss-core.compact) .ss-progress li::before {top:.75rem;}
+.st-key-assistant-body:has(.ss-core.compact) .ss-progress li:not(:last-child)::after {top:1.15rem;bottom:-.75rem;}
+.st-key-assistant-body:has(.ss-core.compact) .st-key-assistant-composer [data-testid="stChatInput"] {
+  min-height:4rem; border-radius:1.15rem;
+}
+.st-key-assistant-body:has(.ss-core.compact) .st-key-assistant-composer textarea {font-size:1.05rem;}
+@media (max-height:490px) {
+  .st-key-assistant-body:has(.ss-core.compact) > [data-testid="stLayoutWrapper"]:has(> .st-key-assistant-composer) {
+    position:static;
+  }
 }
 .st-key-assistant-composer [data-testid="stChatInput"]:focus-within {
   border-color:#54e5f7; box-shadow:0 0 0 3px #54e5f715;
