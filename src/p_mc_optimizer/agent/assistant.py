@@ -11,7 +11,7 @@ from p_mc_optimizer.llm.agent_provider import assistant_message
 from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
-from . import storage as db
+from . import adaptive_binding, storage as db
 from .contracts import Budget, Contract
 from .feedback import response_outcome
 from .model_usage import update_provenance
@@ -74,10 +74,67 @@ def _bounded(value, limit):
     return value if len(db.dump(value)) <= limit else {"omitted_for_length": True}
 
 
+def _stage_record(plan, outcome, records, steps, problem):
+    """Only an intact settlement can identify the record produced by this invocation."""
+    kind = "verification" if plan["phase"] == "verification" else "run"
+    record = records.get(outcome.get(f"{kind}_ref"))
+    if (outcome.get("binding_status") != "BOUND" or not record or record.get("kind") != kind
+            or record.get("job_id", plan["job_id"]) != plan["job_id"]
+            or record["sha256"] != outcome.get(f"{kind}_sha256") or not adaptive_binding._intact(record)
+            or not adaptive_binding._same_problem(record, problem, explicit=True)
+            or record.get("execution_plan_ref") != plan["ref"]
+            or record.get("execution_plan_sha256") != plan["sha256"]
+            or record.get("invocation_id") != plan["invocation_id"]
+            or record.get("candidate_refs") != outcome.get("candidate_refs")):
+        return None
+    if steps is not None:
+        step = steps.get(plan["invocation_id"], {})
+        tool = "run_python" if record.get("solver_id") == "python.generated" else "run_solver"
+        if kind == "verification":
+            tool = "verify_solution"
+        if (step.get("tool") != tool or step.get("status") != outcome["status"]
+                or step.get("usage") != outcome.get("usage")):
+            return None
+    if kind == "run":
+        chosen = plan.get("chosen") or {}
+        if (record.get("status") != outcome["status"]
+                or any(record.get(k) != chosen[k] for k in ("solver_id", "config_id") if k in chosen)):
+            return None
+    return record
+
+
+def _selected_is_bound(facts, selected, records, settled):
+    """Do not restore an untrusted method or score from a second copy in the answer."""
+    try:
+        run, plan = settled[selected["run_ref"]]
+        verification, _ = settled[selected["verification_ref"]]
+        candidate = records[selected["candidate_ref"]]
+        row = facts["selected"]
+        return (run["kind"] == "run" and verification["kind"] == "verification"
+                and selected["phase"] == plan["phase"] and selected["plan_ref"] == plan["ref"]
+                and selected["plan_sha256"] == plan["sha256"]
+                and candidate["kind"] == "candidate" and adaptive_binding._intact(candidate)
+                and adaptive_binding._same_problem(candidate, facts["problem"], explicit=True)
+                and candidate["invocation_id"] == run["invocation_id"]
+                and candidate["execution_plan_ref"] == plan["ref"]
+                and candidate["execution_plan_sha256"] == plan["sha256"]
+                and candidate["run_ref"] == run["ref"] and candidate["ref"] in run["candidate_refs"]
+                and verification["target_ref"] in {run["ref"], candidate["ref"]}
+                and row["check"] in verification["candidates"]
+                and row["check"]["candidate_ref"] == candidate["ref"]
+                and row["check"]["candidate_sha256"] == candidate["sha256"]
+                and row["candidate"] == candidate and row["run"] == run
+                and verification["sha256"] == selected["verification_sha256"]
+                and adaptive_binding._link(row) == selected)
+    except (KeyError, TypeError, IndexError):
+        return False
+
+
 def _selection_evidence(facts, identity):
     """Project the saved decision, never rerank pilots or expose invocation arguments."""
     problem = facts.get("problem") or {}
-    if not problem.get("ref") or problem["ref"] != facts.get("problem_ref"):
+    if (not problem.get("ref") or problem["ref"] != facts.get("problem_ref")
+            or (facts.get("identity") or {}).get("job_id", identity) != identity):
         return {}
 
     def current(row):
@@ -108,35 +165,51 @@ def _selection_evidence(facts, identity):
 
         if observation := saved_observation(facts, identity):
             data["progress_replay"] = observation
-    outcomes = {(r["plan_ref"], r["plan_sha256"]): r for r in trace.get("outcomes", []) if current(r)}
-    records = {(r["ref"], r["sha256"]): r for r in facts.get("records", [])
-               if r.get("problem_ref") == problem["ref"] and r.get("kind") in {"run", "verification"}
-               and r.get("ref") and r.get("sha256")}
+    outcomes = trace.get("outcomes", [])
+    records = {r["ref"]: r for r in facts.get("records", [])
+               if r.get("problem_ref") == problem["ref"] and r.get("ref") and r.get("sha256")}
+    steps = None
+    if "steps" in facts:
+        steps = {s["invocation_id"]: s for s in facts["steps"] if s.get("invocation_id")}
+    settled = {}
     for plan in trace.get("plans", []):
-        if not current(plan):
+        if not current(plan) or not plan.get("ref") or not plan.get("phase") or not plan.get("invocation_id"):
             continue
-        stage = _pick(plan, "phase", "quota", "seconds", "seed", "reason_code")
+        stage = {"phase": plan["phase"]}
+        data.setdefault("stages", []).append(stage)
+        # Keep uncertainty visible even for older reports without verifiable payloads.
+        latest = next((r for r in reversed(outcomes) if r.get("plan_ref") == plan["ref"]), None)
+        if (latest and current(latest) and latest.get("invocation_id") == plan["invocation_id"]
+                and latest.get("plan_sha256") == plan.get("sha256") and latest.get("status") == "outcome_unknown"):
+            unknown_usage = latest.get("usage") if adaptive_binding._intact(latest) else {}
+            stage.update(status="outcome_unknown", settled=False, usage=_pick(
+                unknown_usage or {}, "objective_evaluations", "evaluation_accounting", "compute_seconds"))
+        if plan.get("kind") != "execution_plan" or not adaptive_binding._intact(plan):
+            continue
+        stage.update(_pick(plan, "quota", "seconds", "seed", "reason_code"))
         if plan.get("chosen"):
             stage["planned"] = _pick(plan["chosen"], "solver_id", "config_id")
         if plan.get("reason_code") == "COMPARISON_WINNER_MAIN" and plan.get("comparison_winner"):
             data["comparison_winner"] = _pick(plan["comparison_winner"], "solver_id", "config_id")
-        outcome = outcomes.get((plan["ref"], plan["sha256"]))
-        if outcome and outcome.get("invocation_id") == plan["invocation_id"]:
-            stage.update(_pick(outcome, "status", "settled", "termination_reason"))
-            stage["usage"] = _pick(outcome.get("usage") or {}, "objective_evaluations", "evaluation_accounting",
-                                   "compute_seconds")
-            for kind in ("run", "verification"):
-                record = records.get((outcome.get(f"{kind}_ref"), outcome.get(f"{kind}_sha256")))
-                if (record and record["kind"] == kind and record.get("invocation_id") == plan["invocation_id"]
-                        and outcome.get("binding_status") == "BOUND"):
-                    stage[kind] = _pick(record, "solver_id", "config_id", "reported_objective_values",
-                                        "verification_status")
-        data.setdefault("stages", []).append(stage)
+        outcome = adaptive_binding._settled_outcome(outcomes, plan)
+        if (not outcome or not current(outcome) or outcome.get("kind") != "execution_outcome"
+                or outcome.get("phase") != plan["phase"]
+                or outcome.get("invocation_id") != plan["invocation_id"] or outcome.get("status") == "outcome_unknown"):
+            continue
+        stage.update(_pick(outcome, "status", "settled", "termination_reason"))
+        stage["usage"] = _pick(outcome.get("usage") or {}, "objective_evaluations", "evaluation_accounting",
+                               "compute_seconds")
+        if record := _stage_record(plan, outcome, records, steps, problem):
+            settled[record["ref"]] = record, plan
+            stage[record["kind"]] = _pick(record, "solver_id", "config_id", "reported_objective_values",
+                                           "verification_status")
     binding = facts.get("result_binding") or {}
     if current(binding):
-        data["result"] = _pick(binding, "status", "refinement_decision", "reason_code")
-        if binding.get("selected"):
-            data["result"]["selected"] = _pick(binding["selected"], "phase", "solver_id", "config_id", "objective_value")
+        selected = binding.get("selected")
+        if not selected or _selected_is_bound(facts, selected, records, settled):
+            data["result"] = _pick(binding, "status", "refinement_decision", "reason_code")
+            if selected:
+                data["result"]["selected"] = _pick(selected, "phase", "solver_id", "config_id", "objective_value")
     return data
 
 
@@ -226,8 +299,15 @@ def _job_evidence(conn, identity):
                         "known_solver_objective_evaluations", "known_verification_objective_evaluations"),
             narrative_origin=report["narrative_origin"], narrative=_bounded(report["answer_markdown"], 6000),
         )
-        if selection := _selection_evidence(facts, identity):
+        selection = _selection_evidence(facts, identity)
+        if selection:
             state["method_selection"] = _bounded(selection, 6000)
+        if ((facts.get("result_binding") or {}).get("selected")
+                and not selection.get("result", {}).get("selected")):
+            for key in ("method", "solution", "objective_values", "narrative", "feasible", "optimality_evidence",
+                        "verification_level", "verification_limit_fa", "answer_type"):
+                state.pop(key, None)
+            state["validation_status"] = "unavailable"
     return state
 
 
