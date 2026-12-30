@@ -153,8 +153,13 @@ def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
         llm, _ = configure(client, _PROFILE_SETTINGS, _TEST_KEY)
         profile = checked(client.get("/settings/search"))
         sources = checked(client.get("/settings/research-sources"))
+        # This synthetic document is used to test the full HTML export. Legacy
+        # SOURCE alone allows local use but grants no republication rights.
+        publishable = {**SOURCE, "permissions": {
+            "fetch": True, "store": True, "send_to_model": True, "redistribute": True,
+        }}
         source_snapshot = checked(client.put("/settings/research-sources", json={
-            "expected_revision": sources["revision"], "sources": [SOURCE],
+            "expected_revision": sources["revision"], "sources": [publishable],
         }))
         revision = profile["profile"]["revision"]
         target = {"revision": revision, "generation": profile["credential_generation"]}
@@ -218,7 +223,9 @@ def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
         assert catalog_report["explanation_status"] == "not_requested" and len(explainer_contexts) == 1
         assert {a["kind"] for a in report_body["artifacts"]} >= {"report_html", "research_json", "sources_csv"}
         html_artifact = next(a for a in report_body["artifacts"] if a["kind"] == "report_html")
-        html = client.get(f"/artifacts/{html_artifact['artifact_id']}").text
+        download = client.get(f"/artifacts/{html_artifact['artifact_id']}").raise_for_status()
+        assert "X-SolverScout-Projection" not in download.headers
+        html = download.text
         assert "<script>" not in html and "Grey Wolf" in html
         assert "<h2>توضیح مبتنی بر شواهد</h2>" in html
         assert SEARCH_KEY not in html and _TEST_KEY not in html
@@ -269,3 +276,12 @@ def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
             assert state["job_status"] == "needs_configuration"
             assert state["blocked_reason"] == "SEARCH_CONFIGURATION_REQUIRED"
             assert state["budget"]["known_started"] == 0 and len(search.calls) == before
+
+        # The same archived artifact must be redacted once the grant expires.
+        checked(client.put("/settings/research-sources", json={
+            "expected_revision": source_snapshot["revision"], "sources": [SOURCE],
+        }))
+        restricted = client.get(f"/artifacts/{html_artifact['artifact_id']}").raise_for_status()
+        assert restricted.headers["X-SolverScout-Projection"] == "restricted-source"
+        assert "Grey Wolf" not in restricted.text and "<script>" not in restricted.text
+        assert SEARCH_KEY not in restricted.text and _TEST_KEY not in restricted.text
