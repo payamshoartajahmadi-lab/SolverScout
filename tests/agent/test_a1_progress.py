@@ -1,7 +1,11 @@
 """A1 regression cases for the synthetic, read-only P11 replay boundary."""
+import json
+
 import pytest
 
 from p_mc_optimizer.agent import progress_replay as pr, storage as db
+from p_mc_optimizer.agent.assistant import _selection_evidence
+from p_mc_optimizer.agent.report_sections import render_adaptive_execution
 from scripts import p11_replay as scenario
 
 
@@ -102,3 +106,44 @@ def test_no_verification_attempt_is_distinct_from_a_broken_link():
         row = _observation(conn)
         _stopped(row)
         assert row["reason_code"] == "P7_REFINEMENT_SOURCE_INVALID"
+
+
+@pytest.mark.parametrize("change", ["status", "cancel_requested", "previous_switches", "next_seed"])
+def test_displaced_decision_cannot_cross_a_snapshot_boundary(change):
+    original = scenario.read_case(scenario.policy())
+    with scenario.fixture() as conn:
+        job = db.get_job(conn, scenario.JOB)
+        if change == "status":
+            job["status"] = "interrupted"
+        elif change == "cancel_requested":
+            job[change] = True
+        else:
+            job["progress_fixture"][change] += 1
+        db.update_job(conn, job)
+        conn.execute("PRAGMA query_only=ON")
+        facts = pr.replay(conn, scenario.JOB, scenario.policy())
+        assert facts == pr.replay(conn, scenario.JOB, scenario.policy())
+    trace = facts["execution_trace"]
+    if change != "next_seed":
+        _stopped(trace["progress_observation"])
+    else:
+        assert trace["progress_observation"]["seed"] == 1407
+    assert pr.saved_observation(facts) is not None
+    trace["progress_observation"] = original["execution_trace"]["progress_observation"]
+    assert pr.saved_observation(facts) is None
+    assert "progress_replay" not in _selection_evidence(facts, scenario.JOB)
+    html = render_adaptive_execution(facts)
+    assert "P11_SLOW_DISTINCT_METHOD" not in html and "پیوند تصمیم فرضی با سوابق معتبر نیست" in html
+
+
+def test_historical_v1_results_visible_without_an_unbound_decision():
+    facts = json.loads((scenario.FROZEN / "replay" / "sample.json").read_text(encoding="utf-8"))["facts"]
+    original = db.dump(facts)
+    assert facts["execution_trace"]["progress_observation"]["schema_version"] == "progress_observation.v1"
+    assert pr.saved_observation(facts) is None
+    assert "P11_SLOW_DISTINCT_METHOD" not in render_adaptive_execution(facts)
+    summary = _selection_evidence(facts, scenario.JOB)
+    assert "progress_replay" not in summary
+    assert summary["result"]["selected"]["objective_value"] == 99.1
+    assert summary["stages"][-2]["usage"]["objective_evaluations"] == 300
+    assert db.dump(facts) == original

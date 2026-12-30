@@ -9,7 +9,7 @@ from .progress_history import evaluate_history
 
 POLICY_SHA256 = "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81"
 KIND = "synthetic_contract"
-SCHEMA = "progress_observation.v1"
+SCHEMA = "progress_observation.v2"
 
 
 def _require(ok, reason):
@@ -248,6 +248,13 @@ def replay(conn, job_id, policy):
     problem = db.get_ref(conn, job_id, job["active_problem_ref"], {"problem"})
     trace = binding.execution_trace(conn, job)
     result, selected, _ = binding.result_binding(conn, job, problem, trace)
+    # Keep decision inputs outside the replaceable row. Its trace_sha256 now
+    # covers the original state even for stops that did not consume a seed.
+    fixture = job["progress_fixture"]
+    trace["progress_context"] = {
+        "status": job["status"], "cancel_requested": job["cancel_requested"],
+        "previous_switches": fixture.get("previous_switches"), "next_seed": fixture.get("next_seed"),
+    }
     trace["progress_observation"] = _observe(conn, job, problem, policy, trace, result)
     return {"problem_ref": problem["ref"], "problem": problem, "execution_trace": trace,
             "result_binding": result, "selected": selected}
@@ -262,6 +269,15 @@ def saved_observation(facts, identity=None):
     try:
         job_id = row["job_id"]
         problem = facts["problem"]
+        context = trace.get("progress_context")
+        # Older archives retain their results and usage, but cannot attest
+        # to a hypothetical decision without its independent context.
+        if not isinstance(context, dict) or not {
+                "status", "cancel_requested", "previous_switches", "next_seed"}.issubset(context):
+            return None
+        if row["action"] != "stop" and (context["status"] != "running" or context["cancel_requested"] is not False
+                                        or row["seed"] != context["next_seed"]):
+            return None
         if (row["schema_version"] != SCHEMA or row["policy_sha256"] != POLICY_SHA256
                 or row["data_kind"] != KIND or row["applied"] is not False or row["worker_dispatches"] != 0
                 or row["action"] not in ("stop", "continue", "switch", "refine")
