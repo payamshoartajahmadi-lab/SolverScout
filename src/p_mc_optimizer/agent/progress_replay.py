@@ -61,6 +61,22 @@ def _check_settlements(conn, identity, plans, trace):
                  "P11_SETTLEMENT_MISMATCH")
 
 
+def _bound_stage(conn, identity, problem, plan, trace, environment):
+    """Require the same settled tool/run identity for a pilot and for the main run."""
+    outcome = binding._settled_outcome(trace["outcomes"], plan)
+    _require(outcome and outcome["status"] == "succeeded" and outcome["binding_status"] == "BOUND",
+             "P11_NOT_SETTLED")
+    run = binding._bound_run(conn, identity, problem, plan, outcome)
+    chosen = plan["chosen"]
+    _require(run and run.get("implementation_id") == chosen["implementation_id"]
+             and run.get("qualification_sha256") == chosen["qualification_sha256"]
+             and run.get("certificate_hash") == chosen.get("certificate_hash")
+             and run.get("runtime_fingerprint") == environment
+             and all(outcome.get(key) == run[key] for key in ("base_config_id", "effective_config_id", "seed")),
+             "P11_RUN_MISMATCH")
+    return outcome, run
+
+
 def _boundary(conn, job, problem, fixture, trace):
     identity = job["job_id"]
     # Re-read plan owners. Never let a summary or selector recommendation stand in for them.
@@ -97,21 +113,23 @@ def _boundary(conn, job, problem, fixture, trace):
     _require(plan["quota"] >= _qualified(route, current), "P7_STARTUP_BUDGET")
     pilots = [p for p in plans if p["phase"] == "comparison"]
     if pilots:
-        _require(len(pilots) == 2 and all(
-            p["eligible"] == cards and p["chosen"]["catalog_hash"] == current["catalog_hash"]
-            and p["chosen"].get("pilot_500_compatible") is True and p["quota"] >= _qualified(route, p["chosen"])
-            and binding._own_plan(conn, identity, problem, p) for p in pilots)
-            and ae._card_key(pilots[0]["chosen"]) != ae._card_key(pilots[1]["chosen"])
-            and ae._comparison_winner(conn, identity, pilots) == plan["comparison_winner"] == current,
-            "P7_COMPARISON_MISMATCH")
-    outcome = binding._settled_outcome(trace["outcomes"], plan)
-    _require(outcome and outcome["status"] == "succeeded" and outcome["binding_status"] == "BOUND",
-             "P11_NOT_SETTLED")
-    run = binding._bound_run(conn, identity, problem, plan, outcome)
-    _require(run and all(run.get(k) == current[k] for k in (
-        "implementation_id", "qualification_sha256"))
-        and run.get("certificate_hash") == current.get("certificate_hash")
-        and run.get("runtime_fingerprint") == route["environment_fingerprint"], "P11_RUN_MISMATCH")
+        _require(len(pilots) == 2 and ae._card_key(pilots[0]["chosen"]) != ae._card_key(pilots[1]["chosen"]),
+                 "P7_COMPARISON_MISMATCH")
+        for pilot in pilots:
+            card = pilot["chosen"]
+            pilot_route = db.get_ref(conn, identity, pilot["routing_decision_ref"], {"routing_decision"})
+            _require(card["version"] == current["version"], "P11_VERSION_MISMATCH")
+            _require(pilot["eligible"] == pilot_route["eligible"] == cards
+                     and pilot_route["environment_fingerprint"] == pilot_route["frozen_environment_fingerprint"]
+                     == route["environment_fingerprint"]
+                     and pilot["objective_sense"] == plan["objective_sense"]
+                     and card["catalog_hash"] == current["catalog_hash"]
+                     and card.get("pilot_500_compatible") is True and pilot["quota"] >= _qualified(route, card),
+                     "P7_COMPARISON_MISMATCH")
+            _bound_stage(conn, identity, problem, pilot, trace, route["environment_fingerprint"])
+        _require(ae._comparison_winner(conn, identity, pilots) == plan["comparison_winner"] == current,
+                 "P7_COMPARISON_MISMATCH")
+    outcome, run = _bound_stage(conn, identity, problem, plan, trace, route["environment_fingerprint"])
     return plan, route, outcome, run
 
 
