@@ -61,3 +61,44 @@ def test_even_continuation_requires_consistent_pilot_versions(monkeypatch):
 def test_consistent_pilot_controls(end, action):
     with scenario.fixture(pilots=True, end=end) as conn:
         assert _observation(conn)["action"] == action
+
+
+@pytest.mark.parametrize("kind", ["candidate", "verification"])
+@pytest.mark.parametrize("damage", ["digest", "missing", "foreign"])
+@pytest.mark.parametrize("end", [99.0, 99.1])
+def test_broken_main_verification_blocks_all_progress(end, damage, kind):
+    with scenario.fixture(end=end) as conn:
+        sql = {"digest": "UPDATE agent_refs SET digest='damaged'",
+               "missing": "DELETE FROM agent_refs",
+               "foreign": "UPDATE agent_refs SET job='other'"}[damage]
+        assert conn.execute(sql + " WHERE kind=?", (kind,)).rowcount == 1
+        facts = pr.replay(conn, scenario.JOB, scenario.policy())
+        assert not facts["result_binding"]["verified"]
+        row = facts["execution_trace"]["progress_observation"]
+        _stopped(row)
+        assert row["reason_code"] == "P11_MAIN_VERIFICATION_MISMATCH"
+        assert pr.saved_observation(facts)["action"] == "stop"
+
+
+def test_verification_of_pilot_cannot_stand_in_for_main(monkeypatch):
+    check = scenario._check
+
+    def wrong_run(conn, job, problem, candidate):
+        pilot = db.refs(conn, scenario.JOB, "candidate")[0]
+        assert pilot["run_ref"] != candidate["run_ref"]
+        check(conn, job, problem, pilot)
+
+    monkeypatch.setattr(scenario, "_check", wrong_run)
+    with scenario.fixture(pilots=True) as conn:
+        facts = pr.replay(conn, scenario.JOB, scenario.policy())
+        assert facts["result_binding"]["selected"]["phase"] == "comparison"
+        _stopped(facts["execution_trace"]["progress_observation"])
+
+
+def test_no_verification_attempt_is_distinct_from_a_broken_link():
+    with scenario.fixture(verified=False) as conn:
+        assert _observation(conn)["action"] == "switch"
+    with scenario.fixture(verified=False, alternative=scenario.SLSQP) as conn:
+        row = _observation(conn)
+        _stopped(row)
+        assert row["reason_code"] == "P7_REFINEMENT_SOURCE_INVALID"

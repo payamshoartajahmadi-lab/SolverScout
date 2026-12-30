@@ -133,6 +133,30 @@ def _boundary(conn, job, problem, fixture, trace):
     return plan, route, outcome, run
 
 
+def _check_main_verification(trace, main, run, result):
+    """A recorded post-main check must still attest to the main run, even if a pilot was better."""
+    # _boundary permits only verification plans after main. Use those independent
+    # reservations, not the presence of a (possibly deleted) verification record.
+    checks = trace["plans"][trace["plans"].index(main) + 1:]
+    if not checks:
+        return
+    expected = {}
+    for check in checks:
+        outcome = binding._settled_outcome(trace["outcomes"], check)
+        _require(outcome and outcome["binding_status"] == "BOUND" and outcome["candidate_refs"]
+                 and set(outcome["candidate_refs"]).issubset(run["candidate_refs"]),
+                 "P11_MAIN_VERIFICATION_MISMATCH")
+        for ref in outcome["candidate_refs"]:
+            # result_binding retains the latest check per candidate.
+            expected[ref] = (outcome["verification_ref"], outcome["verification_sha256"])
+    verified = {link["candidate_ref"]: (link["verification_ref"], link["verification_sha256"])
+                for link in (result or {}).get("verified", [])
+                if link["phase"] == "main" and link["plan_ref"] == main["ref"]
+                and link["plan_sha256"] == main["sha256"] and link["run_ref"] == run["ref"]
+                and link["run_sha256"] == run["sha256"]}
+    _require(expected == verified, "P11_MAIN_VERIFICATION_MISMATCH")
+
+
 def _next_step(conn, job, problem, policy, fixture, trace, plan, route, evidence, result):
     chosen = plan["chosen"]
     card = chosen
@@ -196,6 +220,7 @@ def _observe(conn, job, problem, policy, trace, result):
                  and not book["reserved_fe"] and not book["unknown_compute_seconds_charged"]
                  and not book["unknown_active_seconds_charged"], "P7_RESERVATION_CONFLICT")
         plan, route, outcome, run = _boundary(conn, job, problem, fixture, trace)
+        _check_main_verification(trace, plan, run, result)
         row.update(plan_ref=plan["ref"], plan_sha256=plan["sha256"], run_ref=run["ref"], run_sha256=run["sha256"],
                    outcome_ref=outcome["ref"], outcome_sha256=outcome["sha256"],
                    history_sha256=run.get("progress_history_sha256"), current=_identity(plan["chosen"]),
