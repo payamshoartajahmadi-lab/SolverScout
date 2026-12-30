@@ -313,9 +313,15 @@ def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
             assert state["blocked_reason"] == "SEARCH_CONFIGURATION_REQUIRED"
             assert state["budget"]["known_started"] == 0 and len(search.calls) == before
 
-        # The same archived artifact must be redacted once the grant expires.
-        checked(client.put("/settings/research-sources", json={
+        # A granular grant cannot be reset to legacy defaults. Revoke only
+        # redistribution, then check the same archived file again.
+        downgrade = client.put("/settings/research-sources", json={
             "expected_revision": source_snapshot["revision"], "sources": [SOURCE],
+        })
+        assert downgrade.status_code == 422 and downgrade.json()["error_code"] == "SOURCE_PERMISSIONS_REQUIRED"
+        revoked = {**SOURCE, "permissions": {**PUBLISHABLE["permissions"], "redistribute": False}}
+        checked(client.put("/settings/research-sources", json={
+            "expected_revision": source_snapshot["revision"], "sources": [revoked],
         }))
         restricted = client.get(f"/artifacts/{html_artifact['artifact_id']}").raise_for_status()
         assert restricted.headers["X-SolverScout-Projection"] == "restricted-source"
