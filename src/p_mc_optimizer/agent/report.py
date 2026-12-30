@@ -96,12 +96,22 @@ def check_final(conn, job, final, *, require_verification=False):
                 "repair_hint": FINAL_REF_HINTS["verification_refs"],
             })
 
-    active_ref = db.get_job(conn, job).get("active_problem_ref")
+    saved_job = db.get_job(conn, job)
+    active_ref = saved_job.get("active_problem_ref")
     active = db.get_ref(conn, job, active_ref, {"problem"}) if active_ref else None
-    if (_requires_global_optimality(active) and final.answer_type == "computed_result"
-            and active_ref != final.problem_ref):
-        raise db.RefError("FINAL_REVISION_MISMATCH", "این نتیجه باید به نسخهٔ فعال با الزام تضمین بهینگی مربوط باشد.",
-                          {"field_path": "problem_ref", "expected": active_ref})
+    trace = None
+    if final.answer_type in {"computed_result", "partial_result"} and saved_job.get("execution_policy") == "adaptive_v1":
+        trace = execution_trace(conn, saved_job)
+    adaptive = trace is not None and any(row.get("phase") in ADAPTIVE_PHASES for row in trace["plans"])
+    # A self-consistent set of refs may still belong to a superseded revision.
+    if active_ref and active_ref != final.problem_ref and (final.problem_ref or results or verifications):
+        if adaptive:
+            raise db.RefError("P7_FINAL_REVISION_MISMATCH", "جواب تطبیقی باید به صورت‌بندی فعال تعلق داشته باشد.",
+                              {"expected_problem_ref": active_ref})
+        raise db.RefError("FINAL_REVISION_MISMATCH", "جواب باید به صورت‌بندی فعال همین کار تعلق داشته باشد.", {
+            "field_path": "problem_ref", "expected": active_ref,
+            "repair_hint": "فقط ارجاع‌های نتیجه و بررسی نسخهٔ فعال را وارد کن. اگر جواب نداری، نتیجهٔ ناقص بده.",
+        })
     global_required = _requires_global_optimality(model)
     if (require_verification or global_required) and final.answer_type == "computed_result":
         _, eligible = _verified_candidates(model, db.refs(conn, job, "candidate"), verifications, final, results)
@@ -121,26 +131,19 @@ def check_final(conn, job, final, *, require_verification=False):
                 "repair_hint": "اگر حل‌گر بهینگی را گزارش نکرده یا فاصلهٔ MIP مثبت یا نامعلوم است، "
                                "نتیجهٔ شدنی را با وضعیت partial_result و محدودیت آن گزارش کن.",
             })
-    if final.answer_type in {"computed_result", "partial_result"}:
-        saved_job = db.get_job(conn, job)
-        if saved_job.get("execution_policy") == "adaptive_v1":
-            trace = execution_trace(conn, saved_job)
-            if any(row.get("phase") in ADAPTIVE_PHASES for row in trace["plans"]):
-                if active_ref and final.problem_ref and active_ref != final.problem_ref:
-                    raise db.RefError("P7_FINAL_REVISION_MISMATCH", "جواب تطبیقی باید به صورت‌بندی فعال تعلق داشته باشد.",
-                                      {"expected_problem_ref": active_ref})
-                binding, best, _ = result_binding(conn, saved_job, active, trace)
-                if binding is not None and best is None and final.answer_type == "computed_result":
-                    raise db.RefError("P7_VERIFICATION_REQUIRED", "برای نتیجهٔ تطبیقی هنوز جواب بررسی‌شده ثبت نشده است.",
-                                      {"repair_hint": "در صورت عدم امکان بررسی، partial_result و علت محدودیت را گزارش کن."})
-                if best is not None:
-                    explicit = {row["ref"] for row in results if row["kind"] == "candidate"}
-                    allowed = explicit or candidates
-                    if best["candidate"]["ref"] not in allowed or best["verification_ref"] not in final.verification_refs:
-                        raise db.RefError("P7_BEST_RESULT_REQUIRED", "نتیجه باید بهترین جواب بررسی‌شدهٔ مراحل تطبیقی را حفظ کند.",
-                                          {"problem_ref": active_ref, "result_refs": [best["candidate"]["ref"]],
-                                           "run_ref": best["run"]["ref"], "verification_refs": [best["verification_ref"]],
-                                           "repair_hint": "جواب با منشأ و بررسی همین نقطه ارائه شود."})
+    if adaptive:
+        binding, best, _ = result_binding(conn, saved_job, active, trace)
+        if binding is not None and best is None and final.answer_type == "computed_result":
+            raise db.RefError("P7_VERIFICATION_REQUIRED", "برای نتیجهٔ تطبیقی هنوز جواب بررسی‌شده ثبت نشده است.",
+                              {"repair_hint": "در صورت عدم امکان بررسی، partial_result و علت محدودیت را گزارش کن."})
+        if best is not None:
+            explicit = {row["ref"] for row in results if row["kind"] == "candidate"}
+            allowed = explicit or candidates
+            if best["candidate"]["ref"] not in allowed or best["verification_ref"] not in final.verification_refs:
+                raise db.RefError("P7_BEST_RESULT_REQUIRED", "نتیجه باید بهترین جواب بررسی‌شدهٔ مراحل تطبیقی را حفظ کند.",
+                                  {"problem_ref": active_ref, "result_refs": [best["candidate"]["ref"]],
+                                   "run_ref": best["run"]["ref"], "verification_refs": [best["verification_ref"]],
+                                   "repair_hint": "جواب با منشأ و بررسی همین نقطه ارائه شود."})
 
 
 def _requires_global_optimality(model):
@@ -310,10 +313,8 @@ def snapshot(conn, job, usage, final):
     by_kind = defaultdict(list)
     for record in records:
         by_kind[record["kind"]].append(record)
-    current = (final.problem_ref if final and final.problem_ref else job.get("active_problem_ref")
+    current = (job.get("active_problem_ref") or (final.problem_ref if final else None)
                or (by_kind["problem"][-1]["ref"] if by_kind["problem"] else None))
-    if trace and any(row.get("phase") in ADAPTIVE_PHASES for row in trace["plans"]):
-        current = job.get("active_problem_ref") or current
     model = next((row for row in by_kind["problem"] if row["ref"] == current), None)
     runs = [row for row in by_kind["run"] if row["problem_ref"] == current]
     global_result = _requires_global_optimality(model) and final and final.answer_type == "computed_result"
