@@ -1,7 +1,9 @@
 """Redact restricted excerpts at download time without changing V2 history or its checksums."""
 from __future__ import annotations
 
-from .contracts import SourceSnapshot
+from pydantic import ValidationError
+
+from .contracts import ResearchOutcome, SourceSnapshot
 from .source_policy import effective_permissions
 
 
@@ -16,8 +18,19 @@ def public_download(repo, metadata, current):
         return None
     original = (report.get("research_snapshot") or {}).get("source_snapshot")
     frozen = SourceSnapshot.model_validate(original) if original else None
+    documents, evidence = research.get("documents", []), research.get("evidence", [])
+    if research.get("schema_version") == "2.0" and any("source_id" not in row for row in evidence):
+        # V2 passages identify their source through a document in this report.
+        # Only the validated contract guarantees a unique readable document for
+        # every passage. Otherwise the unknown source must still be withheld.
+        try:
+            ResearchOutcome.model_validate(research)
+        except ValidationError:
+            pass
+        else:
+            evidence = ()
     rights = {}
-    for entry in [*research.get("documents", []), *research.get("evidence", [])]:
+    for entry in [*documents, *evidence]:
         key = entry.get("source_id")
         if key not in rights:
             rights[key] = bool(frozen and effective_permissions(key, frozen, current)["redistribute"])

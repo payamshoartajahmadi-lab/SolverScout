@@ -1,14 +1,18 @@
 """Network fixtures with the real loopback worker and isolated numeric processes."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from time import monotonic, sleep
+from unittest.mock import Mock
 from uuid import uuid4
 
 import httpx
 
+from p_mc_optimizer.research.contracts import SourceSnapshot
 from p_mc_optimizer.research.fetch import DocumentFetcher
+from p_mc_optimizer.research.publication import public_download
 from p_mc_optimizer.research.transport import ResearchError, Response
 from p_mc_optimizer.workflow.worker import run_claimed
 from test_llm_gateway import _PROFILE_SETTINGS, _TEST_KEY, checked, completion
@@ -19,6 +23,9 @@ SOURCE = {
     "path_prefixes": ["/manual"], "source_kind": "official_docs", "enabled": True,
 }
 SEARCH_KEY = "TEST_FIXTURE_SEARCH_CREDENTIAL"
+PUBLISHABLE = {**SOURCE, "permissions": {
+    "fetch": True, "store": True, "send_to_model": True, "redistribute": True,
+}}
 QUERY = "continuous bounded derivative free optimization swarm methods"
 
 
@@ -141,6 +148,38 @@ def run_job(repo, client, address, token, payload):
     return job_id, checked(client.get(f"/jobs/{job_id}"))
 
 
+def test_v2_export_requires_valid_document_links_and_both_source_grants():
+    granted = SourceSnapshot(revision=1, sources=[PUBLISHABLE])
+    legacy = SourceSnapshot(revision=2, sources=[SOURCE])
+    doc = dict(document_id="doc", source_id="methods", requested_url="https://methods.example.test/manual/a",
+               final_url="https://methods.example.test/manual/a", fetch_status="read", parser_version="test",
+               fetched_at="2026-01-01T00:00:00Z", validated_at="2026-01-01T00:00:00Z",
+               content_type="text/html", content_level="documentation", bytes_sha256="b"*64, text_sha256="a"*64)
+    passage = dict(document_id="doc", evidence_id="ev", start=0, end=9, text="Grey Wolf")
+
+    def download(frozen=granted, current=granted, documents=None, row=passage):
+        research = dict(schema_version="2.0", status="completed",
+                        documents=[doc] if documents is None else documents, evidence=[row])
+        report = {"research": research, "research_snapshot": {"source_snapshot": frozen.model_dump(mode="json")}}
+        original = deepcopy(report)
+        repo = Mock()
+        repo.get_report.return_value = {"report": report}
+        data = public_download(repo, {"kind": "research_json", "job_id": "job"}, current)
+        repo.get_report.assert_called_once_with("job")
+        assert report == original
+        return data
+
+    assert download() is None
+    for data in (
+        download(frozen=legacy), download(current=legacy), download(documents=[]),
+        download(documents=[doc, doc]), download(row={**passage, "document_id": "foreign"}),
+        download(documents=[{**doc, "content_level": "snippet"}]),
+        download(documents=[{**doc, "source_id": "other"}]), download(row={**passage, "end": 10}),
+    ):
+        assert json.loads(data)["content_withheld"] == "REDISTRIBUTION_NOT_ALLOWED"
+        assert b"Grey Wolf" not in data
+
+
 def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
     """FLOW-07. The v2 Explainer passes the existing schema over the real adapter."""
     search = SearchFixture()
@@ -155,11 +194,8 @@ def test_v2_web_and_catalog_policies_use_real_pilot_evidence(tmp_path):
         sources = checked(client.get("/settings/research-sources"))
         # This synthetic document is used to test the full HTML export. Legacy
         # SOURCE alone allows local use but grants no republication rights.
-        publishable = {**SOURCE, "permissions": {
-            "fetch": True, "store": True, "send_to_model": True, "redistribute": True,
-        }}
         source_snapshot = checked(client.put("/settings/research-sources", json={
-            "expected_revision": sources["revision"], "sources": [publishable],
+            "expected_revision": sources["revision"], "sources": [PUBLISHABLE],
         }))
         revision = profile["profile"]["revision"]
         target = {"revision": revision, "generation": profile["credential_generation"]}
