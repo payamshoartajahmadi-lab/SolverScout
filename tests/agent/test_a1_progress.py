@@ -147,3 +147,45 @@ def test_historical_v1_results_visible_without_an_unbound_decision():
     assert summary["result"]["selected"]["objective_value"] == 99.1
     assert summary["stages"][-2]["usage"]["objective_evaluations"] == 300
     assert db.dump(facts) == original
+
+
+def test_pilots_must_match_job_seed_not_only_each_other():
+    with scenario.fixture(pilots=True) as conn:
+        job = db.get_job(conn, scenario.JOB)
+        job["base_seed"] += 1
+        db.update_job(conn, job)
+        _stopped(_observation(conn))
+
+
+@pytest.mark.parametrize("key", ["cancel_requested", "status"])
+def test_missing_job_state_is_a_stop_not_an_exception(key):
+    with scenario.fixture() as conn:
+        job = db.get_job(conn, scenario.JOB)
+        del job[key]
+        conn.execute("UPDATE agent_jobs SET document=?", (db.dump(job),))
+        _stopped(_observation(conn))
+
+
+def test_reordered_verification_cannot_appear_to_precede_main():
+    with scenario.fixture() as conn:
+        conn.execute("UPDATE agent_refs SET rowid=-1 WHERE kind='execution_plan' "
+                     "AND json_extract(payload,'$.phase')='verification'")
+        conn.execute("UPDATE agent_refs SET digest='damaged' WHERE kind='verification'")
+        _stopped(_observation(conn))
+
+
+@pytest.mark.parametrize("second_target,damaged", [("main", False), ("main", True), ("pilot-0", False)])
+def test_additional_check_does_not_mask_or_invalidate_main(monkeypatch, second_target, damaged):
+    with scenario.fixture(pilots=True) as conn:
+        first, = db.refs(conn, scenario.JOB, "verification")
+        job = db.get_job(conn, scenario.JOB)
+        model = db.get_ref(conn, scenario.JOB, job["active_problem_ref"], {"problem"})
+        candidate = next(c for c in db.refs(conn, scenario.JOB, "candidate") if c["invocation_id"] == second_target)
+        reserve = scenario._reserve
+        monkeypatch.setattr(scenario, "_reserve", lambda c, _, tool: reserve(c, "second-check", tool))
+        scenario._check(conn, job, model, candidate)
+        if damaged:
+            conn.execute("DELETE FROM agent_refs WHERE ref=?", (first["ref"],))
+            _stopped(_observation(conn))
+        else:
+            assert _observation(conn)["action"] == "switch"

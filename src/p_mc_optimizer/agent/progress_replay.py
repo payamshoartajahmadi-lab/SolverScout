@@ -44,7 +44,11 @@ def _check_settlements(conn, identity, plans, trace):
     recorded = {ref for ref, tool in conn.execute(
         "SELECT id,tool FROM agent_invocations WHERE job=?", (identity,)) if tool in ae.COMPUTE}
     _require(owners == recorded and len(owners) == len(plans), "P7_RESERVATION_CONFLICT")
+    prior = {}
     for plan in plans:
+        _require(plan["prior_plan_ref"] == prior.get("ref")
+                 and plan["prior_plan_sha256"] == prior.get("sha256"), "P11_WRONG_BOUNDARY")
+        prior = plan
         ref, phase = plan["invocation_id"], plan["phase"]
         outcome = binding._settled_outcome(trace["outcomes"], plan)
         result = binding._terminal_invocation(conn, identity, ref, expected_tools[phase])
@@ -59,6 +63,17 @@ def _check_settlements(conn, identity, plans, trace):
                  and ae._count(usage["objective_evaluations"]) and 0 < usage["objective_evaluations"] <= plan["quota"]
                  and ae._number(usage["compute_seconds"]) and usage["compute_seconds"] <= plan["seconds"],
                  "P11_SETTLEMENT_MISMATCH")
+        if phase == "verification":
+            # A later recheck must not hide a missing or corrupted earlier record.
+            try:
+                check = db.get_ref(conn, identity, outcome.get("verification_ref"), {"verification"})
+            except db.RefError:
+                check = None
+            _require(check and binding._intact(check) and check["sha256"] == outcome["verification_sha256"]
+                     and check["execution_plan_ref"] == plan["ref"] and check["execution_plan_sha256"] == plan["sha256"]
+                     and check["invocation_id"] == ref and check["candidate_refs"] == outcome["candidate_refs"]
+                     and binding._record_data_matches(check, result["data"], "verification_ref"),
+                     "P11_MAIN_VERIFICATION_MISMATCH")
 
 
 def _bound_stage(conn, identity, problem, plan, trace, environment):
@@ -122,7 +137,7 @@ def _boundary(conn, job, problem, fixture, trace):
             _require(pilot["eligible"] == pilot_route["eligible"] == cards
                      and pilot_route["environment_fingerprint"] == pilot_route["frozen_environment_fingerprint"]
                      == route["environment_fingerprint"]
-                     and pilot["objective_sense"] == plan["objective_sense"]
+                     and pilot["objective_sense"] == plan["objective_sense"] and pilot["seed"] == job["base_seed"]
                      and card["catalog_hash"] == current["catalog_hash"]
                      and card.get("pilot_500_compatible") is True and pilot["quota"] >= _qualified(route, card),
                      "P7_COMPARISON_MISMATCH")
@@ -134,27 +149,26 @@ def _boundary(conn, job, problem, fixture, trace):
 
 
 def _check_main_verification(trace, main, run, result):
-    """A recorded post-main check must still attest to the main run, even if a pilot was better."""
+    """Require a verified main when checks exist, independent of additional pilot checks."""
     # _boundary permits only verification plans after main. Use those independent
     # reservations, not the presence of a (possibly deleted) verification record.
     checks = trace["plans"][trace["plans"].index(main) + 1:]
     if not checks:
         return
     expected = {}
+    links = (result or {}).get("verified", [])
+    verified = {link["candidate_ref"]: (link["verification_ref"], link["verification_sha256"]) for link in links}
     for check in checks:
         outcome = binding._settled_outcome(trace["outcomes"], check)
-        _require(outcome and outcome["binding_status"] == "BOUND" and outcome["candidate_refs"]
-                 and set(outcome["candidate_refs"]).issubset(run["candidate_refs"]),
+        _require(outcome and outcome["binding_status"] == "BOUND" and outcome["candidate_refs"],
                  "P11_MAIN_VERIFICATION_MISMATCH")
         for ref in outcome["candidate_refs"]:
             # result_binding retains the latest check per candidate.
             expected[ref] = (outcome["verification_ref"], outcome["verification_sha256"])
-    verified = {link["candidate_ref"]: (link["verification_ref"], link["verification_sha256"])
-                for link in (result or {}).get("verified", [])
-                if link["phase"] == "main" and link["plan_ref"] == main["ref"]
-                and link["plan_sha256"] == main["sha256"] and link["run_ref"] == run["ref"]
-                and link["run_sha256"] == run["sha256"]}
-    _require(expected == verified, "P11_MAIN_VERIFICATION_MISMATCH")
+    _require(expected.items() <= verified.items() and any(
+        link["phase"] == "main" and link["plan_ref"] == main["ref"] and link["plan_sha256"] == main["sha256"]
+        and link["run_ref"] == run["ref"] and link["run_sha256"] == run["sha256"]
+        and link["candidate_ref"] in expected for link in links), "P11_MAIN_VERIFICATION_MISMATCH")
 
 
 def _next_step(conn, job, problem, policy, fixture, trace, plan, route, evidence, result):
@@ -252,7 +266,7 @@ def replay(conn, job_id, policy):
     # covers the original state even for stops that did not consume a seed.
     fixture = job["progress_fixture"]
     trace["progress_context"] = {
-        "status": job["status"], "cancel_requested": job["cancel_requested"],
+        "status": job.get("status"), "cancel_requested": job.get("cancel_requested"),
         "previous_switches": fixture.get("previous_switches"), "next_seed": fixture.get("next_seed"),
     }
     trace["progress_observation"] = _observe(conn, job, problem, policy, trace, result)
