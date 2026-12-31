@@ -15,7 +15,7 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
-from . import adaptive_execution, catalog_inventory, selector_observation
+from . import adaptive_execution, catalog_inventory, paired_comparison, selector_observation
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -246,6 +246,7 @@ class Engine:
             self.tool_message(conn, identity, call_id, result)
         db.message(conn, identity, db.new_id(), {"role": "user", "content": comment, "purpose": "formulation_revision"})
         job["pending_batch"] = None
+        job.pop("pending_comparison_sha256", None)
 
     def cancel(self, identity):
         with self.repo.transaction() as conn:
@@ -646,6 +647,8 @@ class Engine:
                 return self.contract_failure(conn, job, code, details=details)
             if reply.get("tool_calls"):
                 db.message(conn, identity, call_id, reply)
+                if paired_comparison.proposal(reply["tool_calls"]) is not None:
+                    job["pending_comparison_sha256"] = db.digest(reply["tool_calls"])
                 job.update(pending_batch=call_id, last_contract_error=None, contract_repeats=0)
                 db.update_job(conn, job)
                 return "tools"
@@ -664,8 +667,33 @@ class Engine:
         backend = job.get("python_backend", "docker")
         with self.repo.connect() as conn:
             batch = next(row for row in db.messages(conn, identity) if row["id"] == job["pending_batch"])
+        try:
+            paired = paired_comparison.expand(job, batch["tool_calls"])
+        except db.RefError as error:
+            # A pair cannot share a turn with another action. Reject the entire
+            # native batch before it can mutate the active problem or spend FE.
+            with self.repo.transaction() as conn:
+                job = db.get_job(conn, identity)
+                for item in batch["tool_calls"]:
+                    function, key = item["function"], item["id"]
+                    result = self.sanitize(rejection(function["name"], None, error.code, error.message_fa, error.details))
+                    conn.execute("INSERT OR IGNORE INTO agent_unadmitted VALUES(?,?,?,?)",
+                                 (identity, batch["id"], key, db.dump(result)))
+                    adaptive_execution.record_unadmitted(conn, job, batch["id"], key, function["name"],
+                                                         function["arguments"], error.code)
+                    self.tool_message(conn, identity, key, result)
+                job["pending_batch"] = None
+                job.pop("pending_comparison_sha256", None)
+                db.update_job(conn, job)
+                return "stop" if self.stop_if_needed(conn, job) else "model"
+
+        def respond(conn, key, result):
+            if not paired:
+                self.tool_message(conn, identity, key, result)
+
         clarification = None
-        for provider_call in batch["tool_calls"]:
+        for provider_call in paired or batch["tool_calls"]:
+            pair = provider_call["comparison_pair"] if paired else None
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
             raw_args = provider_call["function"]["arguments"]
@@ -689,10 +717,15 @@ class Engine:
                     (identity, batch["id"], call_id)).fetchone()
                 if old:
                     if old["result"] and not self.has_batch_reply(conn, identity, batch["id"], call_id):
-                        self.tool_message(conn, identity, call_id, json.loads(old["result"]))
+                        respond(conn, call_id, json.loads(old["result"]))
                     continue
                 if old_unadmitted:
                     continue
+                if pair and pair["position"] == 2:
+                    if self.stop_if_needed(conn, job):
+                        return "stop"
+                    if not adaptive_execution.completed_pair_pilot(conn, identity, batch["id"], pair):
+                        break
                 if tool == "run_solver":
                     try:
                         raw_args = resolve_card_arguments(conn, job, raw_args, self.executor)
@@ -728,7 +761,7 @@ class Engine:
                     conn.execute("INSERT INTO agent_unadmitted VALUES(?,?,?,?)",
                                  (identity, batch["id"], call_id, db.dump(result)))
                     adaptive_execution.record_unadmitted(conn, job, batch["id"], call_id, tool, raw_args, reason)
-                    self.tool_message(conn, identity, call_id, result)
+                    respond(conn, call_id, result)
                     continue
                 invocation_id = db.new_id()
                 reason = review_error.code if review_error is not None else None
@@ -831,6 +864,8 @@ class Engine:
                     ordinal = job["ordinal"]
                     job["ordinal"] += 1
                 arguments = {"raw": raw_args, "runtime_binding": binding}
+                if pair:
+                    arguments["comparison_pair"] = pair
                 if catalog_configuration is not None:
                     arguments["catalog_configuration"] = catalog_configuration
                 if profile_association is not None:
@@ -887,7 +922,7 @@ class Engine:
                         selector_observation.record_outcome(conn, identity, invocation_id, result)
                     adaptive_execution.settle(conn, job, invocation_id)
                     clarification = clarification or routing_clarification(result)
-                    self.tool_message(conn, identity, call_id, result)
+                    respond(conn, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="rejected")
                     continue
                 if profile_reuse is not None:
@@ -898,7 +933,7 @@ class Engine:
                     ).model_dump(mode="json"))
                     conn.execute("UPDATE agent_invocations SET status='succeeded',result=? WHERE id=?",
                                  (db.dump(result), invocation_id))
-                    self.tool_message(conn, identity, call_id, result)
+                    respond(conn, call_id, result)
                     db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status="succeeded")
                     continue
                 db.event(conn, identity, "tool_started", tool=tool, invocation_id=invocation_id)
@@ -909,6 +944,8 @@ class Engine:
                 call = {"tool": tool, "id": invocation_id, "message_id": batch["id"], "arguments": reviewed_args,
                         "timeout": limit, "ordinal": ordinal, "runtime_binding": binding,
                         "catalog_configuration": catalog_configuration}
+                if pair:
+                    call["comparison_pair"] = pair
                 if profile_association is not None:
                     call["profile_association"] = profile_association
                 if allocation_fe is not None:
@@ -939,15 +976,22 @@ class Engine:
                              (result["status"], db.dump(result), result["status"], invocation_id))
                 selector_observation.record_outcome(conn, identity, invocation_id, result)
                 adaptive_execution.settle(conn, job, invocation_id)
-                self.tool_message(conn, identity, call_id, result)
+                respond(conn, call_id, result)
                 db.update_job(conn, job)
                 db.event(conn, identity, "tool_finished", tool=tool, invocation_id=invocation_id, status=result["status"])
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
-            job["pending_batch"] = None
+            if not paired:
+                job["pending_batch"] = None
             if self.usage(conn, job)["unknown_compute_calls"]:
+                # Keep a paired request pending until reconciliation, then publish one reply.
                 self.finish(conn, job, "interrupted", "tool_outcome_unknown")
                 return "stop"
+            if paired:
+                result = paired_comparison.result(conn, job, batch["id"], paired)
+                self.tool_message(conn, identity, paired[0]["id"], self.sanitize(result))
+                job.pop("pending_comparison_sha256", None)
+                job["pending_batch"] = None
             if self.stop_if_needed(conn, job):
                 return "stop"
             if clarification is not None:

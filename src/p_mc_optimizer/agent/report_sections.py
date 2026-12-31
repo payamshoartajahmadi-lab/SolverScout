@@ -815,6 +815,11 @@ def render_adaptive_execution(facts):
             ("سهم زمان (ثانیه)", _literal(row.get("seconds"))),
             ("علت تصمیم", _structured_value(row.get("reason_code", row.get("reason_codes")))),
         ]
+        pair = row.get("comparison_pair")
+        if row.get("phase") == "comparison" and isinstance(pair, dict):
+            fields.append(("ترتیب در درخواست مشترک", _literal(pair.get("position"))))
+            if pair.get("position") == 1:
+                fields.append(("دلیل مقایسه از دید عامل", _text(pair.get("reason"))))
         if source := row.get("input_binding"):
             fields += [("نقطهٔ آغاز پالایش (x0)", _structured_value(source.get("x0"))),
                        ("ترتیب متغیرها", _structured_value(source.get("variable_order"))),

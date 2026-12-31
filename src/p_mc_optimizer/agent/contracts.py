@@ -124,6 +124,31 @@ class AdaptiveStage(Contract):
         return self
 
 
+CARD_PATTERN = r"^card_[0-9a-f]{20}$"
+CardRef = Annotated[str, Field(pattern=CARD_PATTERN)]
+
+
+class PairedComparison(Contract):
+    """Two ordered, qualified Catalog cards. Each pilot receives the full stated limits."""
+    schema_version: Literal["agent.comparison/1"] = "agent.comparison/1"
+    card_refs: list[CardRef] = Field(min_length=2, max_length=2, json_schema_extra={"uniqueItems": True})
+    reason: str = Field(min_length=1, max_length=400, pattern=r"\S")
+    evaluation_limit: int = Field(ge=1, le=1000000)
+    time_limit_seconds: Positive = Field(le=60)
+
+    @model_validator(mode="after")
+    def distinct_cards(self):
+        if self.card_refs[0] == self.card_refs[1]:
+            raise ValueError("Two distinct cards are required")
+        return self
+
+
+class ComparisonRequest(Contract):
+    problem_ref: Ref
+    comparison: PairedComparison
+    profile_ref: Ref | None = None
+
+
 class RunSolver(ProblemInput):
     solver_id: Ref
     config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
@@ -228,13 +253,17 @@ def tool_definitions(*, configuration_policy="off", execution_policy="off", fixe
             schema["required"].remove("solver_id")
             if not schema["required"]:
                 del schema["required"]
-            card = {"type": "string", "pattern": "^card_[0-9a-f]{20}$"}
+            card = {"type": "string", "pattern": CARD_PATTERN}
             schema["properties"]["card_ref"] = {
                 **card, "description": "Use with the active problem_ref instead of copying solver_id/config_id."
             }
             schema["$defs"]["AdaptiveStage"]["properties"]["peer_card_ref"] = {
                 **card, "description": "Exact other Catalog card for phase comparison instead of peer_solver_id/peer_config_id."
             }
+            if execution_policy == "adaptive_v1" and not fixed_method_requested:
+                schema["properties"]["comparison"] = PairedComparison.model_json_schema()
+                description += (" Optional paired comparison: send only problem_ref and comparison in one tool call, "
+                                "plus profile_ref only for the first matching card. No other calls in that turn.")
         if name == "run_solver" and configuration_policy == "off":
             schema["properties"].pop("profile_ref", None)
         if name == "run_solver" and (execution_policy != "adaptive_v1" or fixed_method_requested):

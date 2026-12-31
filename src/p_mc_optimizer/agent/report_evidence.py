@@ -137,6 +137,9 @@ def selection_evidence(facts, identity):
         if plan.get("kind") != "execution_plan" or not adaptive_binding._intact(plan):
             continue
         stage.update(_pick(plan, "quota", "seconds", "seed", "reason_code"))
+        pair = plan.get("comparison_pair")
+        if plan["phase"] == "comparison" and isinstance(pair, dict) and pair.get("position") == 1:
+            data["comparison_reason"] = pair["reason"]
         if plan.get("chosen"):
             stage["planned"] = _pick(plan["chosen"], "solver_id", "config_id")
         if plan.get("reason_code") == "COMPARISON_WINNER_MAIN" and plan.get("comparison_winner"):
