@@ -1,5 +1,7 @@
 # A4 در SolverScout | سازگاری اجرای دستی، عامل و تاریخچه
 
+[بازبینی تکمیلی و نتایج پنج کمپین پذیرش زنده](A4_LIVE_ACCEPTANCE_FA.md)
+
 **A4 — READY_FOR_REVIEW** · بازبینی داخلی آفلاین · `product/a4-legacy-compatibility`
 
 ## نتیجهٔ بازبینی پیش از انتشار شاخه

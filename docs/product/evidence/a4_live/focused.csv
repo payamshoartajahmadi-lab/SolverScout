@@ -1,0 +1,86 @@
+module,test,result
+tests.agent.test_a4_review_protocol,test_plain_confirmation_repaired_then_only_approved_revision_runs,PASS
+tests.agent.test_a4_review_protocol,test_ordinary_questions_still_wait_for_user[missing-bound],PASS
+tests.agent.test_a4_review_protocol,test_ordinary_questions_still_wait_for_user[confirm-one-value],PASS
+tests.agent.test_a4_review_protocol,test_ordinary_questions_still_wait_for_user[review-disabled],PASS
+tests.agent.test_a4_review_protocol,test_repeated_textual_approval_has_bounded_feedback_and_no_implicit_consent,PASS
+tests.agent.test_a4_review_protocol,test_registered_review_uses_active_ref_after_revision_request,PASS
+tests.agent.test_a4_tool_feedback,test_invalid_power_reaches_next_request_and_can_be_corrected[objectives.0.expression-False],PASS
+tests.agent.test_a4_tool_feedback,test_invalid_power_reaches_next_request_and_can_be_corrected[objectives.0.expression-True],PASS
+tests.agent.test_a4_tool_feedback,test_invalid_power_reaches_next_request_and_can_be_corrected[constraints.0.rhs-False],PASS
+tests.agent.test_a4_tool_feedback,test_invalid_power_reaches_next_request_and_can_be_corrected[constraints.0.rhs-True],PASS
+tests.agent.test_a4_tool_feedback,test_valid_contract_cannot_bypass_guard_or_echo_exception[guard_error0-INVALID_TOOL_ARGUMENTS],PASS
+tests.agent.test_a4_tool_feedback,test_valid_contract_cannot_bypass_guard_or_echo_exception[guard_error1-CAMPAIGN_STOPPED],PASS
+tests.agent.test_a4_tool_feedback,test_valid_contract_cannot_bypass_guard_or_echo_exception[guard_error2-LIMIT_EXCEEDED],PASS
+tests.agent.test_a4_tool_feedback,test_power_diagnostic_before_formal_review_preserves_specific_repair,PASS
+tests.agent.test_a4_tool_feedback,test_campaign_executable_rejection_distinguishes_schema_from_invalid_syntax,PASS
+tests.agent.test_answer_json,test_saved_l3_only_repairs_tex_escaping,PASS
+tests.agent.test_answer_json,test_only_single_unescaped_tex_in_math_is_changed[\\(\\frac{a}{b}\\times\\beta\\)-\\(\\frac{a}{b}\\times\\beta\\)],PASS
+tests.agent.test_answer_json,test_only_single_unescaped_tex_in_math_is_changed[\\\\(a\\in B\\\\)-\\(a\\in B\\)],PASS
+tests.agent.test_answer_json,test_only_single_unescaped_tex_in_math_is_changed[\\\\[x\\]\\n\\(y\\\\)-\\[x\\]\n\\(y\\)],PASS
+tests.agent.test_answer_json,"test_only_single_unescaped_tex_in_math_is_changed[\\""quoted\\"" \\u03C0 \\[\\sqrt{x} \\\\leq 5\\]-""quoted"" \u03c0 \\[\\sqrt{x} \\leq 5\\]]",PASS
+tests.agent.test_answer_json,test_only_single_unescaped_tex_in_math_is_changed[abc\\\\def \\(x\\) \\\\(y\\\\)-abc\\def \\(x\\) \\(y\\)],PASS
+tests.agent.test_answer_json,test_valid_json_is_always_preserved[\\\\(x\\\\)],PASS
+tests.agent.test_answer_json,test_valid_json_is_always_preserved[\\\\(\\\\frac{1}{2}\\\\)],PASS
+tests.agent.test_answer_json,test_valid_json_is_always_preserved[\\n\\t\\u0645\\\\alpha],PASS
+tests.agent.test_answer_json,test_valid_json_is_always_preserved[\\f\\r\\n],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\q],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\in],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\]],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\[ \\]],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\[y\\]\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\\\\\(x\\\\\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\u005C)\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\f\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\u0000\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\) unmatched \\[],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[bad \\q \\(x\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(x\\) \\q],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(\\bogus\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(\\q\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[\\(\\uZZZZ\\)],PASS
+tests.agent.test_answer_json,test_unbalanced_or_unrelated_escapes_are_not_recovered[text18],PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_markdown"":""\\(x\\)""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""ask_user"",""message_fa"":""\\(x\\)""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_type"":""computed_result"",""answer_markdown"":""\\(x\\)""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""answer_markdown"":""\\(x\\)"",""kind"":""final"",""answer_type"":""conceptual"",""problem_ref"":""\\(z\\)""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""answer_markdown"":""\\(x\\)"",""kind"":""final"",""answer_type"":""conceptual"",""problem_ref"":""bad\\q""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""answer_markdown"":""\\(x\\)"",""kind"":""final"",""answer_type"":""conceptual"",""source_refs"":[NaN]}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_type"":""conceptual"",""answer_markdown"":""\\(x\\)"",""kind"":""final""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_type"":""conceptual"",""answer_markdown"":""\\(x\\)"",""answer_markdown"":""override""}]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_type"":""conceptual"",""answer_markdown"":""\\(x\\)""} trailing]",PASS
+tests.agent.test_answer_json,"test_strict_envelope_and_schema_are_not_relaxed[{""kind"":""final"",""answer_type"":""conceptual"",""answer_markdown"":""\\(x\\)""]",PASS
+tests.agent.test_answer_json,test_strict_envelope_and_schema_are_not_relaxed[raw10],PASS
+tests.agent.test_answer_json,test_repair_cannot_bypass_byte_limit,PASS
+tests.agent.test_fixed_review_budget,test_review_reissues_card_and_preserves_verification_and_final[direct-card],PASS
+tests.agent.test_fixed_review_budget,test_review_reissues_card_and_preserves_verification_and_final[confirmation-and-stale-card],PASS
+tests.agent.test_fixed_review_budget,test_fixed_reserve_enforced_even_if_model_ignores_offered_tools[2-10-run_solver-FIXED_METHOD_RESERVE_REQUIRED],PASS
+tests.agent.test_fixed_review_budget,test_fixed_reserve_enforced_even_if_model_ignores_offered_tools[4-1-run_solver-FIXED_METHOD_RESERVE_REQUIRED],PASS
+tests.agent.test_fixed_review_budget,test_fixed_reserve_enforced_even_if_model_ignores_offered_tools[3-10-list_capabilities-FIXED_METHOD_RESERVE_REQUIRED],PASS
+tests.agent.test_fixed_review_budget,test_fixed_reserve_enforced_even_if_model_ignores_offered_tools[2-10-register_problem-FIXED_METHOD_RESERVE_REQUIRED],PASS
+tests.agent.test_fixed_review_budget,test_fixed_reserve_enforced_even_if_model_ignores_offered_tools[1-10-verify_solution-FINAL_RESPONSE_RESERVED],PASS
+tests.agent.test_model_refs,test_bind_only_explicit_reference_fields_before_any_tool_in_the_turn,PASS
+tests.agent.test_model_refs,test_unknown_reference_never_guesses_active_or_foreign_and_feedback_is_actionable,PASS
+tests.agent.test_model_refs,test_alias_paired_request_native_hash_and_two_independent_charges,PASS
+tests.agent.test_model_refs,test_alias_review_restart_solve_verify_math_at_last_send[run_1],PASS
+tests.agent.test_model_refs,test_alias_review_restart_solve_verify_math_at_last_send[candidate_1],PASS
+tests.agent.test_model_refs,test_malformed_math_cannot_authorize_a_fabricated_result,PASS
+tests.agent.test_model_refs,test_old_problem_alias_never_redirects_and_invalid_final_offers_live_names,PASS
+tests.agent.test_model_refs,test_large_context_keeps_aliases_and_links_without_mutating_records,PASS
+tests.agent.test_review_cards,test_only_successfully_delivered_current_card_resolves_and_remains_eligible,PASS
+tests.agent.test_review_cards,test_implicit_selection_uses_the_bound_configuration_not_the_current_default,PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[no_review],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[old_job],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[other_method],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[wrong_config],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[predecessor],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[wrong_hash],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[tampered_problem],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[not_active],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[approved],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[runtime],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[ambiguous],PASS
+tests.agent.test_review_cards,test_no_reissue_without_an_exact_reviewed_pair_and_valid_successor[discovery_error],PASS
