@@ -4,6 +4,7 @@ import pytest
 
 from p_mc_optimizer.agent import storage as db
 from p_mc_optimizer.agent.assistant import _job_evidence, _selection_evidence
+from p_mc_optimizer.agent.workspace_read import presentation_from_report
 from scripts import p11_replay as scenario
 
 
@@ -83,3 +84,51 @@ def test_selected_copy_cannot_change_the_identity_of_the_verified_stage():
     info = _selection_evidence(facts, scenario.JOB)
     assert not info.get("result", {}).get("selected")
     assert info["stages"][0]["run"]["solver_id"] == scenario.DE
+
+
+@pytest.mark.parametrize("change", [
+    "clean", "objective", "solution", "candidate", "validation", "missing_selected",
+    "missing_binding", "problem", "active_ref",
+])
+def test_chat_checks_the_presented_copy_and_adaptive_problem_before_use(change):
+    with scenario.fixture() as conn:
+        job = db.get_job(conn, scenario.JOB)
+        facts = scenario.read_case(scenario.policy())
+        facts["workspace"] = {"submitted": {"text": "synthetic", "files": []}}
+        view = facts["presentation"] = presentation_from_report(facts, {}, "final_answer")
+        if change == "objective":
+            view["objective_values"] = [-123]
+        elif change == "solution":
+            view["solution"] = {"a": 234}
+        elif change == "candidate":
+            view["presented_candidate_ref"] = "foreign"
+        elif change == "validation":
+            view["feasible"] = False
+        elif change in ("missing_selected", "missing_binding"):
+            if change == "missing_selected":
+                facts["result_binding"].pop("selected")
+            else:
+                facts.pop("result_binding")
+            next(r for r in facts["records"] if r["kind"] == "run").update(solver_id="invalid-method")
+        elif change == "problem":
+            facts["problem"]["problem"]["objectives"][0]["expression"] = "foreign_expression"
+        elif change == "active_ref":
+            job["active_problem_ref"] = "newer-version"
+        job["report"] = dict(job_id=scenario.JOB, termination_reason="final_answer", narrative_origin="llm",
+                             answer_markdown="saved answer", facts=facts,
+                             usage=dict(evaluation_coverage="complete", known_objective_evaluations=301))
+        db.update_job(conn, job)
+        before = db.get_job(conn, scenario.JOB)
+        state = _job_evidence(conn, scenario.JOB)
+        assert db.get_job(conn, scenario.JOB) == before
+        assert state["usage"]["total_objective_evaluations"] == 301
+        if change == "clean":
+            assert state["validation_status"] == "passed"
+            assert state["objective_values"] == [99.1]
+            assert state["solution"] == {"a": 0.0, "z": 9.91}
+            return
+        assert state["validation_status"] == "unavailable"
+        assert not {"method", "objective_values", "solution", "narrative", "feasible"}.intersection(state)
+        assert "invalid-method" not in db.dump(state)
+        if change in ("problem", "active_ref"):
+            assert not state.get("formulation") and not state.get("method_selection")

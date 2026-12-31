@@ -15,7 +15,7 @@ from . import adaptive_binding, storage as db
 from .contracts import Budget, Contract
 from .feedback import response_outcome
 from .model_usage import update_provenance
-from .workspace_read import event_rows, presentation_from_report, workspace_snapshot
+from .workspace_read import evaluation_usage, event_rows, presentation_from_report, verification_summary, workspace_snapshot
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 
@@ -110,6 +110,16 @@ def _selected_is_bound(facts, selected, records, settled):
         verification, _ = settled[selected["verification_ref"]]
         candidate = records[selected["candidate_ref"]]
         row = facts["selected"]
+        if "presentation" in facts:
+            cached = facts["presentation"]
+            expected = {
+                "problem_ref": facts["problem_ref"], "presented_candidate_ref": candidate["ref"],
+                "presented_run_ref": run["ref"], "solution": candidate.get("solution", candidate.get("values")),
+                "objective_values": row["check"]["objective_values"],
+                **verification_summary(row["check"], candidate, run),
+            }
+            if not isinstance(cached, dict) or db.digest(_pick(cached, *expected)) != db.digest(expected):
+                return False
         return (run["kind"] == "run" and verification["kind"] == "verification"
                 and selected["phase"] == plan["phase"] and selected["plan_ref"] == plan["ref"]
                 and selected["plan_sha256"] == plan["sha256"]
@@ -126,7 +136,7 @@ def _selected_is_bound(facts, selected, records, settled):
                 and row["candidate"] == candidate and row["run"] == run
                 and verification["sha256"] == selected["verification_sha256"]
                 and adaptive_binding._link(row) == selected)
-    except (KeyError, TypeError, IndexError):
+    except (KeyError, TypeError, IndexError, ValueError, OverflowError):
         return False
 
 
@@ -206,7 +216,9 @@ def _selection_evidence(facts, identity):
     binding = facts.get("result_binding") or {}
     if current(binding):
         selected = binding.get("selected")
-        if not selected or _selected_is_bound(facts, selected, records, settled):
+        if ((not selected and binding.get("status") == "NO_VERIFIED_CANDIDATE" and not facts.get("selected"))
+                or (selected and binding.get("status") == "VERIFIED"
+                    and _selected_is_bound(facts, selected, records, settled))):
             data["result"] = _pick(binding, "status", "refinement_decision", "reason_code")
             if selected:
                 data["result"]["selected"] = _pick(selected, "phase", "solver_id", "config_id", "objective_value")
@@ -285,6 +297,32 @@ def _job_evidence(conn, identity):
         "issues": _issues(conn, identity, events),
     }
     if report:
+        plans = (facts.get("execution_trace") or {}).get("plans", [])
+        adaptive = "result_binding" in facts or any(
+            plan.get("phase") in adaptive_binding.ADAPTIVE_PHASES and plan.get("problem_ref") == facts.get("problem_ref")
+            for plan in plans)
+        problem = facts.get("problem") or {}
+        invalid_problem = adaptive and (
+            not problem.get("ref") or problem["ref"] != facts.get("problem_ref")
+            or (job.get("active_problem_ref") and job["active_problem_ref"] != problem["ref"])
+            or not problem.get("problem") or db.digest(problem["problem"]) != problem.get("sha256"))
+        selection = {} if invalid_problem else _selection_evidence(facts, identity)
+        if selection:
+            state["method_selection"] = _bounded(selection, 6000)
+        if invalid_problem:
+            state.pop("formulation", None)
+        cached = facts.get("presentation") or {}
+        has_answer = (facts.get("selected") or (facts.get("result_binding") or {}).get("selected")
+                      or cached.get("presented_candidate_ref") or cached.get("validation_status") == "passed"
+                      or cached.get("objective_values") or cached.get("solution"))
+        state["usage"] = _pick(evaluation_usage(report["usage"], facts.get("steps") or ()),
+                               "live_api_attempts", "offline_model_calls", "total_objective_evaluations",
+                        "observed_solve_callbacks", "observed_verification_callbacks", "evaluation_coverage",
+                        "known_profile_objective_evaluations", "unknown_profile_objective_evaluations",
+                        "known_solver_objective_evaluations", "known_verification_objective_evaluations")
+        if invalid_problem or (adaptive and has_answer and not selection.get("result", {}).get("selected")):
+            state["validation_status"] = "unavailable"
+            return state
         view = presentation_from_report(facts, report["usage"], report["termination_reason"])
         method = next((m for m in view["methods"] if m["ref"] == view.get("presented_run_ref")), {})
         state.update(
@@ -293,21 +331,8 @@ def _job_evidence(conn, identity):
             method=_pick(method, "name", "library", "method_origin", "execution_path", "backend",
                          "solver_version", "config_id", "effective_config_id"),
             solution=_bounded(view.get("solution"), 4000),
-            usage=_pick(view["usage"], "live_api_attempts", "offline_model_calls", "total_objective_evaluations",
-                        "observed_solve_callbacks", "observed_verification_callbacks", "evaluation_coverage",
-                        "known_profile_objective_evaluations", "unknown_profile_objective_evaluations",
-                        "known_solver_objective_evaluations", "known_verification_objective_evaluations"),
             narrative_origin=report["narrative_origin"], narrative=_bounded(report["answer_markdown"], 6000),
         )
-        selection = _selection_evidence(facts, identity)
-        if selection:
-            state["method_selection"] = _bounded(selection, 6000)
-        if ((facts.get("result_binding") or {}).get("selected")
-                and not selection.get("result", {}).get("selected")):
-            for key in ("method", "solution", "objective_values", "narrative", "feasible", "optimality_evidence",
-                        "verification_level", "verification_limit_fa", "answer_type"):
-                state.pop(key, None)
-            state["validation_status"] = "unavailable"
     return state
 
 
