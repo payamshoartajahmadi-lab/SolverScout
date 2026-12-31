@@ -1,0 +1,356 @@
+{
+  "tested_sha": "cc1b9b9eb11a98da393a92245995e7e5d9122f02",
+  "branch": "product/a4-legacy-compatibility",
+  "modules": 173,
+  "selected": 2119,
+  "passed": 2115,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 2082,
+  "groups": 13,
+  "live_calls": 0,
+  "status": "READY_FOR_REVIEW",
+  "preserved_results": true,
+  "fixture_checks": 46,
+  "active_versions": 4,
+  "replays": 2,
+  "replay_cases_per_pass": 15,
+  "applied": 0,
+  "stored_reports": 48,
+  "retained_selected": 31,
+  "focused_decision_tests": 212,
+  "focused_a1": 161,
+  "connection_tests": 0,
+  "real_performance_matrix": false,
+  "base_sha": "c617ab653c9d929da21449b518668d550f946395",
+  "added_tests": {
+    "test_a4_cli": 12,
+    "test_a4_inventory": 9,
+    "test_a4_recovery": 6,
+    "test_a4_reports": 4,
+    "test_a4_routes": 6
+  },
+  "api_contract": {
+    "A3": "c617ab653c9d929da21449b518668d550f946395",
+    "A4": "cc1b9b9eb11a98da393a92245995e7e5d9122f02",
+    "paths": 68,
+    "methods": 83,
+    "groups": {
+      "legacy": 12,
+      "agent": 19,
+      "internal": 2,
+      "support": 50
+    },
+    "same_canonical_openapi": true,
+    "sha256": "d2288b4129cbc5944599b43e7804cad066c882e1f2421cd22f308818436778b4",
+    "http_calls": 0
+  },
+  "rollback": {
+    "status": "PASS",
+    "scope": "synthetic_same_schema_rollback",
+    "commits": {
+      "A3": "c617ab653c9d929da21449b518668d550f946395",
+      "A4": "cc1b9b9eb11a98da393a92245995e7e5d9122f02"
+    },
+    "distinct_commits": true,
+    "cases": [
+      {
+        "order": [
+          "A3",
+          "A4",
+          "A3"
+        ],
+        "status": "PASS",
+        "schema_version": 6,
+        "same_schema": true,
+        "same_jobs_events_and_ledger": true,
+        "legacy_pending": "needs_input",
+        "agent_pending": "queued",
+        "archive": {
+          "status": "failed",
+          "artifacts_checked": [
+            "json",
+            "html",
+            "csv"
+          ],
+          "fixture_known": 1,
+          "fixture_unknown": 7,
+          "reserved": 0
+        }
+      },
+      {
+        "order": [
+          "A4",
+          "A3",
+          "A4"
+        ],
+        "status": "PASS",
+        "schema_version": 6,
+        "same_schema": true,
+        "same_jobs_events_and_ledger": true,
+        "legacy_pending": "needs_input",
+        "agent_pending": "queued",
+        "archive": {
+          "status": "failed",
+          "artifacts_checked": [
+            "json",
+            "html",
+            "csv"
+          ],
+          "fixture_known": 1,
+          "fixture_unknown": 7,
+          "reserved": 0
+        }
+      }
+    ],
+    "fresh_model_calls": 0,
+    "new_tool_invocations": 0,
+    "fresh_objective_evaluations": 0
+  },
+  "cli_failed_before": 5,
+  "cli_failed_after": 0,
+  "legacy_reader_cases": 4,
+  "consumers_catalogued": 29,
+  "decision": "KEEP",
+  "migration_performed": false,
+  "agent_jobs_converted": 0,
+  "comparison": {
+    "synthetic_only": true,
+    "actual_api_calls": 0,
+    "actual_solver_runs": 0,
+    "fresh_objective_evaluations": 0,
+    "budget_per_job": {
+      "objective_evaluations": 1501,
+      "tool_invocations": 6,
+      "model_calls": 7
+    },
+    "cases": {
+      "first_wins": {
+        "pilot_scores": [
+          1.0,
+          4.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 1,
+          "distinct_configurations": 2
+        },
+        "winner_position": 1,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      },
+      "same_method_tie": {
+        "pilot_scores": [
+          1.0,
+          1.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 1,
+          "distinct_configurations": 2
+        },
+        "winner_position": 2,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      },
+      "different_methods": {
+        "pilot_scores": [
+          4.0,
+          1.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 2,
+          "distinct_configurations": 2
+        },
+        "winner_position": 2,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:swarm_based.ABC:OriginalABC",
+          "mealpy:swarm_based.ABC:OriginalABC"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "epoch": 100000,
+            "n_limits": 50,
+            "pop_size": 30
+          },
+          {
+            "epoch": 100000,
+            "n_limits": 50,
+            "pop_size": 30
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      }
+    }
+  }
+}
