@@ -292,7 +292,13 @@ def tool_budget(book, budget, call):
         fe = requested if fe is None else min(fe, requested)
     result = {"objective_evaluations": fe, "compute_seconds": seconds, "active_seconds": available["active_seconds"],
             "evaluation_coverage": available["evaluation_coverage"]}
-    if tool == "list_capabilities":
+    if tool == "run_solver":
+        # P6/P10 observe the job balance before allocation. Only the worker's
+        # share is reduced by the verification reserve and any explicit limit.
+        result["solver_objective_evaluations"] = fe
+        if available["objective_evaluations"] is not None:
+            result["objective_evaluations"] = available["objective_evaluations"]
+    elif tool == "list_capabilities":
         result["solver_objective_evaluations"] = available["solver_objective_evaluations"]
     return result
 

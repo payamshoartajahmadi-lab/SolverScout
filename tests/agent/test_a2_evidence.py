@@ -148,3 +148,23 @@ def test_direct_requires_the_target_and_producing_run_even_with_intact_digests(d
     for row in (verification, candidate):
         row["sha256"] = db.digest({k: v for k, v in row.items() if k not in {"ref", "kind", "sha256"}})
     assert report_view(report)["facts"]["evidence_error"] == _chat(report)["evidence_error"] == "ANSWER_MISMATCH"
+
+
+def test_legacy_method_metadata_does_not_grant_a_verified_answer_to_chat():
+    report = _load(DIRECT)
+    report.pop("schema_version")
+    facts = report["facts"]
+    selected = facts["selected"]
+    run = dict(selected["run"])
+    run.pop("sha256")
+    report["facts"] = {
+        "problem_ref": facts["problem_ref"], "records": [run], "workspace": facts["workspace"],
+        "presentation": {"presented_candidate_ref": selected["candidate"]["ref"],
+                         "candidate_statuses": [], "optimality_evidence": "none"},
+    }
+    assert report_view(report)["facts"]["presentation"]["methods"][0]["ref"] == run["ref"]
+    chat = _chat(report)
+    assert chat["evidence_error"] == "HISTORICAL_EVIDENCE_UNAVAILABLE"
+    assert "objective_values" not in chat and "narrative" not in chat
+    report["facts"]["presentation"]["objective_values"] = [123.0]
+    assert report_view(report)["facts"]["evidence_error"] == "PROBLEM_MISMATCH"

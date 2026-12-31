@@ -552,6 +552,10 @@ class ToolExecutor:
                                                 environment=environment)
                 if tool == "run_solver" and executable:
                     args["registered_input"] = self.registered_input(conn, job, problem)
+                if tool == "run_solver":
+                    # The observation above stores the balance. P7 admission and
+                    # the worker below use the spendable share of that balance.
+                    remaining = {**remaining, "objective_evaluations": remaining["solver_objective_evaluations"]}
                 if remaining["objective_evaluations"] is not None:
                     call["fe_remaining"] = remaining["objective_evaluations"]
             if tool == "verify_solution":

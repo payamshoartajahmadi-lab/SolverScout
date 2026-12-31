@@ -157,8 +157,10 @@ def _job_evidence(conn, identity):
             "known_profile_objective_evaluations", "unknown_profile_objective_evaluations",
             "known_solver_objective_evaluations", "known_verification_objective_evaluations",
         )
-        if facts.get("evidence_error"):
-            state["evidence_error"] = facts["evidence_error"]
+        if facts.get("evidence_error") or (not report.get("schema_version") and not facts.get("problem")
+                                             and (facts.get("selected") or facts.get("presentation"))):
+            # Old exports may describe an execution without a verifiable numerical result.
+            state["evidence_error"] = facts.get("evidence_error") or "HISTORICAL_EVIDENCE_UNAVAILABLE"
             state["validation_status"] = "unavailable"
             return state
         view = presentation_from_report(facts, report["usage"], report["termination_reason"])

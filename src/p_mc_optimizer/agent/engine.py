@@ -704,6 +704,7 @@ class Engine:
                 budget = job["budget"]
                 active = book["free_active_seconds"]
                 available = adaptive_execution.tool_budget(book, budget, {"tool": tool})
+                allocation_fe = available["solver_objective_evaluations" if tool == "run_solver" else "objective_evaluations"]
                 protected = adaptive_execution.protected_actions(conn, job)
                 reason = None
                 if usage["unknown_compute_calls"]:
@@ -774,7 +775,7 @@ class Engine:
                     if budget["objective_evaluations"] is not None:
                         if tool == "run_python" or executable_verification or usage["evaluation_coverage"] == "partial":
                             reason = "BUDGET_POLICY_INCOMPATIBLE"
-                        elif available["objective_evaluations"] <= 0:
+                        elif allocation_fe <= 0:
                             reason = exhausted
                         elif tool == ela.TOOL and available["objective_evaluations"] < ela.MIN_FE_WITH_SOLVE:
                             review_error = db.RefError(
@@ -909,8 +910,8 @@ class Engine:
                         "catalog_configuration": catalog_configuration}
                 if profile_association is not None:
                     call["profile_association"] = profile_association
-                if available["objective_evaluations"] is not None:
-                    call["fe_remaining"] = available["objective_evaluations"]
+                if allocation_fe is not None:
+                    call["fe_remaining"] = allocation_fe
                 try:
                     if self.campaign_tool_guard:
                         parsed = strict_json_loads(raw_args, limit=2 * 1024 * 1024)

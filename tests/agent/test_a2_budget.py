@@ -49,6 +49,9 @@ def test_direct_solve_leaves_one_check_before_clipping_the_request(tmp_path, mon
     assert [r["objective_evaluations"] for r in balances] == [13, 13 - granted, 12 - granted]
     assert [r["solver_objective_evaluations"] for r in balances] == [12, 12 - granted, max(0, 11 - granted)]
     assert balances[0]["compute_seconds"] == 20 and balances[0]["solver_seconds"] == 15
+    dispatched = next(row for row in report["facts"]["routing_decision"]["decisions"] if row["decision"] == "dispatch")
+    assert dispatched["remaining_budget"]["objective_evaluations"] == 13
+    assert dispatched["remaining_budget"]["solver_objective_evaluations"] == granted
     assert report["usage"]["known_objective_evaluations"] == granted + 1
     assert report["usage"]["live_api_attempts"] == 0
 

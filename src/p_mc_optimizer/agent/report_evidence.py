@@ -13,8 +13,8 @@ def _stage_record(plan, outcome, records, steps, problem, *, legacy):
     kind = "verification" if plan["phase"] == "verification" else "run"
     record = records.get(outcome.get(f"{kind}_ref"))
     # The earliest P7 snapshots have the same plan, outcome and record hashes
-    # but predate the binding_status field. Never accept a mismatch or a mixed trace.
-    if (not legacy and outcome.get("binding_status") != "BOUND") or not record:
+    # but predate binding_status. Never accept a mismatch on a producing record.
+    if not record or outcome.get("binding_status", "BOUND" if legacy else None) != "BOUND":
         return None
     if (record.get("kind") != kind
             or record.get("job_id", plan["job_id"]) != plan["job_id"]
@@ -120,7 +120,7 @@ def selection_evidence(facts, identity):
     if "steps" in facts:
         steps = {s["invocation_id"]: s for s in facts["steps"] if s.get("invocation_id")}
     legacy = bool(steps) and all(o.get("schema_version") == "execution_outcome.v1" and "binding_status" not in o
-                                 for o in outcomes)
+                                 for o in outcomes if o.get("run_ref") or o.get("verification_ref"))
     settled = {}
     for plan in trace.get("plans", []):
         if not current(plan) or not plan.get("ref") or not plan.get("phase") or not plan.get("invocation_id"):
@@ -258,11 +258,25 @@ def validated_report(report, *, active_problem_ref=None, job_id=None):
     identity = job_id or report["job_id"]
     if identity != report["job_id"]:
         return _unavailable(report, "PROBLEM_MISMATCH"), {}
-    if not any(key in facts for key in ("problem_ref", "records", "result_binding", "presentation", "selected")):
+    if active_problem_ref and (report.get("final") or {}).get("problem_ref") not in (None, active_problem_ref):
+        return _unavailable(report, "PROBLEM_MISMATCH"), {}
+    if not report.get("schema_version") and not any(
+            key in facts for key in ("problem_ref", "records", "result_binding", "presentation")):
         return report, {}  # Legacy text-only reports.
     try:
         selected = facts.get("selected")
         cached = facts.get("presentation") or {}
+        # Early method-only archives have no check or model snapshot to validate.
+        # Keep historical metadata separate from a verified numerical answer.
+        if (not report.get("schema_version") and not selected and not facts.get("problem")
+                and not facts.get("result_binding") and not facts.get("execution_trace") and facts.get("records")
+                and cached.get("presented_candidate_ref") and not cached.get("objective_values")
+                and not cached.get("solution") and "validation_status" not in cached
+                and (not active_problem_ref or active_problem_ref == facts.get("problem_ref"))
+                and all(r.get("kind") == "run" and r.get("problem_ref") == facts.get("problem_ref")
+                        and "sha256" not in r for r in facts.get("records", []))):
+            view = presentation_from_report(facts, report["usage"], report["termination_reason"])
+            return {**report, "facts": {**facts, "presentation": view}}, {}
         has_answer = (selected or (facts.get("result_binding") or {}).get("selected")
                       or cached.get("presented_candidate_ref") or cached.get("validation_status") == "passed"
                       or cached.get("objective_values") or cached.get("solution"))
