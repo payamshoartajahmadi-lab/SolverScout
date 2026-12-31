@@ -33,7 +33,11 @@ def _counts(conn, sql, known):
 
 
 def inventory(directory: Path) -> dict:
-    path = (directory / "state.sqlite3").resolve(strict=True)
+    try:
+        path = (directory / "state.sqlite3").resolve(strict=True)
+    except RuntimeError:
+        # Python 3.12 reports a symlink loop as RuntimeError and embeds the private path.
+        raise ValueError("Invalid inventory path.") from None
     stamp = _stamp(path)
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as conn:
         conn.execute("PRAGMA query_only=ON")

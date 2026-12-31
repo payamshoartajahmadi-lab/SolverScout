@@ -1,7 +1,10 @@
 """Inspect only stopped, synthetic stores. The inspector never initializes or upgrades them."""
 from contextlib import closing
 import json
+from pathlib import Path
 import sqlite3
+import subprocess
+import sys
 
 import pytest
 
@@ -12,6 +15,23 @@ from scripts.a4_inventory import inventory
 
 def snapshot(folder):
     return {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in folder.iterdir() if p.is_file()}
+
+
+def test_cli_rejects_loop_without_printing_private_path(tmp_path):
+    directory = tmp_path / "private-store-name"
+    directory.mkdir()
+    link = directory / "state.sqlite3"
+    try:
+        link.symlink_to(link.name)
+    except (NotImplementedError, OSError) as exc:
+        pytest.skip(f"Symlinks unavailable on this filesystem ({type(exc).__name__})")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "a4_inventory.py"
+    result = subprocess.run([sys.executable, "-B", str(script), "--data-dir", str(directory)],
+                            capture_output=True, text=True, timeout=10)
+    assert result.returncode == 2 and result.stdout == ""
+    assert "Inventory unavailable" in result.stderr
+    assert "Traceback" not in result.stderr and directory.name not in result.stderr
+    assert list(directory.iterdir()) == [link] and link.readlink() == Path(link.name)
 
 
 def test_legacy_tables_do_not_require_agent_or_migration(tmp_path):
