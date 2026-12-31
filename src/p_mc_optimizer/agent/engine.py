@@ -24,7 +24,7 @@ from .context import REVIEW_ACTION, bounded_context
 from .contracts import AskUser, Budget, Final, ProfileProblem, RunSolver, ToolResult, ToolUsage, tool_definitions
 from .feedback import json_diagnosis
 from .graph import build_graph
-from .method_cards import resolve_arguments as resolve_card_arguments
+from .method_cards import current_reviewed_card, resolve_arguments as resolve_card_arguments
 from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
 from .problems.executable import is_executable
@@ -545,6 +545,14 @@ class Engine:
                     state["active_problem_ref"] = active_ref
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
+                    if latest and active_ref:
+                        card = current_reviewed_card(conn, job, latest, self.executor)
+                        if card:
+                            state["reviewed_method_card"] = card
+                if job.get("fixed_method_requested"):
+                    state["fixed_method_budget"] = adaptive_execution.fixed_method_budget(book)
+                    if not state["fixed_method_budget"]["can_verify"]:
+                        state["final_response_reserved"] = True
                 configuration_policy = job.get("configuration_policy", "off")
                 if job.get("execution_policy") == "adaptive_v1":
                     state["execution_policy"] = "adaptive_v1"
@@ -607,9 +615,12 @@ class Engine:
                     db.event(conn, identity, "model_response_received", call_id=call_id)
 
             try:
-                outcome = self.gateway.agent_chat(job["profile"], messages, tool_definitions(
+                tools = tool_definitions(
                     configuration_policy=configuration_policy, execution_policy=job.get("execution_policy", "off"),
-                    fixed_method_requested=job.get("fixed_method_requested", False)),
+                    fixed_method_requested=job.get("fixed_method_requested", False))
+                if fixed := state.get("fixed_method_budget"):
+                    tools = [t for t in tools if adaptive_execution.fixed_tool_allowed(fixed, t["function"]["name"])] or None
+                outcome = self.gateway.agent_chat(job["profile"], messages, tools,
                     job["budget"]["output_tokens"], min(job["budget"]["model_timeout_seconds"], remaining), reserve,
                     on_dispatch=dispatch_started, on_response=response_received)
             except (ApiError, Deadline) as exc:
@@ -788,6 +799,8 @@ class Engine:
                 available = adaptive_execution.tool_budget(book, budget, {"tool": tool})
                 allocation_fe = available["solver_objective_evaluations" if tool == "run_solver" else "objective_evaluations"]
                 protected = adaptive_execution.protected_actions(conn, job)
+                fixed = (adaptive_execution.fixed_method_budget(book, dispatch=True)
+                         if job.get("fixed_method_requested") else None)
                 reason = None
                 if usage["unknown_compute_calls"]:
                     reason = "TOOL_OUTCOME_UNKNOWN"
@@ -799,13 +812,20 @@ class Engine:
                     reason = protected["error"]
                 elif protected and usage["model_calls"] >= budget["model_calls"]:
                     reason = "P7_FINAL_RESPONSE_RESERVED"
+                elif not adaptive_execution.fixed_tool_allowed(fixed, tool):
+                    reason = "FIXED_METHOD_RESERVE_REQUIRED" if fixed["can_verify"] else "FINAL_RESPONSE_RESERVED"
                 elif protected and tool not in COMPUTE and (
                     budget["tool_invocations"] - usage["tool_invocations"] <= protected["tool_slots"]
                     or active <= protected["active_seconds"]
                 ):
                     reason = "P7_VERIFICATION_RESERVE_REQUIRED"
                 if reason:
-                    result = rejection(tool, None, reason, "این فراخوانی ابزار برای اجرا پذیرفته نشد.")
+                    message = {
+                        "FINAL_RESPONSE_RESERVED": "این نوبت برای پاسخ نهایی محفوظ است.",
+                        "FIXED_METHOD_RESERVE_REQUIRED": "برای حل باید دو ارسال بعدی برای بررسی و گزارش باقی بماند. "
+                                                         "اگر جواب قابل بررسی نداری، نتیجهٔ ناقص بده.",
+                    }.get(reason, "این فراخوانی ابزار برای اجرا پذیرفته نشد.")
+                    result = rejection(tool, None, reason, message)
                     conn.execute("INSERT INTO agent_unadmitted VALUES(?,?,?,?)",
                                  (identity, batch["id"], call_id, db.dump(result)))
                     adaptive_execution.record_unadmitted(conn, job, batch["id"], call_id, tool, raw_args, reason)
@@ -1073,7 +1093,8 @@ class Engine:
                                            "verification_status", "validation_status", "verification_level", "preferred_index",
                                            "objective_values", "artifact_ref", "revision",
                                            "problem_sha256", "representation", "review_required",
-                                           "supported_execution_tools", "solver_id", "config_id", "catalog_hash")
+                                           "supported_execution_tools", "reviewed_method_card", "solver_id",
+                                           "config_id", "catalog_hash")
                        if k in data}
             file_info = {key: data[key] for key in ("artifact_alias", "filename", "snapshot_sha256") if key in data}
             if file_info and "artifact_ref" in data:

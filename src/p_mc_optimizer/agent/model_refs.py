@@ -115,6 +115,9 @@ def project(history, state, names, tool_limit):
         state["active_problem_alias"] = by_ref[active]
     if state.get("configuration_profile"):
         _annotate(state["configuration_profile"], by_ref)
+    card = state.get("reviewed_method_card")
+    if card:
+        _annotate(card, by_ref)
     for msg in history:
         if msg["role"] != "tool":
             continue
@@ -125,11 +128,17 @@ def project(history, state, names, tool_limit):
             continue
         if data:
             _annotate(data, by_ref)
+            if result["tool"] == "register_problem" and data.get("reviewed_method_card"):
+                _annotate(data["reviewed_method_card"], by_ref)
         error = result.get("error")
         if error and error["code"] in {"INVALID_REFERENCE", "INVALID_CARD_REFERENCE", "MODEL_REVISION_CONFLICT"}:
             details = error.setdefault("details", {})
             if active in by_ref:
                 details["active_problem_alias"] = by_ref[active]
+            if error["code"] == "INVALID_CARD_REFERENCE" and card:
+                details.update(reviewed_method_card=card, repair_hint=(
+                    "اگر همین روش را می‌خواهی، card_ref تازه را از reviewed_method_card بردار "
+                    "و با active_problem_alias در run_solver بفرست."))
             if result["tool"] == "list_capabilities" and error["code"] == "INVALID_REFERENCE":
                 details.update(field_path="problem_ref", repair_hint=(
                     "نام کوتاه نسخهٔ فعال را از active_problem_alias کپی کن." if active in by_ref else

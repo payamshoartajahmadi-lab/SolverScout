@@ -11,8 +11,9 @@ SYSTEM = """تو تنها عامل SolverScout هستی. کاربر را به ف
 اگر کاربر منبع خواسته یا اطلاعات روش کافی نیست، منبع مجاز را پیدا کن و بخش لازم را با read_source بخوان.
 کارت قابلیت و نسخهٔ نصب‌شده را بررسی کن. در صورت DEPENDENCY_UNAVAILABLE گزینهٔ سازگار موجود
 را انتخاب کن یا محدودیت را توضیح بده. در اجرا وابستگی تازه نصب نکن.
-برای LP یا MILP سازگار، روش دقیق ثبت‌شده، در دسترس و سازگار با بودجهٔ همین کار را در اولویت بگذار. پس از ثبت مدل فعال list_capabilities را با همان problem_ref بخوان.
-برای run_solver کافی است problem_ref فعال و card_ref ردیف مجاز را بدهی. با تغییر نسخه کارت‌ها را دوباره بخوان.
+برای LP یا MILP سازگار، روش دقیق ثبت‌شده، در دسترس و سازگار با بودجهٔ همین کار را در اولویت بگذار.
+پس از ثبت مدل فعال، اگر کارت معتبر روش را نداری list_capabilities را با همان problem_ref بخوان.
+برای run_solver کافی است problem_ref فعال و card_ref ردیف مجاز را بدهی. کارت نسخهٔ پیشین معتبر نیست.
 اگر جست‌وجوی سراسری تقریبی یا تضمین بهینگی خواسته شده، routing_requirement ثبت مدل را متناسب تعیین کن.
 تعداد/جهت هدف، نوع متغیر و قیود را حفظ کن. برای کران متناقض، جهت هدف نامعلوم، دادهٔ ناقص یا معنا/واحد
 نامعلوم تخصیص پرسش مشخص فارسی در همان کار بده. چند هدف را بدون درخواست به یک هدف وزنی تبدیل نکن.
@@ -78,6 +79,18 @@ REVIEW_SYSTEM = REVIEW_ACTION + """هر فایل Python را در data_refs هم
 پس از FORMULATION_REVISION_REQUESTED تغییر خواسته‌شده را اعمال کن. اگر active_problem_ref موجود است،
 ابتدا نسخهٔ تازه را با supersedes_ref برابر active_problem_ref ثبت کن. در غیر این صورت می‌توانی problem اصلاح‌شده را
 مستقیم بفرستی. دوباره درخواست ابزار بده تا کاربر نسخهٔ تازه را بازبینی کند.
+اگر reviewed_method_card در وضعیت جاری موجود است، کارت تازهٔ همان روش برای نسخهٔ فعال است.
+برای ادامه با همان روش، مستقیم run_solver را با active_problem_alias و card_ref همین کارت درخواست کن.
+به فهرست تازه یا تأیید متنی نیازی نیست. برنامه پیش از حل تأیید رسمی جداگانه می‌گیرد.
+اگر کارت تازه در وضعیت نیست، در صورت نیاز list_capabilities را برای نسخهٔ فعال بخوان.
+"""
+
+FIXED_BUDGET_SYSTEM = """
+remaining.model_calls شامل همین نوبت است. برای حل با روش ثابت دو ارسال پس از درخواست حل نگه دار.
+در fixed_method_budget، optional_turns_before_solve تعداد نوبت‌های اضافی پیش از حل است.
+وقتی صفر است و can_solve برقرار است، در صورت آمادگی فقط درخواست حل بده. تأیید رسمی ارسال مدل مصرف نمی‌کند.
+پس از دریافت نامزد فوراً verify_solution را برای همان نسخه و همان جواب درخواست کن و سپس پاسخ نهایی بده.
+اگر can_solve خاموش است حل تازه نخواه. اگر بررسی ممکن نیست، محدودیت را در partial_result توضیح بده.
 """
 
 ADAPTIVE_SYSTEM = """
@@ -130,6 +143,8 @@ remaining.objective_evaluations ماندهٔ کل است. برای LP، MILP و 
 
 def bounded_context(history, working_state, limit):
     system = SYSTEM + REVIEW_SYSTEM if working_state.get("review_formulation") else SYSTEM
+    if working_state.get("fixed_method_budget"):
+        system += FIXED_BUDGET_SYSTEM
     if working_state.get("configuration_policy") == "ela_de_v1":
         system += ("\nprofile_problem ابزار اختیاری برای مدل عبارتی ثبت‌شده است. تحلیل تازه ۵۰۰ ارزیابی می‌خواهد. "
                    "برای حل دقیق یا مستقیم می‌توانی از آن صرف‌نظر کنی. برای پیروی از توصیه، profile_ref و card_ref "
@@ -143,6 +158,8 @@ def bounded_context(history, working_state, limit):
                 system += AUTOMATIC_SYSTEM
             if working_state.get("final_response_reserved"):
                 system += "\nآخرین ارسال مدل برای گزارش نهایی ذخیره شده است. پاسخ نهایی یا partial_result بده؛ ابزار تازه درخواست نکن."
+    if working_state.get("fixed_method_budget") and working_state.get("final_response_reserved"):
+        system += "\nاین نوبت برای گزارش نهایی است. فقط JSON با kind=final بده. اگر شواهد کافی نیست partial_result بده. ابزار درخواست نکن."
     head = {"role": "system", "content": system}
     prefix = "وضعیت ثبت‌شدهٔ اجرا (داده):\n"
     state = {"role": "user", "content": prefix + dump(working_state)}

@@ -263,6 +263,26 @@ def ledger(conn, job, *, current_id=None, after=False, include_usage=False):
     return book
 
 
+def fixed_method_budget(book, *, dispatch=False):
+    """The model turn is already debited at tool admission, including after review."""
+    turns = book["models_remaining"] + int(dispatch)
+    slots = book["tools_remaining"]
+    # A solve needs its own turn and tool slot, then a check and a final response.
+    return {"calls_after_solve_required": 2, "calls_after_check_required": 1,
+            "can_solve": turns >= 3 and slots >= 2,
+            "can_verify": turns >= 2 and slots >= 1,
+            "optional_turns_before_solve": max(0, min(turns - 3, slots - 2))}
+
+
+def fixed_tool_allowed(budget, name):
+    """Offer and enforce the same limits, even on a resumed tool batch."""
+    if not budget or budget["optional_turns_before_solve"]:
+        return True
+    if name == "verify_solution":
+        return budget["can_verify"]
+    return budget["can_solve"] and name in {"run_solver", "run_python"}
+
+
 def remaining_budget(book, budget):
     """Job balances and the portion spendable on a new solve before a fresh check."""
     budget = {**_DEFAULT_BUDGET, **budget}
@@ -690,6 +710,14 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
         reason = "P2_PROFILE_BUDGET_PRESERVED"
     elif adaptive and tool in {"run_solver", "run_python"}:
         _deny("P7_STAGE_LIMIT", "پس از شروع مراحل تطبیقی، اعزام مستقیم خارج از برنامه مجاز نیست.")
+    elif current.get("fixed_method_requested"):
+        # Match the direct-path admission check in the persisted execution plan.
+        if phase == "direct":
+            future_tools, future_models = 1, 2
+        elif phase == "verification":
+            future_models = 1
+        if book["tools_remaining"] < future_tools or book["models_remaining"] < future_models:
+            _deny("FIXED_METHOD_RESERVE_REQUIRED", "سهم بررسی مستقل یا گزارش نهایی باقی نمانده است.")
     plan = {"schema_version": "execution_plan.v1", "job_id": identity, "invocation_id": call["id"], "phase": phase,
             "message_id": call.get("message_id"), "status": "reserved", "policy_id": POLICY["policy_id"], "policy_sha256": POLICY_SHA256,
             "selector_policy_version": SELECTOR_VERSION, "selector_policy_sha256": SELECTOR_SHA256,

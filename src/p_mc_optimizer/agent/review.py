@@ -152,6 +152,12 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
 
     pending = dict(binding, review_id=db.new_id(), requested_at=utc_now(), tool=tool,
                    assistant_message_id=message_id, tool_call_id=call_id, request_sha256=db.digest(data))
+    if tool == "run_solver":
+        # Preserve the resolved pair, never the token of the superseded revision.
+        pending["reviewed_method"] = {
+            "solver_id": request.solver_id,
+            "config_id": catalog_configuration["config_id"] if catalog_configuration else request.config_id,
+        }
     if catalog_configuration is not None:
         pending["catalog_configuration"] = catalog_configuration
     job["review"].update(pending=pending, approved=None)

@@ -14,7 +14,7 @@ from .capabilities import LIBRARIES, capability_card, environment_snapshot, publ
 from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
-from .method_cards import card_refs
+from .method_cards import card_refs, revised_card
 from . import configuration_profile as ela
 from .formulations import (
     automatic_budget_applies, register_problem, registered_files, require_active_problem, require_solver_representation,
@@ -235,6 +235,11 @@ class ToolExecutor:
                                         {"assistant_message_id": invocation["message_id"], "invocation_id": identity,
                                          "origin": "model", "stage": "register_problem"}, self.artifact_path,
                                         routing_requirement=args["routing_requirement"])
+                if data["review_required"] and data["revision"] > 1:
+                    problem = db.get_ref(conn, job_id, data["problem_ref"], {"problem"})
+                    card = revised_card(conn, current, problem, self)
+                    if card:
+                        data["reviewed_method_card"] = card
         elif tool == "read_data":
             from .data import read_data
             with self.repo.connect() as conn:
