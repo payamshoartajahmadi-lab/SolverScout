@@ -1,0 +1,896 @@
+{
+  "above": {
+    "action": "continue",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "fd41fb1a8e61fe2f50f14d948f46118fbfe1983033f0f742caf263645a12ba68",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "312d6d1eab14d6660dd0a0c37c57c340188b6176aea9995884d6116e8c96cde6",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.011",
+      "status": "EVALUATED",
+      "switch_considerable": false,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 98.9,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_PROGRESS_SUFFICIENT",
+    "result_sha256": "37e3cfbd8241d2e21a8787b1846e3e67ce33cacf4120b0855c4257a0a22b58bf",
+    "run_ref": "main-run",
+    "run_sha256": "2616eedad42d56719b0568f7563429cd57b59f6cc64a09a913c189d86f8b6cbb",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "minimize",
+    "sha256": "fc60b20b05dc5b0c367ce825ef394538880300bd0fc7cdcd975a25839ced6145",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "b0ae863e51826c67617c5ca23e322a48dfd9d2e31b04606b8e9e719f316b06f6",
+    "worker_dispatches": 0
+  },
+  "below": {
+    "action": "switch",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "3717beeb7964d38b2e943581986937c1bcf8aacd6b179928adae99f13da9a9d4",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_SLOW_DISTINCT_METHOD",
+    "result_sha256": "ee5962824a823cc766221ebe13541d6326be7a7ed6aed943d1dd968c2098cce9",
+    "run_ref": "main-run",
+    "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "minimize",
+    "sha256": "9b7277ed1f2a1604c950ace460ddc6a64fb15405fe42144a51d6d527ce867484",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+      "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "88c1274340497e9dbb9682901b258c3ff5b2ccf74881365fec1ad004bf5448b7",
+    "worker_dispatches": 0
+  },
+  "boundary": {
+    "action": "continue",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "e17980c2892fc33e40a18342224c72e2a72a9b4c3b445d62c9776856155bfa66",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "dfff7e5d11bf5a80a79f7d7d3d9bd6d909c936e047c1139d4d40bb1aeda1d377",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.01",
+      "status": "EVALUATED",
+      "switch_considerable": false,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.0,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_PROGRESS_SUFFICIENT",
+    "result_sha256": "675758cbe997cfd018fd1a18e132de02fb7a54cdcfc308d0a49c8715bbcee45e",
+    "run_ref": "main-run",
+    "run_sha256": "01060baffbd7b0a8ef34ade723266577941bf8e304450a83ef893e0be91890ea",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "minimize",
+    "sha256": "1f54f1be0ca5550a62922af1d534dc30f80f43e457ce0bc5398d678b4c2518c7",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "44bbbb5e85c69cd090b3cf5ddf339ede400434e0bf283759371a5a4cb9132e4a",
+    "worker_dispatches": 0
+  },
+  "foreign-snapshot": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "34b23896814b6bf82918ea16c20e56a88d11beaf34bbfa4c3509d098b51e05bc",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "30f277aeca1c7a07715793f6408d6968f5445cf8cad6cf70987b3b52ff937c9e",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P11_SNAPSHOT_MISMATCH",
+    "result_sha256": "c4f006f63cdd58bf49ae3109cca84483aea1d8058a1a5303ad0b5ed656a3588f",
+    "run_ref": "main-run",
+    "run_sha256": "fa58a16eb986b8431c338c8cf0eb68ab639a2f2182b50547d89e8c6e49bc377e",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "d506ebf6fa750de81a9c9314c6407f22d0b6c563da03e5ba0010730e8950c51b",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "69514af5db794b47fa300bfe6d8d6284134ce0213d3c06268d65ca6b76b3ebe1",
+    "worker_dispatches": 0
+  },
+  "interrupted": {
+    "action": "stop",
+    "applied": false,
+    "data_kind": "synthetic_contract",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": null,
+    "reason_code": "P7_EXECUTION_STOPPED",
+    "result_sha256": "ee5962824a823cc766221ebe13541d6326be7a7ed6aed943d1dd968c2098cce9",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sha256": "8429d957ad3067a432700618dddbbafb833815d460dacd7706747f74a2f22f1a",
+    "start_kind": "none",
+    "target": null,
+    "trace_sha256": "88c1274340497e9dbb9682901b258c3ff5b2ccf74881365fec1ad004bf5448b7",
+    "worker_dispatches": 0
+  },
+  "local": {
+    "action": "refine",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": {
+      "effective_parameters": {
+        "ftol": 1e-06,
+        "maxiter": 100,
+        "x0": [
+          9.91,
+          0.0
+        ]
+      },
+      "objective_value": 99.1,
+      "problem_ref": "model",
+      "problem_revision": 1,
+      "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+      "schema_version": "refinement_input.v1",
+      "source_candidate_ref": "p11-0003",
+      "source_candidate_sha256": "3fc677928c29141bef7b609afcdecfd8b5485ba8a7f68b2b2490e6db1a313fb4",
+      "source_plan_ref": "p11-0002",
+      "source_plan_sha256": "01bc5e7b5cbcddfba7fa96eea7da0cfb79fe09d0daca9bfdf813803f1428d7e1",
+      "source_run_ref": "main-run",
+      "source_run_sha256": "761dc13478d6c3bec011869275242d993f7f721be794c27f154359d2607e42a2",
+      "source_verification_ref": "p11-0006",
+      "source_verification_sha256": "a6709ad65b0be77554a236ea8331fe2e0e542053ed2c5103c73cad9f18aae7a4",
+      "values": {
+        "a": 0.0,
+        "z": 9.91
+      },
+      "variable_order": [
+        "z",
+        "a"
+      ],
+      "x0": [
+        9.91,
+        0.0
+      ]
+    },
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "a59a076eae5ee31a31744d6e4db07b84386b4635c21acb060b884859dda65721",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "01bc5e7b5cbcddfba7fa96eea7da0cfb79fe09d0daca9bfdf813803f1428d7e1",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_SLOW_VERIFIED_LOCAL",
+    "result_sha256": "dbb23884d2ec1e210f091d520186f2b535309aa846af009e290c55eaca2ba2c9",
+    "run_ref": "main-run",
+    "run_sha256": "761dc13478d6c3bec011869275242d993f7f721be794c27f154359d2607e42a2",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "minimize",
+    "sha256": "4d2a6acd6ba39ed2e5b1722292f775b4124dfeb9be31f9ba5d0291af34017a94",
+    "start_kind": "verified_point",
+    "target": {
+      "solver_id": "scipy.minimize.slsqp",
+      "version": "1.16.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "2d3ff3c2ae44eb1bdd56a6033758176bd9f2ea321d0362e02c56961e8137ce73",
+    "worker_dispatches": 0
+  },
+  "max-above": {
+    "action": "continue",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "7d59bf7c518df41b34d92fa673ed88f82de6d108218a870faa4f87cc935cd5b2",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "a8f6b457aed280b41e638dfba3eafd07f56f8b692e4a90d24625371578339a79",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "f3c8aec234b9f4d196fc54c24e14164b5a70c360107c0ae001396449577a2ef0",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "b35b43795ba339c17beda3035f08b205b260959b53e1ab4380a772edf8d9367c",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.011",
+      "status": "EVALUATED",
+      "switch_considerable": false,
+      "window": [
+        {
+          "best_feasible": -100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": -100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": -98.9,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_PROGRESS_SUFFICIENT",
+    "result_sha256": "77be506e29baada6f6b25c385489171071ff8705f3c6b4dee6b3cf75cfdaab61",
+    "run_ref": "main-run",
+    "run_sha256": "6f055400fb9943afc373a05007e7ccdfc89cd30acac10e218329b536d14a6764",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "maximize",
+    "sha256": "5224762a09cd4108230f6b6a999971edb6bed06fe690e0b47744a9244b2bce8c",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "268c78fda3a451a416b0d2593d2895a2bee56bbe7cb116a52c4eb5287a54ae57",
+    "worker_dispatches": 0
+  },
+  "max-below": {
+    "action": "switch",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "91510d877ec0812f88c4fcc58c720620a15df1a2ba178d3842cdcc2d33a0e140",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "f5635209dc62f350f46f1c02f39e00e268ca5f5c504c1052a60e109f871c2e2c",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "f3c8aec234b9f4d196fc54c24e14164b5a70c360107c0ae001396449577a2ef0",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "b35b43795ba339c17beda3035f08b205b260959b53e1ab4380a772edf8d9367c",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": -100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": -100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": -99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_SLOW_DISTINCT_METHOD",
+    "result_sha256": "656991ae0f446b2b20d6a2f825025f6e65e0cae38e39c56a5044c9c419741537",
+    "run_ref": "main-run",
+    "run_sha256": "f3a69e9804439138af508f05355dd101d2c81b4aa10f90d1e9bf423c9e811946",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "maximize",
+    "sha256": "7d39c90d2a42165a1dd4cc3f68d799f700415ff5a32cf0becf0d79e18da7d73b",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+      "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "a7f1ec855f54e66f0379cfb09406a6d41980999195adfbfa5b8037cc51ffaf1a",
+    "worker_dispatches": 0
+  },
+  "max-boundary": {
+    "action": "continue",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "12cc0781825df9885f22581f3d0a4e9e65a7bbf115418498fd79bdd19ddaffed",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "65d8b71441428ffe3adbd508b8073408acce9a464032cf10ea8031c8d0867288",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "f3c8aec234b9f4d196fc54c24e14164b5a70c360107c0ae001396449577a2ef0",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "b35b43795ba339c17beda3035f08b205b260959b53e1ab4380a772edf8d9367c",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.01",
+      "status": "EVALUATED",
+      "switch_considerable": false,
+      "window": [
+        {
+          "best_feasible": -100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": -100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": -99.0,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_PROGRESS_SUFFICIENT",
+    "result_sha256": "4f2480d9a2134765148e89dbfecf7cb185bdbe59e47751e640289ccdee49e01f",
+    "run_ref": "main-run",
+    "run_sha256": "72cfe5306f2c0c576f64fbbbe6d6f7abb6473400eea454207a6d0bf2f067f914",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "maximize",
+    "sha256": "d3392977eb025f22c6019a96712532fc7e925e4047c4f9ccf72c6ac18e4fd599",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "51637a6f7370d0f6ac9166269755ab93ceb2b66fa7520085835c9ea9eab8a42f",
+    "worker_dispatches": 0
+  },
+  "no-alternative": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "8a38306e54130199fb26f43e4b257f915f6c367fb36a9f16db4daebee536546e",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "57624826ffc2043164f4fd7b4648be5460fa9702f705d90d49c17ae90aad5857",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P11_NO_ALTERNATIVE",
+    "result_sha256": "4a057eacea00d17e89b77d5b465b0e03a5402fe4da28087e908c6f4b543aa48e",
+    "run_ref": "main-run",
+    "run_sha256": "0bbac24686d40aeb08fca21aa24332ff982cdd742ea1a4fabcd94bf9d696a363",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "ff6bab9a327d88810878d59fe4563fc4ccf427602f43a67d4950ac39da01fe14",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "a4f4b49e487b73da09e250ca4ab9e01a720f4addea1b49b11dbdc54ca53aad21",
+    "worker_dispatches": 0
+  },
+  "previous-switch": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "3717beeb7964d38b2e943581986937c1bcf8aacd6b179928adae99f13da9a9d4",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P11_SWITCH_LIMIT",
+    "result_sha256": "ee5962824a823cc766221ebe13541d6326be7a7ed6aed943d1dd968c2098cce9",
+    "run_ref": "main-run",
+    "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "71233c8db55c160f857ebe45763dc5480ba05f13fbaf319f8b0ff86aab3029a4",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "88c1274340497e9dbb9682901b258c3ff5b2ccf74881365fec1ad004bf5448b7",
+    "worker_dispatches": 0
+  },
+  "short-budget": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "abe27a5eae51cba79df0d7e843f7f8c9e487958e629073292978a3e44a81478e",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "fb787af149f35ac4542a7cea806ce2c60a64307711064158d45431ef0db5a13b",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "a09d0a6a21eabfa0f3f006f16be4a0073535510ba2b01aced5956a7ec548a7c6",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P7_BUDGET_EXHAUSTED",
+    "result_sha256": "99b476a1cb3b0cef39d29b7ee6f0d43673fb1b6de2f1819177e489c7a6502aef",
+    "run_ref": "main-run",
+    "run_sha256": "7ce797d76f367431a663915755b3c532e6989f825047641a93d3c6479eb9b8cb",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "b30f7fd905042f37d34d949b0ba5add3ffdb6658de5957f6b5c687657cf665bd",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "77e57b235121e69dbfad91db78e168ac813c2f94d670393e5a0e134680f4d4eb",
+    "worker_dispatches": 0
+  },
+  "unqualified": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "a6bd94bd7c698391ac7278c682de4b69bf72951cd139a50984972369413fa1ba",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "4a72b2a4fe8242a9a945bf797c53b55278a4f524530e2dd79c8517ffe28928dd",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P7_CONFIG_REQUIRED",
+    "result_sha256": "f099e8c3d8e0e06a56b58b5c2d69f33918f75183d1f27fa076a35e725c5888c0",
+    "run_ref": "main-run",
+    "run_sha256": "aed1bb2f1e063b633f71477093cb425690d2a34de7ef511c88e59a4a547eee68",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "4cdf41006c7c9fd1d295553850e0050954bd0784732d638b86bf80054634290c",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "e04ec31b26509ca83e509086d16128d993cf7b7ce6427915bbf0d25d9f9ae285",
+    "worker_dispatches": 0
+  },
+  "unverified": {
+    "action": "stop",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "a6b3a4794db6f41a3a7d719b302ae7c0454094c52f73c9df28ddaaac508593bb",
+    "outcome_ref": "p11-0004",
+    "outcome_sha256": "a59a076eae5ee31a31744d6e4db07b84386b4635c21acb060b884859dda65721",
+    "plan_ref": "p11-0002",
+    "plan_sha256": "01bc5e7b5cbcddfba7fa96eea7da0cfb79fe09d0daca9bfdf813803f1428d7e1",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "reason_code": "P7_REFINEMENT_SOURCE_INVALID",
+    "result_sha256": "83646933befbe0a99f86cf7f5c8638b07931d4063420fb53884a575cdf46500e",
+    "run_ref": "main-run",
+    "run_sha256": "761dc13478d6c3bec011869275242d993f7f721be794c27f154359d2607e42a2",
+    "schema_version": "progress_observation.v1",
+    "seed": null,
+    "sense": "minimize",
+    "sha256": "e2aa0d093f3016fe63bd8b92aa4555239e11a9adeee881af9df83abf6494151d",
+    "start_kind": "none",
+    "target": null,
+    "threshold": 0.01,
+    "trace_sha256": "a1cc17cc835a568036e272f7c3dbcabb22b16f87516ca2727f85067d87eed3cf",
+    "worker_dispatches": 0
+  },
+  "with-pilots": {
+    "action": "switch",
+    "applied": false,
+    "current": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "version": "3.0.3"
+    },
+    "data_kind": "synthetic_contract",
+    "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+    "input_binding": null,
+    "job_id": "p11-fixture",
+    "ledger_sha256": "657a3e66a3d56afea30edd3d4677c6ef6832865a102c8c9f66f8a79978b93bdd",
+    "outcome_ref": "p11-0012",
+    "outcome_sha256": "a2c92f5949b2ce56cd5af3ec7f9a572720e897f0678fc1949128c1ba120502cb",
+    "plan_ref": "p11-0010",
+    "plan_sha256": "e75c9ddfe38048cebcd18450df8ef57f7562d06f4c62e111b70ff8ddaf859792",
+    "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+    "problem_ref": "model",
+    "problem_revision": 1,
+    "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+    "progress": {
+      "reason_code": null,
+      "relative_improvement": "0.009",
+      "status": "EVALUATED",
+      "switch_considerable": true,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ]
+    },
+    "quota": 500,
+    "reason_code": "P11_SLOW_DISTINCT_METHOD",
+    "result_sha256": "70a1d4afa41b40f167fb0be35a30571b93bded76bb8a04df5dd31cb9b9d90835",
+    "run_ref": "main-run",
+    "run_sha256": "cb5a2c896adae15be9a9f53b7173dda02944c237ca475e20022d7e173baeea9d",
+    "schema_version": "progress_observation.v1",
+    "seconds": 10,
+    "seed": 1406,
+    "sense": "minimize",
+    "sha256": "256a044266e0b203f0e7fd55154ec2eecc7a08eb92eae4e038c1c796a6116052",
+    "start_kind": "fresh_worker",
+    "target": {
+      "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+      "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+      "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+      "version": "3.0.3"
+    },
+    "threshold": 0.01,
+    "trace_sha256": "dba7c231eceb9a5116cd84a726aed42c2e064b31275bb5c58a0ad62b49429fbc",
+    "worker_dispatches": 0
+  }
+}

@@ -15,7 +15,8 @@ from . import storage as db
 from .contracts import Budget, Contract
 from .feedback import response_outcome
 from .model_usage import update_provenance
-from .workspace_read import event_rows, presentation_from_report, workspace_snapshot
+from .report_evidence import _pick, selection_evidence as _selection_evidence, validated_report
+from .workspace_read import evaluation_usage, event_rows, presentation_from_report, workspace_snapshot
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
 
@@ -49,8 +50,11 @@ corrected یعنی پاسخ یا درخواست اصلاح‌شده پذیرفت
 خرابی قالب پیام را با خطای محاسبه یکی نگیر. علت فنی ناموجود را از روی کد عمومی حدس نزن.
 اگر فرمول لازم است آن را بین علامت‌های دلار بگذار. در JSON بک‌اسلش‌های متن را دوتایی بنویس.
 پیشنهاد تحلیل ویژگی‌ها و برنامهٔ اجرا را از نتایج ثبت‌شده جدا کن. مقایسه را فقط با شواهد
-مرحله‌های همان مسئله شرح بده. برندهٔ آزمایش کوتاه فقط در همان شرایط برنده است و ممکن است
+مرحله‌های همان مسئله شرح بده. در comparison_counts، distinct_methods تعداد روش‌های متفاوت است.
+دو پیکربندی متفاوت از یک روش را دو الگوریتم ننام. اگر evidence_error وجود دارد، نبود شاهد معتبر را توضیح بده. برندهٔ آزمایش کوتاه فقط در همان شرایط برنده است و ممکن است
 با روش مولد جواب نهایی فرق کند. دلیل فنی استنباطی را از علت ثبت‌شده متمایز کن.
+progress_replay فقط تصمیم فرضی روی دادهٔ مصنوعی است. آن را از مراحل ثبت‌شده و هزینهٔ آن‌ها جدا کن.
+برای روش اجرا‌نشده عدد، نتیجه یا برتری نساز. حفظ روش با شروع تازه به معنی ادامهٔ پردازهٔ قبلی نیست.
 فقط یک شیء JSON معتبر بده با دو کلید "answer" برای پاسخ به پیام و "problem" برای پیش‌نویس.
 برای سؤال، توضیح، وضعیت یا تحلیل گزارش، problem برابر null است.
 وقتی کاربر مسئله‌ای برای حل، صورت‌بندی یا تغییر داده، در problem متن کامل و مستقل مسئله را
@@ -63,74 +67,9 @@ corrected یعنی پاسخ یا درخواست اصلاح‌شده پذیرفت
 """
 
 
-def _pick(record, *keys):
-    return {key: record[key] for key in keys if key in record}
-
-
 def _bounded(value, limit):
     # Never present a clipped number, constraint or solution as complete evidence.
     return value if len(db.dump(value)) <= limit else {"omitted_for_length": True}
-
-
-def _selection_evidence(facts, identity):
-    """Project the saved decision, never rerank pilots or expose invocation arguments."""
-    problem = facts.get("problem") or {}
-    if not problem.get("ref") or problem["ref"] != facts.get("problem_ref"):
-        return {}
-
-    def current(row):
-        return (row.get("job_id") == identity and row.get("problem_ref") == problem["ref"]
-                and row.get("problem_sha256") == problem.get("sha256")
-                and row.get("problem_revision") == problem.get("revision"))
-
-    data = {}
-    route = next((r for r in reversed((facts.get("routing_decision") or {}).get("decisions", []))
-                  if current(r) and r.get("decision") == "dispatch"), None)
-    if route:
-        data["routing"] = _pick(route, "family", "routing_requirement", "reason_codes")
-    profile = facts.get("configuration_profile") or {}
-    if profile.get("profile_ref") and current(profile.get("source") or {}):
-        brief = next((step["configuration_profile"] for step in facts.get("steps", [])
-                      if step.get("tool") == "profile_problem" and step.get("status") == "succeeded"
-                      and (step.get("configuration_profile") or {}).get("profile_ref") == profile["profile_ref"]), {})
-        data["profile"] = _pick(brief, "status", "sample_count", "interaction_strength", "quadratic_model_r2",
-                                "implementation_id", "proposed_config_id", "effective_config_id", "reason")
-        data["profile"]["stages"] = [_pick(stage, "phase", "known_started", "history_complete")
-                                      for stage in facts.get("configuration_profile_stages", [])]
-
-    trace = facts.get("execution_trace") or {}
-    if not trace:
-        return data
-    outcomes = {(r["plan_ref"], r["plan_sha256"]): r for r in trace.get("outcomes", []) if current(r)}
-    records = {(r["ref"], r["sha256"]): r for r in facts.get("records", [])
-               if r.get("problem_ref") == problem["ref"] and r.get("kind") in {"run", "verification"}
-               and r.get("ref") and r.get("sha256")}
-    for plan in trace.get("plans", []):
-        if not current(plan):
-            continue
-        stage = _pick(plan, "phase", "quota", "seconds", "seed", "reason_code")
-        if plan.get("chosen"):
-            stage["planned"] = _pick(plan["chosen"], "solver_id", "config_id")
-        if plan.get("reason_code") == "COMPARISON_WINNER_MAIN" and plan.get("comparison_winner"):
-            data["comparison_winner"] = _pick(plan["comparison_winner"], "solver_id", "config_id")
-        outcome = outcomes.get((plan["ref"], plan["sha256"]))
-        if outcome and outcome.get("invocation_id") == plan["invocation_id"]:
-            stage.update(_pick(outcome, "status", "settled", "termination_reason"))
-            stage["usage"] = _pick(outcome.get("usage") or {}, "objective_evaluations", "evaluation_accounting",
-                                   "compute_seconds")
-            for kind in ("run", "verification"):
-                record = records.get((outcome.get(f"{kind}_ref"), outcome.get(f"{kind}_sha256")))
-                if (record and record["kind"] == kind and record.get("invocation_id") == plan["invocation_id"]
-                        and outcome.get("binding_status") == "BOUND"):
-                    stage[kind] = _pick(record, "solver_id", "config_id", "reported_objective_values",
-                                        "verification_status")
-        data.setdefault("stages", []).append(stage)
-    binding = facts.get("result_binding") or {}
-    if current(binding):
-        data["result"] = _pick(binding, "status", "refinement_decision", "reason_code")
-        if binding.get("selected"):
-            data["result"]["selected"] = _pick(binding["selected"], "phase", "solver_id", "config_id", "objective_value")
-    return data
 
 
 def _issues(conn, identity, events):
@@ -189,10 +128,12 @@ def _job_evidence(conn, identity):
     report = job.get("report")
     if report and report["job_id"] != identity:
         raise db.invalid_state("گزارش با اجرای انتخابی مطابقت ندارد.")
+    if report:
+        report, selection = validated_report(report, active_problem_ref=job.get("active_problem_ref"), job_id=identity)
     facts = report["facts"] if report else {}
     workspace = facts.get("workspace") or workspace_snapshot(conn, job, active_problem_ref=facts.get("problem_ref"))
     model = (facts.get("problem") or {}).get("problem") or next(
-        (row["problem"] for row in workspace["formulations"] if row["ref"] == workspace["active_problem_ref"]), {},
+        (row["problem"] for row in workspace.get("formulations", ()) if row["ref"] == workspace.get("active_problem_ref")), {},
     )
     events = event_rows(conn, identity, include_invocations=False)
     state = {
@@ -205,6 +146,23 @@ def _job_evidence(conn, identity):
         "issues": _issues(conn, identity, events),
     }
     if report:
+        if selection:
+            state["method_selection"] = _bounded(selection, 6000)
+        if facts.get("evidence_error") == "PROBLEM_MISMATCH":
+            state.pop("formulation", None)
+        state["usage"] = _pick(
+            evaluation_usage(report["usage"], facts.get("steps") or ()),
+            "live_api_attempts", "offline_model_calls", "total_objective_evaluations",
+            "observed_solve_callbacks", "observed_verification_callbacks", "evaluation_coverage",
+            "known_profile_objective_evaluations", "unknown_profile_objective_evaluations",
+            "known_solver_objective_evaluations", "known_verification_objective_evaluations",
+        )
+        if facts.get("evidence_error") or (not report.get("schema_version") and not facts.get("problem")
+                                             and (facts.get("selected") or facts.get("presentation"))):
+            # Old exports may describe an execution without a verifiable numerical result.
+            state["evidence_error"] = facts.get("evidence_error") or "HISTORICAL_EVIDENCE_UNAVAILABLE"
+            state["validation_status"] = "unavailable"
+            return state
         view = presentation_from_report(facts, report["usage"], report["termination_reason"])
         method = next((m for m in view["methods"] if m["ref"] == view.get("presented_run_ref")), {})
         state.update(
@@ -213,14 +171,8 @@ def _job_evidence(conn, identity):
             method=_pick(method, "name", "library", "method_origin", "execution_path", "backend",
                          "solver_version", "config_id", "effective_config_id"),
             solution=_bounded(view.get("solution"), 4000),
-            usage=_pick(view["usage"], "live_api_attempts", "offline_model_calls", "total_objective_evaluations",
-                        "observed_solve_callbacks", "observed_verification_callbacks", "evaluation_coverage",
-                        "known_profile_objective_evaluations", "unknown_profile_objective_evaluations",
-                        "known_solver_objective_evaluations", "known_verification_objective_evaluations"),
             narrative_origin=report["narrative_origin"], narrative=_bounded(report["answer_markdown"], 6000),
         )
-        if selection := _selection_evidence(facts, identity):
-            state["method_selection"] = _bounded(selection, 6000)
     return state
 
 
@@ -229,6 +181,12 @@ def _messages(engine, payload):
     if payload.job_id:
         with engine.repo.connect() as conn:
             conn.execute("BEGIN")
+            from .source_read import validate_history
+            try:
+                validate_history(engine.executor, db.get_job(conn, payload.job_id),
+                                 db.refs(conn, payload.job_id, "source"), for_model=True)
+            except db.RefError as error:
+                raise ApiError(409, error.code, error.message_fa) from error
             evidence = _job_evidence(conn, payload.job_id)
     history = []
     remaining = 12000

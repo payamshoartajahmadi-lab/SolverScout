@@ -1,5 +1,6 @@
 """Immutable observation-mode selector evidence and its P5 execution links."""
 
+import json
 from math import isfinite
 import re
 
@@ -8,6 +9,7 @@ from . import storage as db
 
 SELECTOR_SCHEMA = "selector_decision.v1"
 SELECTOR_OUTCOME_SCHEMA = "selector_outcome.v1"
+EXPERIENCE_SCHEMA = "selector_experience.v1"
 SELECTOR_KINDS = {"selector_decision", "selector_outcome"}
 
 
@@ -220,7 +222,33 @@ def _invalid_observation(observation):
     }
 
 
-def record_decision(conn, job, routing_ref, *, observation):
+def capture_context(conn, job):
+    """Freeze actual cost before dispatch. A per-tool time limit isn't elapsed time."""
+    seconds = 0.0
+    fe = 0
+    for result, in conn.execute("SELECT result FROM agent_invocations WHERE job=? AND result IS NOT NULL",
+                                (job["job_id"],)):
+        usage = json.loads(result).get("usage", {})
+        elapsed = usage.get("compute_seconds")
+        count = usage.get("objective_evaluations")
+        accounting = usage.get("evaluation_accounting")
+        if type(elapsed) not in (int, float) or not isfinite(elapsed) or elapsed < 0:
+            seconds = None
+        elif seconds is not None:
+            seconds += elapsed
+        if accounting == "not_applicable" and count is None:
+            continue
+        if accounting not in {"not_applicable", "metered"} or type(count) is not int or count < 0:
+            fe = None
+        elif fe is not None:
+            fe += count
+    budget = job.get("budget") or {}
+    return {"schema_version": EXPERIENCE_SCHEMA, "cutoff": db.utc_now(),
+            "total_fe": budget.get("objective_evaluations"), "total_seconds": budget.get("compute_seconds"),
+            "prior_fe": fe, "prior_seconds": None if job.get("unknown_compute_seconds_charged") else seconds}
+
+
+def record_decision(conn, job, routing_ref, *, observation, experience_context=None):
     """Save a selector observation against one intact pre-computation P5 decision."""
     identity = job["job_id"]
     routing = _routing_ref(conn, identity, routing_ref)
@@ -241,8 +269,10 @@ def record_decision(conn, job, routing_ref, *, observation):
         evidence = _safe_observation(conn, identity, routing, observation)
     except (TypeError, ValueError, KeyError, OverflowError):
         evidence = _invalid_observation(observation)
+
     payload = {
         **evidence,
+        "experience_context": experience_context if experience_context is not None else capture_context(conn, job),
         "schema_version": SELECTOR_SCHEMA,
         "job_id": identity,
         "routing_decision_ref": routing["ref"],

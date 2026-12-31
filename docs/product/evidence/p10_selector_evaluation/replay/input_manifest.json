@@ -1,0 +1,258 @@
+{
+  "schema_version": "solverscout.p10.synthetic_inputs/1",
+  "data_kind": "synthetic_contract",
+  "data_permission": "SYNTHETIC_TEST_ONLY",
+  "training_allowed": false,
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "scientific_result": "NOT_EVALUATED",
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "purpose": "P10-04/05 fixed software controls only",
+  "analyzer_commit": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "source_roles": {
+    "matrix": "performance_matrix.jsonl",
+    "metadata": "performance_matrix.meta.json",
+    "manifest": "benchmark_research.json",
+    "references": "references.json",
+    "runner": "run_performance_matrix.py"
+  },
+  "fixtures": {
+    "E2": {
+      "p4_output_hashes": {
+        "status": "READ",
+        "sha256": "34e50319d3ca9d926e34478445528323fc8fe5f8c4ea2812879d56729ecfbeb0",
+        "bytes": 3936
+      },
+      "p6_manifest": {
+        "status": "READ",
+        "sha256": "ec3f2ea776313c858557e97af728f7a2ebffb0416aa7edfee0fe8b979ac2c850",
+        "bytes": 6910
+      },
+      "source_inputs": {
+        "matrix": {
+          "status": "READ",
+          "sha256": "edf4d3cc28dfefc783a9847b710c1d37a87705b428e7c73e944c939951f0579b",
+          "bytes": 8701780
+        },
+        "metadata": {
+          "status": "READ",
+          "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+          "bytes": 1105
+        },
+        "manifest": {
+          "status": "READ",
+          "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+          "bytes": 10514
+        },
+        "references": {
+          "status": "READ",
+          "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+          "bytes": 9022
+        },
+        "runner": {
+          "status": "READ",
+          "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+          "bytes": 27151
+        }
+      },
+      "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+      "ela_path": "landscape_features",
+      "ela_samples": 492,
+      "p4_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+      "p6_commit": "f474a629a959c07c666026c744b648b09218ea0a",
+      "producer_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+      "p6_index": {
+        "synthetic_index.csv": {
+          "status": "READ",
+          "sha256": "4c9cd6eb39e217dc30c20e1264cc9f66a828bf04b36a10f62029e65ffc78ba04",
+          "bytes": 2300086
+        }
+      },
+      "p4_evidence": {
+        "plan.json": {
+          "status": "READ",
+          "sha256": "fb211af97a0d49f74d9fcab20572115e01125c5d7b5dd0453c00eda429ba23d6",
+          "bytes": 3776
+        },
+        "intake.json": {
+          "status": "READ",
+          "sha256": "736db1d7acc38795e0a2bab2ea452e933c565695e314c656f62166433b5679e4",
+          "bytes": 2615
+        },
+        "run_status.json": {
+          "status": "READ",
+          "sha256": "1c1f15e4556d4c611ec730149229192409235b5c989d97f61ede5e4f9bf6b989",
+          "bytes": 1415
+        },
+        "handoff/eligibility.json": {
+          "status": "READ",
+          "sha256": "93549d6195e616c4254b2ec327cee09689ed448b19ede507231d4e0660fad4a4",
+          "bytes": 1455
+        },
+        "scientific_decision.json": {
+          "status": "READ",
+          "sha256": "fd2a348c3363aa516a9af2aa24319ced45d2c557bbde40e12714e66467663ad8",
+          "bytes": 2151
+        },
+        "analysis/validation.json": {
+          "status": "READ",
+          "sha256": "901365ba583185a6ea3830a79afb05e21dc53781fa51884f1e3129fc74027304",
+          "bytes": 2978
+        },
+        "analysis/policy_folds.json": {
+          "status": "READ",
+          "sha256": "3f0de3f86b803f931e62241c01b27d82426a6bd97b4da3dfbe1bbdf0914b61bd",
+          "bytes": 180143
+        },
+        "analysis/predictions.csv": {
+          "status": "READ",
+          "sha256": "fa49a12184f1625b1e520d9cb4c41ad821fc7c5288fdabe6579970fcefd59c11",
+          "bytes": 1035668
+        },
+        "analysis/policy_summary.json": {
+          "status": "READ",
+          "sha256": "ce9403bb7ceb05d491a2b2cb9f129ddcebc1fafd62d3d982d2add61a38653432",
+          "bytes": 95907
+        },
+        "analysis/statistics.json": {
+          "status": "READ",
+          "sha256": "5f0db86638c8459bd2dd5ac3a4f25be580a70ca4fb69c390fb2e29884c40d15c",
+          "bytes": 37279
+        }
+      },
+      "synthetic_index_references": 8640
+    },
+    "F": {
+      "p4_output_hashes": {
+        "status": "READ",
+        "sha256": "cac7d498ec39780baabe1ceea6d5033176a73bca567b8859c3261428f9853f3b",
+        "bytes": 3936
+      },
+      "p6_manifest": {
+        "status": "READ",
+        "sha256": "2062ea1a973d3bf5bfeb7eae2a88a2e98880b88d558b5aa9494198b605d7c6bd",
+        "bytes": 6910
+      },
+      "source_inputs": {
+        "matrix": {
+          "status": "READ",
+          "sha256": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+          "bytes": 8701780
+        },
+        "metadata": {
+          "status": "READ",
+          "sha256": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+          "bytes": 1105
+        },
+        "manifest": {
+          "status": "READ",
+          "sha256": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+          "bytes": 10514
+        },
+        "references": {
+          "status": "READ",
+          "sha256": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+          "bytes": 9022
+        },
+        "runner": {
+          "status": "READ",
+          "sha256": "9f301c85e89ad8306b0823c86ae70803d23e12f40cc95e2fd53f66fee80d9742",
+          "bytes": 27151
+        }
+      },
+      "cutoff_utc": "2026-12-20T09:32:30.151151+00:00",
+      "ela_path": "landscape_features",
+      "ela_samples": 492,
+      "p4_commit": "175c30e0c89e79a99e9958c95e5335e4ae08a003",
+      "p6_commit": "f474a629a959c07c666026c744b648b09218ea0a",
+      "producer_commit": "711236d1d737a0eee3869e2b549d65ff1c87cf48",
+      "p6_index": {
+        "synthetic_index.csv": {
+          "status": "READ",
+          "sha256": "2c20d62e22583822932468a5f85d159e9e32982c45eee6b1ae25f4e672e05435",
+          "bytes": 2300086
+        }
+      },
+      "p4_evidence": {
+        "plan.json": {
+          "status": "READ",
+          "sha256": "77865d2f11690334b05d2f1a51e1992e9db49be9847b36b595ec3b0d045862a9",
+          "bytes": 3776
+        },
+        "intake.json": {
+          "status": "READ",
+          "sha256": "4307275009833a8c3589e68c5c8f14a640cd7f81a68dc326e153a6d6900fca65",
+          "bytes": 2615
+        },
+        "run_status.json": {
+          "status": "READ",
+          "sha256": "67202b969c778efaf776a9d64c389b169d45c156882a58688647b908439ef1b3",
+          "bytes": 1417
+        },
+        "handoff/eligibility.json": {
+          "status": "READ",
+          "sha256": "93549d6195e616c4254b2ec327cee09689ed448b19ede507231d4e0660fad4a4",
+          "bytes": 1455
+        },
+        "scientific_decision.json": {
+          "status": "READ",
+          "sha256": "b64916bbe6319074010783123438d3aae0b709d396dfcb4275c63f74d7048a9c",
+          "bytes": 2153
+        },
+        "analysis/validation.json": {
+          "status": "READ",
+          "sha256": "be79d180dd309bfe974dd0333338286142b04368f545dbda805c921b95a4ad5e",
+          "bytes": 2978
+        },
+        "analysis/policy_folds.json": {
+          "status": "READ",
+          "sha256": "5ee23ec92ffed06895cfe9101d5355deb9a4a037dfd87f4f83579bc79b0d7702",
+          "bytes": 180145
+        },
+        "analysis/predictions.csv": {
+          "status": "READ",
+          "sha256": "848588f7ac747b62f56480b0a981a90833be35345ccfdf11093c8e3ee402c985",
+          "bytes": 1035128
+        },
+        "analysis/policy_summary.json": {
+          "status": "READ",
+          "sha256": "7ae239ef8369bfb3d1a53ca8e0c29f17b94ae4048209d9b16f0c51a6b1210383",
+          "bytes": 96013
+        },
+        "analysis/statistics.json": {
+          "status": "READ",
+          "sha256": "73b238b60635b6713d0f9a3291d7f9dfdc3afcfc06c3d6c22b591c8be352c6aa",
+          "bytes": 37127
+        }
+      },
+      "synthetic_index_references": 8640
+    }
+  },
+  "code": {
+    "scripts/p10_replay.py": {
+      "status": "READ",
+      "sha256": "d35525973018d85bacb7bfe5be77d1f278edb180d5477aed15772de876a9084c",
+      "bytes": 15758
+    },
+    "scripts/p6_selector_training.py": {
+      "status": "READ",
+      "sha256": "7f7eb1f517c6e1f768778f25da5a58503991bfc3a365552970bc21650fc4371e",
+      "bytes": 49521
+    },
+    "scripts/p4_selection_evaluation.py": {
+      "status": "READ",
+      "sha256": "3f89c84d638c8e8be9e8d135f985332d6556655b448ce284309d58d116cb507f",
+      "bytes": 35556
+    },
+    "src/p_mc_optimizer/selector/knn.py": {
+      "status": "READ",
+      "sha256": "47d80ca3b34f9c246c9635ca26bde52622a30dba6a7a7c493dbbcd8cbb1cc610",
+      "bytes": 6293
+    }
+  }
+}

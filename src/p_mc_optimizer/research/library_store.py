@@ -17,7 +17,7 @@ from p_mc_optimizer.domain.models import DomainError
 
 from .contracts import SourceDocument, SourceSnapshot
 from .contracts_v21 import LibrarySourceConfig
-from .source_policy import SourcePolicy, SourcePolicyError
+from .source_policy import SourcePolicy, SourcePolicyError, effective_permissions
 from .storage import canonical, digest, now
 from .transport import ResearchError
 
@@ -150,8 +150,10 @@ class LibraryStore:
     def list_sources(self):
         with self.connect() as conn:
             snapshot = self.source_snapshot(conn)
+            diffs = self._last_diffs(conn, {rule.source_id for rule in snapshot.sources})
             sources = []
             for rule in snapshot.sources:
+                grants = effective_permissions(rule.source_id, snapshot)
                 config = self.source_config(conn, rule.source_id)
                 summary = conn.execute(
                     """SELECT MAX(last_successful_validation_at) AS last_successful_validation_at,
@@ -170,10 +172,40 @@ class LibraryStore:
                     "config": config.model_dump(mode="json") if config else None,
                     "needs_review": bool(config and not self.configuration_is_current(conn, config, snapshot)),
                     **dict(summary),
-                    "usable_documents": (summary["usable_documents"] or 0) if rule.enabled else 0,
+                    "permissions": grants,
+                    "last_diff": diffs.get(rule.source_id),
+                    "usable_documents": (summary["usable_documents"] or 0) if grants["store"] else 0,
                     "last_error": json.loads(latest["payload"]).get("reason_code") if latest else None,
                 })
         return {"source_revision": snapshot.revision, "sources": sources}
+
+    @staticmethod
+    def _last_diffs(conn, pending):
+        """Read the latest terminal attempt for each source, including empty or cancelled runs."""
+        diffs = {}
+        for row in conn.execute(
+            """SELECT run_id,status,summary,json_extract(payload, '$.source_ids') AS ids
+               FROM source_sync_runs WHERE status NOT IN ('running','queued') ORDER BY rowid DESC"""
+        ):
+            selected = pending.intersection(json.loads(row["ids"]))
+            if not selected:
+                continue
+            summary = json.loads(row["summary"] or "{}")
+            for source_id in selected:
+                result = summary.get("sources", {}).get(source_id, {})
+                status = result.get("status", row["status"])
+                counts = {key: result.get(key, 0) for key in ("new", "changed", "unchanged", "failed")}
+                if status in {"cancelled", "interrupted"}:
+                    counts.update(new=0, changed=0, unchanged=0)
+                diffs[source_id] = {
+                    "run_id": row["run_id"], "status": status, **counts,
+                    "budget_limited": result.get("budget_limited", False),
+                    "reason_codes": result.get("reason_codes", summary.get("reason_codes", [])),
+                }
+            pending.difference_update(selected)
+            if not pending:
+                break
+        return diffs
 
     @staticmethod
     def generation(conn):
@@ -270,12 +302,15 @@ class LibraryStore:
     def _prepare(self, conn, entry, frozen, current, *, origin, origin_id):
         doc = entry.document
         ids = (doc.source_id,)
+        rights = effective_permissions(doc.source_id, frozen, current)
+        if not rights["store"] or (origin != "legacy_import" and not rights["fetch"]):
+            raise ResearchError("SOURCE_NOT_ALLOWED")
         for policy in (SourcePolicy(frozen), SourcePolicy(current)):
             try:
-                requested, _ = policy.authorize(doc.requested_url, ids)
+                requested = policy.match(doc.requested_url, ids).url
                 if doc.fetch_status != "failed":
                     for url in (doc.final_url, *doc.redirect_chain):
-                        policy.authorize(url, ids)
+                        policy.match(url, ids)
             except SourcePolicyError:
                 raise ResearchError("SOURCE_NOT_ALLOWED") from None
         document_id = digest(requested)
@@ -286,6 +321,8 @@ class LibraryStore:
         version = None
         if doc.fetch_status != "failed":
             raw_text = entry.raw.decode("latin-1") if entry.raw is not None else None
+            if origin == "sync" and entry.text and ("\x00" in entry.text or "\ufffd" in entry.text):
+                raise ResearchError("SOURCE_TEXT_CORRUPT")
             if entry.text is None or self.sanitize(entry.text) != entry.text or (
                 raw_text is not None and self.sanitize(raw_text) != raw_text
             ):
@@ -320,6 +357,7 @@ class LibraryStore:
     def stage(self, conn, run_id, entry, frozen, current):
         payload = self._prepare(conn, entry, frozen, current, origin="sync", origin_id=run_id)
         observation = payload["observation"]
+        payload["staging_sha256"] = digest([run_id, payload])
         conn.execute(
             "INSERT INTO library_staging VALUES(?,?,?,?)",
             (run_id, observation["source_id"], observation["requested_url"], canonical(payload)),
@@ -400,12 +438,28 @@ class LibraryStore:
             (*key, last_success_id, last_attempt_id, attempt_at, successful_at, int(unavailable), generation),
         )
 
-    def publish_staged(self, conn, run_id, *, owner_job_id=None, sources=None):
-        entries = [
-            json.loads(row["payload"]) for row in conn.execute(
-                "SELECT source_id,payload FROM library_staging WHERE run_id=? ORDER BY source_id,requested_url", (run_id,),
-            ) if sources is None or row["source_id"] in sources
-        ]
+    def publish_staged(self, conn, run_id, *, owner_job_id=None, sources=None, failures_only=False):
+        entries = []
+        for row in conn.execute(
+            """SELECT source_id,requested_url,payload FROM library_staging
+               WHERE run_id=? ORDER BY source_id,requested_url""", (run_id,),
+        ):
+            if sources is not None and row["source_id"] not in sources:
+                continue
+            try:
+                item = json.loads(row["payload"])
+                expected = item.pop("staging_sha256")
+                if expected != digest([run_id, item]) or any(
+                    item["observation"][k] != row[k] for k in ("source_id", "requested_url")
+                ):
+                    raise ResearchError("LIBRARY_STAGING_CHANGED")
+            except (ValueError, KeyError, TypeError, AttributeError):
+                raise ResearchError("LIBRARY_STAGING_CHANGED") from None
+            entries.append(item)
+        if failures_only:
+            # Keep failed HTTP observations (e.g. 410) without replacing any
+            # good member of a source whose refresh did not complete.
+            entries = [item for item in entries if item["version"] is None]
         return self._publish(conn, entries, origin="sync", origin_id=run_id, owner_job_id=owner_job_id)
 
     def publish_documents(self, entries, source_snapshot, *, owner_job_id=None, origin="tavily"):

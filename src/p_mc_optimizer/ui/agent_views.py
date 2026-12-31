@@ -10,12 +10,12 @@ from p_mc_optimizer.reporting.landscape import configuration_analysis_view, rend
 
 from p_mc_optimizer.agent.report_sections import (
     NARRATIVE_LABELS, render_adaptive_execution, render_assignment_check, render_routing_decision,
-    render_selector_decision,
+    render_method_evidence, render_selector_decision,
 )
 from p_mc_optimizer.agent.feedback import response_outcome
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
-    registered_method_metadata,
+    registered_method_metadata, report_view,
 )
 
 
@@ -379,6 +379,7 @@ def usage_view(usage):
 
 
 def answer_view(report):
+    report = report_view(report)
     facts = report["facts"]
     selected = facts.get("selected")
     presentation = presentation_from_report(facts, report["usage"], report["termination_reason"])
@@ -432,6 +433,8 @@ def answer_view(report):
             _verification_view(check)
     if analysis := render_configuration_analysis(configuration_analysis_view(facts)):
         st.html(analysis)
+    if evidence := render_method_evidence(facts):
+        st.html(evidence)
     if routing := render_routing_decision(facts):
         st.html(routing)
     if selector := render_selector_decision(facts):

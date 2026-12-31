@@ -272,7 +272,14 @@ def test_http_idempotency_events_download_and_validation(tmp_path, payload):
             stored_key = connection.execute("SELECT idempotency_key FROM idempotency_records").fetchone()[0]
             assert stored_key == hashlib.sha256(TEST_HEADERS["Idempotency-Key"].encode()).hexdigest()
         artifact = app.state.repo.save_artifact(job_id, "report_json", '{"fixture":"TEST FIXTURE"}', ".json")
+        # Source permissions are resolved against the published report.
+        pending = client.get(f"/artifacts/{artifact['artifact_id']}", headers=TEST_HEADERS)
+        assert pending.status_code == 409 and pending.json()["error_code"] == "ARTIFACT_NOT_READY"
+        app.state.repo.publish_report(
+            job_id, {"fixture": "TEST FIXTURE"}, [artifact["artifact_id"]], job_status="completed",
+        )
         downloaded = client.get(f"/artifacts/{artifact['artifact_id']}", headers=TEST_HEADERS)
+        assert downloaded.status_code == 200
         assert downloaded.json() == {"fixture": "TEST FIXTURE"}
         assert "report.json" in downloaded.headers["content-disposition"]
 

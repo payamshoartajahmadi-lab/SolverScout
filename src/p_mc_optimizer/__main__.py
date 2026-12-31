@@ -235,22 +235,33 @@ def main(argv=None):
                 )
                 print(json.dumps(result, ensure_ascii=False, indent=2))
                 return 0 if result["ready"] and result["status"] == "completed" else 4
-            if args.command == "benchmark":
-                from p_mc_optimizer.benchmarks import run_benchmark
-                result = run_benchmark(repo, args.manifest, solve)
-                print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-                return 0 if result["failed_runs"] == 0 else 4
-            data = strict_json_loads(args.problem.read_bytes(), limit=256 * 1024)
-            if args.policy == "fixed_solver" and args.solver is None:
-                args.solver = "de.original"
-            result = solve(repo, data, _policy(args))
-            report = result["report"]
-            print(json.dumps({k: report.get(k) for k in
-                              ["job_id", "job_status", "solution_status", "optimality_status", "best_x",
-                               "objective_raw", "selected_algorithm_id", "budget", "error"]} |
-                             {"artifacts": [str(repo.artifact_path(a["artifact_id"])) for a in result["artifacts"]]},
-                             ensure_ascii=False, indent=2, allow_nan=False))
-            return 0 if report["job_status"] == "completed" and report["solution_status"] == "valid_best_found" else 4
+            # Use the server worker's admission rule even when a previous
+            # instance exited without settling an agent computation.
+            from p_mc_optimizer.agent.engine import computation_lock, unresolved_compute
+
+            with computation_lock(repo):
+                with repo.connect() as conn:
+                    if unresolved_compute(conn):
+                        raise LocalRuntimeError(
+                            "AGENT_COMPUTE_UNRESOLVED: پایان محاسبهٔ قبلی عامل مشخص نیست. "
+                            "در همین مسیر داده، وضعیت اجرای قبلی را در تاریخچه بررسی و بازیابی کنید."
+                        )
+                if args.command == "benchmark":
+                    from p_mc_optimizer.benchmarks import run_benchmark
+                    result = run_benchmark(repo, args.manifest, solve)
+                    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+                    return 0 if result["failed_runs"] == 0 else 4
+                data = strict_json_loads(args.problem.read_bytes(), limit=256 * 1024)
+                if args.policy == "fixed_solver" and args.solver is None:
+                    args.solver = "de.original"
+                result = solve(repo, data, _policy(args))
+                report = result["report"]
+                print(json.dumps({k: report.get(k) for k in
+                                  ["job_id", "job_status", "solution_status", "optimality_status", "best_x",
+                                   "objective_raw", "selected_algorithm_id", "budget", "error"]} |
+                                 {"artifacts": [str(repo.artifact_path(a["artifact_id"])) for a in result["artifacts"]]},
+                                 ensure_ascii=False, indent=2, allow_nan=False))
+                return 0 if report["job_status"] == "completed" and report["solution_status"] == "valid_best_found" else 4
     except KeyboardInterrupt:
         return 130
     except Timeout:

@@ -1,0 +1,32 @@
+{
+  "tested_sha": "5a82e0e1a64b0c71e79bda0ba892da9f7b5a833c",
+  "branch": "fix/a4-review-budget-cards",
+  "modules": 179,
+  "selected": 2205,
+  "passed": 2201,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 2205,
+  "groups": 16,
+  "live_calls": 0
+}

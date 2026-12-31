@@ -13,7 +13,7 @@ from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.profiling.landscape import SCHEMA_VERSION as EXTRACTOR_VERSION
 from p_mc_optimizer.selection.policies import derive_seed
 
-from . import storage as db
+from . import catalog_inventory, storage as db
 from .formulations import require_active_problem, require_expression_solver
 from .problems import AgentProblem
 from .problems.mealpy_solver import compatible_problem_input
@@ -281,7 +281,7 @@ def _complete(executor, job, call, ticket, revision, stages, history_path, start
     repo = executor.repo
     with repo.connect() as conn:
         conn.execute("BEGIN")
-        catalog, defaults = CatalogStore(repo.path).read_execution_catalog(conn)
+        catalog, defaults = catalog_inventory.profile_catalog(conn, job_id, CatalogStore(repo.path))
     sample = stages[-1]
     history_id = sample["history_artifact_ref"]
     identity = db.new_id()

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راهنمای آزمون SolverScout · 2.3.0 Beta 3</title>
+<style>
+@font-face{font-family:Vazir;src:url('app/src/p_mc_optimizer/ui/static/Vazirmatn.woff2') format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;color:#242e49;background:#f3f5f9;font:16px/1.94 Vazir,Tahoma,sans-serif}
+header{background:#181a2f;color:white}main,.in{max-width:970px;margin:auto;padding:28px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;direction:ltr}
+.logo{font-size:23px;font-weight:800}.tag{color:#fda481;font-weight:650}h1{font-size:clamp(24px,4vw,36px);line-height:1.55;margin:22px 0 4px}header p{color:#dee4f4;margin:0 0 18px}
+nav,.links{display:flex;gap:10px;flex-wrap:wrap}a{color:#923047;text-underline-offset:4px;font-weight:650}
+nav a,.links a{background:#f7e9e3;color:#54162b;border-radius:8px;padding:7px 15px;text-decoration:none}
+nav a{background:#37415c;color:#fff}nav a:first-child{background:#fda481;color:#181a2f}
+a:hover,a:focus-visible{text-decoration:underline}section{margin-bottom:20px;padding:24px 28px;border:1px solid #dfe3ed;border-radius:14px;background:white}
+h2,h3,p{margin:0 0 10px}h2{font-size:23px}h3{font-size:17px}small,footer{font-size:14px;color:#4e5871}p:last-child{margin-bottom:0}
+code,pre,bdi{direction:ltr;unicode-bidi:isolate}code,pre{font:15px/1.65 Menlo,monospace;overflow-wrap:anywhere}
+pre{margin:3px 0 8px;white-space:pre-wrap;background:#242e49;color:white;border-radius:7px;padding:10px 14px;text-align:left;user-select:all}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:12px 0}
+.note{border-inline-start:4px solid #fda481;padding:9px 16px;background:#fff6ee;margin-top:12px}
+summary{cursor:pointer;line-height:1.8;font-weight:700;color:#54162b;padding:12px 0}
+details{border-top:1px solid #dde2ec}summary:hover{color:#ad1f37}li{margin-block:5px}ol{padding-inline-start:22px;margin:6px 0 12px}
+footer{text-align:center;overflow-wrap:anywhere} @media(max-width:640px){.grid{grid-template-columns:1fr;gap:5px}main,.in{padding:16px}section{padding:18px}nav a,.links a{font-size:14px;padding:6px 10px}h2{font-size:20px}}
+</style>
+<header><div class="in">
+<div class="top"><div class="logo">SolverScout</div><div class="tag">2.3.0 Beta 3 &nbsp; / &nbsp; __RELEASE_SHA_7__</div></div>
+<h1>یک مسئله را از ورودی تا گزارش بررسی کنید</h1>
+<p>آیا برنامه مسئله را درست فهمیده، روش مناسبی اجرا کرده و برای جوابش مدرک دارد؟</p>
+<nav><a href="#offline">دیدن گزارش‌ها بدون نصب</a><a href="#run">راه‌اندازی برنامه</a><a href="#tasks">گفت‌وگو و حل</a><a href="#catalog">آماده‌سازی اختیاری</a><a href="#feedback">ثبت بازخورد</a></nav>
+</div></header>
+<main>
+<section id="offline">
+<h2>گزارش‌های آماده</h2>
+<p>این شش فایل مستقل، خروجی اجراهای قبلی‌اند و بدون تغییر از بستهٔ Beta 1 منتقل شده‌اند. این نمونه‌ها برای آشنایی با گزارش‌های تاریخی هستند. باز کردن آن‌ها به نصب، اینترنت یا کلید نیاز ندارد. ابتدا روش اجراشده و نتیجهٔ بررسی مستقل را در هر گزارش پیدا کنید.</p>
+<h3>مدل زبانی واقعی و محاسبهٔ محلی در P3.1</h3>
+<div class="links"><a href="reports/P31-linear.html">حل خطی با بازبینی کاربر</a><a href="reports/P31-catalog.html">انتخاب میان چند روش</a></div>
+<br>
+<h3>حل‌گر واقعی و پاسخ‌های شبیه‌سازی‌شدهٔ مدل در P5 و P7</h3>
+<div class="links"><a href="reports/P5-integer.html">تولید صحیح</a><a href="reports/P5-assignment.html">تخصیص از CSV</a><a href="reports/P5-smooth.html">تابع پیوسته</a><a href="reports/P7-adaptive.html">اجرای تطبیقی</a></div>
+<p class="note">در <a href="reports/P7-comparison.csv">مقایسهٔ ثبت‌شدهٔ P7</a>، روش مستقیم با ۱۲ ارزیابی، نتیجهٔ بهتری از مسیر تطبیقی با ۱۶۰۵ ارزیابی داشت. این مشاهده مربوط به یک مسئله است. انتخاب‌گر مبتنی بر سوابق واقعی هنوز روی اجرا اثر ندارد.</p>
+</section>
+<section id="run">
+<h2>اجرای نسخهٔ آزمایشی</h2>
+<p>اگر نسخهٔ قبلی در حال اجراست، ابتدا آن را با فرمان توقف در پوشهٔ خودش ببندید. فایل ZIP جدید را کامل در یک پوشهٔ قابل‌نوشتن استخراج کنید. به <bdi>Python 3.12</bdi> نیاز دارید. در پوشه‌ای که <code>preview.py</code> قرار دارد ترمینال را باز کنید و فرمان سیستم خود را اجرا کنید.</p>
+<div class="grid"><div><bdi>macOS / Linux</bdi><pre>python3.12 preview.py</pre></div><div><bdi>Windows PowerShell</bdi><pre>py -3.12 preview.py</pre></div></div>
+<p>بار اول، راه‌انداز وابستگی‌ها را در محیط جدا نصب می‌کند. نصب معمول به اینترنت نیاز دارد. منتظر باز شدن مرورگر بمانید. نشانی محلی برنامه <a dir="ltr" href="http://127.0.0.1:18571/">127.0.0.1:18571</a> است. برای دفعات بعد همین فرمان را تکرار کنید.</p>
+<p>برای آزمون با مدل، در «تنظیمات» بخش «مدل زبانی» را باز کنید. ارائه‌دهنده، شناسهٔ مدل دارای قابلیت فراخوانی ابزار و کلید شخصی خود را وارد کنید. برای سرویس سازگار با OpenAI نشانی پایهٔ HTTPS را نیز وارد کنید. «ثبت تنظیمات» را بزنید.</p>
+<p class="note">اجرای تازه با مدل می‌تواند هزینه داشته باشد و ورودی‌ها را به سرویس مدل بفرستد. از دادهٔ غیرمحرمانه استفاده کنید. آزمون اتصال درخواست جداگانه است. کلید خود را با کسی به اشتراک نگذارید.</p>
+<details><summary>توقف، محل داده و عیب‌یابی</summary>
+<div class="grid"><div><bdi>macOS / Linux</bdi><pre>python3.12 preview.py stop</pre></div><div><bdi>Windows PowerShell</bdi><pre>py -3.12 preview.py stop</pre></div></div>
+<p>نسخهٔ قبلی را ببندید و از داده‌ها پشتیبان بگیرید. راه‌انداز ابتدا <code>~/SolverScout-2.3.0-beta.1-Data</code> و سپس <code>~/SolverScout-2.3.0-beta.2-Data</code> را بررسی می‌کند. اولین پوشهٔ موجود انتخاب می‌شود. در نصب تازه از <code>~/SolverScout-2.3.0-beta.3-Data</code> استفاده می‌شود. دو نسخه را هم‌زمان روی یک پوشه اجرا نکنید.</p>
+<p>اگر اطلاعات شما در مسیر دیگری است یا یک آزمون جدا می‌خواهید، همان مسیر را با <code>--data-dir</code> در تمام فرمان‌ها از جمله شروع، آماده‌سازی، بررسی و توقف وارد کنید. برای مثال، این دستورها یک مسیر جدا انتخاب می‌کنند.</p>
+<pre>python3.12 preview.py start --data-dir "~/SolverScout-Test"
+python3.12 preview.py doctor --data-dir "~/SolverScout-Test"
+python3.12 preview.py stop --data-dir "~/SolverScout-Test"</pre>
+<p>در ویندوز به جای <code>python3.12</code> از <code>py -3.12</code> استفاده کنید. درگاه‌های محلی رابط و سرویس ۱۸۵۷۱ و ۱۸۷۶۷ هستند. اگر فایل‌های کد تغییر کرده‌اند، بسته را در یک پوشهٔ تازه استخراج کنید.</p></details>
+<p class="note">اجرای محلی به Docker نیاز ندارد. با فعال کردن <code>local_process</code>، کد تولیدشده با اختیارات حساب کاربری شما اجرا می‌شود و در محیط امنیتی جدا اجرا نمی‌شود. از فایل‌های قابل اعتماد و غیرحساس استفاده کنید.</p>
+</section>
+<section id="tasks">
+<h2>اولین گفت‌وگو با دستیار</h2>
+<p>در بتای سوم، عامل می‌تواند با یک درخواست دو کارت معتبر را مقایسه کند. هر پایلوت جدا اجرا می‌شود. اگر کران یا صورت‌بندی را تغییر دادید، پیش از تأیید نسخهٔ جدید را مرور کنید.</p>
+<details><summary>مثال واقعی از پرسش دربارهٔ برندهٔ مقایسه، بدون نیاز به اتصال</summary><p>در یک اجرای قبلی Rastrigin پرسیدیم چرا DE انتخاب شد. پاسخ واقعی دستیار در آزمون C2 را می‌خوانید.</p><p>روش DE انتخاب شد چون مقایسهٔ ثبت‌شده، با بودجهٔ برابرِ ۵۰۰ ارزیابی برای هر روش، مقدار هدف کمتری برای DE گزارش کرد: ۱٫۴۶۴۰ در برابر ۲٫۰۰۹۷ برای CMA-ES. این دلیلِ انتخاب در همین اجرا بود، نه اثبات برتری همیشگی DE.</p><p>هر دو روش واقعاً در مرحلهٔ مقایسه اجرا شدند: DE و CMA-ES. برندهٔ مقایسه DE بود و همان روش در اجرای اصلی هم به کار رفت؛ با ۱۵۰۰ ارزیابی، مقدار ۰٫۰۰۰۲۲۰۴۰۴ را یافت. بررسی ثبت‌شده شدنی‌بودن نامزد و سازگاری مقدار آن با تابع را تأیید کرد.</p><p>دادهٔ اجرا «شاهد بهینگی» ندارد؛ بنابراین اجرای عددی به‌تنهایی بهینگی سراسری را ثابت نکرد. گزارش همچنین استدلال می‌کند که تابع را می‌توان به مجموع جمله‌های نامنفی نوشت و در مبدأ مقدارش صفر است؛ این استدلال ریاضی، اگر پذیرفته شود، بهینهٔ سراسری دقیقِ صفر را نتیجه می‌دهد، اما از اجرای DE یا بررسی شدنی‌بودن نامزد به دست نیامده است.</p><p>این پرسش یک ارسال مدل داشت و هیچ حل تازه‌ای انجام نشد.</p></details>
+<ol><li>در «دستیار» <a href="samples/04-smooth.txt">متن نمونهٔ ساده</a> را بفرستید. جواب مرجع را به مدل ندهید. هر پیام یک درخواست جدا از بودجهٔ حل به مدل می‌فرستد. پیام‌های گفتگو در همین نشست می‌مانند.</li>
+<li>تابع، دامنه و قیود را در «پیش‌نویس قابل ویرایش» بررسی کنید. اگر لازم است در «بودجه، فایل‌های ورودی و بازبینی پیش از حل» فایل اضافه کنید یا بازبینی را فعال کنید. «شروع حل» را بزنید و پیشرفت را دنبال کنید.</li>
+<li>پس از پایان بپرسید «چرا این روش را انتخاب کردی و چه چیزی را مستقل بررسی کردی؟» توضیح را با «گزارش و جزئیات اجرا» تطبیق دهید. اگر یک خطا اصلاح شده، علت ثبت‌شده و وضعیت نهایی را جدا بررسی کنید.</li></ol>
+<p>«انتخاب خودکار روش» به‌صورت پیش‌فرض فعال است. در مسائل غیرخطی سازگار و با بودجهٔ کافی، دستیار می‌تواند تا ۵۰۰ ارزیابی از سقف تطبیقی پیش‌فرض ۶۰۰۰ را صرف تحلیل ویژگی‌ها کند و دو پیکربندی تأییدشده را مقایسه کند. در مسائل خطی یا صحیح، حل مستقیم ممکن است مناسب‌تر باشد. برتری سراسری یک روش تضمین نمی‌شود.</p>
+<h3>نمونه‌ها برای «اجرای دستی»</h3>
+<p>برای آزمون دستی، پژوهش و دریافت تازه از وب را خاموش بگذارید. برای چهار نمونهٔ اول، اجرای تطبیقی را خاموش و کادر سقف ارزیابی تابع را خالی بگذارید.</p>
+<details open><summary>۱ ‌· بیشینه‌سازی خطی با بازبینی صورت‌بندی</summary>
+<p><a href="samples/01-linear.txt">متن مسئله</a> را کپی کنید. «بازبینی صورت‌بندی پیش از حل» را فعال کنید و «شروع حل» را بزنید. پیش از تأیید، جهت، ضرایب، دامنه و قید جمع را با ورودی تطبیق دهید. فقط در صورت انطباق، «مدل درست است؛ اجرا کن» را بزنید.</p>
+<p>مرجع برای بازبین ‌‌<code>x1=2, x2=2, f=10</code> است. روش دقیق سازگار و نتیجهٔ بررسی مستقل را در گزارش پیدا کنید.</p></details>
+<details><summary>۲ ‌· تصمیم تولید با متغیرهای صحیح</summary>
+<p><a href="samples/02-integer.txt">متن مسئله</a> را وارد کنید. جواب مورد انتظار <code>A=2, B=2</code> با سود ۱۶۰ است. صحیح بودن هر دو متغیر و برقرار بودن قیود را کنترل کنید. گزارش یک جواب کسری برای این مسئله قابل قبول نیست.</p></details>
+<details><summary>۳ ‌· خواندن فایل هزینه و تخصیص کارها</summary>
+<p>از پوشهٔ <code>samples</code> فایل <a href="samples/assignment_costs.csv">assignment_costs.csv</a> را در «فایل‌های ورودی» بارگذاری کنید و <a href="samples/03-assignment.txt">متن درخواست</a> را وارد کنید. ارجاع به همان فایل، یکتا بودن واگذاری‌ها و هزینهٔ ۹ را بررسی کنید. مرجع <code>A → job2, B → job1, C → job3</code> است.</p></details>
+<details><summary>۴ ‌· کمینه‌سازی تابع پیوسته</summary>
+<p><a href="samples/04-smooth.txt">متن مسئله</a> را اجرا کنید. مرجع <code>x=3, f=2</code> است. بررسی کنید آیا حل‌گر واقعاً اجرا شده، نقطه در دامنه است و گزارش میان شدنی بودن جواب و اثبات بهینگی تفاوت می‌گذارد.</p></details>
+<details><summary>۵ ‌· اختیاری، بررسی تصمیم تطبیقی P7</summary>
+<p>برای دیدن مسیر بدون هزینه، <a href="reports/P7-adaptive.html">گزارش ذخیره‌شده</a> را بخوانید. برای آزمون شخصی، وجود تنظیم‌های تأییدشدهٔ <bdi>OriginalDE</bdi> و <bdi>OriginalABC</bdi> لازم است. اگر هر دو آماده نیستند، می‌توانید این مورد را «مسدود» ثبت کنید.</p>
+<p>در صورت انتخاب آگاهانهٔ آماده‌سازی محلی، به «منابع و ابزارها» و «الگوریتم‌ها» بروید. «بازخوانی کتابخانهٔ نصب‌شده» را بزنید. در «آزمون سازگاری پیکربندی‌ها» نوع «تأیید سازگاری پایه» و فقط پیش‌فرض‌های مورد نیاز را انتخاب کنید. هزینهٔ نمایش‌داده‌شدهٔ این آزمون جدا از بودجهٔ حل است. برای دو مورد سقف آن ۶۰۰۰ ارزیابی است. پس از تأیید صلاحیت هر دو ادامه دهید.</p>
+<p>در مسئلهٔ جدید، فقط «اجرای تطبیقی در بودجهٔ ثابت» را از تنظیمات اختیاری فعال کنید. سقف ارزیابی را ۱۸۰۰ و سقف زمان محاسبه را ۹۰ ثانیه بگذارید. <a href="samples/05-adaptive.txt">متن مقایسه</a> را وارد کنید. بررسی کنید کدام دو روش با چه مصرفی مقایسه شدند و آیا بهترین جواب بررسی‌شده حفظ شد. اگر مقایسه انجام نشد، دلیل و مرحله را ثبت کنید. مرجع تحلیلی <code>x=1.25, y=-0.75, f=0</code> است. ترتیب برندگان یا برابری دقیق با صفر شرط این بازخورد نیست.</p></details>
+</section>
+<section id="catalog">
+<h2>آماده‌سازی اختیاری کاتالوگ محلی</h2>
+<p>برای بررسی گزینه‌های بیشتر، «آماده‌سازی گستردهٔ روش‌ها» و سپس «ساخت پیش‌نمایش سبد» را باز کنید. پیش از شروع آزمون عددی، روش‌ها و بودجه را بررسی کنید. آماده‌سازی گسترده هنگام نصب اجرا نمی‌شود.</p>
+<p>برای آماده‌کردن شش روش محلی، ابتدا برنامه را ببندید. فقط اگر می‌خواهید آزمون‌های عددی صلاحیت را اجرا کنید، فرمان زیر را بزنید. این کار هنگام شروع عادی انجام نمی‌شود. سقف پیش‌فرض ۱۰۰٬۰۰۰ ارزیابی تابع، مستقل از بودجهٔ حل است. با <code>--qualification-budget</code> می‌توانید از ابتدا سقف کمتری تعیین کنید. سقف ثبت‌شده در ادامهٔ همان آماده‌سازی تغییر نمی‌کند.</p>
+<div class="grid"><div><bdi>macOS / Linux</bdi><pre>python3.12 preview.py prepare-demo</pre></div><div><bdi>Windows PowerShell</bdi><pre>py -3.12 preview.py prepare-demo</pre></div></div>
+<p>این فرمان پس از نصب وابستگی‌ها، بدون تماس با مدل و بدون دریافت منابع از وب، روش‌های نصب‌شده را بررسی می‌کند. در خروجی <code>methods</code> وضعیت هر روش، <code>prepared_count</code> تعداد روش‌های تأییدشده و <code>charged_evaluations</code> مصرف ثبت‌شده را نشان می‌دهد.</p>
+<p class="note">اگر تنها خطای خروجی <code>DEMO_SOURCES_NOT_READY</code> و کد خروج ۴ است، آماده‌سازی کامل به علت نبود منابع رسمی تازه مسدود مانده است. صلاحیت محلی را جداگانه از سوابق هر روش بررسی کنید. این پیام به‌تنهایی به معنای رد شدن آزمون‌های عددی نیست. برای ادامهٔ کار محلی دوباره برنامه را اجرا کنید.</p>
+</section>
+<section id="feedback"><h2>از نتیجه تا بازخورد</h2>
+<ol><li>در «جواب و مقایسه» و «گزارش»، نتیجه را با مدل و ابزارهایی که واقعاً اجرا شده‌اند تطبیق دهید. وجود عدد درست در متن به‌تنهایی کافی نیست.</li>
+<li>از «اجراهای من» همان اجرا را دوباره باز کنید. اگر نتیجه یا مدرکی کم است، مرحله و شناسهٔ اجرا را یادداشت کنید.</li>
+<li>یک مسئلهٔ تازه از حوزهٔ خودتان هم پیشنهاد کنید. اگر روش یا منبعی را مناسب‌تر می‌دانید، عنوان، نشانی عمومی و دلیل ارتباطش را بنویسید.</li></ol>
+<p><a href="FEEDBACK_FA.txt" download>دریافت فرم بازخورد متنی</a> · یک کپی را تکمیل و فقط پس از حذف داده‌های خصوصی برای مسئول پروژه ارسال کنید. بازخورد خودکار جمع‌آوری نمی‌شود.</p></section>
+<footer>نسخهٔ داخلی <code>2.3.0b3</code> · پیش‌نمایش برای ارزیابی محدود<br><code>__RELEASE_SHA_40__</code><br><a href="app/docs/product/P7_ADAPTIVE_EXECUTION_FA.md">گزارش فنی P7</a> · <a href="app/RELEASE_NOTES.md">یادداشت‌های انتشار</a> · <a href="app/MANIFEST.json">فهرست فایل‌های کد</a></footer>
+</main></html>

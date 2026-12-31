@@ -153,10 +153,6 @@ def _route_card_reason(card, model, record, classification, hard_fe, seconds, en
         if classification["family"] == "assignment":
             return "REGISTERED_ASSIGNMENT_MILP_REQUIRED"
         return "GLOBAL_OPTIMALITY_REQUIRED" if requirement == "global_optimality_required" else None
-    if model is None:
-        # A catalogue inquiry before formulation can show installation status;
-        # a solve decision always uses the actual active formulation.
-        return registered_dependency_reason(card, environment) if card.get("version") is not None else None
     catalog = mealpy_solver.is_catalog_solver(identity)
     if catalog or card.get("config_id") is not None:
         if (not catalog or card.get("configuration_status") != "qualified"
@@ -164,6 +160,14 @@ def _route_card_reason(card, model, record, classification, hard_fe, seconds, en
                 or any(not isinstance(card.get(key), str) or not SHA256.fullmatch(card[key])
                        for key in ("config_id", "catalog_hash"))):
             return "CATALOG_QUALIFICATION_REQUIRED"
+        from p_mc_optimizer.catalog.budget_policy import ALLOWLIST
+        certificate = card.get("certificate_hash")
+        if identity in ALLOWLIST and not (isinstance(certificate, str) and SHA256.fullmatch(certificate)):
+            return "NUMERIC_POLICY_QUALIFICATION_REQUIRED"
+    if model is None:
+        # A catalogue inquiry before formulation can show installation status;
+        # a solve decision always uses the actual active formulation.
+        return registered_dependency_reason(card, environment) if card.get("version") is not None else None
     from .problems import structured_solver
 
     if identity in structured_solver.PARAMETERS:
@@ -209,6 +213,8 @@ def _option(card, reason):
         result.update(implementation_id=card["id"], config_id=card["config_id"],
                       catalog_hash=card.get("catalog_hash"), is_default=card.get("is_default", False),
                       configuration_status=card.get("configuration_status"), parameters=card.get("parameters"))
+        result.update({k: card[k] for k in ("pilot_500_compatible", "qualification_sha256", "certificate_hash")
+                       if k in card})
     return result
 
 

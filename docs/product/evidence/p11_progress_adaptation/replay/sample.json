@@ -1,0 +1,5207 @@
+{
+  "assistant_projection": {
+    "progress_replay": {
+      "action": "switch",
+      "applied": false,
+      "data_kind": "synthetic_contract",
+      "reason_code": "P11_SLOW_DISTINCT_METHOD",
+      "relative_improvement": "0.009",
+      "seed": 1406,
+      "start_kind": "fresh_worker",
+      "target": {
+        "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+        "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+        "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+        "version": "3.0.3"
+      },
+      "threshold": 0.01,
+      "window": [
+        {
+          "best_feasible": 100.0,
+          "fe": 100
+        },
+        {
+          "best_feasible": 100.0,
+          "fe": 200
+        },
+        {
+          "best_feasible": 99.1,
+          "fe": 300
+        }
+      ],
+      "worker_dispatches": 0
+    },
+    "result": {
+      "reason_code": null,
+      "refinement_decision": "REFINEMENT_NOT_ATTEMPTED",
+      "selected": {
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "objective_value": 99.1,
+        "phase": "main",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "status": "VERIFIED"
+    },
+    "stages": [
+      {
+        "phase": "main",
+        "planned": {
+          "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+        },
+        "quota": 300,
+        "reason_code": "EXPLICIT_QUALIFIED_MAIN",
+        "run": {
+          "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "reported_objective_values": [
+            99.1
+          ],
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+        },
+        "seconds": 10,
+        "seed": 1405,
+        "settled": true,
+        "status": "succeeded",
+        "termination_reason": null,
+        "usage": {
+          "compute_seconds": 1.0,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 300
+        }
+      },
+      {
+        "phase": "verification",
+        "quota": 1,
+        "reason_code": "INDEPENDENT_VERIFICATION_RESERVED",
+        "seconds": 10,
+        "seed": null,
+        "settled": true,
+        "status": "succeeded",
+        "termination_reason": null,
+        "usage": {
+          "compute_seconds": 1.0,
+          "evaluation_accounting": "metered",
+          "objective_evaluations": 1
+        },
+        "verification": {
+          "verification_status": "verified_feasible"
+        }
+      }
+    ]
+  },
+  "data_kind": "synthetic_contract",
+  "facts": {
+    "execution_trace": {
+      "execution_policy": "adaptive_v1",
+      "ledger": {
+        "compute_seconds": 2.0,
+        "coverage": "complete",
+        "fe_limit": 6000,
+        "free_active_seconds": 590.0,
+        "free_compute_seconds": 178.0,
+        "free_fe": 5699,
+        "free_seconds": 178.0,
+        "known_fe": 301,
+        "model_limit": 10,
+        "model_timeout_seconds": 90,
+        "model_used": 0,
+        "models_remaining": 10,
+        "phases": {
+          "main": {
+            "compute_seconds": 1.0,
+            "invocations": 1,
+            "known_fe": 300
+          },
+          "verification": {
+            "compute_seconds": 1.0,
+            "invocations": 1,
+            "known_fe": 1
+          }
+        },
+        "profile_breakdown": {
+          "preflight_known_fe": 0,
+          "profile_sample_known_fe": 0
+        },
+        "reserved_active_seconds": 0.0,
+        "reserved_fe": 0,
+        "reserved_seconds": 0.0,
+        "tool_limit": 20,
+        "tool_used": 2,
+        "tools_remaining": 18,
+        "total_fe": 301,
+        "unknown_active_seconds_charged": 0.0,
+        "unknown_compute_seconds_charged": 0.0,
+        "unknown_fe_charged": 0,
+        "unknown_fe_unbounded": false,
+        "unresolved": []
+      },
+      "outcomes": [
+        {
+          "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "binding_status": "BOUND",
+          "candidate_refs": [
+            "p11-0003"
+          ],
+          "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "invocation_id": "main",
+          "invocation_outcome_sha256": "f8ea0d88b9438f933d8e51d03e8435ce3af51274b340d25d12331147c178b880",
+          "job_id": "p11-fixture",
+          "kind": "execution_outcome",
+          "ledger_after": {
+            "compute_seconds": 1.0,
+            "coverage": "complete",
+            "fe_limit": 6000,
+            "free_active_seconds": 590.0,
+            "free_compute_seconds": 179.0,
+            "free_fe": 5700,
+            "free_seconds": 179.0,
+            "known_fe": 300,
+            "model_limit": 10,
+            "model_timeout_seconds": 90,
+            "model_used": 0,
+            "models_remaining": 10,
+            "phases": {
+              "main": {
+                "compute_seconds": 1.0,
+                "invocations": 1,
+                "known_fe": 300
+              }
+            },
+            "profile_breakdown": {
+              "preflight_known_fe": 0,
+              "profile_sample_known_fe": 0
+            },
+            "reserved_active_seconds": 0.0,
+            "reserved_fe": 0,
+            "reserved_seconds": 0.0,
+            "tool_limit": 20,
+            "tool_used": 1,
+            "tools_remaining": 19,
+            "total_fe": 300,
+            "unknown_active_seconds_charged": 0.0,
+            "unknown_compute_seconds_charged": 0.0,
+            "unknown_fe_charged": 0,
+            "unknown_fe_unbounded": false,
+            "unresolved": []
+          },
+          "phase": "main",
+          "plan_ref": "p11-0002",
+          "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+          "problem_ref": "model",
+          "problem_revision": 1,
+          "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+          "ref": "p11-0004",
+          "run_ref": "main-run",
+          "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+          "schema_version": "execution_outcome.v1",
+          "seed": 1405,
+          "settled": true,
+          "sha256": "3717beeb7964d38b2e943581986937c1bcf8aacd6b179928adae99f13da9a9d4",
+          "status": "succeeded",
+          "supersedes_outcome_ref": null,
+          "termination_reason": null,
+          "usage": {
+            "compute_seconds": 1.0,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 300
+          },
+          "verification_ref": null,
+          "verification_sha256": null
+        },
+        {
+          "base_config_id": null,
+          "binding_status": "BOUND",
+          "candidate_refs": [
+            "p11-0003"
+          ],
+          "effective_config_id": null,
+          "invocation_id": "check",
+          "invocation_outcome_sha256": "38ff9968c537348b35cc84365636b45c1a82fa81781ea12f2303f8f4d9e19338",
+          "job_id": "p11-fixture",
+          "kind": "execution_outcome",
+          "ledger_after": {
+            "compute_seconds": 2.0,
+            "coverage": "complete",
+            "fe_limit": 6000,
+            "free_active_seconds": 590.0,
+            "free_compute_seconds": 178.0,
+            "free_fe": 5699,
+            "free_seconds": 178.0,
+            "known_fe": 301,
+            "model_limit": 10,
+            "model_timeout_seconds": 90,
+            "model_used": 0,
+            "models_remaining": 10,
+            "phases": {
+              "main": {
+                "compute_seconds": 1.0,
+                "invocations": 1,
+                "known_fe": 300
+              },
+              "verification": {
+                "compute_seconds": 1.0,
+                "invocations": 1,
+                "known_fe": 1
+              }
+            },
+            "profile_breakdown": {
+              "preflight_known_fe": 0,
+              "profile_sample_known_fe": 0
+            },
+            "reserved_active_seconds": 0.0,
+            "reserved_fe": 0,
+            "reserved_seconds": 0.0,
+            "tool_limit": 20,
+            "tool_used": 2,
+            "tools_remaining": 18,
+            "total_fe": 301,
+            "unknown_active_seconds_charged": 0.0,
+            "unknown_compute_seconds_charged": 0.0,
+            "unknown_fe_charged": 0,
+            "unknown_fe_unbounded": false,
+            "unresolved": []
+          },
+          "phase": "verification",
+          "plan_ref": "p11-0005",
+          "plan_sha256": "b226c27b02ee5474b5c8bf2ad8e4e69987b829f93d3e238e03a2517e88213d05",
+          "problem_ref": "model",
+          "problem_revision": 1,
+          "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+          "ref": "p11-0007",
+          "run_ref": null,
+          "run_sha256": null,
+          "schema_version": "execution_outcome.v1",
+          "seed": null,
+          "settled": true,
+          "sha256": "1124b5290cf534f4a99f1795e596d352550fed853d3934cf50b4f1abcc7557bc",
+          "status": "succeeded",
+          "supersedes_outcome_ref": null,
+          "termination_reason": null,
+          "usage": {
+            "compute_seconds": 1.0,
+            "evaluation_accounting": "metered",
+            "objective_evaluations": 1
+          },
+          "verification_ref": "p11-0006",
+          "verification_sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95"
+        }
+      ],
+      "plans": [
+        {
+          "chosen": {
+            "available": true,
+            "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+            "certificate_hash": null,
+            "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+            "configuration_status": "qualified",
+            "evaluation_accounting": "metered",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "pilot_500_compatible": true,
+            "qualification_sha256": "6de284edab9b12b7b781712d3c47ccc6069de1c0b05120b7b6d91d46392c5aac",
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          "comparison_winner": null,
+          "eligible": [
+            {
+              "available": true,
+              "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+              "certificate_hash": null,
+              "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+              "configuration_status": "qualified",
+              "evaluation_accounting": "metered",
+              "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+              "parameters": {
+                "pop_size": 30
+              },
+              "pilot_500_compatible": true,
+              "qualification_sha256": "6de284edab9b12b7b781712d3c47ccc6069de1c0b05120b7b6d91d46392c5aac",
+              "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+              "version": "3.0.3"
+            },
+            {
+              "available": true,
+              "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+              "certificate_hash": null,
+              "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+              "configuration_status": "qualified",
+              "evaluation_accounting": "metered",
+              "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+              "parameters": {
+                "pop_size": 30
+              },
+              "pilot_500_compatible": true,
+              "qualification_sha256": "de3dd29216da77214edd508f55901a744ed92f4481b947edea42b630bd242c46",
+              "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+              "version": "3.0.3"
+            }
+          ],
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -10.0,
+                "name": "z",
+                "type": "real",
+                "upper": 10.0
+              },
+              {
+                "lower": -10.0,
+                "name": "a",
+                "type": "real",
+                "upper": 10.0
+              }
+            ]
+          },
+          "future_comparison_main_fe": 0,
+          "future_comparison_main_seconds": 0,
+          "future_model_active_seconds": 180,
+          "future_model_calls": 2,
+          "future_tools": 1,
+          "input_binding": null,
+          "invocation_id": "main",
+          "invocation_reserved_seconds": 10.0,
+          "job_id": "p11-fixture",
+          "kind": "execution_plan",
+          "ledger": {
+            "compute_seconds": 0.0,
+            "coverage": "complete",
+            "fe_limit": 6000,
+            "free_active_seconds": 590.0,
+            "free_compute_seconds": 180.0,
+            "free_fe": 6000,
+            "free_seconds": 180.0,
+            "known_fe": 0,
+            "model_limit": 10,
+            "model_timeout_seconds": 90,
+            "model_used": 0,
+            "models_remaining": 10,
+            "phases": {},
+            "profile_breakdown": {
+              "preflight_known_fe": 0,
+              "profile_sample_known_fe": 0
+            },
+            "reserved_active_seconds": 0.0,
+            "reserved_fe": 0,
+            "reserved_seconds": 0.0,
+            "tool_limit": 20,
+            "tool_used": 1,
+            "tools_remaining": 19,
+            "total_fe": 0,
+            "unknown_active_seconds_charged": 0.0,
+            "unknown_compute_seconds_charged": 0.0,
+            "unknown_fe_charged": 0,
+            "unknown_fe_unbounded": false,
+            "unresolved": []
+          },
+          "message_id": "main",
+          "objective_sense": "minimize",
+          "peer": null,
+          "phase": "main",
+          "policy_id": "adaptive_v1",
+          "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+          "prior_plan_ref": null,
+          "prior_plan_sha256": null,
+          "problem_ref": "model",
+          "problem_revision": 1,
+          "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+          "quota": 300,
+          "reason_code": "EXPLICIT_QUALIFIED_MAIN",
+          "ref": "p11-0002",
+          "routing_decision_ref": "p11-0001",
+          "routing_decision_sha256": "a57f2b8acc8a474bb0054acaf151bee5569cf10795f862ef457fa436a2ffabec",
+          "schema_version": "execution_plan.v1",
+          "seconds": 10,
+          "seed": 1405,
+          "selector_applied": false,
+          "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+          "selector_policy_version": "selector_observe.v1",
+          "sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+          "start_kind": "fresh_worker",
+          "status": "reserved",
+          "user_request": {
+            "adaptive_stage": {
+              "basis": "explicit",
+              "phase": "main"
+            },
+            "execution_policy": "adaptive_v1",
+            "fixed_method_requested": false,
+            "formulation_review": null,
+            "message_ref": null,
+            "review_formulation": false
+          },
+          "variable_order": [
+            "z",
+            "a"
+          ],
+          "verification_reserve_fe": 1,
+          "verification_reserve_seconds": 10
+        },
+        {
+          "chosen": null,
+          "comparison_winner": null,
+          "eligible": [],
+          "evaluation_contract": {
+            "deterministic": true,
+            "input_bindings": [],
+            "objective_senses": [
+              "minimize"
+            ],
+            "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+            "schema_version": "agent.problem/1",
+            "tolerances": {
+              "constraint_atol": 1e-08,
+              "constraint_rtol": 1e-08,
+              "integrality_atol": 1e-08,
+              "objective_atol": 1e-08,
+              "objective_rtol": 1e-08
+            },
+            "variable_order": [
+              "z",
+              "a"
+            ],
+            "variables": [
+              {
+                "lower": -10.0,
+                "name": "z",
+                "type": "real",
+                "upper": 10.0
+              },
+              {
+                "lower": -10.0,
+                "name": "a",
+                "type": "real",
+                "upper": 10.0
+              }
+            ]
+          },
+          "future_comparison_main_fe": 0,
+          "future_comparison_main_seconds": 0,
+          "future_model_active_seconds": 0,
+          "future_model_calls": 0,
+          "future_tools": 0,
+          "input_binding": null,
+          "invocation_id": "check",
+          "invocation_reserved_seconds": 10.0,
+          "job_id": "p11-fixture",
+          "kind": "execution_plan",
+          "ledger": {
+            "compute_seconds": 1.0,
+            "coverage": "complete",
+            "fe_limit": 6000,
+            "free_active_seconds": 590.0,
+            "free_compute_seconds": 179.0,
+            "free_fe": 5700,
+            "free_seconds": 179.0,
+            "known_fe": 300,
+            "model_limit": 10,
+            "model_timeout_seconds": 90,
+            "model_used": 0,
+            "models_remaining": 10,
+            "phases": {
+              "main": {
+                "compute_seconds": 1.0,
+                "invocations": 1,
+                "known_fe": 300
+              }
+            },
+            "profile_breakdown": {
+              "preflight_known_fe": 0,
+              "profile_sample_known_fe": 0
+            },
+            "reserved_active_seconds": 0.0,
+            "reserved_fe": 0,
+            "reserved_seconds": 0.0,
+            "tool_limit": 20,
+            "tool_used": 2,
+            "tools_remaining": 18,
+            "total_fe": 300,
+            "unknown_active_seconds_charged": 0.0,
+            "unknown_compute_seconds_charged": 0.0,
+            "unknown_fe_charged": 0,
+            "unknown_fe_unbounded": false,
+            "unresolved": []
+          },
+          "message_id": "check",
+          "objective_sense": "minimize",
+          "peer": null,
+          "phase": "verification",
+          "policy_id": "adaptive_v1",
+          "policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+          "prior_plan_ref": "p11-0002",
+          "prior_plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+          "problem_ref": "model",
+          "problem_revision": 1,
+          "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+          "quota": 1,
+          "reason_code": "INDEPENDENT_VERIFICATION_RESERVED",
+          "ref": "p11-0005",
+          "routing_decision_ref": null,
+          "routing_decision_sha256": null,
+          "schema_version": "execution_plan.v1",
+          "seconds": 10,
+          "seed": null,
+          "selector_applied": false,
+          "selector_policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+          "selector_policy_version": "selector_observe.v1",
+          "sha256": "b226c27b02ee5474b5c8bf2ad8e4e69987b829f93d3e238e03a2517e88213d05",
+          "start_kind": "verification",
+          "status": "reserved",
+          "user_request": {
+            "adaptive_stage": null,
+            "execution_policy": "adaptive_v1",
+            "fixed_method_requested": false,
+            "formulation_review": null,
+            "message_ref": null,
+            "review_formulation": false
+          },
+          "variable_order": [
+            "z",
+            "a"
+          ],
+          "verification_reserve_fe": 0,
+          "verification_reserve_seconds": 0
+        }
+      ],
+      "progress_observation": {
+        "action": "switch",
+        "applied": false,
+        "current": {
+          "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+          "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "version": "3.0.3"
+        },
+        "data_kind": "synthetic_contract",
+        "history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+        "input_binding": null,
+        "job_id": "p11-fixture",
+        "ledger_sha256": "c2a9d6819ffaf00ec8e46a5cbdfc83af307e2d438277ce58ed443bc98cfde56b",
+        "outcome_ref": "p11-0004",
+        "outcome_sha256": "3717beeb7964d38b2e943581986937c1bcf8aacd6b179928adae99f13da9a9d4",
+        "plan_ref": "p11-0002",
+        "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "policy_sha256": "0ee645958ee049698befdf108bbc141713f3b79acc9d3ccf61f7f890c8dc6d81",
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "progress": {
+          "reason_code": null,
+          "relative_improvement": "0.009",
+          "status": "EVALUATED",
+          "switch_considerable": true,
+          "window": [
+            {
+              "best_feasible": 100.0,
+              "fe": 100
+            },
+            {
+              "best_feasible": 100.0,
+              "fe": 200
+            },
+            {
+              "best_feasible": 99.1,
+              "fe": 300
+            }
+          ]
+        },
+        "quota": 500,
+        "reason_code": "P11_SLOW_DISTINCT_METHOD",
+        "result_sha256": "ee5962824a823cc766221ebe13541d6326be7a7ed6aed943d1dd968c2098cce9",
+        "run_ref": "main-run",
+        "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+        "schema_version": "progress_observation.v1",
+        "seconds": 10,
+        "seed": 1406,
+        "sense": "minimize",
+        "sha256": "9b7277ed1f2a1604c950ace460ddc6a64fb15405fe42144a51d6d527ce867484",
+        "start_kind": "fresh_worker",
+        "target": {
+          "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+          "config_id": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "version": "3.0.3"
+        },
+        "threshold": 0.01,
+        "trace_sha256": "88c1274340497e9dbb9682901b258c3ff5b2ccf74881365fec1ad004bf5448b7",
+        "worker_dispatches": 0
+      },
+      "rejections": [],
+      "schema_version": "execution_trace.v1",
+      "sequence": [
+        {
+          "kind": "execution_plan",
+          "ref": "p11-0002",
+          "sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "p11-0004",
+          "sha256": "3717beeb7964d38b2e943581986937c1bcf8aacd6b179928adae99f13da9a9d4"
+        },
+        {
+          "kind": "execution_plan",
+          "ref": "p11-0005",
+          "sha256": "b226c27b02ee5474b5c8bf2ad8e4e69987b829f93d3e238e03a2517e88213d05"
+        },
+        {
+          "kind": "execution_outcome",
+          "ref": "p11-0007",
+          "sha256": "1124b5290cf534f4a99f1795e596d352550fed853d3934cf50b4f1abcc7557bc"
+        }
+      ]
+    },
+    "problem": {
+      "input_bindings": [],
+      "kind": "problem",
+      "problem": {
+        "assumptions": [],
+        "constraints": [],
+        "data_refs": [],
+        "deterministic": true,
+        "objectives": [
+          {
+            "expression": "10*z+a**2",
+            "name": "f",
+            "sense": "minimize"
+          }
+        ],
+        "parameters": {},
+        "schema_version": "agent.problem/1",
+        "title": "کنترل مصنوعی پیشرفت",
+        "tolerances": {
+          "constraint_atol": 1e-08,
+          "constraint_rtol": 1e-08,
+          "integrality_atol": 1e-08,
+          "objective_atol": 1e-08,
+          "objective_rtol": 1e-08
+        },
+        "variables": [
+          {
+            "label_fa": null,
+            "lower": -10.0,
+            "name": "z",
+            "type": "real",
+            "upper": 10.0
+          },
+          {
+            "label_fa": null,
+            "lower": -10.0,
+            "name": "a",
+            "type": "real",
+            "upper": 10.0
+          }
+        ]
+      },
+      "ref": "model",
+      "revision": 1,
+      "routing_requirement": "auto",
+      "sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac"
+    },
+    "problem_ref": "model",
+    "records": [
+      {
+        "execution_plan_ref": "p11-0002",
+        "execution_plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "invocation_id": "main",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "ref": "p11-0003",
+        "reported_objective_values": [
+          99.1
+        ],
+        "run_ref": "main-run",
+        "sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+        "values": {
+          "a": 0.0,
+          "z": 9.91
+        },
+        "variable_order": [
+          "z",
+          "a"
+        ]
+      },
+      {
+        "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "candidate_refs": [
+          "p11-0003"
+        ],
+        "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+        "certificate_hash": null,
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "evaluation_limit": 300,
+        "execution_plan_ref": "p11-0002",
+        "execution_plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "history_complete": true,
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "invocation_id": "main",
+        "kind": "run",
+        "origin": "registered_solver",
+        "parameters": {
+          "pop_size": 30
+        },
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "progress_history": [
+          {
+            "best_feasible": 100.0,
+            "fe": 1,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 2,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 3,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 4,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 5,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 6,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 7,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 8,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 9,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 10,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 11,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 12,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 13,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 14,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 15,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 16,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 17,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 18,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 19,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 20,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 21,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 22,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 23,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 24,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 25,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 26,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 27,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 28,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 29,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 30,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 31,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 32,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 33,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 34,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 35,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 36,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 37,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 38,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 39,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 40,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 41,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 42,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 43,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 44,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 45,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 46,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 47,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 48,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 49,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 50,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 51,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 52,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 53,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 54,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 55,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 56,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 57,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 58,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 59,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 60,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 61,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 62,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 63,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 64,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 65,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 66,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 67,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 68,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 69,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 70,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 71,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 72,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 73,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 74,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 75,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 76,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 77,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 78,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 79,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 80,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 81,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 82,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 83,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 84,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 85,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 86,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 87,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 88,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 89,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 90,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 91,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 92,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 93,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 94,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 95,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 96,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 97,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 98,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 99,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 100,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 101,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 102,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 103,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 104,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 105,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 106,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 107,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 108,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 109,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 110,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 111,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 112,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 113,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 114,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 115,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 116,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 117,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 118,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 119,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 120,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 121,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 122,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 123,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 124,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 125,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 126,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 127,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 128,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 129,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 130,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 131,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 132,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 133,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 134,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 135,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 136,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 137,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 138,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 139,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 140,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 141,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 142,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 143,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 144,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 145,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 146,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 147,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 148,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 149,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 150,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 151,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 152,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 153,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 154,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 155,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 156,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 157,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 158,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 159,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 160,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 161,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 162,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 163,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 164,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 165,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 166,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 167,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 168,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 169,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 170,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 171,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 172,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 173,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 174,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 175,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 176,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 177,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 178,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 179,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 180,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 181,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 182,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 183,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 184,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 185,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 186,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 187,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 188,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 189,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 190,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 191,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 192,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 193,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 194,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 195,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 196,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 197,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 198,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 199,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 200,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 201,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 202,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 203,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 204,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 205,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 206,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 207,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 208,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 209,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 210,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 211,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 212,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 213,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 214,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 215,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 216,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 217,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 218,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 219,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 220,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 221,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 222,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 223,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 224,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 225,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 226,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 227,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 228,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 229,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 230,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 231,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 232,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 233,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 234,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 235,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 236,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 237,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 238,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 239,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 240,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 241,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 242,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 243,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 244,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 245,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 246,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 247,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 248,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 249,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 250,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 251,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 252,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 253,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 254,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 255,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 256,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 257,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 258,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 259,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 260,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 261,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 262,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 263,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 264,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 265,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 266,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 267,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 268,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 269,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 270,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 271,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 272,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 273,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 274,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 275,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 276,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 277,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 278,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 279,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 280,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 281,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 282,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 283,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 284,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 285,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 286,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 287,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 288,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 289,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 290,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 291,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 292,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 293,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 294,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 295,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 296,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 297,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 298,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 299,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 99.1,
+            "fe": 300,
+            "feasible": true,
+            "objective_value": 99.1,
+            "run_ref": "main-run"
+          }
+        ],
+        "progress_history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+        "qualification_sha256": "6de284edab9b12b7b781712d3c47ccc6069de1c0b05120b7b6d91d46392c5aac",
+        "ref": "main-run",
+        "reported_objective_values": [
+          99.1
+        ],
+        "runtime_fingerprint": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139",
+        "seed": 1405,
+        "sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "solver_version": "3.0.3",
+        "status": "succeeded",
+        "successful_evaluations": 300,
+        "trusted": true
+      },
+      {
+        "candidate_refs": [
+          "p11-0003"
+        ],
+        "candidates": [
+          {
+            "candidate_ref": "p11-0003",
+            "candidate_sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+            "constraints": [],
+            "domains": [
+              {
+                "passed": true,
+                "variable": "z"
+              },
+              {
+                "passed": true,
+                "variable": "a"
+              }
+            ],
+            "objective_values": [
+              99.1
+            ],
+            "status": "verified_feasible",
+            "values": {
+              "a": 0.0,
+              "z": 9.91
+            }
+          }
+        ],
+        "execution_plan_ref": "p11-0005",
+        "execution_plan_sha256": "b226c27b02ee5474b5c8bf2ad8e4e69987b829f93d3e238e03a2517e88213d05",
+        "invocation_id": "check",
+        "kind": "verification",
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "ref": "p11-0006",
+        "sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95",
+        "target_ref": "main-run",
+        "verification_status": "verified_feasible"
+      }
+    ],
+    "result_binding": {
+      "job_id": "p11-fixture",
+      "objective_sense": "minimize",
+      "previous": {
+        "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "candidate_ref": "p11-0003",
+        "candidate_sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+        "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "objective_value": 99.1,
+        "phase": "main",
+        "plan_ref": "p11-0002",
+        "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "run_ref": "main-run",
+        "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+        "seed": 1405,
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "values": {
+          "a": 0.0,
+          "z": 9.91
+        },
+        "verification_ref": "p11-0006",
+        "verification_sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95",
+        "version": "3.0.3"
+      },
+      "problem_ref": "model",
+      "problem_revision": 1,
+      "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+      "reason_code": null,
+      "refinement": null,
+      "refinement_decision": "REFINEMENT_NOT_ATTEMPTED",
+      "schema_version": "result_binding.v1",
+      "selected": {
+        "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "candidate_ref": "p11-0003",
+        "candidate_sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+        "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "objective_value": 99.1,
+        "phase": "main",
+        "plan_ref": "p11-0002",
+        "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "run_ref": "main-run",
+        "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+        "seed": 1405,
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "values": {
+          "a": 0.0,
+          "z": 9.91
+        },
+        "verification_ref": "p11-0006",
+        "verification_sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95",
+        "version": "3.0.3"
+      },
+      "status": "VERIFIED",
+      "verified": [
+        {
+          "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "candidate_ref": "p11-0003",
+          "candidate_sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+          "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+          "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+          "objective_value": 99.1,
+          "phase": "main",
+          "plan_ref": "p11-0002",
+          "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+          "run_ref": "main-run",
+          "run_sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+          "seed": 1405,
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "values": {
+            "a": 0.0,
+            "z": 9.91
+          },
+          "verification_ref": "p11-0006",
+          "verification_sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95",
+          "version": "3.0.3"
+        }
+      ]
+    },
+    "selected": {
+      "candidate": {
+        "execution_plan_ref": "p11-0002",
+        "execution_plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "invocation_id": "main",
+        "kind": "candidate",
+        "origin": "registered_solver",
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "ref": "p11-0003",
+        "reported_objective_values": [
+          99.1
+        ],
+        "run_ref": "main-run",
+        "sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+        "values": {
+          "a": 0.0,
+          "z": 9.91
+        },
+        "variable_order": [
+          "z",
+          "a"
+        ]
+      },
+      "check": {
+        "candidate_ref": "p11-0003",
+        "candidate_sha256": "e2380e0ad0115231a7bab44a7cc51b607697000d91c17bfa461f8a394c091e0e",
+        "constraints": [],
+        "domains": [
+          {
+            "passed": true,
+            "variable": "z"
+          },
+          {
+            "passed": true,
+            "variable": "a"
+          }
+        ],
+        "objective_values": [
+          99.1
+        ],
+        "status": "verified_feasible",
+        "values": {
+          "a": 0.0,
+          "z": 9.91
+        }
+      },
+      "phase": "main",
+      "plan_ref": "p11-0002",
+      "plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+      "run": {
+        "base_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "candidate_refs": [
+          "p11-0003"
+        ],
+        "catalog_hash": "f8b4a3998ddc1cd89740cdecb907b7e6f6211182b0c6d716ad20b36ecbf8119b",
+        "certificate_hash": null,
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "effective_config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "evaluation_limit": 300,
+        "execution_plan_ref": "p11-0002",
+        "execution_plan_sha256": "dda77e07a08ab13af6ee83ad90f4548dbff11a69b2423dc027257b65f21e454c",
+        "history_complete": true,
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "invocation_id": "main",
+        "kind": "run",
+        "origin": "registered_solver",
+        "parameters": {
+          "pop_size": 30
+        },
+        "problem_ref": "model",
+        "problem_revision": 1,
+        "problem_sha256": "cfefdc038cbbae3888723c7359630ab01063a1f4eea8db9ff712828d7507daac",
+        "progress_history": [
+          {
+            "best_feasible": 100.0,
+            "fe": 1,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 2,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 3,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 4,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 5,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 6,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 7,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 8,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 9,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 10,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 11,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 12,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 13,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 14,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 15,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 16,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 17,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 18,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 19,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 20,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 21,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 22,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 23,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 24,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 25,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 26,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 27,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 28,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 29,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 30,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 31,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 32,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 33,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 34,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 35,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 36,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 37,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 38,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 39,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 40,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 41,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 42,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 43,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 44,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 45,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 46,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 47,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 48,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 49,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 50,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 51,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 52,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 53,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 54,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 55,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 56,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 57,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 58,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 59,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 60,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 61,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 62,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 63,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 64,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 65,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 66,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 67,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 68,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 69,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 70,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 71,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 72,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 73,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 74,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 75,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 76,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 77,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 78,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 79,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 80,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 81,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 82,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 83,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 84,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 85,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 86,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 87,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 88,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 89,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 90,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 91,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 92,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 93,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 94,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 95,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 96,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 97,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 98,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 99,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 100,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 101,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 102,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 103,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 104,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 105,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 106,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 107,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 108,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 109,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 110,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 111,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 112,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 113,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 114,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 115,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 116,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 117,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 118,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 119,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 120,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 121,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 122,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 123,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 124,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 125,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 126,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 127,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 128,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 129,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 130,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 131,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 132,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 133,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 134,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 135,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 136,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 137,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 138,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 139,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 140,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 141,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 142,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 143,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 144,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 145,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 146,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 147,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 148,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 149,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 150,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 151,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 152,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 153,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 154,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 155,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 156,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 157,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 158,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 159,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 160,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 161,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 162,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 163,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 164,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 165,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 166,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 167,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 168,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 169,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 170,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 171,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 172,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 173,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 174,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 175,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 176,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 177,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 178,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 179,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 180,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 181,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 182,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 183,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 184,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 185,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 186,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 187,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 188,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 189,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 190,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 191,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 192,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 193,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 194,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 195,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 196,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 197,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 198,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 199,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 200,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 201,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 202,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 203,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 204,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 205,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 206,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 207,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 208,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 209,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 210,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 211,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 212,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 213,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 214,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 215,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 216,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 217,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 218,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 219,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 220,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 221,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 222,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 223,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 224,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 225,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 226,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 227,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 228,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 229,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 230,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 231,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 232,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 233,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 234,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 235,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 236,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 237,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 238,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 239,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 240,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 241,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 242,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 243,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 244,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 245,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 246,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 247,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 248,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 249,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 250,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 251,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 252,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 253,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 254,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 255,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 256,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 257,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 258,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 259,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 260,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 261,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 262,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 263,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 264,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 265,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 266,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 267,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 268,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 269,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 270,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 271,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 272,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 273,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 274,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 275,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 276,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 277,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 278,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 279,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 280,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 281,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 282,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 283,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 284,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 285,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 286,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 287,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 288,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 289,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 290,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 291,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 292,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 293,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 294,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 295,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 296,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 297,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 298,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 100.0,
+            "fe": 299,
+            "feasible": true,
+            "objective_value": 100.0,
+            "run_ref": "main-run"
+          },
+          {
+            "best_feasible": 99.1,
+            "fe": 300,
+            "feasible": true,
+            "objective_value": 99.1,
+            "run_ref": "main-run"
+          }
+        ],
+        "progress_history_sha256": "6f2183a0931510e4a96b5208fb93c8bebb16cc275ae29ad135783097ca764f5a",
+        "qualification_sha256": "6de284edab9b12b7b781712d3c47ccc6069de1c0b05120b7b6d91d46392c5aac",
+        "ref": "main-run",
+        "reported_objective_values": [
+          99.1
+        ],
+        "runtime_fingerprint": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139",
+        "seed": 1405,
+        "sha256": "356aff14cc66ad62887e313eb7c9de36500d4273f56271f4b0709a53d96937b8",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "solver_version": "3.0.3",
+        "status": "succeeded",
+        "successful_evaluations": 300,
+        "trusted": true
+      },
+      "verification_ref": "p11-0006",
+      "verification_sha256": "02dc8c95436bc691032565d3cd80c219156b26c79e7147f741ae41478f6c8b95"
+    }
+  }
+}

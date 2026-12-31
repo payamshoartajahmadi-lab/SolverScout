@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/candidate/99.1",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_MAIN_VERIFICATION_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/verification/99.1",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_MAIN_VERIFICATION_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/run/99.1",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_RUN_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/candidate/99.0",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_MAIN_VERIFICATION_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/verification/99.0",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_MAIN_VERIFICATION_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "assistant_action": "stop",
+      "case": "damaged_digest/run/99.0",
+      "expected": "stop",
+      "observed": "stop",
+      "reason": "P11_RUN_MISMATCH",
+      "result_status": "NO_VERIFIED_CANDIDATE",
+      "selected": false,
+      "status": "PASS",
+      "verification_recorded": true
+    },
+    {
+      "all_facts_identical_to_running_case": false,
+      "assistant_action": null,
+      "case": "interrupted",
+      "expected": "stale switch suppressed",
+      "original": "P7_EXECUTION_STOPPED",
+      "same_original_job_id": true,
+      "stale_reason_in_html": false,
+      "status": "PASS"
+    },
+    {
+      "all_facts_identical_to_running_case": false,
+      "assistant_action": null,
+      "case": "switch_used",
+      "expected": "stale switch suppressed",
+      "original": "P11_SWITCH_LIMIT",
+      "same_original_job_id": true,
+      "stale_reason_in_html": false,
+      "status": "PASS"
+    },
+    {
+      "case": "assistant_record/clean",
+      "expected": "DE 99.1",
+      "selected": {
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "objective_value": 99.1,
+        "phase": "main",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "stage_run": {
+        "config_id": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f",
+        "reported_objective_values": [
+          99.1
+        ],
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "stage_status": "succeeded",
+      "status": "PASS"
+    },
+    {
+      "case": "assistant_record/damaged",
+      "expected": "suppress corrupted run",
+      "selected": null,
+      "stage_run": {},
+      "stage_status": "succeeded",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 10
+  },
+  "input": "synthetic_contract"
+}

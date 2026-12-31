@@ -1,0 +1,8 @@
+id,software_status,control,evidence
+P10-01,PASS,"same-job, foreign verification, repeat read, legacy, failure and cancellation",tests/agent/test_p10_experience.py
+P10-02,PASS,"job-scoped opt-in projection, eight rejected grants, no leaks",export-control.json
+P10-03,PASS,blocked P4 and independent negative mutations of licensed inputs and scope,intake.json + tests/test_p10_intake.py
+P10-04,PASS,"hidden outcomes, equivalent problem and source overlap",replay/leakage_control.json + product-control.json
+P10-05,PASS,E2/F matched R3 and preserved F negative R4 control under Holm,replay/decisions.csv + replay/budgets.csv
+P10-06,PASS,"two refusals and three-neighbor ranking DE, ABC, PSO",product-control.json
+P10-07,PASS,"same execution, accounting and HTML reasons under shadow controls",execution-control.json

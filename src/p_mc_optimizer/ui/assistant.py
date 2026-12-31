@@ -7,7 +7,7 @@ import streamlit as st
 
 from p_mc_optimizer.agent.report_sections import NARRATIVE_LABELS
 from p_mc_optimizer.ui.agent import (
-    EXAMPLE, POLL_STATES, REPORT_STATES, _controls, _problem_view, _run_title, _submit,
+    EXAMPLE, POLL_STATES, REPORT_STATES, _controls, _problem_view, _research_choices, _run_title, _submit,
 )
 from p_mc_optimizer.ui.agent_views import event_rows, technical, text_block
 from p_mc_optimizer.ui.assistant_math import render_message
@@ -110,10 +110,8 @@ def _proposal(attempt, thread, identity):
             files = st.file_uploader("فایل‌های این اجرا", type=["csv", "tsv", "json", "xlsx", "txt", "md", "pdf"],
                                      max_upload_size=20, accept_multiple_files=True, key=f'files-{draft["id"]}')
             review = st.checkbox("بازبینی صورت‌بندی پیش از حل", key=f'review-{draft["id"]}')
-        options = {"review_formulation": review}
+            research = _research_choices(draft["id"])
         if automatic:
-            options.update(configuration_policy="ela_de_v1", execution_policy="adaptive_v1",
-                           adaptive_evaluation_limit=limit)
             count = f"{limit:,}".translate(str.maketrans("0123456789,", "۰۱۲۳۴۵۶۷۸۹٬"))
             st.caption(f"سقف حل تطبیقی {count} ارزیابی است. در صورت نیاز و با بودجهٔ کافی، دستیار می‌تواند تا ۵۰۰ "
                        "ارزیابی از همین سهم را به تحلیل ویژگی‌های مسئله (ELA) اختصاص دهد و دو پیکربندی تأییدشده "
@@ -137,7 +135,8 @@ def _proposal(attempt, thread, identity):
                     }
                 select_conversation(new_id)
 
-            _submit(attempt, st.session_state[draft["id"]], files, options, on_created=created)
+            _submit(attempt, draft["id"], st.session_state[draft["id"]], files, review=review,
+                    conditional_limit=limit if automatic else None, on_created=created, **research)
 
 
 def _edit(draft):
@@ -172,6 +171,9 @@ def _live(attempt, identity, current):
         if status in REPORT_STATES:
             report = attempt("GET", f"/agent/jobs/{identity}/report")
             if report and report["job_id"] == identity:
+                from .agent import local_explanation
+                if report.get("facts", {}).get("private_narrative"):
+                    report = local_explanation(attempt, report)
                 with st.expander("پاسخ ثبت‌شده", expanded=not bool(
                         st.session_state.get(f"assistant-thread-{identity}", {}).get("turns"))):
                     st.subheader(NARRATIVE_LABELS[report["narrative_origin"]])

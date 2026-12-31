@@ -4,6 +4,7 @@ from json import dumps
 
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
+from .report_evidence import comparison_metadata
 from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, METHOD_ORIGINS,
                              SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report,
                              registered_method_metadata)
@@ -636,12 +637,40 @@ def _selector_outcome(outcome):
     return f"<h4>{title}</h4>" + _table(("ویژگی", "مقدار"), ((_text(key), value) for key, value in fields))
 
 
+def _experience_table(view):
+    def name(card):
+        if not card:
+            return "—"
+        identity = card.get("config_id")
+        return _literal(card.get("solver_id")) + ("<br>" + _literal(identity[:12]) if identity else "")
+
+    rows = []
+    for item in view["rows"]:
+        before, outcome = item.get("before") or {}, item.get("outcome") or {}
+        if before.get("stage") == "discovery":
+            continue
+        checks = outcome.get("checks") or []
+        verified = "<br>".join(_literal(c.get("status")) + " " + _structured_value(c.get("objective_values"))
+                               for c in checks) or "—"
+        rows.append((name(before.get("recommendation")), name(outcome.get("actual")),
+                     _selector_reason(before.get("reason_code")), verified,
+                     _literal(outcome.get("status")), "<br>".join(_literal(code) for code in item["exclusions"]) or "—"))
+    if not rows:
+        return ""
+    return ("<h3>خلاصهٔ تصمیم‌های همین کار</h3>"
+            "<p>در حالت مشاهده، پیشنهاد انتخاب‌گر روی حل اثر نمی‌گذارد. برای هر روش، ابتدای شناسهٔ پیکربندی نمایش داده می‌شود.</p>"
+            + _table(("پیشنهاد انتخاب‌گر", "روش اجراشده", "علت خودداری", "بررسی مستقل و مقدار هدف",
+                      "وضعیت اجرا", "دلیل کنارگذاری از تحلیل"), rows))
+
+
 def render_selector_decision(facts):
     """Use one view of saved evidence in the UI and standalone HTML export."""
+    if (facts.get("selector_status") or {}).get("mode") == "off":
+        return _section("انتخاب‌گر مبتنی بر شواهد", _selector_reason("SELECTOR_DISABLED"))
     record = facts.get("selector_decision") or {}
     if not (decisions := record.get("decisions")):
         return ""
-    content = ""
+    content = _experience_table(facts["selector_experience"]) if facts.get("selector_experience") else ""
     for index, row in enumerate(decisions, 1):
         status = SELECTOR_STATUSES.get(row.get("status"), row.get("status"))
         content += f"<h3>{index} · {_text(status)}</h3>"
@@ -723,12 +752,58 @@ def _adaptive_link(row):
     return _table(("ویژگی", "شاهد ثبت‌شده"), ((_text(key), value) for key, value in fields))
 
 
+def _progress_section(facts):
+    from .progress_replay import saved_observation
+
+    row = saved_observation(facts)
+    if row is None:
+        return "<p>پیوند تصمیم فرضی با سوابق معتبر نیست. پیشنهادی نمایش داده نمی‌شود.</p>"
+    action = {"switch": "بررسی تغییر روش", "continue": "حفظ روش فعلی",
+              "refine": "بررسی پالایش محلی", "stop": "توقف بررسی و خودداری از پیشنهاد"}[row["action"]]
+    reason = {
+        "P11_PROGRESS_SUFFICIENT": "بهبود به آستانه رسیده یا از آن بیشتر است.",
+        "P11_SLOW_DISTINCT_METHOD": "بهبود کمتر از آستانه است و یک روش متفاوت واجد شرایط است.",
+        "P11_SLOW_VERIFIED_LOCAL": "بهبود کم است و نقطهٔ بررسی‌شده برای پالایش محلی در دسترس است.",
+        "P11_NO_ALTERNATIVE": "روش جایگزین مجاز در دسترس نیست.",
+        "P11_SWITCH_LIMIT": "سهم یک تغییر روش مصرف شده است.",
+        "P7_REFINEMENT_SOURCE_INVALID": "نقطهٔ معتبر برای پالایش ثبت نشده است.",
+        "P7_EXECUTION_STOPPED": "کار متوقف شده است.",
+        "P7_BUDGET_EXHAUSTED": "بودجهٔ مرحله و ذخیرهٔ بررسی و پاسخ کافی نیست.",
+        "P7_RESERVATION_CONFLICT": "تسویهٔ کار قطعی نیست.",
+        "P7_CONFIG_REQUIRED": "صلاحیت پیکربندی تأیید نشد.",
+        "P11_SETTLEMENT_MISMATCH": "تسویه با وضعیت یا مصرف ثبت‌شدهٔ مرحله تطبیق ندارد.",
+        "P11_VERSION_MISMATCH": "نسخهٔ سیاست یا کتابخانه سازگار نیست.",
+        "P11_SNAPSHOT_MISMATCH": "نسخهٔ کاتالوگ یا محیط سازگار نیست.",
+    }.get(row["reason_code"], "شواهد لازم برای تصمیم در دسترس نیست.")
+    body = ("<h3>تصمیم فرضی دربارهٔ پیشرفت</h3>"
+            "<p>بازپخش مصنوعی است. این پیشنهاد اجرا نشده و برای آن هزینه یا نتیجه‌ای ثبت نشده است.</p>"
+            f"<p><strong>{_text(action)}</strong> · {_text(reason)} {_literal(row['reason_code'])}</p>")
+    if row["window"]:
+        body += _table(("تعداد ارزیابی تابع", "بهترین مقدار شدنی تا این مرحله"),
+                       ((_literal(point["fe"]), _literal(point["best_feasible"])) for point in row["window"]))
+        body += (f'<p>بهبود نسبی {_literal(row["relative_improvement"])}'
+                 f' · آستانهٔ آزمایشی {_literal(row["threshold"])}</p>')
+    if row["target"]:
+        start = ("شروع از نقطهٔ قبلی با بررسی مستقل" if row["start_kind"] == "verified_point"
+                 else "شروع تازه با بذر ثبت‌شده، بدون ادامهٔ پردازهٔ قبلی")
+        body += _table(("روش پیشنهادی", "نوع شروع فرضی", "بذر فرضی"),
+                       [(_routing_option(row["target"]), _text(start), _literal(row["seed"]))])
+    return body
+
+
 def render_adaptive_execution(facts):
     """Render the common saved P7 trace for the HTML export and Streamlit."""
     trace = facts.get("execution_trace")
     if not trace:
         return ""
     content = f'<p>سیاست اجرای کار · {_literal(trace.get("execution_policy"))}</p>'
+    if counts := (facts.get("presentation") or {}).get("comparison_counts"):
+        content += _table(("اجرای مقایسه‌ای", "روش متمایز", "پیکربندی متمایز"),
+                          [tuple(_literal(counts[key]) for key in
+                                 ("executions", "distinct_methods", "distinct_configurations"))])
+    if trace.get("progress_observation"):
+        content += _progress_section(facts)
+        content += "<h3>مراحل و مصرف ثبت‌شدهٔ کار</h3>"
     for row in trace.get("plans", []):
         content += f'<h3>{_adaptive_phase(row.get("phase"))}</h3>'
         fields = [
@@ -741,6 +816,10 @@ def render_adaptive_execution(facts):
             ("سهم زمان (ثانیه)", _literal(row.get("seconds"))),
             ("علت تصمیم", _structured_value(row.get("reason_code", row.get("reason_codes")))),
         ]
+        if pair := comparison_metadata(facts, row):
+            fields.append(("ترتیب در درخواست مشترک", _literal(pair.get("position"))))
+            if pair.get("position") == 1:
+                fields.append(("دلیل مقایسه از دید عامل", _text(pair.get("reason"))))
         if source := row.get("input_binding"):
             fields += [("نقطهٔ آغاز پالایش (x0)", _structured_value(source.get("x0"))),
                        ("ترتیب متغیرها", _structured_value(source.get("variable_order"))),
@@ -813,7 +892,43 @@ def report_sections(workspace, events, facts, usage, narrative, origin, terminat
     explanation = _section(NARRATIVE_LABELS[origin], f"<article>{narrative}</article>")
     return (explanation + header + _submission(workspace) + _formulation(workspace, facts) + _answer(facts, presentation)
             + render_configuration_analysis(configuration_analysis_view(facts))
+            + render_method_evidence(facts)
             + render_routing_decision(facts)
             + render_selector_decision(facts)
             + render_adaptive_execution(facts)
             + _methods(facts, presentation) + _activities(events, facts) + _usage(presentation["usage"], termination_reason))
+
+
+def render_method_evidence(facts):
+    """The same escaped projection appears in the workspace and downloadable HTML."""
+    trace = facts.get("method_evidence") or {}
+    if not trace.get("claims"):
+        return ""
+    content = "<p>ادعای منبع، وضعیت نصب و نتیجهٔ اجرا جداگانه ثبت می‌شوند. تطبیق به‌تنهایی مجوز اجرا نیست.</p>"
+    for row in trace["claims"]:
+        claim, match = row["claim"], row["match"]
+        content += "<h3>" + _literal(claim["class_path"]) + "</h3>"
+        if row.get("conflicts") or row.get("conflicting_values"):
+            content += "<p>ادعاهای متعارض ثبت شده‌اند. بررسی هر دو مرجع لازم است.</p>"
+        if row.get("stale"):
+            content += "<p>شاهد در زمان بازیابی قدیمی بوده است.</p>"
+        content += _table(("منبع", "نسخهٔ اعلام‌شده", "نسخهٔ نصب", "نتیجهٔ تطبیق"),
+                          [(_literal(row["source_id"]), _literal(claim.get("version_range")),
+                            _literal(match["installed_version"]), _literal(match["reason"]))])
+        if row.get("content_withheld"):
+            content += "<p>بازنشر متن این منبع مجاز نیست.</p>"
+        else:
+            content += _table(("کاربرد اعلام‌شده", "نوع متغیر", "قیود"),
+                              [tuple(_text(claim.get(key)) for key in ("application", "variables", "constraints"))])
+        content += "<details><summary>منشأ و محل شاهد</summary>" + _table(
+            ("نسخه", "شناسهٔ شاهد", "بازه و هش قطعه"),
+            [(_literal(row["version_id"]), _literal(row["evidence_id"]),
+              _literal(f'{row["start"]}..{row["end"]} / {row["passage_sha256"]}'))]) + "</details>"
+    if decisions := trace.get("decisions"):
+        content += _table(("روش و تنظیم", "تصمیم و علت", "اجرای ثبت‌شده", "نتیجهٔ مشاهده‌شده"),
+                          ((_literal(d["implementation_id"]) + "<br>" + _literal(d["config_id"]),
+                            _literal(d["disposition"]) + "<br>" + _literal(", ".join(d["reasons"])),
+                            _literal(d["run_ref"]), _literal(d["observation"])) for d in decisions))
+    else:
+        content += "<p>تصمیم اجرایی مرتبط با این شواهد ثبت نشده است.</p>"
+    return _section("شواهد روش‌ها", content)

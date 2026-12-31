@@ -124,13 +124,38 @@ class AdaptiveStage(Contract):
         return self
 
 
+CARD_PATTERN = r"^card_[0-9a-f]{20}$"
+CardRef = Annotated[str, Field(pattern=CARD_PATTERN)]
+
+
+class PairedComparison(Contract):
+    """Two ordered, qualified Catalog cards. Each pilot receives the full stated limits."""
+    schema_version: Literal["agent.comparison/1"] = "agent.comparison/1"
+    card_refs: list[CardRef] = Field(min_length=2, max_length=2, json_schema_extra={"uniqueItems": True})
+    reason: str = Field(min_length=1, max_length=400, pattern=r"\S")
+    evaluation_limit: int = Field(ge=1, le=1000000)
+    time_limit_seconds: Positive = Field(le=60)
+
+    @model_validator(mode="after")
+    def distinct_cards(self):
+        if self.card_refs[0] == self.card_refs[1]:
+            raise ValueError("Two distinct cards are required")
+        return self
+
+
+class ComparisonRequest(Contract):
+    problem_ref: Ref
+    comparison: PairedComparison
+    profile_ref: Ref | None = None
+
+
 class RunSolver(ProblemInput):
     solver_id: Ref
     config_id: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
         None, description="Exact config_id returned with this Catalog solver by list_capabilities."
     )
     profile_ref: Ref | None = Field(
-        None, description="Optional explicit attribution to the same problem revision's profile recommendation. Also pass its exact solver_id and config_id."
+        None, description="Optional attribution to this revision's profile recommendation. Pass its matching card_ref or exact solver_id and config_id."
     )
     parameters: dict[str, bool | int | float | str | list[float] | None] = Field(default_factory=dict, max_length=50)
     seed: Seed | None = None
@@ -176,6 +201,8 @@ TOOLS = {
                     "Use next_offset for pagination. Offsets count Unicode code points. No URLs or network access."),
     "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
     "register_problem": (RegisterProblem, """Register an expression or executable formulation without evaluating it.
+For numeric expressions use agent.problem/1. Use ** for powers (x**2), * for multiplication, pi and cos(...).
+Translate mathematical notation to the expression syntax. Do not use ^, LaTeX or a Python evaluator for this.
 Use schema_version agent.executable_problem/1 for structured decisions. Set deterministic=true, one objective,
 an object solution_schema with additionalProperties=false and required/properties, and a Python
 evaluate(solution, ctx). Set maxItems and items on arrays and maxLength on strings. Use exact job input
@@ -188,10 +215,11 @@ For executable models with registered routing.tsp_cycle.v1 or scheduling.job_sho
 otherwise use the returned problem_ref in run_python. Follow the solve with verify_solution."""),
     "run_solver": (RunSolver, "Run an eligible registered numerical solver against the active immutable problem. "
                    "For OR-Tools routing/job-shop use the registered executable problem_ref. "
-                   "For a Catalog solver, copy solver_id and config_id from the same list_capabilities row."),
+                   "Pass problem_ref and card_ref from one eligible list_capabilities row, or use solver_id "
+                   "and the exact config_id for a Catalog configuration."),
     "profile_problem": (ProfileProblem, "Optionally profile the active registered expression problem before solving. "
-                        "A new analysis can use 500 objective evaluations. Reuse its profile_ref and explicit solver_id "
-                        "and config_id if you choose its recommended adjustment. Direct or exact solves may skip this tool."),
+                        "A new analysis can use 500 objective evaluations. Reuse its profile_ref and matching "
+                        "card_ref or exact solver_id and config_id if you choose its adjustment. Direct solves may skip this."),
     "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
 inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
 import os, runpy
@@ -222,6 +250,22 @@ def tool_definitions(*, configuration_policy="off", execution_policy="off", fixe
         if name == "profile_problem" and configuration_policy == "off":
             continue
         schema = contract.model_json_schema()
+        if name == "run_solver":
+            # The model may send a short reference. Only canonical IDs reach RunSolver.
+            schema["required"].remove("solver_id")
+            if not schema["required"]:
+                del schema["required"]
+            card = {"type": "string", "pattern": CARD_PATTERN}
+            schema["properties"]["card_ref"] = {
+                **card, "description": "Use with the active problem_ref instead of copying solver_id/config_id."
+            }
+            schema["$defs"]["AdaptiveStage"]["properties"]["peer_card_ref"] = {
+                **card, "description": "Exact other Catalog card for phase comparison instead of peer_solver_id/peer_config_id."
+            }
+            if execution_policy == "adaptive_v1" and not fixed_method_requested:
+                schema["properties"]["comparison"] = PairedComparison.model_json_schema()
+                description += (" Optional paired comparison: send only problem_ref and comparison in one tool call, "
+                                "plus profile_ref only for the first matching card. No other calls in that turn.")
         if name == "run_solver" and configuration_policy == "off":
             schema["properties"].pop("profile_ref", None)
         if name == "run_solver" and (execution_policy != "adaptive_v1" or fixed_method_requested):

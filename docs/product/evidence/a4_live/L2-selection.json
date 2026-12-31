@@ -1,0 +1,129 @@
+{
+  "routing": {
+    "family": "bounded_continuous",
+    "routing_requirement": "global_approximate",
+    "reason_codes": [
+      "BOUNDED_CATALOG_DOMAIN",
+      "NOT_AFFINE_MODEL"
+    ]
+  },
+  "stages": [
+    {
+      "phase": "comparison",
+      "quota": 500,
+      "seconds": 20.0,
+      "seed": 1405,
+      "reason_code": "COMPARISON_FIRST_EQUAL_PAIR_FROZEN",
+      "planned": {
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+      },
+      "status": "succeeded",
+      "settled": true,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "objective_evaluations": 500,
+        "evaluation_accounting": "metered",
+        "compute_seconds": 0.818914916999347
+      },
+      "run": {
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "reported_objective_values": [
+          1.4640122054341393
+        ]
+      }
+    },
+    {
+      "phase": "comparison",
+      "quota": 500,
+      "seconds": 20.0,
+      "seed": 1405,
+      "reason_code": "COMPARISON_SECOND_EQUAL_PAIR",
+      "planned": {
+        "solver_id": "mealpy:evolutionary_based.ES:CMA_ES",
+        "config_id": "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8"
+      },
+      "status": "succeeded",
+      "settled": true,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "objective_evaluations": 500,
+        "evaluation_accounting": "metered",
+        "compute_seconds": 0.839734708002652
+      },
+      "run": {
+        "solver_id": "mealpy:evolutionary_based.ES:CMA_ES",
+        "config_id": "8cf58e47d5016f4e10d9a16b3694a97aa6f7f7362f327af238c9d003c73626d8",
+        "reported_objective_values": [
+          2.0097267694861003
+        ]
+      }
+    },
+    {
+      "phase": "main",
+      "quota": 1500,
+      "seconds": 25.0,
+      "seed": 1407,
+      "reason_code": "COMPARISON_WINNER_MAIN",
+      "planned": {
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+      },
+      "status": "succeeded",
+      "settled": true,
+      "termination_reason": "evaluation_budget",
+      "usage": {
+        "objective_evaluations": 1500,
+        "evaluation_accounting": "metered",
+        "compute_seconds": 0.8768445000023348
+      },
+      "run": {
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+        "reported_objective_values": [
+          0.00022040355111663246
+        ]
+      }
+    },
+    {
+      "phase": "verification",
+      "quota": 1,
+      "seconds": 30.0,
+      "seed": null,
+      "reason_code": "INDEPENDENT_VERIFICATION_RESERVED",
+      "status": "succeeded",
+      "settled": true,
+      "termination_reason": null,
+      "usage": {
+        "objective_evaluations": 1,
+        "evaluation_accounting": "metered",
+        "compute_seconds": 0.1325010000000475
+      },
+      "verification": {
+        "verification_status": "verified_feasible"
+      }
+    }
+  ],
+  "comparison_reason": "مقایسهٔ DE و CMA-ES، دو روش جمعیتی متفاوت و واجد شرایط برای تابع کراندار چندقله‌ای، با بودجهٔ برابر.",
+  "comparison_winner": {
+    "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+    "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+  },
+  "comparison_counts": {
+    "executions": 2,
+    "distinct_methods": 2,
+    "distinct_configurations": 2
+  },
+  "result": {
+    "status": "VERIFIED",
+    "refinement_decision": "REFINEMENT_NOT_ATTEMPTED",
+    "reason_code": null,
+    "selected": {
+      "phase": "main",
+      "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "objective_value": 0.00022040355111663246
+    }
+  }
+}

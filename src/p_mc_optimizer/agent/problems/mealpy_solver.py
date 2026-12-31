@@ -17,6 +17,7 @@ from p_mc_optimizer.execution.supervisor import run_execution
 from p_mc_optimizer.problems.registry import freeze_problem
 from p_mc_optimizer.solvers.registry import MEALPY_VERSION, solver_cards, trial_request
 
+from .. import catalog_inventory
 from .expressions import NumericError
 
 
@@ -95,17 +96,24 @@ def capabilities(problem, data_dir, *, include_catalog=True):
     } for solver, card in sorted(_LEGACY_CARDS.items())]
     if not include_catalog or data_dir is None or installed != MEALPY_VERSION or not (Path(data_dir) / "state.sqlite3").is_file():
         return rows
+    from p_mc_optimizer.catalog.configuration_exclusions import catalog_exclusion
+
     store = _catalog_store(data_dir)
     inventory = store.list_configurations(limit=None)
     for item in inventory["items"]:
         parameters = {row["name"]: row["value"] for row in item["configuration"]["parameters"]}
-        item_reason = reason if item["status"] == "qualified" else item["reason"]
+        item_reason = catalog_exclusion(item) or reason
+        report = item.get("qualification")
+        certificate = item.get("budget_policy_qualification") or {}
         rows.append({
             "id": item["implementation_id"], "kind": "registered_solver", "available": item_reason is None,
             "reason_code": item_reason, "supports": support, "version": installed,
             "config_id": item["config_id"], "configuration_status": item["status"],
             "is_default": item["is_default"], "parameters": parameters, "catalog_hash": inventory["catalog_hash"],
             "parameter_schema": _parameter_schema(parameters),
+            "qualification_sha256": digest(report) if report else None,
+            "certificate_hash": certificate.get("certificate_hash"),
+            "pilot_500_compatible": item.get("pilot_500_compatible"),
         })
     return rows
 
@@ -119,7 +127,7 @@ def _configuration_error(code, message, solver, config_id):
                         repair_hint="list_capabilities را برای همین روش بخوان و config_id یک ردیف مجاز را کپی کن.")
 
 
-def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None):
+def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None, job_id=None):
     """Authorize the exact card from the current inventory, preserving an approved binding."""
     solver = args["solver_id"]
     requested = args.get("config_id")
@@ -131,8 +139,18 @@ def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None
     if data_dir is None:
         raise _configuration_error("CATALOG_QUALIFICATION_REQUIRED",
                                    "پیکربندی تأییدشدهٔ محلی برای این روش لازم است.", solver, requested)
+    from p_mc_optimizer.catalog.configuration_exclusions import configuration_exclusion, certificate_exclusion
+    store = _catalog_store(data_dir)
     try:
-        snapshot, defaults = _catalog_store(data_dir).read_execution_catalog(connection)
+        snapshot, defaults = store.read_execution_catalog(connection)
+        certificates = store.numeric_execution_snapshot(snapshot)["certificates"]
+        inventory = None
+        if job_id is not None:
+            inventory = catalog_inventory.frozen(connection, job_id, store, current=(snapshot, defaults),
+                                                 certificates=certificates)
+            defaults = inventory["defaults"]
+    except DomainError as exc:
+        raise _configuration_error(exc.code, str(exc), solver, requested) from None
     except ApiError as exc:
         raise _configuration_error(exc.error_code, exc.message_fa, solver, requested) from None
     if approved is not None:
@@ -151,6 +169,17 @@ def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None
         code = "CATALOG_CONFIGURATION_CHANGED" if approved else (
             "CATALOG_DEFAULT_UNAVAILABLE" if requested is None else "CATALOG_QUALIFICATION_REQUIRED")
         raise _configuration_error(code, str(exc), solver, config_id) from None
+    certificate = certificates.get(config_id)
+    reason = configuration_exclusion(card.configuration, card.qualified_report) or certificate_exclusion(
+        solver, config_id, certificate)
+    if reason:
+        raise _configuration_error(reason, "گواهی روش یا محیط عددی با این تنظیم سازگار نیست.", solver, config_id)
+    if inventory is not None and not catalog_inventory.allows(inventory, card, certificate):
+        raise _configuration_error("CATALOG_CONFIGURATION_CHANGED",
+                                   "این پیکربندی با فهرست مجاز زمان تصمیم یکسان نیست.", solver, config_id)
+    if approved and approved.get("certificate_hash") != (certificate or {}).get("certificate_hash"):
+        raise _configuration_error("CATALOG_CONFIGURATION_CHANGED",
+                                   "گواهی تنظیم انتخاب‌شده با گواهی ذخیره‌شده یکسان نیست.", solver, config_id)
     configuration = card.model_dump(mode="json")
     if approved and configuration != approved["card"]:
         raise _configuration_error("CATALOG_CONFIGURATION_CHANGED",
@@ -162,7 +191,9 @@ def bind_catalog_configuration(args, data_dir, *, connection=None, approved=None
     if approved is not None:
         return approved
     binding = {
-        "implementation_id": solver, "config_id": config_id, "catalog_hash": snapshot.catalog_hash,
+        "implementation_id": solver, "config_id": config_id,
+        "catalog_hash": inventory["catalog_hash"] if inventory else snapshot.catalog_hash,
+        "certificate_hash": (certificate or {}).get("certificate_hash"),
         "selection_origin": "explicit" if requested is not None else "catalog_default", "card": configuration,
     }
     return {**binding, "binding_sha256": digest(binding)}
@@ -195,8 +226,9 @@ def _trial(revision, args, quota, timeout, data_dir, seed, *, catalog_binding=No
     from p_mc_optimizer.catalog.models import ADAPTER_VERSION, SolverCardV2
     from p_mc_optimizer.catalog.trials import _request_for_configuration
 
-    binding = catalog_binding or bind_catalog_configuration(args, data_dir)
-    _check_binding_digest(binding)
+    # Admission and dispatch are different transactions. Re-check revocations
+    # here, even when an approved binding was handed to the numeric worker.
+    binding = bind_catalog_configuration(args, data_dir, approved=catalog_binding)
     card = SolverCardV2.model_validate_json(canonical_json(binding["card"]))
     if (card.implementation_id != solver_id or binding["implementation_id"] != solver_id
             or card.config_id != binding["config_id"] or args.get("config_id") not in (None, card.config_id)):
@@ -208,8 +240,22 @@ def _trial(revision, args, quota, timeout, data_dir, seed, *, catalog_binding=No
         raise NumericError("CATALOG_QUALIFICATION_REQUIRED", "پیکربندی برای بُعد این مسئله تأیید نشده است.")
     if not _parameters_match(supplied, card.configuration.kwargs()):
         raise NumericError("INVALID_SOLVER_PARAMETERS", "پارامترها باید با پیکربندی تأییدشدهٔ روش برابر باشند.")
-    return _request_for_configuration(revision, configuration=card.configuration,
-                                      catalog_hash=binding["catalog_hash"], **trial_args)
+    trial = _request_for_configuration(revision, configuration=card.configuration,
+                                       catalog_hash=binding["catalog_hash"], **trial_args)
+    if binding.get("certificate_hash") is None:
+        return trial
+    from p_mc_optimizer.catalog.budget_models import JobCertificateAuthorization
+    from p_mc_optimizer.catalog.models import CatalogSnapshot, cards_hash
+    from p_mc_optimizer.catalog.trials import apply_budget_configuration
+
+    single = CatalogSnapshot(catalog_hash=cards_hash((card,)), cards=(card,))
+    numeric = _catalog_store(data_dir).numeric_execution_snapshot(single)
+    certificate = numeric["certificates"].get(card.config_id)
+    if not certificate or certificate["certificate_hash"] != binding["certificate_hash"]:
+        raise NumericError("CATALOG_CONFIGURATION_CHANGED", "گواهی مجاز این تنظیم دیگر معتبر نیست.")
+    authorization = JobCertificateAuthorization(kind="job_certificate",
+        qualification_id=certificate["certificate"]["qualification_id"], **certificate)
+    return apply_budget_configuration(trial, numeric, authorization)
 
 
 def recognizes(solver):
@@ -279,15 +325,24 @@ def solve(problem, args, timeout, cancelled, *, data_dir=None, history_path=None
         error = None
     configuration_evidence = {}
     if catalog_binding is not None:
+        numeric = getattr(trial, "numeric_execution", None)
+        effective = numeric.effective_config_hash if numeric else trial.config_id
         configuration_evidence = {
             "implementation_id": trial.implementation_id, "config_id": trial.config_id,
             "config_hash": trial.config_hash, "catalog_hash": trial.catalog_hash,
-            "base_config_id": trial.config_id, "effective_config_id": trial.config_id,
-            "effective_config_hash": trial.config_hash,
-            "configuration_origin": "base_catalog", "configuration_selection": catalog_binding["selection_origin"],
+            "base_config_id": trial.config_id, "effective_config_id": effective,
+            "effective_config_hash": effective,
+            "qualification_sha256": digest(catalog_binding["card"]["qualified_report"]),
+            "certificate_hash": catalog_binding.get("certificate_hash"),
+            "configuration_origin": "base_catalog",
+            "configuration_selection": catalog_binding["selection_origin"],
             "phase": trial.phase, "catalog_trial_id": trial.trial_id, "qualification_environment":
                 catalog_binding["card"]["qualified_report"]["environment"],
         }
+        if numeric:
+            configuration_evidence.update(effective_parameters=numeric.effective_configuration.kwargs(),
+                                          numeric_policy_id=numeric.policy_id, numeric_policy_hash=numeric.policy_hash,
+                                          numeric_runtime_fingerprint_sha256=numeric.numeric_runtime_fingerprint_sha256)
     return {
         "status": status,
         "data": {

@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "job_id": "4fc6d43a-9251-4419-a8a0-71fb79c73424",
+  "live_model_calls": 0,
+  "real_solver_runs": 0,
+  "claims": [
+    {
+      "claim": {
+        "aliases": [],
+        "application": "continuous optimization",
+        "class_path": "mealpy.evolutionary_based.DE.OriginalDE",
+        "constraints": "bounds",
+        "library": "mealpy",
+        "name": "OriginalDE",
+        "variables": "continuous",
+        "version_range": "3.0.3"
+      },
+      "conflicting_values": {},
+      "conflicts": [],
+      "document_id": "0fe2e218737f7a22b775be866245164b6bcaeda4d07fb6e7cccc82a36514db95",
+      "document_sha256": "9ea2af56e6b534f38eedbf2e22a651b5c67d6df3d4f625c2487a980b055a5e5b",
+      "document_truncated": false,
+      "end": 153,
+      "evidence_id": "8e2136a6578e9a9bb71d090da1cc542479a35fc2ac6fe83514d3a1348f9dd513",
+      "extractor": "class_section.v1",
+      "fetched_at": "2026-12-28T10:44:38.557201Z",
+      "final_url": "https://docs.example.test/guide/de",
+      "match": {
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "installed_version": "3.0.3",
+        "matched": true,
+        "reason": "EXACT_CLASS_AND_VERSION"
+      },
+      "observation_id": "63972527efa88303d47d48b83ca699e7bac5989685b41f95eb134c7616fa8c1d",
+      "parser_version": "htmlparser-python3.12+pypdf7.0.0+protego0.7.0-class-sections-v2.1.2;max_text_chars=100000",
+      "passage_sha256": "9ea2af56e6b534f38eedbf2e22a651b5c67d6df3d4f625c2487a980b055a5e5b",
+      "permissions": {
+        "fetch": true,
+        "redistribute": true,
+        "send_to_model": true,
+        "store": true
+      },
+      "schema_version": "method_evidence.v1",
+      "section": "mealpy.evolutionary_based.DE.OriginalDE",
+      "source_id": "docs",
+      "source_revision": 2,
+      "stale": false,
+      "start": 0,
+      "unknown": {
+        "aliases": "NOT_DECLARED"
+      },
+      "validated_at": "2026-12-28T10:44:38.557201+00:00",
+      "version_id": "2ce93e9df95944d07289dcfb9c97d74ef64c70824ff7137d465f1caa0caec5c0"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "tested_sha": "b465676ce66cea872dba61a25b71345a66e83fe6",
+  "branch": "product/a1-evidence-integrity",
+  "modules": 154,
+  "selected": 1907,
+  "passed": 1903,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 1893,
+  "groups": 8,
+  "live_calls": 0,
+  "base": "95be73abe9412930f414b41fb8cf0763f25ddaa0",
+  "reviewed": "39ef0c6ceb120972eb0fb1e7c8b62d64e182bfec",
+  "review": {
+    "new_checks": 14,
+    "failed_before": 13,
+    "failed_after": 0,
+    "original_p11": 86,
+    "independent_pass": 46,
+    "active_revision_pass": 4,
+    "focused_pass": 161,
+    "synthetic_replay": 15,
+    "replay_dispatches": 0,
+    "operational_switching": false
+  }
+}

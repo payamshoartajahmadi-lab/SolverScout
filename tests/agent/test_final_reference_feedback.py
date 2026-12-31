@@ -3,6 +3,7 @@ import json
 
 from p_mc_optimizer.agent import storage as db
 
+from test_dynamic_sources import _read, _upload
 from test_engine import checked, reply, result_of, setup, start, tool
 
 
@@ -71,13 +72,19 @@ def test_foreign_source_is_rejected_with_capped_same_job_suggestions(tmp_path):
         return _final([issued[0]])
 
     engine, client = setup(tmp_path, model)
-    other_job = start(client, "کار دیگر")
+    # Export revalidates the cited sources. Issue real job-scoped passages
+    # instead of inserting title-only records without any permission evidence.
+    other_file = _upload(client, "foreign title.txt", b"foreign title")
+    other_job = start(client, "کار دیگر", upload_refs=[other_file])
+    foreign = _read(engine, other_job, artifact_ref="input_1")["data"]["source_ref"]
     checked(client.post(f"/agent/jobs/{other_job}/cancel"), 202)
-    job = start(client, "فقط به منابع همین کار ارجاع بده.", budget_overrides={"model_calls": 2})
-    with engine.repo.transaction() as conn:
-        foreign = db.add_ref(conn, other_job, "source", {"title": "foreign title"})
-        for index in range(11):
-            issued.append(db.add_ref(conn, job, "source", {"title": f"local source {index}"}))
+    local_file = _upload(client, "local.txt", b"abcdefghijk")
+    job = start(client, "فقط به منابع همین کار ارجاع بده.", upload_refs=[local_file],
+                budget_overrides={"model_calls": 2})
+    for index in range(11):
+        passage = _read(engine, job, artifact_ref="input_1", offset=index, limit=1)
+        issued.append(passage["data"]["source_ref"])
+    assert foreign and all(issued) and len(set(issued)) == 11 and foreign not in issued
     assert engine.run_one()
     report = checked(client.get(f"/agent/jobs/{job}/report"))
     assert report["termination_reason"] == "final_answer"

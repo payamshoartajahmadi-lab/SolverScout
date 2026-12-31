@@ -4,7 +4,7 @@ from pathlib import Path
 from time import monotonic
 
 from p_mc_optimizer.research.contracts import SourceSnapshot
-from p_mc_optimizer.research.source_policy import SourcePolicyError, SourcePolicy
+from p_mc_optimizer.research.source_policy import SourcePolicyError, SourcePolicy, effective_permissions
 
 from . import storage as db
 from .data import DOCUMENT_SUFFIXES, DataError, read_data
@@ -78,7 +78,7 @@ def _uploaded_source(executor, job_id, artifact_ref, timeout, cancelled):
     return snapshot, body.decode("utf-8")
 
 
-def _library_text(executor, job, source):
+def _library_text(executor, job, source, *, for_model=True):
     policy = job["source_policy"]
     source_id, url = source.get("source_id"), source.get("document_url") or source.get("url")
     observation_id = source.get("observation_id")
@@ -91,10 +91,14 @@ def _library_text(executor, job, source):
         if source_id not in policy.get("source_ids", ()) or not url:
             raise SourcePolicyError("SOURCE_NOT_ALLOWED")
         frozen = SourceSnapshot.model_validate(policy["source_snapshot"])
-        for snapshot in (frozen, executor.search_settings.get_sources()):
+        current = executor.search_settings.get_sources()
+        grants = effective_permissions(source_id, frozen, current)
+        if not grants["store"] or (for_model and not grants["send_to_model"]):
+            raise SourcePolicyError("SOURCE_PERMISSION_REVOKED")
+        for snapshot in (frozen, current):
             scope = SourcePolicy(snapshot)
             for target in targets:
-                scope.authorize(target, (source_id,))
+                scope.match(target, (source_id,))
     except SourcePolicyError as exc:
         raise _fail("SOURCE_PERMISSION_REVOKED", "دسترسی به این منبع در سیاست ثابت کار یا سیاست فعلی مجاز نیست.") from exc
     document_sha = source.get("document_sha256")
@@ -105,6 +109,8 @@ def _library_text(executor, job, source):
     if observation:
         document = observation["document"]
         if (observation["source_id"] != source_id or observation["version_id"] != source["version_id"]
+                or observation["document_id"] != source["document_id"]
+                or observation["observation_id"] != observation_id or observation["final_url"] != url
                 or document["text_sha256"] != document_sha):
             raise _changed()
         if observation.get("raw_available") and executor.library.load_raw(document["bytes_sha256"]) is None:
@@ -118,7 +124,41 @@ def _library_text(executor, job, source):
         raise _missing()
     if not text.strip() or executor.sanitize(text) != text:
         raise _fail("SOURCE_TEXT_UNAVAILABLE", "متن قابل ارائه برای این منبع در دسترس نیست.")
+    if "passage_sha256" in source:
+        start, end = source.get("start"), source.get("end")
+        if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
+                or text[start:end] != source.get("text")
+                or sha256(text[start:end].encode()).hexdigest() != source["passage_sha256"]):
+            raise _changed()
     return text
+
+
+def validate_history(executor, job, records, *, for_model):
+    """Reauthorize the exact stored passages before a new send or a historical export."""
+    from .knowledge import method_trace, public_source
+
+    sources = [r for r in records if r["kind"] == "source"]
+    for source in sources:
+        if db.digest({k: v for k, v in source.items() if k not in ("ref", "kind", "sha256")}) != source["sha256"]:
+            raise _changed()
+        if source.get("source_kind") == "uploaded_document":
+            continue
+        if "permissions" in source and not source.get("observation_id"):
+            raise _missing()
+        _library_text(executor, job, source, for_model=for_model)
+    if report := job.get("report"):
+        facts = report["facts"]
+        saved = [r for r in facts.get("records", ()) if r["kind"] == "source"]
+        if len(saved) != len(sources):
+            raise _missing()
+        for row, original in zip(saved, sources):
+            # Legacy reports stored the original excerpt, P8 stores the public projection.
+            expected = public_source(original) if "permissions" in original else original
+            if row != {k: v for k, v in expected.items() if k != "storage_name"}:
+                raise _changed()
+        claims = (facts.get("method_evidence") or {}).get("claims", [])
+        if claims != method_trace(sources, {})["claims"]:
+            raise _changed()
 
 
 def read_source(executor, job, args, timeout, cancelled):
@@ -168,13 +208,16 @@ def read_source(executor, job, args, timeout, cancelled):
     )
     if not passage:
         return {"source_ref": None, **payload}
-    keys = ("source_kind", "source_id", "document_id", "document_sha256", "start", "end")
+    from .knowledge import attach
+    private = dict(payload)
+    attach(executor, job, private, text)
+    keys = ("source_kind", "source_id", "document_id", "document_sha256", "version_id", "observation_id", "start", "end")
     with executor.repo.transaction() as conn:
         existing = next((item for item in db.refs(conn, identity, "source")
                          if all(item.get(key, "library_document" if key == "source_kind" else None)
                                 == payload.get(key) for key in keys)), None)
         if existing is None:
-            ref = db.add_ref(conn, identity, "source", payload)
+            ref = db.add_ref(conn, identity, "source", private)
         else:
             ref = existing["ref"]
             payload["parent_source_ref"] = existing.get("parent_source_ref")

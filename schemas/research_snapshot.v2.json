@@ -182,6 +182,62 @@
       "title": "SearchProfile",
       "type": "object"
     },
+    "SourcePermissions": {
+      "additionalProperties": false,
+      "description": "Only explicit true grants an operation in a granular policy.",
+      "properties": {
+        "fetch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fetch"
+        },
+        "store": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Store"
+        },
+        "send_to_model": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Send To Model"
+        },
+        "redistribute": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redistribute"
+        }
+      },
+      "title": "SourcePermissions",
+      "type": "object"
+    },
     "SourceRule": {
       "additionalProperties": false,
       "properties": {
@@ -231,6 +287,17 @@
         "enabled": {
           "title": "Enabled",
           "type": "boolean"
+        },
+        "permissions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourcePermissions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
