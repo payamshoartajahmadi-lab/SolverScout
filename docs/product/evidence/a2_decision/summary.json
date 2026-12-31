@@ -1,0 +1,90 @@
+{
+  "tested_sha": "aba88dba98b4ae69e66a32d83f2d48eb976e39ce",
+  "branch": "product/a2-decision-unification",
+  "modules": 158,
+  "selected": 1960,
+  "passed": 1956,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 1907,
+  "groups": 9,
+  "live_calls": 0,
+  "base_sha": "706a4fca8e3bdda87a74fb50c9c128fb38cb31c7",
+  "status": "READY_FOR_REVIEW",
+  "published": false,
+  "added_tests": {
+    "test_a2_budget": 8,
+    "test_a2_cards": 8,
+    "test_a2_evidence": 28,
+    "test_a2_submission": 9
+  },
+  "preliminary": {
+    "tested_sha": "1442626a783787f652ac5a397d5f4debe7b75e51",
+    "branch": "product/a2-decision-unification",
+    "modules": 158,
+    "selected": 1959,
+    "passed": 1943,
+    "failed": 12,
+    "errors": 0,
+    "skipped": 4,
+    "skip_reasons": [
+      {
+        "test": "test_real_docker_smoke_and_egress_policy",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "test": "test_real_docker_stops_entire_container[timed_out]",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "test": "test_real_docker_stops_entire_container[cancelled]",
+        "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+      },
+      {
+        "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+        "reason": "Windows resolver environment regression"
+      }
+    ],
+    "live_provider_deselected": 1,
+    "prior_preserved": 1893,
+    "groups": 9,
+    "live_calls": 0
+  },
+  "preserved_a1_passes": 1903,
+  "a1_controls": {
+    "p11": 46,
+    "revision": 4,
+    "focused": 161,
+    "replays": 2,
+    "cases_per_replay": 15,
+    "replay_applied": 0
+  },
+  "saved_reports": {
+    "count": 48,
+    "selected_preserved": 31,
+    "other": 17
+  },
+  "real_provider_calls": 0,
+  "adapter_policies_activated": [],
+  "research_runs": 0
+}
