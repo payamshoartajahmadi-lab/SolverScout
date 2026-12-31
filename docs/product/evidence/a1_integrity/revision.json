@@ -1,0 +1,29 @@
+{
+  "scope": "check_final only, synthetic records, target invariant proposed by A0",
+  "cases": [
+    {
+      "case": "v1_active",
+      "target_invariant": "ACCEPT",
+      "observed": "ACCEPTED",
+      "matches": true
+    },
+    {
+      "case": "v2_active",
+      "target_invariant": "ACCEPT",
+      "observed": "ACCEPTED",
+      "matches": true
+    },
+    {
+      "case": "v2_with_v1_verification",
+      "target_invariant": "REJECT",
+      "observed": "FINAL_REVISION_MISMATCH",
+      "matches": true
+    },
+    {
+      "case": "consistent_v1_after_v2_active",
+      "target_invariant": "REJECT",
+      "observed": "FINAL_REVISION_MISMATCH",
+      "matches": true
+    }
+  ]
+}

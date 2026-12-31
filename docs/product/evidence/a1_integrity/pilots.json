@@ -1,0 +1,2002 @@
+{
+  "cases": [
+    {
+      "applied": false,
+      "assistant_action": "switch",
+      "case": "99.1/clean/None/None",
+      "change": {},
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "switch",
+      "field": null,
+      "mode": "clean",
+      "observation_sha256": "695dde56fb44b37a97612194d1840ef760a3c258c472a50c3accebf265afd82a",
+      "observed": "switch",
+      "owner": null,
+      "reason": "P11_SLOW_DISTINCT_METHOD",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-0/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "9ae1bffe1006fc1307e92c2270cddc85f73cf5aa29e581f035d283a4484b016f",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-0/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "537e0af36ee86b86c146ce74db3b03e309b277cc5fa6ba39fc919081dbe8290e",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-0/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "876424a9e004bc66ab1e57502f6098e9dcf0ff11f424efcd5630864a131f4937",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-0/implementation_id",
+      "change": {
+        "after": "mealpy:swarm_based.ABC:OriginalABC",
+        "before": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "79b385d7dfbabd951b5af62e16cfcc9e77ba9f570cd26fd07e5e6b1b7c44a370",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": null,
+      "case": "99.1/run/pilot-0/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "reject_or_stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observed": "rejected_at_admission",
+      "owner": "pilot-0",
+      "reason": "P7_COMPARISON_INCOMPLETE",
+      "status": "PASS"
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-1/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "e338bc34f6239b50e5e384ef0ab0451af59a3886c6fd05309fdaf34c21e76571",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-1/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "3a7095f02536ad66e59d034dfe81c5006e863428ac6a7dea49f2ccd338e9b60c",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-1/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "32911217e27af6e172404206d99b163571c50e6e0abacdcf7e03247f640e98f9",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/pilot-1/implementation_id",
+      "change": {
+        "after": "mealpy:evolutionary_based.DE:OriginalDE",
+        "before": "mealpy:swarm_based.ABC:OriginalABC"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "03ef5388af0f20801e239a85182a4373025e24160d623ca73ec39cc5f739870c",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": null,
+      "case": "99.1/run/pilot-1/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "reject_or_stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observed": "rejected_at_admission",
+      "owner": "pilot-1",
+      "reason": "P7_COMPARISON_INCOMPLETE",
+      "status": "PASS"
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/main/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "642fb45482dffc6b9fb0d059b5d0e9b03bd1d1b106dac1342fc7e3e255784877",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/main/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "f9e97ded2ae6281d1379f1b1b159adf5f90b93c7a4e6b51c4fa009494688fc79",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/main/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "3404d19d1d1379925c566fa0fa17b8e5f7857d4df9b4b8d3d255c71bc2f64788",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/main/implementation_id",
+      "change": {
+        "after": "mealpy:swarm_based.ABC:OriginalABC",
+        "before": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "2ab21db99a59592ee289dff0b009379a5b9a51f8c47cad4832587b844e048995",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/run/main/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observation_sha256": "88428d4b72e5b6bca2309dff691bffc6d85a24803ab49f94f8fece4a1ba9b511",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "0.0.1",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/mixed_versions/pilot-1/version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "version",
+      "mode": "mixed_versions",
+      "observation_sha256": "739636ecc7694fca872e439e59881a84c68e763a3d89099ea544e393c326bbb7",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_VERSION_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "0.0.1",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "0.0.1",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.1/result_only/pilot-1/reported_objective_values",
+      "change": {
+        "after": [
+          98.0
+        ],
+        "before": [
+          101.0
+        ]
+      },
+      "dispatches": 0,
+      "end": 99.1,
+      "expected": "stop",
+      "field": "reported_objective_values",
+      "mode": "result_only",
+      "observation_sha256": "2ce005fac2308659f2e00de948aa4ca6753c25e9dfe5a1de90ef3aaa4a368f3d",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.1
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.1
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            98.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "continue",
+      "case": "99.0/clean/None/None",
+      "change": {},
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "continue",
+      "field": null,
+      "mode": "clean",
+      "observation_sha256": "e42b253b9992691446b003e4988094d1b92befd210bb8b30b6ed83f9f6b3cb10",
+      "observed": "continue",
+      "owner": null,
+      "reason": "P11_PROGRESS_SUFFICIENT",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-0/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "a8c852d5ae754320e94f6a5034e2f2ffd0ba0a018dca3115c54491a9627f97ba",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-0/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "dc19f6518aede429230aa6bc20dc5b60e9e41768c9db1327ef92d7391ff4daca",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-0/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "5bc246e6ff29516763979bc13ef2f5b0e723df82aab16822777cf1da8be4b8c6",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-0/implementation_id",
+      "change": {
+        "after": "mealpy:swarm_based.ABC:OriginalABC",
+        "before": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "a5c16d6536999748dd250b3d913187a954fb8b8c831d94dfe429a9fc304af805",
+      "observed": "stop",
+      "owner": "pilot-0",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": null,
+      "case": "99.0/run/pilot-0/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "reject_or_stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observed": "rejected_at_admission",
+      "owner": "pilot-0",
+      "reason": "P7_COMPARISON_INCOMPLETE",
+      "status": "PASS"
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-1/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "5edd9534fc036b8f661ef9a9ae4d63041ea247216d98b51caa5eb3c893de7891",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-1/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "42fab0d093613405aafa2824b95dc155b2ac6a1bc4c485bae1ad6962e5fc4148"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "5a75692367a2c394ca5427f331cabaf168d154c707585314d91659d2e5fc5f3f",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-1/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "01a089dce62c65694e35f36feac4485597452814d3a455f5c402f726c51d242d",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/pilot-1/implementation_id",
+      "change": {
+        "after": "mealpy:evolutionary_based.DE:OriginalDE",
+        "before": "mealpy:swarm_based.ABC:OriginalABC"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "7be942f99796237cb6a3a9c66b85998132e385aa31718aa073c915647f5b9833",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": null,
+      "case": "99.0/run/pilot-1/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "reject_or_stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observed": "rejected_at_admission",
+      "owner": "pilot-1",
+      "reason": "P7_COMPARISON_INCOMPLETE",
+      "status": "PASS"
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/main/base_config_id",
+      "change": {
+        "after": "0548709e9f173613576e2cb325ef8bea7da0b05cedfedb3a7d5d0ef667606473",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "base_config_id",
+      "mode": "run",
+      "observation_sha256": "fec92bbfe47bc46cbfef28b1251ed93c5861b9a7ac27c15863b584e68b26fdee",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/main/effective_config_id",
+      "change": {
+        "after": "be95d79b84cc352043138dc2778752cbe5c7305b9284f84bc75f36f423d18961",
+        "before": "828d7338d2f850c52332f3d01b24af7d050ef4e284a3a8d581e0e4aaee9bc42f"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "effective_config_id",
+      "mode": "run",
+      "observation_sha256": "610f80142b875280ce7160610ceb2686a1d36179c3e5a72cbf6ec6b866409c5b",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/main/runtime_fingerprint",
+      "change": {
+        "after": "228d377549fef2d3b44a653b606f39e15ff41a4ccc0f05b1a47e4a247ed8628b",
+        "before": "5413c33793b6bd7980b96c8313d4822e6b43109407b698580e5dd19cd057b139"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "runtime_fingerprint",
+      "mode": "run",
+      "observation_sha256": "0513898fe1c8ac35c792e3d108e996ea220ab1b3e6ff4cbb03c25fa08d15df00",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/main/implementation_id",
+      "change": {
+        "after": "mealpy:swarm_based.ABC:OriginalABC",
+        "before": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "implementation_id",
+      "mode": "run",
+      "observation_sha256": "ed46385184df242d51cd7ce2cfbebdb5c809d241eb35b512576b627153ed39d5",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/run/main/solver_version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "solver_version",
+      "mode": "run",
+      "observation_sha256": "614c7a53bffad3c347fefb706447964d3468c603c9641989ace301b4da36d817",
+      "observed": "stop",
+      "owner": "main",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "0.0.1",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/mixed_versions/pilot-1/version",
+      "change": {
+        "after": "0.0.1",
+        "before": "3.0.3"
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "version",
+      "mode": "mixed_versions",
+      "observation_sha256": "31c52467d41d4831521ee9ba89b344ac990d68871b45ef5d6f124930ecd58103",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_VERSION_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": true,
+          "plan_version": "0.0.1",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "0.0.1",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            101.0
+          ]
+        }
+      }
+    },
+    {
+      "applied": false,
+      "assistant_action": "stop",
+      "case": "99.0/result_only/pilot-1/reported_objective_values",
+      "change": {
+        "after": [
+          98.0
+        ],
+        "before": [
+          101.0
+        ]
+      },
+      "dispatches": 0,
+      "end": 99.0,
+      "expected": "stop",
+      "field": "reported_objective_values",
+      "mode": "result_only",
+      "observation_sha256": "25c8ae15c6fadf798a28f52e1ccb7e832e6a28510d071ac3e2ec4bed77bc2d6f",
+      "observed": "stop",
+      "owner": "pilot-1",
+      "reason": "P11_RUN_MISMATCH",
+      "status": "PASS",
+      "trace_checks": {
+        "main": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            99.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            99.0
+          ]
+        },
+        "pilot-0": {
+          "bound_run": true,
+          "plan_version": "3.0.3",
+          "run_value": [
+            100.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            100.0
+          ]
+        },
+        "pilot-1": {
+          "bound_run": false,
+          "plan_version": "3.0.3",
+          "run_value": [
+            101.0
+          ],
+          "run_version": "3.0.3",
+          "settled": true,
+          "stored_run_intact": true,
+          "tool_value": [
+            98.0
+          ]
+        }
+      }
+    }
+  ],
+  "counts": {
+    "PASS": 36
+  },
+  "input": "synthetic_contract"
+}
