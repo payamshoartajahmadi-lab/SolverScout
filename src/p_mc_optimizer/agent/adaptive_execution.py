@@ -8,9 +8,11 @@ import json
 from math import isfinite
 
 from p_mc_optimizer.catalog.budget_policy import POLICY_DEFINITION as CATALOG_BUDGET_POLICY
+from p_mc_optimizer.domain.models import strict_json_loads
 from p_mc_optimizer.selector import POLICY_SHA256 as SELECTOR_SHA256, POLICY_VERSION as SELECTOR_VERSION
 
-from . import configuration_profile as ela, storage as db
+from . import configuration_profile as ela, model_refs, storage as db
+from .contracts import Budget, ComparisonRequest
 from .problems.scipy_solver import LP, MILP, SLSQP, SLSQPParameters
 
 POLICY = {
@@ -124,7 +126,10 @@ def _usage(row):
     return known, bool(complete), usage, data, result
 
 
-def ledger(conn, job, *, current_id=None, after=False):
+_DEFAULT_BUDGET = Budget().model_dump()
+
+
+def ledger(conn, job, *, current_id=None, after=False, include_usage=False):
     """Read charges and live reservations once, directly from agent_invocations."""
     identity = job["job_id"]
     rows = conn.execute("SELECT * FROM agent_invocations WHERE job=? ORDER BY rowid", (identity,)).fetchall()
@@ -134,16 +139,41 @@ def ledger(conn, job, *, current_id=None, after=False):
     unknown_unbounded = False
     unresolved = []
     phases = {}
+    ticket = job.get("profile_sampling") or {}
+    stats = {"search_invocations": 0, "python_invocations": 0, "cleanup_seconds": 0.,
+             "known_solver_objective_evaluations": 0, "known_verification_objective_evaluations": 0,
+             "known_profile_objective_evaluations": 0,
+             "unknown_profile_objective_evaluations": ticket.get("unknown_charged", 0),
+             "unmetered_compute_calls": 0}
+    has_count = False
     for row in rows:
         if row["id"] == current_id and not after:
             continue
-        plan = _plan_of(conn, identity, row)
+        try:
+            plan = _plan_of(conn, identity, row)
+        except db.RefError:
+            if not include_usage:
+                raise
+            # Reporting must still account for spent work after a broken binding.
+            plan = None
+            incomplete = unknown_unbounded = True
         count, complete, usage, _, result = _usage(row)
         if row["tool"] == ela.TOOL and row["status"] in {"reserved", "outcome_unknown"} and result is None:
-            ticket = job.get("profile_sampling") or {}
             open_count = ticket.get("known_started")
             if ticket.get("invocation_id") == row["id"] and _count(open_count):
                 count = open_count
+        if include_usage:
+            has_count |= _count(usage.get("objective_evaluations"))
+            stats["cleanup_seconds"] += usage.get("cleanup_seconds", 0.)
+            stats["unmetered_compute_calls"] += usage.get("evaluation_accounting") in {"partial", "unmetered"}
+            stats["search_invocations"] += row["tool"] == "search_sources"
+            stats["python_invocations"] += row["tool"] == "run_python"
+            if row["tool"] == "run_solver":
+                stats["known_solver_objective_evaluations"] += count
+            elif row["tool"] == "verify_solution":
+                stats["known_verification_objective_evaluations"] += count
+            elif row["tool"] == ela.TOOL:
+                stats["known_profile_objective_evaluations"] += count
         known += count
         spent = usage.get("compute_seconds", 0)
         if not _number(spent):
@@ -151,10 +181,17 @@ def ledger(conn, job, *, current_id=None, after=False):
         else:
             compute += spent
         quota = plan.get("quota") if plan else None
+        if plan is None and row["tool"] == ela.TOOL and ticket.get("invocation_id") == row["id"]:
+            quota = ela.PROFILE_FE
         if row["tool"] in COMPUTE:
             if (plan is not None and row["status"] not in {"reserved", "outcome_unknown"}
                     and row["id"] != current_id):
-                outcome = _latest_outcome(conn, identity, plan)
+                try:
+                    outcome = _latest_outcome(conn, identity, plan)
+                except db.RefError:
+                    if not include_usage:
+                        raise
+                    outcome = None
                 if outcome is None or outcome.get("settled") is not True:
                     complete = False
             if row["status"] == "reserved":
@@ -169,7 +206,10 @@ def ledger(conn, job, *, current_id=None, after=False):
                 if row["status"] == "outcome_unknown":
                     unresolved.append(row["id"])
                 if _count(quota):
-                    unknown_fe += max(0, quota - count)
+                    unknown = max(0, quota - count)
+                    unknown_fe += unknown
+                    if row["tool"] == ela.TOOL and row["id"] == ticket.get("invocation_id"):
+                        stats["unknown_profile_objective_evaluations"] = unknown
                 else:
                     unknown_unbounded = True
             if row["status"] in {"reserved", "outcome_unknown"}:
@@ -186,7 +226,7 @@ def ledger(conn, job, *, current_id=None, after=False):
         bucket["known_fe"] += count
         bucket["compute_seconds"] += spent if _number(spent) else 0
         bucket["invocations"] += 1
-    budget = job["budget"]
+    budget = {**_DEFAULT_BUDGET, **job.get("budget", {})}
     calls = conn.execute("SELECT count(*) FROM agent_model_calls WHERE job=?", (identity,)).fetchone()[0]
     unknown_seconds = job.get("unknown_compute_seconds_charged", 0.)
     unknown_active = job.get("unknown_active_seconds_charged", 0.)
@@ -194,10 +234,10 @@ def ledger(conn, job, *, current_id=None, after=False):
     total_fe = budget["objective_evaluations"]
     remaining_fe = None if total_fe is None else free_evaluations(total_fe, known, reserved_fe, 0, unknown_fe)
     free_compute_seconds = total_seconds - compute - reserved_seconds - unknown_seconds
-    free_active_seconds = budget["active_seconds"] - job["active_seconds"] - unknown_active - reserved_active_seconds
+    free_active_seconds = budget["active_seconds"] - job.get("active_seconds", 0.) - unknown_active - reserved_active_seconds
     remaining_seconds = min(free_compute_seconds, free_active_seconds)
     profile_count = sum(phases.get(phase, {}).get("known_fe", 0) for phase in ("profile", ela.TOOL))
-    return {"known_fe": known, "reserved_fe": reserved_fe, "unknown_fe_charged": unknown_fe, "unknown_fe_unbounded": unknown_unbounded,
+    book = {"known_fe": known, "reserved_fe": reserved_fe, "unknown_fe_charged": unknown_fe, "unknown_fe_unbounded": unknown_unbounded,
             "total_fe": known if not incomplete and not unresolved else None,
             "fe_limit": total_fe, "free_fe": remaining_fe, "coverage": "partial" if incomplete or unresolved else "complete",
             "compute_seconds": compute, "reserved_seconds": reserved_seconds, "reserved_active_seconds": reserved_active_seconds,
@@ -210,6 +250,78 @@ def ledger(conn, job, *, current_id=None, after=False):
             "tool_used": len(rows), "tool_limit": budget["tool_invocations"], "tools_remaining": budget["tool_invocations"] - len(rows),
             "model_used": calls, "model_limit": budget["model_calls"], "models_remaining": budget["model_calls"] - calls,
             "unresolved": unresolved, "phases": phases}
+    if include_usage:
+        if job.get("configuration_policy") != ela.POLICY:
+            for key in ("known_profile_objective_evaluations", "known_verification_objective_evaluations",
+                        "unknown_profile_objective_evaluations"):
+                del stats[key]
+        if book["coverage"] == "complete" and not has_count:
+            stats["evaluation_coverage"] = "not_applicable"
+        else:
+            stats["evaluation_coverage"] = book["coverage"]
+        book["usage"] = stats
+    return book
+
+
+def fixed_method_budget(book, *, dispatch=False):
+    """The model turn is already debited at tool admission, including after review."""
+    turns = book["models_remaining"] + int(dispatch)
+    slots = book["tools_remaining"]
+    # A solve needs its own turn and tool slot, then a check and a final response.
+    return {"calls_after_solve_required": 2, "calls_after_check_required": 1,
+            "can_solve": turns >= 3 and slots >= 2,
+            "can_verify": turns >= 2 and slots >= 1,
+            "optional_turns_before_solve": max(0, min(turns - 3, slots - 2))}
+
+
+def fixed_tool_allowed(budget, name):
+    """Offer and enforce the same limits, even on a resumed tool batch."""
+    if not budget or budget["optional_turns_before_solve"]:
+        return True
+    if name == "verify_solution":
+        return budget["can_verify"]
+    return budget["can_solve"] and name in {"run_solver", "run_python"}
+
+
+def remaining_budget(book, budget):
+    """Job balances and the portion spendable on a new solve before a fresh check."""
+    budget = {**_DEFAULT_BUDGET, **budget}
+    fe = None if book["free_fe"] is None else max(0, book["free_fe"])
+    solver_fe = None if fe is None else max(0, fe - 1)
+    if fe is not None and book["coverage"] == "partial":
+        solver_fe = 0
+    return {"objective_evaluations": fe, "evaluation_coverage": book["coverage"],
+            "compute_seconds": max(0., book["free_compute_seconds"]),
+            "active_seconds": max(0., book["free_active_seconds"]),
+            "solver_objective_evaluations": solver_fe,
+            "solver_seconds": max(0., min(book["free_seconds"] - budget["verification_reserve_seconds"],
+                                          budget["per_tool_seconds"]))}
+
+
+def tool_budget(book, budget, call):
+    """Apply tool-local limits *after* withholding the job's independent check."""
+    available = remaining_budget(book, budget)
+    tool = call.get("tool")
+    seconds = available["solver_seconds"]
+    if tool == "verify_solution":
+        seconds = max(0., min(book["free_seconds"], budget.get("per_tool_seconds", _DEFAULT_BUDGET["per_tool_seconds"])))
+    if tool in COMPUTE:
+        seconds = min(seconds, call.get("timeout", seconds))
+    fe = available["solver_objective_evaluations" if tool == "run_solver" else "objective_evaluations"]
+    requested = call.get("fe_remaining")
+    if requested is not None:
+        fe = requested if fe is None else min(fe, requested)
+    result = {"objective_evaluations": fe, "compute_seconds": seconds, "active_seconds": available["active_seconds"],
+            "evaluation_coverage": available["evaluation_coverage"]}
+    if tool == "run_solver":
+        # P6/P10 observe the job balance before allocation. Only the worker's
+        # share is reduced by the verification reserve and any explicit limit.
+        result["solver_objective_evaluations"] = fe
+        if available["objective_evaluations"] is not None:
+            result["objective_evaluations"] = available["objective_evaluations"]
+    elif tool == "list_capabilities":
+        result["solver_objective_evaluations"] = available["solver_objective_evaluations"]
+    return result
 
 
 def _plans(conn, job_id):
@@ -268,6 +380,109 @@ def _latest_outcome(conn, job_id, plan):
     return matched[-1] if matched else None
 
 
+def _pair_matches(conn, job_id, row, pair, problem_ref, quota, seconds, chosen, peer):
+    """Check the durable native request, not a model-supplied exception flag."""
+    from .method_cards import _issued
+
+    if not isinstance(pair, dict) or type(pair.get("position")) is not int or pair["position"] not in (1, 2):
+        return False
+    record = conn.execute("SELECT payload FROM agent_messages WHERE job=? AND id=?",
+                          (job_id, row["message_id"])).fetchone()
+    if not record:
+        return False
+    message = json.loads(record["payload"])
+    calls = message.get("tool_calls") or []
+    if message.get("role") != "assistant" or len(calls) != 1 or calls[0]["function"]["name"] != "run_solver":
+        return False
+    try:
+        request = ComparisonRequest.model_validate(strict_json_loads(calls[0]["function"]["arguments"]))
+    except (ValueError, KeyError, TypeError):
+        return False
+    # Preserve the digest of the native call, including its short problem name.
+    if request.problem_ref != problem_ref:
+        bindings = message.get("ref_bindings")
+        if (not isinstance(bindings, dict) or bindings.get(request.problem_ref) != problem_ref
+                or model_refs.for_job(conn, job_id).get(request.problem_ref) != problem_ref):
+            return False
+    proposal = request.comparison
+    position = pair["position"]
+    expected = {"request_sha256": db.digest(calls), "provider_call_id": calls[0]["id"],
+                "position": position, "reason": proposal.reason, "card_refs": proposal.card_refs}
+    if (pair != expected or db.digest(json.loads(row["arguments"]).get("comparison_pair")) != db.digest(pair)
+            or row["call_id"] != ("" if position == 1 else "peer:") + expected["provider_call_id"]
+            or proposal.evaluation_limit != quota
+            or proposal.time_limit_seconds != seconds):
+        return False
+    cards = (chosen, peer) if position == 1 else (peer, chosen)
+    issued = _issued(conn, {"job_id": job_id})
+    return all((token, *_card_key(card)) in issued for token, card in zip(proposal.card_refs, cards, strict=True))
+
+
+def _pilot_score(conn, job_id, plan):
+    """Both the peer gate and final comparison require the same complete pilot."""
+    outcome = _latest_outcome(conn, job_id, plan)
+    if (not outcome or outcome["status"] != "succeeded" or not outcome["settled"]
+            or outcome["usage"].get("objective_evaluations") != plan["quota"] or not outcome.get("run_ref")):
+        return None
+    row = _row(conn, job_id, plan["invocation_id"])
+    _, accounted, usage, data, result = _usage(row)
+    if (row["status"] != "succeeded" or row["reserved"] != 0 or not accounted or usage != outcome["usage"]
+            or data.get("run_ref") != outcome["run_ref"] or result.get("invocation_id") != plan["invocation_id"]):
+        return None
+    try:
+        run = db.get_ref(conn, job_id, outcome["run_ref"], {"run"})
+    except db.RefError:
+        return None
+    chosen = plan["chosen"]
+    values = run.get("reported_objective_values")
+    if (not _intact(run) or run["sha256"] != outcome["run_sha256"] or run.get("history_complete") is not True
+            or run.get("trusted") is not True or run.get("origin") != "registered_solver" or run.get("status") != "succeeded"
+            or run.get("seed") != plan["seed"] or run.get("evaluation_limit") != plan["quota"]
+            or run.get("successful_evaluations") != plan["quota"] or run.get("invocation_id") != plan["invocation_id"]
+            or run.get("execution_plan_ref") != plan["ref"] or run.get("execution_plan_sha256") != plan["sha256"]
+            or run.get("problem_sha256") != plan["problem_sha256"] or run.get("problem_revision") != plan["problem_revision"]
+            or run.get("solver_id") != chosen["solver_id"] or run.get("config_id") != chosen["config_id"]
+            or run.get("catalog_hash") != chosen["catalog_hash"] or run.get("solver_version") != chosen["version"]
+            or run.get("certificate_hash") != chosen.get("certificate_hash")
+            or run.get("qualification_sha256") != chosen.get("qualification_sha256")
+            or run.get("parameters") != chosen["parameters"] or not isinstance(values, list) or len(values) != 1
+            or type(values[0]) not in (int, float) or not isfinite(values[0])):
+        return None
+    if pair := plan.get("comparison_pair"):
+        from .adaptive_binding import _bound_run, _settled_outcome
+
+        problem = db.get_ref(conn, job_id, plan["problem_ref"], {"problem"})
+        stamp = db.digest({"status": row["status"], "reserved": row["reserved"], "result": result})
+        if (plan["message_id"] != row["message_id"] or outcome.get("binding_status") != "BOUND"
+                or outcome.get("invocation_outcome_sha256") != stamp or db.digest(problem["problem"]) != problem["sha256"]
+                or not _pair_matches(conn, job_id, row, pair, plan["problem_ref"], plan["quota"], plan["seconds"],
+                                     chosen, plan["peer"])
+                or _settled_outcome(db.refs(conn, job_id, "execution_outcome"), plan) != outcome
+                or not _bound_run(conn, job_id, problem, plan, outcome)):
+            return None
+    sign = -1 if plan["objective_sense"] == "maximize" else 1
+    return sign * values[0], _card_key(chosen), chosen
+
+
+def completed_pair_pilot(conn, job_id, message_id, pair):
+    """Allow only the internal second leg of this exact, still-current request."""
+    if not isinstance(pair, dict) or type(pair.get("position")) is not int or pair["position"] != 2:
+        return False
+    try:
+        plans = _plans(conn, job_id)
+        active = [p for p in plans if p["phase"] in {"comparison", "main", "refinement"}]
+        if len(active) != 1:
+            return False
+        first = active[0]
+        job = db.get_job(conn, job_id)
+        return (first["phase"] == "comparison" and first["policy_sha256"] == POLICY_SHA256
+                and first["message_id"] == message_id and first["problem_ref"] == job.get("active_problem_ref")
+                and first.get("comparison_pair") == {**pair, "position": 1}
+                and _pilot_score(conn, job_id, first) is not None)
+    except (KeyError, ValueError, TypeError, AttributeError, IndexError, OverflowError):
+        return False
+
+
 def _comparison_winner(conn, job_id, pilots):
     if len(pilots) != 2:
         return None
@@ -277,37 +492,13 @@ def _comparison_winner(conn, job_id, pilots):
              and first["chosen"] == second["peer"] and first["peer"] == second["chosen"])
     if not equal:
         return None
-    scored = []
-    for plan in pilots:
-        outcome = _latest_outcome(conn, job_id, plan)
-        if (not outcome or outcome["status"] != "succeeded" or not outcome["settled"]
-                or outcome["usage"].get("objective_evaluations") != plan["quota"] or not outcome.get("run_ref")):
+    if "comparison_pair" in first or "comparison_pair" in second:
+        pair = first.get("comparison_pair")
+        if (not pair or pair["position"] != 1 or second.get("comparison_pair") != {**pair, "position": 2}
+                or first["message_id"] != second["message_id"]):
             return None
-        row = _row(conn, job_id, plan["invocation_id"])
-        _, accounted, usage, data, result = _usage(row)
-        if (row["status"] != "succeeded" or row["reserved"] != 0 or not accounted or usage != outcome["usage"]
-                or data.get("run_ref") != outcome["run_ref"] or result.get("invocation_id") != plan["invocation_id"]):
-            return None
-        try:
-            run = db.get_ref(conn, job_id, outcome["run_ref"], {"run"})
-        except db.RefError:
-            return None
-        chosen = plan["chosen"]
-        values = run.get("reported_objective_values")
-        if (not _intact(run) or run["sha256"] != outcome["run_sha256"] or run.get("history_complete") is not True
-                or run.get("trusted") is not True or run.get("origin") != "registered_solver" or run.get("status") != "succeeded"
-                or run.get("seed") != plan["seed"] or run.get("evaluation_limit") != plan["quota"]
-                or run.get("successful_evaluations") != plan["quota"] or run.get("invocation_id") != plan["invocation_id"]
-                or run.get("execution_plan_ref") != plan["ref"] or run.get("execution_plan_sha256") != plan["sha256"]
-                or run.get("problem_sha256") != plan["problem_sha256"] or run.get("problem_revision") != plan["problem_revision"]
-                or run.get("solver_id") != chosen["solver_id"] or run.get("config_id") != chosen["config_id"]
-                or run.get("catalog_hash") != chosen["catalog_hash"] or run.get("solver_version") != chosen["version"]
-                or run.get("parameters") != chosen["parameters"] or not isinstance(values, list) or len(values) != 1
-                or type(values[0]) not in (int, float) or not isfinite(values[0])):
-            return None
-        sign = -1 if plan["objective_sense"] == "maximize" else 1
-        scored.append((sign * values[0], _card_key(chosen), chosen))
-    return min(scored, key=lambda a: a[:2])[2]
+    scored = [_pilot_score(conn, job_id, plan) for plan in pilots]
+    return None if None in scored else min(scored, key=lambda a: a[:2])[2]
 
 
 def _budget_guard(book, *, fe, seconds, verify_fe, verify_seconds, tools, models):
@@ -359,6 +550,10 @@ def _store_plan(conn, job, row, plan):
 def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=False):
     """Validate and seal a plan before a worker can start, in the caller's transaction."""
     request = args.get("adaptive_stage") if call["tool"] == "run_solver" else None
+    pair = call.get("comparison_pair")
+    if ("comparison_pair" in args or "comparison_pair" in (request or {})
+            or pair is not None and (not isinstance(pair, dict) or (request or {}).get("phase") != "comparison")):
+        _deny("P7_COMPARISON_MISMATCH", "مجوز مقایسه فقط از درخواست ثبت‌شدهٔ همین تصمیم معتبر است.")
     if job.get("execution_policy") != POLICY["policy_id"]:
         if request is not None:
             _deny("P7_DISABLED", "سیاست تطبیقی برای این کار فعال نیست.")
@@ -370,6 +565,10 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
     row = _row(conn, identity, call["id"])
     if row["tool"] != tool or row["status"] != "reserved" or row["result"] or _plan_of(conn, identity, row):
         _deny("P7_RESERVATION_CONFLICT", "رزرو فراخوانی دیگر برای اعزام تازه قابل استفاده نیست.")
+    if (json.loads(row["arguments"]).get("comparison_pair") != pair
+            or pair is not None and (row["message_id"] != call.get("message_id")
+                                     or current.get("active_problem_ref") != args.get("problem_ref"))):
+        _deny("P7_COMPARISON_MISMATCH", "درخواست مقایسه با رزرو این فراخوانی هم‌خوان نیست.")
     book = ledger(conn, current, current_id=call["id"])
     if book["unresolved"]:
         _deny("P7_RESERVATION_CONFLICT", "فراخوانی محاسباتی دیگری هنوز تسویه نشده است.")
@@ -402,7 +601,10 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
             _deny("P7_FIXED_OR_EXACT", "درخواست روش ثابت یا مسیر دقیق بدون تغییر تطبیقی اجرا می‌شود.")
         if any(p.get("policy_sha256") != POLICY_SHA256 for p in adaptive):
             _deny("P7_POLICY_CHANGED", "سیاست مرحلهٔ پیشین با سیاست فعلی تطبیق ندارد؛ اجرای تطبیقی تازه مجاز نیست.")
-        if any(p.get("message_id") == call.get("message_id") for p in adaptive):
+        paired_second = pair is not None and pair.get("position") == 2
+        if paired_second and not completed_pair_pilot(conn, identity, call["message_id"], pair):
+            _deny("P7_COMPARISON_INCOMPLETE", "اجرای نخست همین درخواست مقایسه کامل و قابل استناد نیست.")
+        if not paired_second and any(p.get("message_id") == call.get("message_id") for p in adaptive):
             _deny("P7_STAGE_LIMIT", "هر مرحلهٔ تطبیقی باید پس از نتیجهٔ مرحلهٔ پیشین در یک تصمیم مدل تازه پیشنهاد شود.")
         if not route or not problem or args.get("problem_ref") != problem["ref"] or not _stage_scope(route, problem) or book["free_fe"] is None:
             _deny("P7_SCOPE_UNSUPPORTED", "این مرحله به صورت‌بندی ثبت‌شده، حقیقی، قطعی، تک‌هدفه، کراندار و سقف FE نیاز دارد.")
@@ -434,6 +636,12 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
                     or (pilots and any(p["phase"] == "verification" and p.get("prior_plan_ref") == pilots[0]["ref"] for p in all_plans))):
                 _deny("P7_STAGE_LIMIT", "سقف یک دور مقایسه پیش از اجرای اصلی رعایت نشده است.")
             peer = _card(route, request.get("peer_solver_id"), request.get("peer_config_id"))
+            if (pilots and (pair is not None or "comparison_pair" in pilots[0]) and not paired_second
+                    or pair is not None and not _pair_matches(conn, identity, row, pair, problem["ref"],
+                                                            quota, seconds, chosen, peer)):
+                _deny("P7_COMPARISON_MISMATCH", "دو مرحلهٔ مقایسه باید از همان درخواست و همان کارت‌های ثبت‌شده باشند.")
+            if any(option.get("pilot_500_compatible") is not True for option in (chosen, peer)):
+                _deny("PILOT_500_UNQUALIFIED", "هر دو تنظیم مرحلهٔ مقایسه باید مجوز پایلوت داشته باشند.")
             if _card_key(peer) == _card_key(chosen) or peer["catalog_hash"] != chosen["catalog_hash"]:
                 _deny("P7_COMPARISON_MISMATCH", "دو تنظیم متمایز در یک snapshot برای مقایسه لازم است.")
             if quota < _minimum(peer):
@@ -447,7 +655,8 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
                 reserve_fe += quota
                 reserve_seconds += seconds
                 future_tools += 1
-                future_models += 1
+                if pair is None:
+                    future_models += 1
                 reason = "COMPARISON_FIRST_EQUAL_PAIR_FROZEN"
             else:
                 first = pilots[0]
@@ -501,6 +710,14 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
         reason = "P2_PROFILE_BUDGET_PRESERVED"
     elif adaptive and tool in {"run_solver", "run_python"}:
         _deny("P7_STAGE_LIMIT", "پس از شروع مراحل تطبیقی، اعزام مستقیم خارج از برنامه مجاز نیست.")
+    elif current.get("fixed_method_requested"):
+        # Match the direct-path admission check in the persisted execution plan.
+        if phase == "direct":
+            future_tools, future_models = 1, 2
+        elif phase == "verification":
+            future_models = 1
+        if book["tools_remaining"] < future_tools or book["models_remaining"] < future_models:
+            _deny("FIXED_METHOD_RESERVE_REQUIRED", "سهم بررسی مستقل یا گزارش نهایی باقی نمانده است.")
     plan = {"schema_version": "execution_plan.v1", "job_id": identity, "invocation_id": call["id"], "phase": phase,
             "message_id": call.get("message_id"), "status": "reserved", "policy_id": POLICY["policy_id"], "policy_sha256": POLICY_SHA256,
             "selector_policy_version": SELECTOR_VERSION, "selector_policy_sha256": SELECTOR_SHA256,
@@ -520,6 +737,8 @@ def admit(conn, job, call, args, problem, routing_ref, remaining, *, cancelled=F
             "future_tools": future_tools, "future_model_calls": future_models,
             "future_model_active_seconds": future_models * job["budget"]["model_timeout_seconds"], "reason_code": reason,
             "start_kind": "fresh_worker" if phase in {"main", "comparison", "refinement", "direct"} else phase}
+    if pair is not None:
+        plan["comparison_pair"] = pair
     stored = _store_plan(conn, current, row, plan)
     if request is not None or (tool == "verify_solution" and adaptive):
         call["fe_remaining"] = quota
@@ -604,10 +823,17 @@ def settle(conn, job, invocation_id):
 
 def model_summary(conn, job):
     """Give the central agent only its own compact stage evidence, no P6 recommendation."""
+    from .adaptive_binding import _same_problem, verified_results
+
     identity = job["job_id"]
     try:
         plans = _plans(conn, identity)
-        active = [p for p in plans if p["phase"] in {"comparison", "main", "refinement"}]
+        # History and cost belong to the job. A proposed peer, scores and winner
+        # belong only to the current formulation, including its exact revision.
+        ref = job.get("active_problem_ref")
+        problem = db.get_ref(conn, identity, ref, {"problem"}) if ref else None
+        active = [p for p in plans if p["phase"] in {"comparison", "main", "refinement"}
+                  and problem and _same_problem(p, problem, explicit=True)]
         pilots = [p for p in active if p["phase"] == "comparison"]
         winner = _comparison_winner(conn, identity, pilots)
         stages = []
@@ -620,6 +846,9 @@ def model_summary(conn, job):
                            "candidate_refs": (outcome or {}).get("candidate_refs", [])})
             # The transcript drops old tool calls. Keep the actual, linked scores
             # visible to the agent even after main solve, verification and refinement.
+            if plan.get("comparison_pair") and _pilot_score(conn, identity, plan) is None:
+                stages[-1]["candidate_refs"] = []
+                continue
             if (outcome and outcome["settled"] and outcome.get("binding_status") == "BOUND"
                     and outcome["status"] == "succeeded" and outcome.get("run_ref")):
                 run = db.get_ref(conn, identity, outcome["run_ref"], {"run"})
@@ -628,22 +857,20 @@ def model_summary(conn, job):
                     stages[-1].update(run_ref=run["ref"], reported_objective_values=run["reported_objective_values"],
                                       used_fe=outcome["usage"].get("objective_evaluations"))
         pending = None
-        if len(pilots) == 1 and len(active) == 1:
+        if len(pilots) == 1 and len(active) == 1 and "comparison_pair" not in pilots[0]:
             first = pilots[0]
             pending = {key: first["peer"].get(key) for key in ("solver_id", "config_id")}
             pending.update(quota=first["quota"], seconds=first["seconds"], seed=first["seed"],
                            peer_solver_id=first["chosen"]["solver_id"], peer_config_id=first["chosen"]["config_id"])
         refs = []
-        if job.get("active_problem_ref"):
-            problem = db.get_ref(conn, identity, job["active_problem_ref"], {"problem"})
-            from .adaptive_binding import verified_results
+        if problem:
             refs = [{"candidate_ref": item["candidate"]["ref"], "verification_ref": item["verification_ref"],
                      "phase": item["phase"]} for item in verified_results(conn, job, problem)]
         return {"policy": POLICY["policy_id"], "stages": stages, "pending_comparison": pending,
                 "comparison_winner": {k: winner[k] for k in ("solver_id", "config_id")} if winner else None,
                 "comparison_status": "COMPLETE" if winner else "INCOMPLETE" if pilots else "NOT_RUN",
                 "verified_candidates": refs, "progress_switch_enabled": False}
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         return {"policy": POLICY["policy_id"], "status": "P7_EVIDENCE_INVALID"}
 
 

@@ -1,0 +1,30 @@
+consumer,source,interface,dependency,decision,verification
+manual-default,src/p_mc_optimizer/ui/app.py,problem_page,agent_job and engine choice,KEEP,test_a4_routes
+manual-legacy,src/p_mc_optimizer/ui/wizard.py,POST /jobs,versioned CreateJob payloads and key,KEEP,test_a4_routes and source
+legacy-pending,src/p_mc_optimizer/ui/executions.py,/jobs/{job_id},draft and job versions plus after_sequence,KEEP,test_a4_recovery
+legacy-history,src/p_mc_optimizer/ui/results.py,/jobs/{job_id}/report,artifact IDs,KEEP,test_a4_reports
+legacy-download,src/p_mc_optimizer/ui/app.py,/artifacts/{artifact_id},public_download projection,KEEP,test_a4_reports
+agent-manual,src/p_mc_optimizer/ui/agent.py,/agent/jobs,uploads and messages and review,KEEP,test_a4_routes and test_a4_recovery
+assistant,src/p_mc_optimizer/ui/assistant.py,/agent/assistant,linked agent jobs,KEEP,source and A3 regression
+agent-events,src/p_mc_optimizer/ui/agent_views.py,/agent/jobs/{identity}/events,after_seq,KEEP,test_a4_routes
+research-ui,src/p_mc_optimizer/ui/research.py,POST and GET /jobs,per-request idempotency keys,KEEP,test_a4_cli
+research-catalog,src/p_mc_optimizer/workflow/catalog_v2.py,/internal/research/invoke,local research broker,KEEP,source
+research-library,src/p_mc_optimizer/workflow/library_v21.py,LibraryWorkflow,library snapshot,KEEP,source
+legacy-role,src/p_mc_optimizer/llm/client.py,/internal/llm/invoke,role invocation,KEEP,source only
+legacy-worker,src/p_mc_optimizer/workflow/worker.py,serve and run_claimed,policy version and compute lock,KEEP,test_a4_recovery and source
+legacy-service,src/p_mc_optimizer/application/jobs.py,ApplicationService,draft and job versions,KEEP,test_a4_recovery
+legacy-cli,src/p_mc_optimizer/__main__.py,solve,structured baseline and claim by job ID,GUARD,test_a4_cli
+benchmark-cli,src/p_mc_optimizer/benchmarks/__init__.py,benchmark,manifest and local baseline,GUARD,test_a4_cli
+maintenance-cli,src/p_mc_optimizer/__main__.py,doctor start stop package migrate library-reindex prepare-demo prepare-agent-runtime,local installation,KEEP,source
+storage,src/p_mc_optimizer/persistence/repository.py,legacy lease and artifacts,unknown usage retained,KEEP,test_a4_recovery and rollback
+agent-storage,src/p_mc_optimizer/agent/storage.py,agent tables,distinct ledger events and report,KEEP,test_a4_recovery and rollback
+local-profile,src/p_mc_optimizer/ui/connections.py,settings,legacy and agent client profiles,KEEP,source
+catalog,src/p_mc_optimizer/ui/catalog.py,/catalog,qualifications,KEEP,source
+agent-portfolio,src/p_mc_optimizer/ui/portfolio.py,/catalog/portfolio and /agent/method-evidence,portfolio preparation,KEEP,source
+library,src/p_mc_optimizer/ui/library.py,/library,documents and sources,KEEP,source
+web-research,src/p_mc_optimizer/ui/web_research.py,/settings/search,permissions and providers,KEEP,source
+demo,src/p_mc_optimizer/ui/preparation.py,/demo/preparation,preparation state,KEEP,source
+prior-acceptance,scripts/p3_live_acceptance.py,/jobs and /agent/jobs,separate campaigns,KEEP,source only
+university,scripts/qa_university_delivery.py,service.create_job and get_report,legacy job IDs,KEEP,source only
+narrative,scripts/qa_narrative_v3.py,jobs and workflow,archive reconstruction,KEEP,source only
+closure,scripts/qa_narrative_v3_closure.py,jobs and workflow,archive reconstruction,KEEP,source only

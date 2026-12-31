@@ -1,0 +1,270 @@
+{
+  "tested_sha": "4f091fdcaf82bf946cd1a8613f1fc39fae36d177",
+  "branch": "product/a3-paired-comparison",
+  "modules": 168,
+  "selected": 2082,
+  "passed": 2078,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 2057,
+  "groups": 12,
+  "live_calls": 0,
+  "status": "READY_FOR_REVIEW",
+  "preserved_results": true,
+  "fixture_checks": 46,
+  "active_versions": 4,
+  "replays": 2,
+  "replay_cases_per_pass": 15,
+  "applied": 0,
+  "stored_reports": 48,
+  "retained_selected": 31,
+  "focused_decision_tests": 175,
+  "focused_a1": 161,
+  "connection_tests": 0,
+  "real_performance_matrix": false,
+  "reviewed_sha": "90ef99f6fd76df474b13024b77fc39fd5c697c52",
+  "base_sha": "8cdbed9cb5f1eb927ff17585d4c5a317661b2376",
+  "added": 25,
+  "failed_before": 19,
+  "failed_after": 0,
+  "package_checksums": 224,
+  "comparison": {
+    "synthetic_only": true,
+    "actual_api_calls": 0,
+    "actual_solver_runs": 0,
+    "fresh_objective_evaluations": 0,
+    "budget_per_job": {
+      "objective_evaluations": 1501,
+      "tool_invocations": 6,
+      "model_calls": 7
+    },
+    "cases": {
+      "first_wins": {
+        "pilot_scores": [
+          1.0,
+          4.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 1,
+          "distinct_configurations": 2
+        },
+        "winner_position": 1,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      },
+      "same_method_tie": {
+        "pilot_scores": [
+          1.0,
+          1.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 1,
+          "distinct_configurations": 2
+        },
+        "winner_position": 2,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:evolutionary_based.DE:OriginalDE"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 40,
+            "strategy": 0,
+            "wf": 0.7
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      },
+      "different_methods": {
+        "pilot_scores": [
+          4.0,
+          1.0
+        ],
+        "counts": {
+          "executions": 2,
+          "distinct_methods": 2,
+          "distinct_configurations": 2
+        },
+        "winner_position": 2,
+        "method_order": [
+          "mealpy:evolutionary_based.DE:OriginalDE",
+          "mealpy:swarm_based.ABC:OriginalABC",
+          "mealpy:swarm_based.ABC:OriginalABC"
+        ],
+        "configurations": [
+          {
+            "cr": 0.9,
+            "epoch": 100000,
+            "pop_size": 30,
+            "strategy": 0,
+            "wf": 0.7
+          },
+          {
+            "epoch": 100000,
+            "n_limits": 50,
+            "pop_size": 30
+          },
+          {
+            "epoch": 100000,
+            "n_limits": 50,
+            "pop_size": 30
+          }
+        ],
+        "seeds": [
+          1405,
+          1405,
+          1407
+        ],
+        "fe_per_stage": [
+          500,
+          500,
+          500,
+          1
+        ],
+        "seconds_per_solve": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "tool_invocations": 6,
+        "solution": {
+          "x": 1.0,
+          "y": 2.0
+        },
+        "objective_values": [
+          0.0
+        ],
+        "verification": "passed",
+        "html_json_reopened": true,
+        "followup_chat_calls": 1,
+        "two_turn_model_calls": 7,
+        "paired_model_calls": 6,
+        "paired_reason_in_plans_html_and_chat": true
+      }
+    }
+  }
+}

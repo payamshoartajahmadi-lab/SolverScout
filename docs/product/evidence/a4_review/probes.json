@@ -1,0 +1,273 @@
+{
+  "head": "34ccba7eb7eb2c39cdada9dd7fdd2a5dc4aabadc",
+  "historical": [
+    {
+      "revision": "ba296dc1c2502d5c8f51cb6d7e5fb14c1cc0fc1f",
+      "version": 1,
+      "catalog": false,
+      "status": "PASS"
+    },
+    {
+      "revision": "e67a6104542a68519cd3c4a4845d3b469981b385",
+      "version": 2,
+      "catalog": false,
+      "status": "PASS"
+    },
+    {
+      "revision": "768560040d55cb2e197d74e6477f6954ebcfd486",
+      "version": 2,
+      "catalog": true,
+      "status": "PASS"
+    },
+    {
+      "revision": "d7298f09e754246a0e4ef9507dd85084b4f37366",
+      "version": 3,
+      "catalog": true,
+      "status": "PASS"
+    },
+    {
+      "revision": "964651875a96b7808c268a5d519df6b56a81017f",
+      "version": 4,
+      "catalog": true,
+      "status": "PASS"
+    },
+    {
+      "revision": "6a50e388d836104ba5b2dda7369925b5386f8afa",
+      "version": 5,
+      "catalog": true,
+      "status": "PASS"
+    },
+    {
+      "revision": "0c0f09a212dac8be18159e37375295b2ed9bb28d",
+      "version": 6,
+      "catalog": true,
+      "status": "PASS"
+    }
+  ],
+  "cli": [
+    {
+      "command": "solve",
+      "tool": "profile_problem",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "profile_problem",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "profile_problem",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "profile_problem",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "profile_problem",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "profile_problem",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_python",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_python",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_python",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_python",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_python",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_python",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_solver",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_solver",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_solver",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_solver",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "run_solver",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "run_solver",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "verify_solution",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "verify_solution",
+      "reservation": "reserved",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "verify_solution",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "verify_solution",
+      "reservation": "outcome_unknown",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "verify_solution",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "verify_solution",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "read_data",
+      "reservation": "reserved",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "read_data",
+      "reservation": "reserved",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "read_data",
+      "reservation": "outcome_unknown",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "read_data",
+      "reservation": "outcome_unknown",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "tool": "read_data",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "tool": "read_data",
+      "reservation": "failed",
+      "blocked": false,
+      "status": "PASS"
+    },
+    {
+      "command": "solve",
+      "reservation": "lock_in_another_process",
+      "blocked": true,
+      "status": "PASS"
+    },
+    {
+      "command": "benchmark",
+      "reservation": "lock_in_another_process",
+      "blocked": true,
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "script_sha256": "6bab9dae080f9b4b7782e035645973854cfc2801814e5b570276c8898dacd137"
+}

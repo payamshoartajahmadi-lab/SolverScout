@@ -1,0 +1,295 @@
+{
+  "activation": false,
+  "also_report": [
+    "verified answer and origin",
+    "failure rate over all attempts",
+    "end-to-end FE including profile, both checks and pilots",
+    "active and compute seconds",
+    "actual tool and scripted message counts",
+    "switches",
+    "refinements without strict verified gain",
+    "early stops and unmatched costs separately"
+  ],
+  "attempts": 60,
+  "candidate_policy_sha256": null,
+  "catalog_hash": "c1b5e53c7dfdc47acba0cd20486927156a8be3f4e90330c660a0a07a297b624f",
+  "compute_second_caps": {
+    "A": {
+      "main": 30,
+      "pilots": 20,
+      "preflight_and_profile": 30,
+      "verification": 10
+    },
+    "B": {
+      "conditional_followup": 10,
+      "main": 10,
+      "pilots": 20,
+      "preflight_and_profile": 30,
+      "verification_followup": 10,
+      "verification_main": 10
+    }
+  },
+  "effectiveness": "NOT_EVALUATED",
+  "fe_caps": {
+    "A": {
+      "main": 4499,
+      "pilot_abc": 500,
+      "pilot_de": 500,
+      "preflight": 8,
+      "profile": 492,
+      "verification": 1
+    },
+    "B": {
+      "conditional_followup": 1498,
+      "main": 3000,
+      "pilot_abc": 500,
+      "pilot_de": 500,
+      "preflight": 8,
+      "profile": 492,
+      "verification_followup": 1,
+      "verification_main": 1
+    }
+  },
+  "maximums": {
+    "active_seconds": 36000,
+    "checks": 90,
+    "compute_seconds": 5400,
+    "live_sends": 0,
+    "profiles": 60,
+    "scripted_messages": 720,
+    "solver_stages": 210,
+    "tools": 900,
+    "total_fe": 360000
+  },
+  "metric": {
+    "aggregation": "per-task median paired gap, report ties/wins/losses and missing pairs. Separate holdout.",
+    "delta": "B-A",
+    "formula": "(f_verified-f_ref)/max(1,abs(f_ref))",
+    "negative_gap_tolerance": 1e-10,
+    "tie_abs": 1e-08
+  },
+  "no_retries_no_transfer": true,
+  "once_per_task_seed_arm": true,
+  "order": "alternate AB/BA by pair ordinal, pair same task, seed, environment, cards, and job caps",
+  "p9_plan_bytes_sha256": "d9a5df728063c509beb2c1dcdd404d785cc094224c4678892fffff127c71565e",
+  "p9_policy": {
+    "adaptive_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+    "configuration_A": "ela_de_v1",
+    "de_authorized": [
+      "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771"
+    ],
+    "de_population_options": [
+      30,
+      40
+    ],
+    "execution_A": "adaptive_v1",
+    "p4_observed": "BLOCKED",
+    "provider": "scripted_mock",
+    "refinement": false,
+    "routing": "routing_policy.v1",
+    "selector": "off_or_observe",
+    "selector_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+    "unqualified_proposal": "P2 retains authorized default; report proposal and effective ID",
+    "winner": [
+      "verified_full_pilot_reported_value",
+      "solver_id",
+      "config_id"
+    ]
+  },
+  "paired_jobs": 30,
+  "per_job": {
+    "active_seconds": 600,
+    "compute_seconds": 90,
+    "model_calls": 12,
+    "model_timeout_seconds": 5,
+    "objective_evaluations": 6000,
+    "per_tool_seconds": 30,
+    "tool_invocations": 15,
+    "verification_reserve_seconds": 10
+  },
+  "policies": {
+    "A": "P9 adaptive A, no progress intervention",
+    "B": "same initial pair, settled main then at most one pre-registered retain/switch/refine/stop decision"
+  },
+  "real_api_calls": 0,
+  "requires_before_execution": [
+    "independent review of held-out tasks and oracle hashes",
+    "freeze separate operational candidate settings and code",
+    "approved time and evaluation caps",
+    "enable only inside an independently authorized experiment",
+    "worker history instrumentation validated without additional FE",
+    "preserve P5 and P7 eligibility and P6 observe-only"
+  ],
+  "schema": "p11_future_comparison.v1",
+  "seed_rule": "pair base seed for both pilots and main, base plus 1 for a new worker, keep x0 binding on refinement",
+  "status": "DRAFT_NOT_AUTHORIZED",
+  "stop": [
+    "uncertain ledger",
+    "budget overrun",
+    "lost answer binding",
+    "environment, policy or input drift",
+    "unapproved network request",
+    "invalid reference or negative gap beyond P9 tolerance"
+  ],
+  "synthetic_threshold_is_not_authorized": true,
+  "tasks": [
+    {
+      "id": "T01",
+      "model_hash": "663bf65a6b58aa77da0035588596b50a19fe8afb0751a7666ed66b12e8ac188b",
+      "name": "Sphere",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T02",
+      "model_hash": "0c34a9ac82838e2b9ddb0010fddad5e1ebf63568f1f1defe63a20a6dfd49d96e",
+      "name": "Rosenbrock",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T03",
+      "model_hash": "724b23ff3b221dcca2d88cdc158629a73209df02f5a64429129db65648497088",
+      "name": "Rastrigin",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T04",
+      "model_hash": "6937703daf9d22281a3caeabc535b9ed933f41bca8fe17e1df8e0030f55624be",
+      "name": "Ackley",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T05",
+      "model_hash": "816254d45fb51fcdd8ae185f58c3142d01989fc8cd48e7e1d66121caa3cdf716",
+      "name": "Schwefel 2.26",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T06",
+      "model_hash": "03096d150dfe9c99e08a9004e08762fcb242b380a51edfbe25eb0d9d3824bc17",
+      "name": "Griewank",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "id": "T07",
+      "model_hash": "e6e1e8e1b0966c8dac25825d486cecf11ed9943853941449f7510fb112757b0b",
+      "name": "Shifted Rastrigin",
+      "seeds": [
+        1405,
+        1406,
+        1407
+      ],
+      "source": "P9 exposed development set"
+    },
+    {
+      "bounds": [
+        [
+          -5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ],
+      "constraints": [],
+      "expression": "(x-1)**4+(y+2)**4",
+      "id": "H01",
+      "seeds": [
+        2405,
+        2406,
+        2407
+      ],
+      "sense": "minimize",
+      "source": "proposed unused holdout, pending independent review",
+      "type": "real",
+      "variables": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "bounds": [
+        [
+          -5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ],
+      "constraints": [],
+      "expression": "(x+y-1)**2+(2*x-y-2)**4",
+      "id": "H02",
+      "seeds": [
+        2405,
+        2406,
+        2407
+      ],
+      "sense": "minimize",
+      "source": "proposed unused holdout, pending independent review",
+      "type": "real",
+      "variables": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "bounds": [
+        [
+          -5,
+          5
+        ],
+        [
+          -5,
+          5
+        ]
+      ],
+      "constraints": [],
+      "expression": "(x-1)**2+(y+2)**2+(1-cos(5*(x+y+1)))",
+      "id": "H03",
+      "seeds": [
+        2405,
+        2406,
+        2407
+      ],
+      "sense": "minimize",
+      "source": "proposed unused holdout, pending independent review",
+      "type": "real",
+      "variables": [
+        "x",
+        "y"
+      ]
+    }
+  ]
+}

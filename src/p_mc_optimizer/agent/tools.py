@@ -6,6 +6,7 @@ from time import monotonic
 
 from pydantic import ValidationError
 
+from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.domain.models import strict_json_loads
 
 from . import storage as db
@@ -13,14 +14,15 @@ from .capabilities import LIBRARIES, capability_card, environment_snapshot, publ
 from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
+from .method_cards import card_refs, revised_card
 from . import configuration_profile as ela
 from .formulations import (
     automatic_budget_applies, register_problem, registered_files, require_active_problem, require_solver_representation,
 )
 from .problems import AgentProblem, Tolerances
-from .problems.executable import is_executable, validate_solution
+from .problems.executable import EXECUTABLE_SCHEMA_VERSION, is_executable, validate_solution
 from .problems.expressions import NumericError
-from . import adaptive_execution, routing, selector_observation
+from . import adaptive_execution, catalog_inventory, routing, selector_observation
 
 COMPUTE = {"run_solver", "run_python", "verify_solution", ela.TOOL}
 TOOL_MESSAGE_CHARACTER_LIMIT = 12_000
@@ -49,13 +51,38 @@ def argument_error(tool, error, *, repair_hint=None):
     # Custom model errors can include structured hints such as unresolved symbols.
     custom = next((issue for issue in issues if issue["type"].isupper()), None)
     if custom is not None:
-        return db.RefError(custom["type"], custom["msg"], {**custom.get("ctx", {}), **details})
+        return db.RefError(custom["type"], custom["msg"], {**details, **(custom.get("ctx") or {})})
     return db.RefError("INVALID_TOOL_ARGUMENTS", "آرگومان یا صورت‌بندی ابزار معتبر نیست.", details)
 
 
+def campaign_tool_error(tool, parsed, error):
+    """Diagnose a denied call without re-running the guard or admitting the tool."""
+    if isinstance(error, db.RefError):
+        return error
+    if isinstance(error, ApiError):
+        return db.RefError(error.error_code, error.message_fa)
+    # Some guards deliberately discard validation data when logging a rejection.
+    # Reconstruct it from the product contract, never from exception text.
+    if tool in TOOLS and isinstance(parsed, dict):
+        try:
+            request = TOOLS[tool][0].model_validate(parsed)
+        except ValidationError as exc:
+            return argument_error(tool, exc)
+        if (tool == "register_problem" and error.args == ("PROBLEM_SCHEMA",)
+                and request.problem.schema_version == EXECUTABLE_SCHEMA_VERSION):
+            return db.RefError(
+                "UNSUPPORTED_PROBLEM_REPRESENTATION", "این اجرا مدل دارای ارزیاب پایتون را نمی‌پذیرد.",
+                {"field_path": "problem.schema_version", "received": EXECUTABLE_SCHEMA_VERSION,
+                 "expected": "agent.problem/1",
+                 "repair_hint": "مدل عبارتی agent.problem/1 را با variables و objectives و بدون evaluator ثبت کن."},
+            )
+    return db.RefError("INVALID_TOOL_ARGUMENTS", "درخواست با سیاست کمپین سازگار نیست.")
+
+
 def compact_capability_card(card):
-    fields = ("id", "kind", "available", "reason_code", "config_id", "catalog_hash", "is_default",
-              "configuration_status", "installed_version", "version", "evaluation_accounting")
+    fields = ("id", "kind", "available", "reason_code", "card_ref", "config_id", "catalog_hash", "is_default",
+              "configuration_status", "installed_version", "version", "evaluation_accounting",
+              "pilot_500_compatible", "qualification_sha256", "certificate_hash")
     compact = {key: card[key] for key in fields if key in card}
     values = card.get("parameters") or {}
     parameters, previews = {}, {}
@@ -116,7 +143,7 @@ class ToolExecutor:
         self.search_settings = search_settings
         self.sanitize = sanitize
 
-    def capabilities(self, problem=None, *, backend=None, environment=None, include_catalog=True):
+    def capabilities(self, problem=None, *, backend=None, environment=None, include_catalog=True, inventory=None):
         from .problems import numeric
 
         backend = backend or load_compute_settings(self.repo.data_dir).backend
@@ -125,6 +152,8 @@ class ToolExecutor:
         executable = isinstance(problem, dict) and problem.get("schema_version") == "agent.executable_problem/1"
         items = numeric.capabilities(None if executable else problem, data_dir=self.repo.data_dir,
                                      include_catalog=include_catalog)
+        if inventory is not None:
+            catalog_inventory.restrict(items, inventory)
         if executable:
             items = [dict(item, available=False, reason_code="UNSUPPORTED_PROBLEM_REPRESENTATION") for item in items]
         items.extend(numeric.structured_capabilities())
@@ -206,6 +235,11 @@ class ToolExecutor:
                                         {"assistant_message_id": invocation["message_id"], "invocation_id": identity,
                                          "origin": "model", "stage": "register_problem"}, self.artifact_path,
                                         routing_requirement=args["routing_requirement"])
+                if data["review_required"] and data["revision"] > 1:
+                    problem = db.get_ref(conn, job_id, data["problem_ref"], {"problem"})
+                    card = revised_card(conn, current, problem, self)
+                    if card:
+                        data["reviewed_method_card"] = card
         elif tool == "read_data":
             from .data import read_data
             with self.repo.connect() as conn:
@@ -215,6 +249,8 @@ class ToolExecutor:
             data.update(artifact_alias=metadata.pop("alias"), **metadata)
         elif tool == "search_sources":
             from .sources import search_sources
+            from .source_read import _library_text
+            from .knowledge import attach
             data = search_sources(self.library, self.search_settings, job["source_policy"], args, limit,
                                   cancelled, reserve_fetch, invocation_id=identity)
             status = data.pop("status")
@@ -225,6 +261,9 @@ class ToolExecutor:
             with self.repo.transaction() as conn:
                 for passage in data.get("passages", []):
                     payload = self.sanitize(dict(passage, invocation_id=identity))
+                    if not payload.get("observation_id"):
+                        raise db.RefError("SOURCE_SNAPSHOT_MISSING", "مشاهدهٔ نسخهٔ منبع ثبت نشده است.")
+                    attach(self, job, payload, _library_text(self, job, payload))
                     passage["source_ref"] = db.add_ref(conn, job_id, "source", payload)
         else:
             frozen = job.get("runtime_environment")
@@ -249,30 +288,8 @@ class ToolExecutor:
 
     def remaining_budget(self, conn, job, call=None):
         call = call or {}
-        budget = job.get("budget", {})
-        fe_limit = budget.get("objective_evaluations")
-        rows = [json.loads(row["result"])["usage"] for row in conn.execute(
-            "SELECT result FROM agent_invocations WHERE job=? AND result IS NOT NULL", (job["job_id"],))]
-        reserved, = conn.execute("SELECT COALESCE(SUM(reserved),0) FROM agent_invocations WHERE job=? AND id!=?",
-                                 (job["job_id"], call.get("id", ""))).fetchone()
-        needs_verification = not conn.execute("SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (job["job_id"],)).fetchone()
-        known = sum(row.get("objective_evaluations") or 0 for row in rows)
-        fe_remaining = call.get("fe_remaining")
-        if fe_limit is not None:
-            available_fe = max(0, fe_limit - known)
-            fe_remaining = available_fe if fe_remaining is None else min(fe_remaining, available_fe)
-        elapsed_compute = sum(row.get("compute_seconds", 0) for row in rows)
-        verification_reserve = budget.get("verification_reserve_seconds", 10) if needs_verification and call.get("tool") != "verify_solution" else 0
-        compute_remaining = max(0, budget.get("compute_seconds", 180) - elapsed_compute - reserved
-                                - job.get("unknown_compute_seconds_charged", 0) - verification_reserve)
-        if call.get("tool") in COMPUTE:
-            compute_remaining = min(compute_remaining, call.get("timeout", compute_remaining), budget.get("per_tool_seconds", 60))
-        active_remaining = max(0, budget.get("active_seconds", 600) - job.get("active_seconds", 0)
-                               - job.get("unknown_active_seconds_charged", 0))
-        return {"objective_evaluations": fe_remaining, "compute_seconds": min(compute_remaining, active_remaining),
-                "active_seconds": active_remaining,
-                "evaluation_coverage": "partial" if any(row.get("evaluation_accounting") in {"partial", "unmetered"}
-                                                          for row in rows) else "complete"}
+        book = adaptive_execution.ledger(conn, job, current_id=call.get("id"))
+        return adaptive_execution.tool_budget(book, job.get("budget", {}), call)
 
     def registered_input(self, conn, job, problem):
         binding = problem.get("checker_binding")
@@ -305,7 +322,12 @@ class ToolExecutor:
         backend = job.get("python_backend", "docker")
         environment = environment_snapshot(backend, self.repo.data_dir) if call.get("tool") == "list_capabilities" or frozen is None else frozen
         model = problem["problem"] if problem else None
-        data = self.capabilities(model, backend=backend, environment=environment)
+        from p_mc_optimizer.catalog.store import CatalogStore
+        from .problems.mealpy_solver import MEALPY_VERSION, _installed_version
+        inventory = None
+        if _installed_version() == MEALPY_VERSION:
+            inventory = catalog_inventory.frozen(conn, job["job_id"], CatalogStore(self.repo.path))
+        data = self.capabilities(model, backend=backend, environment=environment, inventory=inventory)
         changed = frozen is not None and environment["fingerprint"] != frozen["fingerprint"]
         for item in data["items"]:
             if changed and (item["kind"] == "registered_solver" or item["id"] == "run_python"):
@@ -316,7 +338,11 @@ class ToolExecutor:
         if problem and problem.get("assignment_binding"):
             self.assignment_input(conn, job, problem)
         path = Path(registered["path"]) if registered else None
-        route = routing.route_capabilities(problem, data["items"], hard_fe=remaining["objective_evaluations"],
+        # Discovery needs total FE for profiling, routing needs the smaller spendable balance.
+        route_fe = remaining.get("solver_objective_evaluations", remaining["objective_evaluations"])
+        if route_fe is not None and remaining["evaluation_coverage"] == "partial":
+            route_fe = None  # record policy incompatibility below, not numeric exhaustion
+        route = routing.route_capabilities(problem, data["items"], hard_fe=route_fe,
                                            remaining_seconds=remaining["compute_seconds"], environment=environment,
                                            requirement=(problem or {}).get("routing_requirement", "auto"),
                                            structured_input_path=path)
@@ -349,6 +375,11 @@ class ToolExecutor:
                 data["routing"]["recommended"] = ({key: recommendation[key] for key in ("solver_id", "config_id", "catalog_hash")
                                                    if key in recommendation} if recommendation else None)
                 data["routing"]["decision_ref"] = ref
+                aliases = card_refs(job, record, route["eligible"], environment)
+                for item in data["items"]:
+                    token = aliases.get((item["id"], item.get("config_id")))
+                    if token and item["available"] and item["kind"] == "registered_solver":
+                        item["card_ref"] = token
                 if "adaptive_evaluation_limit" in job:
                     catalog = [c for c in route["eligible"] if c.get("configuration_status") == "qualified"
                                and c.get("evaluation_accounting") == "metered" and c.get("config_id")]
@@ -357,6 +388,7 @@ class ToolExecutor:
                         "remaining_fe": remaining["objective_evaluations"],
                         "qualified_configurations": len(catalog),
                         "distinct_methods": len({c["solver_id"] for c in catalog}),
+                        "pilot_compatible_configurations": sum(c.get("pilot_500_compatible") is True for c in catalog),
                         "local_refinement_compatible": any(
                             c["solver_id"] == adaptive_execution.SLSQP for c in route["eligible"]),
                     }
@@ -524,7 +556,7 @@ class ToolExecutor:
                 catalog = call.get("catalog_configuration")
                 if tool == "run_solver" and catalog is None and chosen_id.startswith("mealpy:"):
                     from .problems.mealpy_solver import bind_catalog_configuration
-                    catalog = bind_catalog_configuration(args, self.repo.data_dir, connection=conn)
+                    catalog = bind_catalog_configuration(args, self.repo.data_dir, connection=conn, job_id=job_id)
                     call["catalog_configuration"] = catalog
                 config_id = catalog["config_id"] if catalog else args.get("config_id")
                 proposed = {"solver_id": chosen_id, **({"config_id": config_id} if config_id else {})}
@@ -550,6 +582,10 @@ class ToolExecutor:
                                                 environment=environment)
                 if tool == "run_solver" and executable:
                     args["registered_input"] = self.registered_input(conn, job, problem)
+                if tool == "run_solver":
+                    # The observation above stores the balance. P7 admission and
+                    # the worker below use the spendable share of that balance.
+                    remaining = {**remaining, "objective_evaluations": remaining["solver_objective_evaluations"]}
                 if remaining["objective_evaluations"] is not None:
                     call["fe_remaining"] = remaining["objective_evaluations"]
             if tool == "verify_solution":

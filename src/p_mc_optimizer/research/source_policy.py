@@ -36,6 +36,25 @@ class SourcePolicyError(DomainError):
         super().__init__("SOURCE_NOT_ALLOWED", message)
 
 
+def effective_permissions(source_id: str, *snapshots: SourceSnapshot) -> dict[str, bool]:
+    """Intersect per-operation consent; never infer republication rights.
+
+    Pre-P8 rules used a single switch covering acquisition, the local library
+    and private research prompts. Keep that contract for old payloads only.
+    """
+    operations = ("fetch", "store", "send_to_model", "redistribute")
+    grants = {op: bool(snapshots) for op in operations}
+    for snapshot in snapshots:
+        rule = next((r for r in snapshot.active_sources if r.source_id == source_id), None)
+        if rule is None:
+            return dict.fromkeys(operations, False)
+        for op in operations:
+            permitted = (op != "redistribute" if rule.permissions is None
+                         else getattr(rule.permissions, op, None) is True)
+            grants[op] &= permitted
+    return grants
+
+
 def _forbidden_url_characters(value: str) -> bool:
     return any(char.isspace() or unicodedata.category(char).startswith("C") for char in value)
 
@@ -160,6 +179,9 @@ class SourcePolicy:
     def hash(self) -> str:
         return self.snapshot.hash
 
+    def permissions(self, source_id: str) -> dict[str, bool]:
+        return effective_permissions(source_id, self.snapshot)
+
     def match(self, url: str, source_ids: tuple[str, ...] | None = None) -> AllowedURL:
         canonical, hostname, path = canonical_url(url)
         for rule in self.rules:
@@ -206,6 +228,56 @@ class SourcePolicy:
             matched = self.match_robots(url, robots_host, source_ids)
         else:
             matched = self.match(url, source_ids)
+        rights = self.permissions(matched.source_id)
+        if not rights["fetch"] or not rights["store"]:
+            raise SourcePolicyError("The source does not permit acquisition and storage.")
         return matched.url, matched.source_id
 
     require_public_ip = staticmethod(require_public_ip)
+
+
+class CurrentSourcePolicy(SourcePolicy):
+    """Enforce both the original and current source rules at each authorization."""
+
+    __slots__ = ("current",)
+
+    def __init__(self, snapshot, current):
+        super().__init__(snapshot)
+        object.__setattr__(self, "current", current)
+
+    def permissions(self, source_id):
+        return effective_permissions(source_id, self.snapshot, self.current())
+
+    @property
+    def rules(self):
+        current = {rule.source_id: rule for rule in self.current().active_sources}
+        effective = []
+        for frozen in self.snapshot.active_sources:
+            live = current.get(frozen.source_id)
+            if live is None:
+                continue
+            if live.matches_hostname(frozen.hostname):
+                hostname = frozen.hostname
+            elif frozen.matches_hostname(live.hostname):
+                hostname = live.hostname
+            else:
+                continue
+            prefixes = set()
+            for original_path in frozen.path_prefixes:
+                for current_path in live.path_prefixes:
+                    if original_path == "/" or current_path.startswith(original_path + "/"):
+                        prefixes.add(current_path)
+                    elif current_path == "/" or original_path.startswith(current_path + "/") or original_path == current_path:
+                        prefixes.add(original_path)
+            if prefixes:
+                effective.append(frozen.model_copy(update={
+                    "hostname": hostname,
+                    "include_subdomains": frozen.include_subdomains and live.include_subdomains,
+                    "path_prefixes": tuple(sorted(prefixes)),
+                }))
+        return tuple(effective)
+
+    def authorize(self, url, source_ids=None, **options):
+        canonical, source_id = super().authorize(url, source_ids, **options)
+        SourcePolicy(self.current()).authorize(canonical, (source_id,), **options)
+        return canonical, source_id

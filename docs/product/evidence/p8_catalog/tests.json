@@ -1,0 +1,2887 @@
+{
+  "code_sha": "433790c551e5f52d739a653e7c15aaaa7f408fea",
+  "counts": {
+    "pass": 574,
+    "skipped": 1
+  },
+  "p8_counts": {
+    "pass": 62
+  },
+  "cases": [
+    {
+      "module": "tests.test_library_store",
+      "test": "test_revalidation_and_failures_keep_last_success_and_version",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_store",
+      "test": "test_artifact_failure_keeps_generation_atomic_and_prior_content",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_store",
+      "test": "test_repeated_legacy_import_keeps_provenance_and_old_validated_at",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_store",
+      "test": "test_reindex_builds_fts_from_verified_artifacts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_seed_sitemap_and_links_are_bounded_to_approved_paths",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_revalidation_missing_artifact_and_remote_removal",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_rejects_unsafe_sitemap_and_restricted_redirect",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_failed_refresh_retains_the_last_usable_version[unusable0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_failed_refresh_retains_the_last_usable_version[unusable1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_failed_refresh_retains_the_last_usable_version[unusable2]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_truncated_tail_is_not_searchable_as_evidence",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_parser_upgrade_never_relabels_old_cached_text[False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_parser_upgrade_never_relabels_old_cached_text[True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_extraction_limit_change_requires_full_get_before_publishing_a_new_profile",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_ledger_caps_and_unknown_bytes",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_sync_overlap_idempotency_and_lease_recovery",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_sync",
+      "test": "test_cancellation_revocation_and_raw_secret_do_not_publish",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_contracts",
+      "test": "test_local_policy_is_independent_of_provider_and_keeps_trial_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_contracts",
+      "test": "test_mode_specific_inputs",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_contracts",
+      "test": "test_seed_and_sitemap_have_separate_scope",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_contracts",
+      "test": "test_query_plan_retains_dynamic_catalog_targets_and_bounds_sync_request",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_migration",
+      "test": "test_v2_migration_guards_data_and_preserves_backup",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_migration",
+      "test": "test_v2_migration_rolls_back_ddl_and_keeps_recovery_files",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_migration",
+      "test": "test_schema_migration_without_fts5_keeps_other_routes_available",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_catalog_targeted_passages_preserve_original_offsets_and_job_snapshot",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_targeted_excerpts_survive_crowded_general_search_and_title_only_hits",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_stale_evidence_requires_explicit_policy_and_retains_exact_validation_time",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_web_evidence_is_limited_to_its_observations_even_when_version_is_shared",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_search_treats_fts_operators_as_text_and_normalizes_without_altering_passages",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_retrieval",
+      "test": "test_retrieval_filters_corrupted_artifact_and_freezes_empty_result",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_ui",
+      "test": "test_library_ui_configures_refresh_and_searches_exact_stored_document",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_ui",
+      "test": "test_wizard_submits_default_local_library_without_contacting_search_provider",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_ui",
+      "test": "test_recorded_explanation_status_is_independent_of_verified_answer[generated-\\u062a\\u0648\\u0636\\u06cc\\u062d \\u0645\\u062f\\u0644 \\u0632\\u0628\\u0627\\u0646\\u06cc-\\u062a\\u0648\\u0636\\u06cc\\u062d \\u0645\\u062f\\u0644]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_ui",
+      "test": "test_recorded_explanation_status_is_independent_of_verified_answer[schema_fallback-\\u062a\\u0648\\u0636\\u06cc\\u062d \\u062e\\u0648\\u062f\\u06a9\\u0627\\u0631 \\u0628\\u0631\\u0646\\u0627\\u0645\\u0647-\\u062a\\u0648\\u0636\\u06cc\\u062d \\u0642\\u0627\\u0644\\u0628\\u06cc \\u0628\\u0631\\u0646\\u0627\\u0645\\u0647]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_library_v21_web",
+      "test": "test_optional_web_uses_only_documents_observed_by_the_claimed_job",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_missing_certificates_are_run_once_and_reused_across_resume",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_insufficient_budget_blocks_before_reservation_and_solver",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_completed_same_key_rechecks_invalidated_readiness_without_requalifying",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_crash_before_catalog_reservation_retains_the_planned_allowance",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_crash_after_catalog_commit_resumes_same_key_without_losing_old_ledger",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_explicit_official_source_activation_preserves_custom_settings",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_source_resume_reuses_saved_queued_run_and_retries_claim_without_new_records",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_source_resume_preserves_interrupted_run_and_creates_one_new_bounded_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_ui_endpoint_calls_the_shared_preparation_service",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_demo_preparation",
+      "test": "test_official_document_readiness_rejects_missing_or_corrupt_artifacts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_dynamic_sources",
+      "test": "test_upload_source_is_citable_from_model_and_reuses_unicode_ranges",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_dynamic_sources",
+      "test": "test_read_source_pdf_text_ocr_empty_and_truncated_upload",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_dynamic_sources",
+      "test": "test_read_library_keeps_exact_stored_hash_and_checks_revocation",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_sources",
+      "test": "test_a2_sources_real_prior_public_snapshots_local_only",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_sources",
+      "test": "test_search_disable_and_current_scope_revocation",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_sources",
+      "test": "test_web_reuses_robots_fetch_and_charges_redirect_attempts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_spec_examples_and_runtime_schemas",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_canonical_source_paths_queries_and_robots",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[http://github.com/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com:444/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://evil@github.com/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com.evil.test/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://raw.github.com/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy-malicious]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/../secrets]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/%2E%2e/secrets]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/%252e%252e/secrets]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/%2fsecrets]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/%EF%BC%8F]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/%C0%AF]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy/..;foo/secrets]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://github.com/thieu1995/mealpy?bad=%0d]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://[::1]/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://2130706433/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_disallowed_document_targets[https://0x7f000001/thieu1995/mealpy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[127.0.0.1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[10.0.0.1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[169.254.169.254]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[168.63.129.16]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[100.100.100.200]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[192.168.1.1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[239.1.2.3]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[::]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[::1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[::ffff:127.0.0.1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[fe80::1%en0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[fd00:ec2::254]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[2002:7f00:0001::1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_special_addresses_are_not_dialable[64:ff9b::7f00:1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_explicit_idna_and_subdomain_opt_in",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_plan_dedup_preserves_scopes_and_purpose",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_duplicate_nonfinite_and_extra_payload_are_rejected",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_passage_must_resolve_to_exact_document_and_hash",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_advisor_rejects_foreign_references_and_invalid_candidate_counts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_research_contracts",
+      "test": "test_v2_policy_preserves_numeric_quotas",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_live_cache_validation_and_checkpoint",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_robots_blocks_before_document_request[200-SOURCE_ROBOTS_DISALLOWED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_robots_blocks_before_document_request[403-SOURCE_ROBOTS_DISALLOWED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_robots_blocks_before_document_request[500-SOURCE_POLICY_UNAVAILABLE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_redirect_rejected_before_network",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_transport_pins_dns_strips_keys_and_rejects_expansion",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_dns_resolver_preserves_only_windows_systemroot[win32-SystemRoot-expected0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_dns_resolver_preserves_only_windows_systemroot[win32-SYSTEMROOT-expected1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_dns_resolver_preserves_only_windows_systemroot[linux-SystemRoot-expected2]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_dns_resolver_preserves_only_windows_systemroot[darwin-SystemRoot-expected3]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "status": "skipped"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_ledger_never_replays_unknown_and_manual_retry_uses_cap",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[403-text/html; charset=utf-8-SEARCH_ACCESS_DENIED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[403-Text/HTML; charset=UTF-8-SEARCH_ACCESS_DENIED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[403-application/xhtml+xml-SEARCH_ACCESS_DENIED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[403-application/json-SEARCH_AUTH_FAILED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[403-None-SEARCH_AUTH_FAILED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[401-text/html-SEARCH_AUTH_FAILED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_access_errors_preserve_auth_semantics_and_do_not_replay[401-application/json-SEARCH_AUTH_FAILED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_cancel_during_research_stops_new_requests",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_pdf_text_and_scan_are_distinct",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_v2_research",
+      "test": "test_search_settings_write_only_stale_and_test_replay",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m01_canonical_registration_and_explicit_default",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override2]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override3]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override4]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override5]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_constructor_rejects_unknown_nonfinite_and_wrong_types[override6]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m02_api_rejects_duplicate_and_untrusted_identity_fields",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m03_concurrent_registration_preserves_disable_across_discovery_and_restart",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m04_independent_qualification_cancellation_environment_and_requalification",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m05_corrupt_second_member_blocks_whole_batch_before_fe",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m05_misbound_report_keeps_observed_ledger_and_neither_is_approved",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m05_corrupt_numeric_snapshot_never_dispatches",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m15_v5_migration_preserves_default_history_idempotency_and_backup",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog",
+      "test": "test_m15_rollback_and_active_agent_guard",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog_ui",
+      "test": "test_fixed_wizard_selects_de40_and_reopens_saved_configuration",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog_ui",
+      "test": "test_variant_panel_rejects_duplicate_parameter_and_submits_valid_override",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog_ui",
+      "test": "test_demo_inventory_paginates_implementations_without_expanding_variants",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_catalog_ui",
+      "test": "test_html_and_csv_keep_selected_and_origin_configs_separate",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_registration_checks_unchanged_inherited_bounds_without_running_constructor[swarm_based.GWO:GWO_WOA]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_registration_checks_unchanged_inherited_bounds_without_running_constructor[swarm_based.GWO:IGWO]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_registration_checks_unchanged_inherited_bounds_without_running_constructor[evolutionary_based.GA:SingleGA]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_registration_checks_unchanged_inherited_bounds_without_running_constructor[evolutionary_based.CRO:OCRO]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_registration_checks_unchanged_inherited_bounds_without_running_constructor[evolutionary_based.DE:OriginalDE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_displayed_catalog_statuses_are_valid_api_filters",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_inherited_bounds_follow_renamed_keywords_and_reject_transformed_arguments",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_fixed_catalog_options_filter_by_budget_policy_on_every_page",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_package_shortlist_is_callable_regardless_of_import_order[True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_catalog_ui",
+      "test": "test_package_shortlist_is_callable_regardless_of_import_order[False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[empty]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[missing]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[duplicate]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[swapped]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[quota]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[pilot]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_incomplete_or_inconsistent_new_evidence_never_qualifies[fault_count]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_broken_base_ledger_withholds_only_new_authorization_and_keeps_saved_snapshot",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[scope]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[config_ids]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[binding_hash]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[request_hash]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[report_environment]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[ledger]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[unrelated_run]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[missing_binding]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_corrupt_latest_numeric_certificate_cannot_restore_previous_permission[missing_binding_and_marker]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_qualification",
+      "test": "test_f2_valid_migrated_numeric_run_without_new_binding_still_authorizes",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_automatic_catalog_reservation_requires_frozen_plan_representative_and_decision[2.0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_automatic_catalog_reservation_requires_frozen_plan_representative_and_decision[2.1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_new_catalog_missing_binding_fails_before_candidate_reuse",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_historical_catalog_single_card_reopens_without_promoting_another_configuration",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_foreign_best_cannot_finish_and_reconciles_known_and_unknown",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_corrupt_saved_result_is_neither_replayed_nor_exported[execution_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_corrupt_saved_result_is_neither_replayed_nor_exported[best]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_fix_workflow",
+      "test": "test_corrupt_saved_result_is_neither_replayed_nor_exported[absent]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[valid]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[valid_replay]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[returned_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[stored_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[cached_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[returned_objective]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[wrong_point]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[cache_only]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[stored_repeat]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[malformed_history]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[oversized_history]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_verification_binding",
+      "test": "test_verification_cannot_certify_another_reference[stale_publication]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m06_explicit_fixed_variants_preserve_independent_requests",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m06_invalid_request_is_rejected_before_job_creation[absent-CATALOG_QUALIFICATION_REQUIRED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m06_invalid_request_is_rejected_before_job_creation[wrong_method-CATALOG_QUALIFICATION_REQUIRED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m06_invalid_request_is_rejected_before_job_creation[old_hash-STALE_CATALOG]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m07_alternate_never_changes_fts_default_order[DE PSO GWO ABC]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m07_alternate_never_changes_fts_default_order[DE PSO]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m08_advisor_requires_distinct_representatives_and_exact_pair[2.0-AdvisorContextV2-AdvisorPlanV2-kwargs0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m08_advisor_requires_distinct_representatives_and_exact_pair[2.1-AdvisorContextV21-AdvisorPlanV21-kwargs1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m09_tampered_fixed_plan_and_mixed_pilots_cannot_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m10_exact_replay_and_different_request_after_restart",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m10_changed_plan_and_decision_cannot_reuse_main_slot",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m11_recovery_preserves_reserved_configuration_and_unknown_charge",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p1_workflow",
+      "test": "test_m12_repository_rejects_wrong_parameters_under_right_hash",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t01_legacy_omitted_policy_idempotency_and_conflict",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t01_fixed_configuration_rejects_conflict_before_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t08_catalog_routes_keep_the_effective_frozen_representative[catalog-x1**2+x2**2-30]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t08_catalog_routes_keep_the_effective_frozen_representative[catalog-x1*x2-40]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t08_catalog_routes_keep_the_effective_frozen_representative[web-x1*x2-40]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t08_catalog_routes_keep_the_effective_frozen_representative[library-x1*x2-40]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t08_catalog_routes_keep_the_effective_frozen_representative[direct-x1*x2-40]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t09_provider_body_has_frozen_adaptive_evidence_and_rejects_bad_pairs[2.0-web]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t09_provider_body_has_frozen_adaptive_evidence_and_rejects_bad_pairs[2.1-library]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t05_configuration_elapsed_is_only_charged_once[ok]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t05_configuration_elapsed_is_only_charged_once[timeout]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t05_configuration_elapsed_is_only_charged_once[cancelled]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t05_configuration_never_starts_after_reserved_deadline",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[initial_default]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[mapping]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[profile_ref]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[version]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[missing]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t10_catalog_repository_rejects_tampering_before_new_reservations[valid]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t11_rank_select_and_report_the_actual_winner[de-profile]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t11_rank_select_and_report_the_actual_winner[abc-pilot]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_catalog_workflow",
+      "test": "test_p2_t11_rank_select_and_report_the_actual_winner[tie-profile]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t02_t03_reference_ela_uses_paired_stored_scores_without_evaluations[x1**2+x2**2-0.0-30-minimize]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t02_t03_reference_ela_uses_paired_stored_scores_without_evaluations[x1**2+x2**2-0.0-30-maximize]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t02_t03_reference_ela_uses_paired_stored_scores_without_evaluations[x1*x2-1.0-40-minimize]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t02_t03_reference_ela_uses_paired_stored_scores_without_evaluations[x1*x2-1.0-40-maximize]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[foreign_job]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[foreign_stage]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[setup]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[order]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[duplicate]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[wrong_math]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[wrong_score]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[wrong_dimension]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[out_of_bounds]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[wrong_hash]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t03_rejects_mismatched_profile_history_before_extraction[short]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t04_range_shape_rank_and_fit_errors_are_explicit",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_decision_boundaries_and_stable_order[0.3-0.95-available-available-40-interaction_and_fit_met]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_decision_boundaries_and_stable_order[0.299999-0.95-available-available-30-threshold_not_met]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_decision_boundaries_and_stable_order[0.3-0.949999-available-available-30-threshold_not_met]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_decision_boundaries_and_stable_order[None-None-available-insufficient_samples-30-insufficient_samples]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_decision_boundaries_and_stable_order[0.8-0.98-constant_objective-available-30-constant_objective]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[missing]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[disabled_or_rejected]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[wrong_version]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[wrong_parameter]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[pilot_incompatible]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[numeric_policy_excluded]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[missing_default]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t07_configuration_must_match_exact_frozen_permission[small_budget]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_core",
+      "test": "test_t06_t10_scientific_content_excludes_job_identity_and_modified_map_is_rejected",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_views",
+      "test": "test_p2_wizard_accepts_optional_analysis_and_keeps_fixed_explicit",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_configuration_views",
+      "test": "test_p2_saved_configuration_view_uses_shortlist_and_verified_status_separately",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_cancelled_config_block_keeps_adaptive_time_and_evidence",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_never_exports_invalid_adaptive_evidence[decision-CONFIGURATION_DECISION_INVALID-8.5-8.5]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_never_exports_invalid_adaptive_evidence[missing-CONFIGURATION_DECISION_INVALID-8.5-8.5]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_never_exports_invalid_adaptive_evidence[artifact-CONFIGURATION_PROFILE_INVALID-8.25-None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_never_exports_invalid_adaptive_evidence[invalid_elapsed-CONFIGURATION_DECISION_INVALID-0.5-None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_recovery_keeps_unknown_pilot_timing_separate_from_known_analysis",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_reports_partial_analysis_states[not_computed-None-0.0-0.5]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_reports_partial_analysis_states[interrupted-interrupted-None-None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_diagnostic_reports_partial_analysis_states[failed-time_budget-8.0-8.5]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_diagnostics",
+      "test": "test_p2_reopening_legacy_diagnostic_keeps_old_report_shape",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_never_claims_zero_start_pilot_was_compared[None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_never_claims_zero_start_pilot_was_compared[running]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_never_claims_zero_start_pilot_was_compared[failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_never_claims_zero_start_pilot_was_compared[cancelled]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_never_claims_zero_start_pilot_was_compared[unknown_outcome]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_counts_only_exact_pilot_pair_and_checks_recorded_ranking[ranked]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_counts_only_exact_pilot_pair_and_checks_recorded_ranking[two_complete]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_counts_only_exact_pilot_pair_and_checks_recorded_ranking[wrong_metric]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_counts_only_exact_pilot_pair_and_checks_recorded_ranking[duplicate_repeat]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_counts_only_exact_pilot_pair_and_checks_recorded_ranking[duplicate_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_pilot_view",
+      "test": "test_p2_fix_explains_interrupted_analysis_from_measured_evidence_only",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_uses_independent_winner_and_rejects_missing_best_metric",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_requires_exact_pilot_and_metric_coverage[duplicate_metric-duplicate algorithm_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_requires_exact_pilot_and_metric_coverage[duplicate_trial-distinct pilot trial IDs]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_requires_exact_pilot_and_metric_coverage[duplicate_replicate-duplicate pilot replicates]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_requires_exact_pilot_and_metric_coverage[wrong_scale-pilot scale]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_rank_requires_exact_pilot_and_metric_coverage[wrong_trial_link-trial links]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_ineligible_method_still_needs_metric_and_two_eligible_methods",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_tied_medians_use_float64_linear_quantiles_then_method_id",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_catalog_trial_checks_ledger_dispatch_outcome_and_rederives_seed",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_catalog_trial_checks_archived_effective_parameters[effective_config-dispatched .* effective configuration-pilot]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_catalog_trial_checks_archived_effective_parameters[effective_config-dispatched .* effective configuration-main]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_catalog_trial_checks_archived_effective_parameters[published_population-published .* effective configuration-pilot]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_catalog_trial_checks_archived_effective_parameters[published_population-published .* effective configuration-main]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_non_solver_best_observation_cannot_hide_better_objective[preflight]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_non_solver_best_observation_cannot_hide_better_objective[profile]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_verification_rejects_resealed_invalid_observation[mutation0-verification observation must be an objective]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_verification_rejects_resealed_invalid_observation[mutation1-verification minimization score differs from objective]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_verification_rejects_resealed_invalid_observation[mutation2-verification observation origin or status]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_verification_rejects_resealed_invalid_observation[mutation3-\\u0645\\u0646\\u0634\\u0623]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[membership-candidate not verified]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[other_model-same formulation]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[wrong_target-candidate not verified]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[dangling_verification-does not exist]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[wrong_final-final answer references]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_agent_links_require_the_records_from_the_same_run[bad_checksum-Agent candidate checksum]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p2_fix_replay",
+      "test": "test_cli_rejects_invalid_archive_even_under_python_optimization",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_r3_training_seed_medians_imputation_constant_and_ties",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_p6_05_example_exact_order_and_removed_de_uses_abc",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_hidden_query_outcome_is_not_used_and_new_configuration_has_no_history",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_exact_option_same_name_and_identity_different_effective_parameters_cannot_score",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_unseen_dimension_environment_budget_or_time_abstains[scope0-DIMENSION_NOT_OBSERVED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_unseen_dimension_environment_budget_or_time_abstains[scope1-ENVIRONMENT_NOT_COMPARABLE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_unseen_dimension_environment_budget_or_time_abstains[scope2-BUDGET_OR_SCOPE_NOT_COMPARABLE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_unseen_dimension_environment_budget_or_time_abstains[scope3-BUDGET_OR_SCOPE_NOT_COMPARABLE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_single_method_and_distinct_mathematical_problems_required",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_missing_numeric_failure_is_not_zero_and_common_options_required",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_default_observation_and_profile_status_do_not_create_model_or_compute",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_explicit_and_exact_method_and_constrained_route_are_not_replaced",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_p6_09_and_10_no_synthetic_load_activation_hash_corruption_rollback",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_product_loader_observed_label_without_authorized_files_fails",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_frozen_budget_requires_actual_profile_cost_and_original_envelope",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_single_complete_fold_index_required_for_product_candidate",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_core",
+      "test": "test_observe_only_wire_roundtrip_and_healthy_pointer_rollback_with_mock_authorization",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_observed_p4_blocked_and_synthetic_mislabel_rejected",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_changed_hash_refused_before_reconstruction",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_cutoff_protects_later_snapshot",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_duplicate_source_reference_counted_once_and_changed_reference_rejected",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_equivalent_problem_hash_does_not_cross_family_fold",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_missing_method_or_outcome_never_imputed_to_zero",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_same_named_de_pop_size_40_rejected_from_pop_size_30_source",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_exact_p4_synthetic_replay_with_renamed_input_is_non_loadable",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_reviewed_scope_requires_exact_cost_ledger_and_timestamp",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p6_selector_training",
+      "test": "test_candidate_serialization_mock_loader_only",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_02_reference_ledger_exact",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_05_progress_boundary_and_direction",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_02_actual_invocation_ledger_does_not_double_charge",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_03_duplicate_and_ambiguous_reservation_fail_closed",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_09_independent_limits_and_final_model_time",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p7_policy_ledger",
+      "test": "test_p7_03_two_atomic_claimants_same_invocation",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m13_exact_pair_paging_default_and_errors_with_no_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m13_disabled_default_requires_an_explicit_qualified_pair",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m14_review_restart_rechecks_frozen_pair_before_budget[False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m14_review_restart_rechecks_frozen_pair_before_budget[True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m14_saved_model_response_binds_and_replays_without_model_call",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_m16_archived_report_shows_configuration_of_generating_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_config_identity",
+      "test": "test_p1_run_solver_schema_still_accepts_pre_multi_config_clients",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_call_rejects_changed_tool_method_pair_or_arguments[tool-FORMULATION_REVIEW_CALL_CHANGED-tool]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_call_rejects_changed_tool_method_pair_or_arguments[legacy-CATALOG_CONFIGURATION_CHANGED-solver_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_call_rejects_changed_tool_method_pair_or_arguments[scipy-CATALOG_CONFIGURATION_CHANGED-solver_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_call_rejects_changed_tool_method_pair_or_arguments[pair-CATALOG_CONFIGURATION_CHANGED-config_id]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_call_rejects_changed_tool_method_pair_or_arguments[seed-FORMULATION_REVIEW_CALL_CHANGED-arguments]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_new_call_can_change_solver_on_the_reviewed_formulation",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_catalog_validation_preserves_bounded_fields_on_the_model_wire",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_capability_envelopes_keep_exact_identity_and_forward_cursor",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p1_fix_agent",
+      "test": "test_reviewed_inline_problem_does_not_dispatch_with_mutated_stored_expression",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_approval_reuse_and_explicit_attribution[False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_approval_reuse_and_explicit_attribution[True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_honors_independent_choice_and_rejects_misattribution[foreign_profile]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_honors_independent_choice_and_rejects_misattribution[wrong_config]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_honors_independent_choice_and_rejects_misattribution[independent_default]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_honors_independent_choice_and_rejects_misattribution[independent_scipy]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_guard_and_no_hidden_resampling[off]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_guard_and_no_hidden_resampling[incompatible]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_guard_and_no_hidden_resampling[low_budget]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_guard_and_no_hidden_resampling[interrupted]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_profile_guard_and_no_hidden_resampling[changed_review]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_revision_before_approval_leaves_the_single_sampling_reservation_unused",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_agent_revised_active_problem_does_not_inherit_the_spent_profile",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_configuration_profile",
+      "test": "test_p2_active_policy_still_allows_a_direct_one_dimensional_solve",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_fix_active_profile",
+      "test": "test_p2_fix_implicit_profile_rejection_preserves_the_single_ticket",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p2_fix_active_profile",
+      "test": "test_p2_fix_rejects_stale_registered_and_foreign_profile_references",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_ambiguous_formulation_waits_same_job_and_blocks_following_compute[bounds-bounds]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_ambiguous_formulation_waits_same_job_and_blocks_following_compute[sense-objective_sense]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_nonlinear_constraint_lp_and_multiobjective_scalar_method_blocked",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_hard_fe_direct_hiGHS_and_python_cannot_skip_routing",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_direct_supplied_limits_cannot_expand_frozen_job_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_hard_fe_with_historical_unknown_usage_disallows_fresh_compute",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_optional_addon_missing_is_visible_and_direct_dispatch_refused",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_disabled_catalog_pair_not_replaced_by_default",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_dispatch_guards",
+      "test": "test_expired_deadline_keeps_run_status_without_starting_worker",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_affine_parameters_types_and_unbounded_variables_are_preserved[kinds0-linear-scipy.linprog.highs]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_affine_parameters_types_and_unbounded_variables_are_preserved[kinds1-mixed_integer_linear-scipy.milp.highs]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_affine_parameters_types_and_unbounded_variables_are_preserved[kinds2-mixed_integer_linear-scipy.milp.highs]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_linear_goal_with_quadratic_constraint_excludes_both_linear_adapters",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[(x-3)**2+2-True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[sin(x)*exp(y)-True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[abs(x)+y-False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[sqrt(x)+y-False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[x/y-False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[log(-1)+x-False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_smoothness_requires_structural_domain_evidence[x/(y+20)-True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_explicit_global_intent_filters_local_and_unmetered_routes",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_multiple_objectives_and_invalid_direction_or_bounds_are_not_autosolved",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_assignment_family_requires_bound_generated_model",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_tsp_route_requires_bound_checker_and_input_file",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_classification",
+      "test": "test_dependency_version_frozen_environment_and_import_health",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_p5_12_saved_routing_records_match_ui_html_and_json_after_restart",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_p5_routing_record_does_not_attribute_other_or_tampered_verification",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_p5_denied_catalog_option_preserves_exact_id_and_budget_without_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_assignment_report_renders_file_check_and_independent_scope",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_global_optimality_final_requires_exact_verified_run_not_merely_feasible",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_routing_records",
+      "test": "test_routing_summary_references_generated_metadata_without_copying_input",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_builds_binary_model_from_exact_same_named_snapshots",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,J\\nA,1,2\\nB,3,4\\n-ASSIGNMENT_HEADER_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,K\\nA,1,2\\nA,3,4\\n-ASSIGNMENT_ROW_ID_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,K\\nA,1,2\\n-ASSIGNMENT_MATRIX_INCOMPLETE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,K\\nA,1,\\nB,2,3\\n-ASSIGNMENT_COST_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,K\\nA,nan,1\\nB,2,3\\n-ASSIGNMENT_COST_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_rejects_noncanonical_data[worker,J,K\\nA,9007199254740993,1\\nB,2,3\\n-ASSIGNMENT_COST_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_assignment_declared_extra_constraints_are_not_discarded",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_native_adapter_requires_actual_binding_and_exact_contract[routing.tsp_cycle.v1-ortools.routing.tsp_cycle-D04_tsp.json]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_native_adapter_requires_actual_binding_and_exact_contract[scheduling.job_shop.v1-ortools.cp_sat.job_shop-D05_job_shop.csv]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_native_tsp_rejects_fractional_and_unsafe_total_cost",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_native_adapter_does_not_dispatch_wrong_hash_or_hard_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_native_adapter_independent_check_ignores_generated_evaluator",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p5_structured_contracts",
+      "test": "test_cp_sat_worker_count_is_strict_integer",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_observation_integration",
+      "test": "test_p6_observation_replay_preserves_p5_execution_and_ledger",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_observation_integration",
+      "test": "test_p6_observation_does_not_override_exact_route_or_hard_fe",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_observation_integration",
+      "test": "test_p6_settings_freeze_off_and_corruption_do_not_change_p5",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_selector_records",
+      "test": "test_p6_11_saved_observation_and_actual_solution_match_json_html_ui",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_selector_records",
+      "test": "test_p6_11_missing_authorized_data_is_visible_in_saved_report",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_selector_records",
+      "test": "test_p6_routing_binding_and_pre_observation_integrity",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p6_selector_records",
+      "test": "test_p6_corrupt_linked_outcome_never_borrows_a_result",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_main_can_reuse_the_exact_p2_qualified_representative",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_verification_tool_reserve_survives_intervening_request",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_01_direct_and_explicit_fixed_path_preserve_p5[default]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_01_direct_and_explicit_fixed_path_preserve_p5[off]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_01_direct_and_explicit_fixed_path_preserve_p5[fixed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_01_direct_and_explicit_fixed_path_preserve_p5[adaptive_direct]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_01_lp_human_approval_preserves_exact_route",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_equal_comparison_main_and_verified_refinement[better]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_equal_comparison_main_and_verified_refinement[worse]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_equal_comparison_main_and_verified_refinement[failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[selector-P7_SELECTOR_INACTIVE]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[progress-P7_PROGRESS_DISABLED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[startup-P7_STARTUP_BUDGET]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[fixed-P7_FIXED_OR_EXACT]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[off-P7_DISABLED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_rejects_unauthorised_stage_before_worker[disabled_config-CATALOG_QUALIFICATION_REQUIRED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_06_unequal_pilot_never_admits_winner",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_frozen_independent_budgets_reserve_verification_and_final[fe]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_frozen_independent_budgets_reserve_verification_and_final[tools]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_frozen_independent_budgets_reserve_verification_and_final[model]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_refinement_preserves_new_verification_time_reserve",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_cancel_or_spent_active_budget_never_dispatches[cancelled]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_09_cancel_or_spent_active_budget_never_dispatches[deadline]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_adaptive_integration",
+      "test": "test_p7_03_and_10_process_loss_active_owner_and_no_replay_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_08_verified_origin_preserved_and_history_read[improved]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_08_verified_origin_preserved_and_history_read[worse]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_08_verified_origin_preserved_and_history_read[failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_08_verified_origin_preserved_and_history_read[invalid]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_07_reject_manual_vector_wrong_order_revision_and_candidate",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_binding",
+      "test": "test_p7_rejects_resealed_verification_outcome_with_wrong_binding",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_request_ui",
+      "test": "test_p7_default_and_fixed_method_keep_p5_tool_contract",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p7_request_ui",
+      "test": "test_p7_ui_submits_only_explicit_policy_and_user_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_chat_draft_no_tools_no_job_no_duplicate_send",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_grounding_is_limited_to_selected_job_and_read_only[False]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_grounding_is_limited_to_selected_job_and_read_only[True]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_active_job_and_prose_fallback_do_not_trigger_actions",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_chat_projects_recorded_pilots_and_profile_without_replaying[numerical/adaptive]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_chat_projects_recorded_pilots_and_profile_without_replaying[controls/agent_integration/p2-qualified-representative]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_selection_evidence_does_not_infer_winner_or_leak_stale_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_rejects_bad_requests_before_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_one_dispatch_including_on_bad_reply_or_provider_error[timeout-PROVIDER_TIMEOUT-outcome_unknown]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_one_dispatch_including_on_bad_reply_or_provider_error[rate_limit-PROVIDER_RATE_LIMITED-failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_one_dispatch_including_on_bad_reply_or_provider_error[empty-LLM_SCHEMA_INVALID-failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_one_dispatch_including_on_bad_reply_or_provider_error[tools-LLM_SCHEMA_INVALID-failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_one_dispatch_including_on_bad_reply_or_provider_error[extra-LLM_SCHEMA_INVALID-failed]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_api",
+      "test": "test_missing_profile_does_not_reserve_or_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_conditional_limit_cannot_replace_hard_caps_or_fixed_policy[overrides0]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_conditional_limit_cannot_replace_hard_caps_or_fixed_policy[overrides1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_conditional_limit_cannot_replace_hard_caps_or_fixed_policy[overrides2]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_conditional_limit_cannot_replace_hard_caps_or_fixed_policy[overrides3]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_conditional_limit_cannot_replace_hard_caps_or_fixed_policy[overrides4]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_automatic_budget_uses_registered_structure",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_inline_nonlinear_request_cannot_skip_conditional_limit",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_automatic_revised_to_integer_keeps_exact_solver_available",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_automatic",
+      "test": "test_automatic_profile_pilots_main_and_followup_share_one_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_precise_format_failure_followed_by_repair_and_read_only_chat",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_historical_issue_recovered_across_page_boundary_without_rewriting[{\"kind\":\"final\",\"answer_markdown\":\"do-not-forward \\\\(x^2\\\\)\"}-math_delimiter_escape]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_historical_issue_recovered_across_page_boundary_without_rewriting[{\"text\":\"\\\\q\"}-json_escape]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_historical_issue_recovered_across_page_boundary_without_rewriting[{\"text\":}-json_syntax]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_historical_issue_recovered_across_page_boundary_without_rewriting[{\"text\":\"\\\\\\\\(x\\\\\\\\)\"}-None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_historical_issue_recovered_across_page_boundary_without_rewriting[None-None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_no_guessing_from_other_job_or_unrelated_reply",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_no_false_success_after_terminal_failure_or_exhaustion",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_feedback",
+      "test": "test_stage_limit_recovery_requires_same_request_and_new_decision",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_math",
+      "test": "test_persian_answer_isolates_plain_expressions_and_keeps_code_literal",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_math",
+      "test": "test_saved_narrative_and_dollar_math_are_typeset_without_modifying_exporter",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_math",
+      "test": "test_no_active_content_in_mixed_math_and_markup",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_math",
+      "test": "test_money_and_plain_prose_do_not_trigger_formula_conversion",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_math",
+      "test": "test_inequalities_and_nested_formulae_in_lists_and_tables",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job0-\\u062f\\u0631 \\u0635\\u0641]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job1-\\u062f\\u0631 \\u0627\\u0646\\u062a\\u0638\\u0627\\u0631 \\u062a\\u0648\\u0642\\u0641]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job2-\\u0645\\u0646\\u062a\\u0638\\u0631 \\u067e\\u0627\\u0633\\u062e \\u0634\\u0645\\u0627]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job3-\\u062f\\u0631 \\u0627\\u0646\\u062a\\u0638\\u0627\\u0631 \\u0628\\u0627\\u0632\\u0628\\u06cc\\u0646\\u06cc]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job4-\\u0627\\u062c\\u0631\\u0627 \\u0645\\u062a\\u0648\\u0642\\u0641 \\u0634\\u062f\\u0647 \\u0627\\u0633\\u062a]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job5-\\u0644\\u063a\\u0648\\u0634\\u062f\\u0647]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job6-\\u0628\\u0648\\u062f\\u062c\\u0647\\u0654 \\u0627\\u062c\\u0631\\u0627 \\u067e\\u0627\\u06cc\\u0627\\u0646 \\u06cc\\u0627\\u0641\\u062a]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job7-\\u067e\\u0627\\u06cc\\u0627\\u0646 \\u0627\\u062c\\u0631\\u0627]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_state_matches_job_even_when_solver_did_not_return_an_answer[job8-\\u0648\\u0636\\u0639\\u06cc\\u062a \\u0646\\u0627\\u0645\\u0634\\u062e\\u0635]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_timeline_follows_actions_and_uses_usage_provenance_not_event_counts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_interrupted_tool_is_not_shown_as_active_or_successful",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_failed_job_has_actionable_cause_without_exposing_arbitrary_payloads",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_empty_timeline_has_no_invented_steps_or_counts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_status",
+      "test": "test_adaptive_timeline_uses_actual_completed_stage_and_counts",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_conversation_edit_start_and_followup_are_explicit_and_scoped",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_adaptive_ceiling_follows_draft_revision_and_resets_for_next_job",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_opt_out_preserves_direct_request_without_adaptive_budget",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_manual_and_saved_job_routes_remain_available",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_draft_edit_reaches_chat_and_revision_keeps_review_option_without_starting",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_waiting_answer_review_and_cancel_target_same_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_unavailable_connection_and_failures_never_automatically_resend",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_message_visible_before_dispatch_and_only_one_turn_after",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_one_bubble_after_reply_and_no_resend_on_rerun",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_assistant_ui",
+      "test": "test_invalid_job_link_fails_closed",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_html",
+      "test": "test_html_formats_saved_assignment_and_preserves_snapshot",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_html",
+      "test": "test_html_disables_active_content_and_keeps_safe_links",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_html",
+      "test": "test_html_renders_report_latex_without_rewriting_markdown",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_html",
+      "test": "test_html_math_escapes_text_disables_links_and_keeps_invalid_tex_readable",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_html",
+      "test": "test_streamlit_fallback_keeps_formula_visible_when_mathml_is_stripped",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_summary",
+      "test": "test_completed_job_opens_on_model_summary",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_summary",
+      "test": "test_summary_in_answer_view_preserves_text_and_origin[llm]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_report_summary",
+      "test": "test_summary_in_answer_view_preserves_text_and_origin[deterministic_fallback]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_agent_workspace_ui",
+      "test": "test_draft_submission_history_and_cursor_are_bound_to_the_run",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_01_04_05_local_hash_revalidation_and_independent_source_diffs",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_unknown_or_missing_permission_denies_before_even_robots[None]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_unknown_or_missing_permission_denies_before_even_robots[grants1]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_unknown_or_missing_permission_denies_before_even_robots[grants2]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_unknown_or_missing_permission_denies_before_even_robots[grants3]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_unknown_or_missing_permission_denies_before_even_robots[grants4]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_redirect_or_text_cannot_authorize_new_requests",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_revoked_while_fetching_is_never_published",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_03_independent_permissions_and_no_model_retrieval",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[storage]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[limit]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[empty]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[encoding]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[damaged_staging]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_05_failed_batch_preserves_original_and_allows_neighbour[metadata]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_06_stale_is_explicit_only",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_11_immutable_history_but_no_reuse_of_changed_or_revoked_evidence",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_12_backup_lazy_policy_migration_and_restoration",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_revoked_source_does_not_fall_back_to_remote_search",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_02_cannot_downgrade_explicit_restrictions_to_a_legacy_rule",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_library",
+      "test": "test_p8_11_legacy_gateway_replay_rechecks_rights_and_bytes",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_preview_cancel_and_identity",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_durable_approval_and_replay",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_page_change_and_edit_between_preview_and_approval",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_rejection_skips_only_its_dependent_certificate",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_one_implementation_two_settings_and_extra_inventory",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_crash_after_reservation_never_relaunches_it",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_active_reservation_cancel_and_concurrent_retry",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_local_api_cannot_supersede_plan_limits_or_cancel",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_portfolio",
+      "test": "test_overlapping_plans_cannot_charge_or_cancel_each_other",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_ui",
+      "test": "test_preview_is_free_and_only_explicit_approval_posts_the_frozen_caps",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_ui",
+      "test": "test_preview_cancel_and_reload_never_approve",
+      "status": "pass"
+    },
+    {
+      "module": "tests.test_p8_ui",
+      "test": "test_local_evidence_browsing_separates_claims_and_configuration_status",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_08_invalid_explicit_pair_never_runs_the_qualified_sibling[disabled]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_08_invalid_explicit_pair_never_runs_the_qualified_sibling[rejected]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_08_invalid_explicit_pair_never_runs_the_qualified_sibling[environment]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_08_invalid_explicit_pair_never_runs_the_qualified_sibling[class_missing]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_09_numeric_certificate_bound_at_discovery_and_dispatch[mealpy:swarm_based.GWO:OriginalGWO]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_09_numeric_certificate_bound_at_discovery_and_dispatch[mealpy:swarm_based.WOA:OriginalWOA]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_09_newly_qualified_class_is_visible_only_to_new_decisions",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_09_comparison_checks_both_pilot_permissions_before_dispatch[chosen]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_09_comparison_checks_both_pilot_permissions_before_dispatch[peer]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_catalog_admission",
+      "test": "test_p8_10_claims_cannot_supply_a_missing_empirical_score_or_a_winner",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[OriginalDE-mealpy-3.0.3-CLASS_PATH_REQUIRED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.evolutionary_based.DE.OriginalDE-scipy-3.0.3-LIBRARY_MISMATCH]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.evolutionary_based.DE.OriginalDE-mealpy-None-VERSION_UNKNOWN]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.evolutionary_based.DE.OriginalDE-mealpy-4.0-VERSION_MISMATCH]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.evolutionary_based.DE.OriginalDE-mealpy-latest-VERSION_INVALID]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.future.OriginalDE-mealpy-3.0.3-CLASS_NOT_INSTALLED]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_07_never_infer_by_short_name_or_unknown_version[mealpy.evolutionary_based.DE.OriginalDE-mealpy->=3.0.2,<4-EXACT_CLASS_AND_VERSION]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_04_10_repeated_and_conflicting_evidence",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_bound_report_and_exact_historical_replay",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_03_export_never_republishes_unlicensed_content",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_public_rights_revoked_after_completion_and_assistant_barrier",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_09_explicit_pending_formulation_preview_does_not_dispatch",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_incomplete_class_version_cannot_qualify",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_public_projection_of_v21_downloads_preserves_history",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_04_overlapping_reads_of_same_assertion_do_not_create_independent_sources",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_11_edited_history_or_missing_source_does_not_authorize_export[claims]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_11_edited_history_or_missing_source_does_not_authorize_export[passage]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_11_edited_history_or_missing_source_does_not_authorize_export[missing]",
+      "status": "pass"
+    },
+    {
+      "module": "tests.agent.test_p8_method_evidence",
+      "test": "test_p8_11_edited_history_or_missing_source_does_not_authorize_export[observation]",
+      "status": "pass"
+    }
+  ]
+}

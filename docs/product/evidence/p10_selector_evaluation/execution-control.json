@@ -1,0 +1,73 @@
+{
+  "actual_solver_runs": 0,
+  "comparisons": {
+    "alternative": {
+      "exclusions": [],
+      "html_matches": true,
+      "reason": null,
+      "same_execution": true,
+      "suggestion": "714f22442d17d3793694e734cf059df9121d2a07dd79b3d3497357796fc15fb2"
+    },
+    "corrupt": {
+      "exclusions": [
+        "PROFILE_UNAVAILABLE"
+      ],
+      "html_matches": true,
+      "reason": "SELECTOR_EVIDENCE_UNAVAILABLE",
+      "same_execution": true,
+      "suggestion": null
+    },
+    "missing": {
+      "exclusions": [],
+      "html_matches": true,
+      "reason": "NO_AUTHORIZED_TRAINING_DATA",
+      "same_execution": true,
+      "suggestion": null
+    }
+  },
+  "data_kind": "synthetic_contract",
+  "live_api_calls": 0,
+  "new_fe": 0,
+  "off": "SELECTOR_DISABLED",
+  "offline_worker_trace": {
+    "answer": [
+      -1.0
+    ],
+    "ledger": {
+      "known_objective_evaluations": 1001,
+      "known_profile_objective_evaluations": 500,
+      "known_solver_objective_evaluations": 500,
+      "known_verification_objective_evaluations": 1,
+      "live_api_attempts": 0,
+      "model_calls": 6,
+      "python_invocations": 0,
+      "search_invocations": 0,
+      "tool_invocations": 5
+    },
+    "solver": {
+      "config_id": "e1984096244b837198b08c35cb70a33622d4220e39f7b207a042e04dd65a8771",
+      "evaluation_quota": 501,
+      "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+      "parameters": {
+        "cr": 0.9,
+        "epoch": 100000,
+        "pop_size": 30,
+        "strategy": 0,
+        "wf": 0.7
+      },
+      "seed": 1405
+    },
+    "stages": [
+      {
+        "evaluations": 8,
+        "phase": "preflight",
+        "seed": 228438326
+      },
+      {
+        "evaluations": 492,
+        "phase": "profile",
+        "seed": 1287612024
+      }
+    ]
+  }
+}

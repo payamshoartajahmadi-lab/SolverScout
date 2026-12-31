@@ -1,0 +1,234 @@
+{
+  "reviewed_code": "5a82e0e1a64b0c71e79bda0ba892da9f7b5a833c",
+  "new_dispatches": 0,
+  "campaigns": [
+    {
+      "campaign": "A4-LIVE-01",
+      "status": "FAIL",
+      "sha": "d1086fdbc3782d1a6af3f0c6601fb451c0bba088",
+      "model": "gpt-6-luna",
+      "plan_sha256": "1e032310aaef8db8fb7fcc95133e1a26dd177f0e4fe8279764ede3075a7e006d",
+      "runner_sha256": "dd86e8a5cd410b6cf3b40da10c0ee796bb227e77d336771b284c9faa3b2a30b3",
+      "manifest_sha256": "df77cf2c3b73ef39937f19a9c70d065605cde0766b6e6ebc84e9fa511b56babf",
+      "files_verified": 36,
+      "dispatch_pairs": 19,
+      "cap": 26,
+      "tokens": 184935,
+      "estimated_usd": "0.0214007",
+      "planning_limit_usd": "0.50",
+      "stages": [
+        {
+          "case": "L1",
+          "status": "PASS",
+          "sends": 5
+        },
+        {
+          "case": "C1",
+          "status": "PASS",
+          "sends": 1
+        },
+        {
+          "case": "L2",
+          "status": "FAIL",
+          "sends": 10
+        },
+        {
+          "case": "C2",
+          "status": "PASS",
+          "sends": 1
+        },
+        {
+          "case": "L3",
+          "status": "FAIL",
+          "sends": 2
+        }
+      ]
+    },
+    {
+      "campaign": "A4-LIVE-02",
+      "status": "FAIL",
+      "sha": "36361c6cf75237bcaae54f022d363843e99076bb",
+      "model": "gpt-6-luna",
+      "plan_sha256": "bf5d79a62972e61feb05aed203c8ed5777db5f7cca281cfc9bc2cc5bfa86c33b",
+      "runner_sha256": "765b578dba6615119834d6f9b44c6c7a60ff0974d1db562c9bd01dcd5256dbe3",
+      "manifest_sha256": "e04953d0312a2afa511169d7ded3653c38b8115e03ddf77e7a8001f8215c6da5",
+      "files_verified": 39,
+      "dispatch_pairs": 18,
+      "cap": 18,
+      "tokens": 191449,
+      "estimated_usd": "0.0208537",
+      "planning_limit_usd": "0.35",
+      "stages": [
+        {
+          "case": "L2",
+          "status": "FAIL",
+          "sends": 10
+        },
+        {
+          "case": "L3",
+          "status": "FAIL",
+          "sends": 8
+        }
+      ]
+    },
+    {
+      "campaign": "A4-LIVE-03",
+      "status": "BLOCKED",
+      "sha": "63cc1a533ff3c4c3d3aa0d9ebdfa8a95efcce18b",
+      "model": "gpt-6-luna",
+      "plan_sha256": "40bfa2a8f5dfe9b8132f1f5b48957b18549e07e289f2cba58ef7fd826d6772cf",
+      "runner_sha256": "3ac005f5f5c011a282e634467b1b771a08397b5331aaa621996383d2eb790ca1",
+      "manifest_sha256": "b81e3e22441cfad5a3dccde3ba6e27885cf19dcf434f0667e2a96ddb3c0a7422",
+      "files_verified": 33,
+      "dispatch_pairs": 3,
+      "cap": 19,
+      "tokens": 33562,
+      "estimated_usd": "0.0036386",
+      "planning_limit_usd": "0.35",
+      "stages": [
+        {
+          "case": "L2",
+          "status": "BLOCKED",
+          "sends": 3
+        },
+        {
+          "case": "L3",
+          "status": "NOT_TESTED",
+          "sends": 0
+        }
+      ]
+    },
+    {
+      "campaign": "A4-LIVE-04",
+      "status": "FAIL",
+      "sha": "63cc1a533ff3c4c3d3aa0d9ebdfa8a95efcce18b",
+      "model": "gpt-6-luna",
+      "plan_sha256": "9fa83db390bbab035fb2833b1782fda600dc13a514fe716f634a6f6865a76838",
+      "runner_sha256": "ed638ae973ad97608f9840c025c2897456f8b8413bc66b8bf17c3754dbaa047d",
+      "manifest_sha256": "6063b98ad26544c9d03be8149a10b00794a56dd2158ab5a58d53e4e9da080166",
+      "files_verified": 40,
+      "dispatch_pairs": 16,
+      "cap": 19,
+      "tokens": 178978,
+      "estimated_usd": "0.0190130",
+      "planning_limit_usd": "0.35",
+      "stages": [
+        {
+          "case": "L2",
+          "status": "PASS",
+          "sends": 7
+        },
+        {
+          "case": "L3",
+          "status": "FAIL",
+          "sends": 9
+        }
+      ]
+    },
+    {
+      "campaign": "A4-LIVE-05",
+      "status": "PASS",
+      "sha": "5a82e0e1a64b0c71e79bda0ba892da9f7b5a833c",
+      "model": "gpt-6-luna",
+      "plan_sha256": "dfd1b81725d1bed88d731800705b1eed91a12c6d76465f9b6ae90faa0f83fc86",
+      "runner_sha256": "8520c3bb5ea105a4bf004ff8e8b11ce1b610dabbfd4a100f5c1094572feaca57",
+      "manifest_sha256": "0ed03403ffecf1146894563b4cf1c074b4f25648ff5f23b211e727348ce5ebee",
+      "files_verified": 33,
+      "dispatch_pairs": 7,
+      "cap": 9,
+      "tokens": 65183,
+      "estimated_usd": "0.0069883",
+      "planning_limit_usd": "0.17",
+      "stages": [
+        {
+          "case": "L3",
+          "status": "PASS",
+          "sends": 7
+        }
+      ]
+    }
+  ],
+  "history_totals": {
+    "sends": 63,
+    "tokens": 654107,
+    "estimated_usd": "0.0718943",
+    "provider_invoice_usd": null,
+    "archive_entries_verified": 181
+  },
+  "validated_snapshots": {
+    "L1": {
+      "campaign": "A4-LIVE-01",
+      "sha": "d1086fdbc3782d1a6af3f0c6601fb451c0bba088",
+      "report_sha256": "c90749ac2e760a66c38766e9f316421b1993e244b94de3f740e97eae953c0009",
+      "html_sha256": "abdce4c105a9a63d30cb96053eef25d7921376f1196b26de51292bdbd2684f20",
+      "answer_sha256": "1d13991b74ce762fe8e19553998cb506e71784d8e64a160c4cb48ef265c9aecf",
+      "mathml": 0,
+      "method": "scipy.milp.highs",
+      "candidate": {
+        "A": 2.0,
+        "B": 2.0
+      },
+      "objectives": [
+        160.0
+      ],
+      "check_status": "verified_feasible",
+      "active_problem_match": true,
+      "validated_report_match": true,
+      "check_final_require_verification": "PASS",
+      "selected_refs_match": true,
+      "html_matches_answer": true
+    },
+    "L2": {
+      "campaign": "A4-LIVE-04",
+      "sha": "63cc1a533ff3c4c3d3aa0d9ebdfa8a95efcce18b",
+      "report_sha256": "f2e3350f1f04a734643363627c455f4932e82dc61f35e0be220723e30ac960b2",
+      "html_sha256": "038bbdd800df47537d596952d303fe4a5b3c3bb0a3dfd5fb18e8f72535453349",
+      "answer_sha256": "f7f59908218dac71eea332bbece0ab017a6ad476b52ca46927461c80a125f5f2",
+      "mathml": 6,
+      "method": "mealpy:evolutionary_based.DE:OriginalDE",
+      "candidate": {
+        "x": -0.000641019928264203,
+        "y": 0.0008366868633908854
+      },
+      "objectives": [
+        0.00022040355111663246
+      ],
+      "check_status": "verified_feasible",
+      "active_problem_match": true,
+      "validated_report_match": true,
+      "check_final_require_verification": "PASS",
+      "selected_refs_match": true,
+      "html_matches_answer": true,
+      "alias_fields": 6,
+      "incorrect_reference_turns": [],
+      "local_latex_repair_turns": []
+    },
+    "L3": {
+      "campaign": "A4-LIVE-05",
+      "sha": "5a82e0e1a64b0c71e79bda0ba892da9f7b5a833c",
+      "report_sha256": "bb43e7297068c706591bd6814f913a5dfd3e0f337d5f732edeacec09f7695ec1",
+      "html_sha256": "98e45a8e580a9d02dcbc16156fce8c6197f1f6e4e1c8d0643f057a289af6598a",
+      "answer_sha256": "11c0e99d44a3a633309194b0dc26bc2fb1bc510b01dc6226a2ad392cb01300b1",
+      "mathml": 8,
+      "method": "scipy.minimize.slsqp",
+      "candidate": {
+        "x": 1.0
+      },
+      "objectives": [
+        6.0
+      ],
+      "check_status": "verified_feasible",
+      "active_problem_match": true,
+      "validated_report_match": true,
+      "check_final_require_verification": "PASS",
+      "selected_refs_match": true,
+      "html_matches_answer": true,
+      "alias_fields": 10,
+      "incorrect_reference_turns": [],
+      "local_latex_repair_turns": [
+        7
+      ]
+    }
+  },
+  "C2_winner_attribution": "NOT_TESTED"
+}

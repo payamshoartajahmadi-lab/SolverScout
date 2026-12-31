@@ -1,0 +1,32 @@
+{
+  "boundary": "settled_main",
+  "data_kind": "synthetic_contract",
+  "id": "p11_synthetic_boundary_v1",
+  "independent_evaluation": "NOT_EVALUATED",
+  "max_switches": 1,
+  "metric": "(u-v)/max(1,abs(u)) in internal minimization direction",
+  "minimum_observations": 3,
+  "next_fe": 500,
+  "next_seconds": 10,
+  "operational": false,
+  "origin": "P11-02 threshold and P11-05 reserves. Cadence, window and allocation are invented test controls only.",
+  "p7_policy_sha256": "279226789bbefdf264baff95a6a3d03584cf2706628fd8265a225764146bfdf0",
+  "priority": [
+    "retain_method_if_progress",
+    "one_distinct_qualified_alternative",
+    "verified_slsqp",
+    "stop"
+  ],
+  "reserve": {
+    "model_slots": 3,
+    "tool_slots": 2,
+    "verification_fe": 2,
+    "verification_seconds": 10
+  },
+  "rule": "strictly_below_threshold",
+  "sample_every_fe": 100,
+  "schema_version": "progress_policy.v1",
+  "scope": "P7 deterministic single expression, 2..30 bounded real variables, no extra constraints, metered qualified MEALPY only",
+  "threshold": 0.01,
+  "window_observations": 3
+}

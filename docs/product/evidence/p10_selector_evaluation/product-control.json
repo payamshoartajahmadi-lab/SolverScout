@@ -1,0 +1,1341 @@
+{
+  "activation": "BLOCKED",
+  "comparisons": [
+    {
+      "budget": 10000,
+      "charged_fe": 10000,
+      "decision_ref": "toy-1405",
+      "decision_sha256": "0af0094a255d7a08b0dfa37051095fe08672f10a961554abb7dc6e0de82ecdae",
+      "delta_vs_p5": "-3/20",
+      "elapsed_seconds": 200,
+      "eligible": true,
+      "failed": false,
+      "family": "toy-test",
+      "normalization_sha256": "232de9f7bda6e923e015f11c09a247307f4bb5a7c1c44325fa5b72bbd7272b90",
+      "p5_nr": "1/4",
+      "reason_code": null,
+      "recommended": true,
+      "selector_nr": "1/10",
+      "source_refs": {
+        "p5": "toy-1405|p5",
+        "selector": "toy-1405|selector"
+      }
+    },
+    {
+      "budget": 10000,
+      "charged_fe": 10000,
+      "decision_ref": "toy-1406",
+      "decision_sha256": "bb3d8dc280c903a59eb29131fefe521541b476896104c58ef7595fa286c604e2",
+      "delta_vs_p5": "3/20",
+      "elapsed_seconds": 200,
+      "eligible": true,
+      "failed": false,
+      "family": "toy-test",
+      "normalization_sha256": "232de9f7bda6e923e015f11c09a247307f4bb5a7c1c44325fa5b72bbd7272b90",
+      "p5_nr": "1/4",
+      "reason_code": null,
+      "recommended": true,
+      "selector_nr": "2/5",
+      "source_refs": {
+        "p5": "toy-1406|p5",
+        "selector": "toy-1406|selector"
+      }
+    },
+    {
+      "budget": 10000,
+      "decision_ref": "toy-1407",
+      "decision_sha256": "1c9312198af7ad88a2cbf5be6c0092a5a1f22a99afc7dd72a109ad3fcdf8e5ed",
+      "delta_vs_p5": null,
+      "eligible": true,
+      "failed": false,
+      "family": "toy-test",
+      "p5_nr": null,
+      "reason_code": "SELECTOR_MISSING_OUTCOME",
+      "recommended": true,
+      "selector_nr": null,
+      "source_refs": {
+        "p5": "toy-1407|p5"
+      }
+    },
+    {
+      "budget": 10000,
+      "decision_ref": "toy-1408",
+      "decision_sha256": "ea4c40ce706f791217cd7ec06ce6ba520ea58e35aa69ae7901b1a070d43dcaf6",
+      "delta_vs_p5": null,
+      "eligible": true,
+      "failed": false,
+      "family": "toy-test",
+      "p5_nr": null,
+      "reason_code": "UNEQUAL_CHARGED_COST",
+      "recommended": true,
+      "selector_nr": null,
+      "source_refs": {
+        "p5": "toy-1408|p5",
+        "selector": "toy-1408|selector"
+      }
+    },
+    {
+      "budget": 10000,
+      "decision_ref": "toy-1409",
+      "decision_sha256": "f024734c0d80a3a75505aab2e88fbc28263bcaaf00bf5dc29c00e902c468eb62",
+      "delta_vs_p5": null,
+      "eligible": true,
+      "failed": true,
+      "family": "toy-test",
+      "p5_nr": null,
+      "reason_code": "SELECTOR_NO_OBJECTIVE_VALUE",
+      "recommended": true,
+      "selector_nr": null,
+      "source_refs": {
+        "p5": "toy-1409|p5",
+        "selector": "toy-1409|selector"
+      }
+    },
+    {
+      "budget": 10000,
+      "decision_ref": "toy-1410",
+      "decision_sha256": "7a1b4051905c85e9c411d769c057fcf5e66f5602409f6ba2250b6d1b0cf292d6",
+      "delta_vs_p5": null,
+      "eligible": false,
+      "failed": false,
+      "family": "toy-test",
+      "p5_nr": null,
+      "reason_code": "INSUFFICIENT_ELIGIBLE_OPTIONS",
+      "recommended": false,
+      "selector_nr": null,
+      "source_refs": {
+        "p5": "toy-1410|p5"
+      }
+    }
+  ],
+  "controls": {
+    "one_option": "INSUFFICIENT_ELIGIBLE_OPTIONS",
+    "ranking": [
+      {
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE"
+      },
+      {
+        "score_exact": "1/5",
+        "solver_id": "mealpy:swarm_based.ABC:OriginalABC"
+      },
+      {
+        "score_exact": "1/4",
+        "solver_id": "mealpy:swarm_based.PSO:OriginalPSO"
+      }
+    ],
+    "two_neighbors": "INSUFFICIENT_INDEPENDENT_NEIGHBORS"
+  },
+  "coverage": [
+    {
+      "abstained": 1,
+      "budget": 10000,
+      "coverage": 1.0,
+      "eligible": 5,
+      "excluded_reasons": {
+        "INSUFFICIENT_ELIGIBLE_OPTIONS": 1,
+        "SELECTOR_MISSING_OUTCOME": 1,
+        "SELECTOR_NO_OBJECTIVE_VALUE": 1,
+        "UNEQUAL_CHARGED_COST": 1
+      },
+      "failed": 1,
+      "family": "toy-test",
+      "mean_delta_vs_p5": "0",
+      "mean_p5_nr": "1/4",
+      "mean_selector_nr": "1/4",
+      "paired": 2,
+      "recommended": 5,
+      "total": 6,
+      "unpaired": 4
+    }
+  ],
+  "data_kind": "synthetic_contract_fixture",
+  "data_permission": "SYNTHETIC_TEST_ONLY",
+  "decisions": [
+    {
+      "applied": false,
+      "decision_sha256": "0af0094a255d7a08b0dfa37051095fe08672f10a961554abb7dc6e0de82ecdae",
+      "neighbors": [
+        {
+          "distance_squared": 0.0,
+          "instance_id": "instance-2",
+          "problem_math_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "source_refs": [
+            "instance-2|abc.original|1405",
+            "instance-2|abc.original|1406",
+            "instance-2|de.original|1405",
+            "instance-2|de.original|1406",
+            "instance-2|pso.original|1405",
+            "instance-2|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 0.9473684210526319,
+          "instance_id": "instance-1",
+          "problem_math_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "source_refs": [
+            "instance-1|abc.original|1405",
+            "instance-1|abc.original|1406",
+            "instance-1|de.original|1405",
+            "instance-1|de.original|1406",
+            "instance-1|pso.original|1405",
+            "instance-1|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 2.1315789473684204,
+          "instance_id": "instance-3",
+          "problem_math_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "source_refs": [
+            "instance-3|abc.original|1405",
+            "instance-3|abc.original|1406",
+            "instance-3|de.original|1405",
+            "instance-3|de.original|1406",
+            "instance-3|pso.original|1405",
+            "instance-3|pso.original|1406"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1405",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1405
+      },
+      "ranking": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "3.0.3"
+      },
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    },
+    {
+      "applied": false,
+      "decision_sha256": "bb3d8dc280c903a59eb29131fefe521541b476896104c58ef7595fa286c604e2",
+      "neighbors": [
+        {
+          "distance_squared": 0.0,
+          "instance_id": "instance-2",
+          "problem_math_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "source_refs": [
+            "instance-2|abc.original|1405",
+            "instance-2|abc.original|1406",
+            "instance-2|de.original|1405",
+            "instance-2|de.original|1406",
+            "instance-2|pso.original|1405",
+            "instance-2|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 0.9473684210526319,
+          "instance_id": "instance-1",
+          "problem_math_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "source_refs": [
+            "instance-1|abc.original|1405",
+            "instance-1|abc.original|1406",
+            "instance-1|de.original|1405",
+            "instance-1|de.original|1406",
+            "instance-1|pso.original|1405",
+            "instance-1|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 2.1315789473684204,
+          "instance_id": "instance-3",
+          "problem_math_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "source_refs": [
+            "instance-3|abc.original|1405",
+            "instance-3|abc.original|1406",
+            "instance-3|de.original|1405",
+            "instance-3|de.original|1406",
+            "instance-3|pso.original|1405",
+            "instance-3|pso.original|1406"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1406",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1406
+      },
+      "ranking": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "3.0.3"
+      },
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    },
+    {
+      "applied": false,
+      "decision_sha256": "1c9312198af7ad88a2cbf5be6c0092a5a1f22a99afc7dd72a109ad3fcdf8e5ed",
+      "neighbors": [
+        {
+          "distance_squared": 0.0,
+          "instance_id": "instance-2",
+          "problem_math_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "source_refs": [
+            "instance-2|abc.original|1405",
+            "instance-2|abc.original|1406",
+            "instance-2|de.original|1405",
+            "instance-2|de.original|1406",
+            "instance-2|pso.original|1405",
+            "instance-2|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 0.9473684210526319,
+          "instance_id": "instance-1",
+          "problem_math_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "source_refs": [
+            "instance-1|abc.original|1405",
+            "instance-1|abc.original|1406",
+            "instance-1|de.original|1405",
+            "instance-1|de.original|1406",
+            "instance-1|pso.original|1405",
+            "instance-1|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 2.1315789473684204,
+          "instance_id": "instance-3",
+          "problem_math_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "source_refs": [
+            "instance-3|abc.original|1405",
+            "instance-3|abc.original|1406",
+            "instance-3|de.original|1405",
+            "instance-3|de.original|1406",
+            "instance-3|pso.original|1405",
+            "instance-3|pso.original|1406"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1407",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1407
+      },
+      "ranking": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "3.0.3"
+      },
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    },
+    {
+      "applied": false,
+      "decision_sha256": "ea4c40ce706f791217cd7ec06ce6ba520ea58e35aa69ae7901b1a070d43dcaf6",
+      "neighbors": [
+        {
+          "distance_squared": 0.0,
+          "instance_id": "instance-2",
+          "problem_math_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "source_refs": [
+            "instance-2|abc.original|1405",
+            "instance-2|abc.original|1406",
+            "instance-2|de.original|1405",
+            "instance-2|de.original|1406",
+            "instance-2|pso.original|1405",
+            "instance-2|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 0.9473684210526319,
+          "instance_id": "instance-1",
+          "problem_math_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "source_refs": [
+            "instance-1|abc.original|1405",
+            "instance-1|abc.original|1406",
+            "instance-1|de.original|1405",
+            "instance-1|de.original|1406",
+            "instance-1|pso.original|1405",
+            "instance-1|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 2.1315789473684204,
+          "instance_id": "instance-3",
+          "problem_math_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "source_refs": [
+            "instance-3|abc.original|1405",
+            "instance-3|abc.original|1406",
+            "instance-3|de.original|1405",
+            "instance-3|de.original|1406",
+            "instance-3|pso.original|1405",
+            "instance-3|pso.original|1406"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1408",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1408
+      },
+      "ranking": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "3.0.3"
+      },
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    },
+    {
+      "applied": false,
+      "decision_sha256": "f024734c0d80a3a75505aab2e88fbc28263bcaaf00bf5dc29c00e902c468eb62",
+      "neighbors": [
+        {
+          "distance_squared": 0.0,
+          "instance_id": "instance-2",
+          "problem_math_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "source_refs": [
+            "instance-2|abc.original|1405",
+            "instance-2|abc.original|1406",
+            "instance-2|de.original|1405",
+            "instance-2|de.original|1406",
+            "instance-2|pso.original|1405",
+            "instance-2|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 0.9473684210526319,
+          "instance_id": "instance-1",
+          "problem_math_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "source_refs": [
+            "instance-1|abc.original|1405",
+            "instance-1|abc.original|1406",
+            "instance-1|de.original|1405",
+            "instance-1|de.original|1406",
+            "instance-1|pso.original|1405",
+            "instance-1|pso.original|1406"
+          ]
+        },
+        {
+          "distance_squared": 2.1315789473684204,
+          "instance_id": "instance-3",
+          "problem_math_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "source_refs": [
+            "instance-3|abc.original|1405",
+            "instance-3|abc.original|1406",
+            "instance-3|de.original|1405",
+            "instance-3|de.original|1406",
+            "instance-3|pso.original|1405",
+            "instance-3|pso.original|1406"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1409",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          },
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1409
+      },
+      "ranking": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "score": 0.2,
+          "score_exact": "1/5",
+          "solver_id": "mealpy:swarm_based.ABC:OriginalABC",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        },
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": 0.25,
+          "score_exact": "1/4",
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "reason_code": null,
+      "recommendation": {
+        "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "evaluation_accounting": "metered",
+        "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "score": 0.15,
+        "score_exact": "3/20",
+        "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+        "status": "SCORED",
+        "support_count": 3,
+        "version": "3.0.3"
+      },
+      "status": "OBSERVED",
+      "ties": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "score": 0.15,
+          "score_exact": "3/20",
+          "solver_id": "mealpy:evolutionary_based.DE:OriginalDE",
+          "status": "SCORED",
+          "support_count": 3,
+          "version": "3.0.3"
+        }
+      ],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    },
+    {
+      "applied": false,
+      "decision_sha256": "7a1b4051905c85e9c411d769c057fcf5e66f5602409f6ba2250b6d1b0cf292d6",
+      "neighbors": [],
+      "options": [
+        {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evaluation_accounting": "metered",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "score": null,
+          "score_exact": null,
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "status": "NO_HISTORY",
+          "support_count": 0,
+          "version": "3.0.3"
+        }
+      ],
+      "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+      "query": {
+        "decision_ref": "toy-1410",
+        "eligible": [
+          {
+            "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "parameters": {
+              "pop_size": 30
+            },
+            "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+            "version": "3.0.3"
+          }
+        ],
+        "family": "toy-test",
+        "features": {
+          "interaction_strength": null,
+          "linear_model_r2": 0.4,
+          "objective_correlation_mean": null,
+          "objective_excess_kurtosis": null,
+          "objective_skewness": null,
+          "quadratic_model_r2": 0.9
+        },
+        "instance_id": "instance-9",
+        "p5": {
+          "catalog_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "implementation_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "parameters": {
+            "pop_size": 30
+          },
+          "solver_id": "mealpy:swarm_based.PSO:OriginalPSO",
+          "version": "3.0.3"
+        },
+        "problem_math_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+        "scope": {
+          "dimension": 5,
+          "environment_fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evaluator_version": "1.0",
+          "objective_sense": "minimize",
+          "profile_fe": 500,
+          "remaining_fe": 9500,
+          "remaining_seconds": 280,
+          "total_fe": 10000,
+          "total_seconds": 300
+        },
+        "seed": 1410
+      },
+      "ranking": [],
+      "reason_code": "INSUFFICIENT_ELIGIBLE_OPTIONS",
+      "recommendation": null,
+      "status": "ABSTAINED",
+      "ties": [],
+      "training_sha256": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44"
+    }
+  ],
+  "fixture_sha256": "1c6f3e2e00b45c72b2111148d0a6097e075f2305dba40ed8fa29ff5867ddac75",
+  "leakage_control": {
+    "changed_held_out_score": true,
+    "decision_sha256_after": "0af0094a255d7a08b0dfa37051095fe08672f10a961554abb7dc6e0de82ecdae",
+    "decision_sha256_before": "0af0094a255d7a08b0dfa37051095fe08672f10a961554abb7dc6e0de82ecdae",
+    "equivalent_problem_rejected": true,
+    "training_sha256_after": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44",
+    "training_sha256_before": "a88f1e9b5d9a2d83f0631d5ce5e8e9e2fec2d32136f27e41aaad6510d994fe44",
+    "unchanged": true
+  },
+  "p6_example_sha256": "3d2401bde9698dd477b0b97385c4946bb909cb12592de4fe4ec099009de6318d",
+  "policy_sha256": "dda4578941ded097656f5e8510a695fcc9f8443becd828bbbaf9cb1b0a609318",
+  "product_loadable": false,
+  "schema_version": "selector_replay.v1",
+  "scientific_result": "NOT_EVALUATED",
+  "training_allowed": false
+}

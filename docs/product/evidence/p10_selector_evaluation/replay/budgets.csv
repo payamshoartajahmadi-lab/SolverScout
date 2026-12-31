@@ -1,0 +1,5 @@
+fixture,data_kind,budget,total,eligible,recommended,abstained,failed,coverage,exact_r3_matches,r4_instance_pairs,mean_policy_nr_exact,mean_sbs_nr_exact,mean_vbs_nr_exact,mean_improvement_exact,ratio_of_sums_exact,p5_comparable_pairs,p5_unpaired,p5_delta_nr,p5_status,gate1,gate2,gate2_simulated_raw,gate2_simulated_holm,p_raw_exact,p_holm_exact
+E2,synthetic_contract,10000,360,360,360,0,0,1.0,360,36,1/20,1/4,1/20,1/5,1,0,360,,NOT_EVALUATED,PASS,NOT_EVALUATED,PASS,PASS,1/8388608,3/4194304
+E2,synthetic_contract,20000,360,360,360,0,0,1.0,360,36,1/20,1/4,1/20,1/5,1,0,360,,NOT_EVALUATED,PASS,NOT_EVALUATED,PASS,PASS,1/8388608,3/4194304
+F,synthetic_contract,10000,360,360,360,0,0,1.0,360,36,7/20,7/20,1/20,0,0,0,360,,NOT_EVALUATED,PASS,NOT_EVALUATED,FAIL,FAIL,1,1
+F,synthetic_contract,20000,360,360,360,0,0,1.0,360,36,7/20,7/20,1/20,0,0,0,360,,NOT_EVALUATED,PASS,NOT_EVALUATED,FAIL,FAIL,1,1

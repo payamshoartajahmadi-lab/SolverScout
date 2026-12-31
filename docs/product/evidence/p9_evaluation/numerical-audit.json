@@ -1,0 +1,84 @@
+{
+  "analysis_sha256": "22cee60a18e9759e4d0d1d5cdd60b79c0c024d775a6fbfb667db9e3bceaa1c12",
+  "backend": "local_process",
+  "calls_and_fe": {
+    "known_objective_evaluations": 378000,
+    "live_api_attempts": 0,
+    "model_calls": 399,
+    "offline_model_calls": 399,
+    "python_invocations": 0,
+    "search_invocations": 0,
+    "tool_invocations": 336,
+    "unknown_compute_calls": 0,
+    "unknown_model_calls": 0,
+    "unmetered_compute_calls": 0
+  },
+  "campaign": "P9-10",
+  "charged_reservations": {
+    "jobs": 63,
+    "live_api_calls": 0,
+    "objective_evaluations": 378000,
+    "profiles": 21,
+    "qualification_fe": 0,
+    "solver_runs": 105,
+    "verifications": 63
+  },
+  "checkpoint": "2987e2e7854595c45bcfe2d38efdf33e41ddf90e",
+  "duration_seconds_approx": 786,
+  "ended_utc": "2026-12-28T12:07:34+00:00",
+  "frozen_code": "144ca09078cdd789436abd30bd256e5ddffea7f6",
+  "halted_entries": 0,
+  "ledger_file_sha256": "aa4ecf5684fcf25bb390a70856e9bca878cbee237e57b89551a0222ad555e678",
+  "ledger_last_sha256": "92dec7baef7771ab71024a632666267075f2b8903d8f143d18d124138a7cd761",
+  "live_model_tokens": 0,
+  "max_by_job": {
+    "active_seconds": 5.333900330992037,
+    "compute_seconds": 4.732359666992124,
+    "known_fe": 6000,
+    "wall_seconds": 15.27429525000116
+  },
+  "p6_selector_modes": {
+    "observe": 189
+  },
+  "pending": false,
+  "phase_totals": {
+    "active_seconds": 178.63038856002822,
+    "compute_seconds": 153.84213000701857,
+    "pilot_fe": 21000,
+    "profile_fe": 10500,
+    "profiles": 21,
+    "solve_fe": 346437,
+    "solver_runs": 105,
+    "verifications": 63,
+    "verify_fe": 63,
+    "wall_seconds": 773.8795733789739
+  },
+  "plan_sha256": "d9a5df728063c509beb2c1dcdd404d785cc094224c4678892fffff127c71565e",
+  "profile_samples": {
+    "preflight": 168,
+    "profile": 10332
+  },
+  "proposals": [
+    {
+      "count": 21,
+      "effective": 30,
+      "proposed": 30,
+      "reason": "threshold_not_met"
+    }
+  ],
+  "qualification_fe": 0,
+  "raw_archive_sha256": "51be9b1363fc80957bb3b0094263b87debb908170ad8ce433c5119ceccc20cca",
+  "raw_reports": 63,
+  "replay_sha256": "22cee60a18e9759e4d0d1d5cdd60b79c0c024d775a6fbfb667db9e3bceaa1c12",
+  "resume_events": 0,
+  "selector_activated": false,
+  "settled_jobs": 63,
+  "solver_picks": {
+    "OriginalABC": 10,
+    "OriginalDE": 11
+  },
+  "source_manifest_sha256": "620557c180aadc54f90ae6778a3cdc10bf37a3b68bdeb50d805d28220e52664a",
+  "started_utc": "2026-12-28T11:54:28+00:00",
+  "status": "PASS",
+  "verified_rows": 63
+}

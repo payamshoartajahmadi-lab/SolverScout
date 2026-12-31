@@ -1,0 +1,8 @@
+id,software_status,control,test_names,evidence
+P11-01,PASS,"P7 disabled, fixed, exact LP, MILP and assignment preserved",test_p11_01_* and P7 admission tests,tests.json
+P11-02,PASS,Strict 0.009/0.010/0.011 in both directions,test_p11_02_*,replay/decisions.csv
+P11-03,PASS,Complete metered same-run FE only,test_p11_03_*,tests.json
+P11-04,PASS,"No second switch, invalid card, mismatch, unequal pilots, or new dispatch",test_p11_04_*,development-probes.json + replay/observations.json
+P11-05,PASS,1498 -> 1798 free after reserves. Refuse 1799. One reservation owner.,test_p11_05_*,tests.json
+P11-06,PASS,Only a strictly improved verified point replaces the original,test_p11_06_*,refinement-better.json + refinement-interrupted.json
+P11-07,PASS,"Ambiguous recovery, same bound answer, stored JSON/HTML and chat separation",test_p11_06_07_* and test_p11_07_*,refinement-interrupted.json + replay/sample.html + replay/sample.json

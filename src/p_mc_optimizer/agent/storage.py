@@ -58,6 +58,26 @@ def digest(value):
     return hashlib.sha256(dump(value).encode()).hexdigest()
 
 
+def submitted_job(conn, key, request_hash):
+    """Look up an exact retry using the existing database's submission registry."""
+    row = conn.execute(
+        "SELECT request_hash,resource_id FROM idempotency_records "
+        "WHERE operation_scope='create_agent_job' AND idempotency_key=?", (key,),
+    ).fetchone()
+    if row is None:
+        return None
+    if row["request_hash"] != request_hash:
+        raise ApiError(409, "IDEMPOTENCY_CONFLICT", "این شناسهٔ ارسال قبلاً با درخواست دیگری ثبت شده است.")
+    return row["resource_id"]
+
+
+def record_submission(conn, key, request_hash, identity):
+    conn.execute(
+        "INSERT INTO idempotency_records (operation_scope,idempotency_key,request_hash,resource_id,created_at) "
+        "VALUES ('create_agent_job',?,?,?,?)", (key, request_hash, identity, utc_now()),
+    )
+
+
 def invalid_state(message="این کار در وضعیت مناسب نیست."):
     return ApiError(409, "AGENT_STATE_CONFLICT", message)
 

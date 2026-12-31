@@ -126,23 +126,25 @@ class AgentProblem(ContractModel):
         remaining = MAX_PROBLEM_NODES
         unresolved: set[str] = set()
 
-        def compile_named(text, name):
+        def compile_named(text, name, field_path):
             nonlocal remaining
             try:
                 expression, remaining, missing = compile_expression(text, name, names, self.parameters, remaining)
             except NumericError as error:
                 error.details.setdefault("expression", name)
+                error.details["field_path"] = f"problem.{field_path}"
                 raise pydantic_error(error) from None
             unresolved.update(missing)
             return expression
 
         self._objective_expressions = tuple(
-            compile_named(objective.expression, objective.name) for objective in self.objectives
+            compile_named(objective.expression, objective.name, f"objectives.{i}.expression")
+            for i, objective in enumerate(self.objectives)
         )
         self._constraint_expressions = tuple(
-            (compile_named(constraint.lhs, f"{constraint.name}.lhs"),
-             compile_named(constraint.rhs, f"{constraint.name}.rhs"))
-            for constraint in self.constraints
+            (compile_named(constraint.lhs, f"{constraint.name}.lhs", f"constraints.{i}.lhs"),
+             compile_named(constraint.rhs, f"{constraint.name}.rhs", f"constraints.{i}.rhs"))
+            for i, constraint in enumerate(self.constraints)
         )
         if unresolved:
             raise PydanticCustomError("UNRESOLVED_SYMBOL", "مدل نمادهای تعریف‌نشده دارد.", {"symbols": sorted(unresolved)})

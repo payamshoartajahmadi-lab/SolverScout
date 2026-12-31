@@ -13,7 +13,7 @@ from p_mc_optimizer.application.errors import ApiError
 
 from .contracts import ContractModel, FrozenArray, ResearchLimits, SearchProfile, SourceRule, SourceSnapshot
 from .search import SEARCH_ERROR_MESSAGES, TAVILY_ORIGIN
-from .source_policy import SourcePolicy, SourcePolicyError
+from .source_policy import SourcePolicy, SourcePolicyError, effective_permissions
 from .transport import ResearchError
 
 
@@ -116,6 +116,10 @@ class SearchSettings:
             current = self._latest(conn, "research_source_revisions")
             if current["revision"] != update.expected_revision:
                 raise _conflict()
+            prior = SourceSnapshot.model_validate_json(current["payload"])
+            granular = {rule.source_id for rule in prior.sources if rule.permissions is not None}
+            if any(rule.source_id in granular and rule.permissions is None for rule in update.sources):
+                raise ApiError(422, "SOURCE_PERMISSIONS_REQUIRED", "مجوزهای این منبع را جداگانه مشخص کنید.")
             snapshot = SourceSnapshot(revision=current["revision"] + 1, sources=update.sources)
             conn.execute(
                 "INSERT INTO research_source_revisions VALUES(?,?)",
@@ -195,12 +199,13 @@ class SearchSettings:
         with self.store.connect() as conn:
             profile, state = self._target(conn, target)
             sources = SourceSnapshot.model_validate_json(self._latest(conn, "research_source_revisions")["payload"])
-        if not sources.active_sources:
+        targets = [rule for rule in sources.active_sources if effective_permissions(rule.source_id, sources)["fetch"]]
+        if not targets:
             raise ApiError(422, "SEARCH_CONFIGURATION_REQUIRED", "دست‌کم یک منبع پژوهش را فعال کنید.")
         credential = self.broker.get(profile.credential_ref, TAVILY_ORIGIN, state["mode"])
         if not credential:
             raise ApiError(422, "SEARCH_CONFIGURATION_REQUIRED", "کلید جست‌وجو را ثبت کنید.")
-        rule = sources.active_sources[0]
+        rule = targets[0]
         scope = "test:" + profile.profile_id
         payload = {"profile_revision": target.revision, "generation": target.generation, "sources": sources.hash}
         try:

@@ -12,7 +12,7 @@ from p_mc_optimizer.domain.models import ContractModel, Uuid4String
 from p_mc_optimizer.research.contracts import (
     ResearchLimits, ResearchOutcome, ResearchQueryPlan, ResearchSnapshot, SourceSnapshot,
 )
-from p_mc_optimizer.research.source_policy import SourcePolicy
+from p_mc_optimizer.research.source_policy import CurrentSourcePolicy
 from p_mc_optimizer.research.transport import ResearchError
 
 
@@ -108,7 +108,7 @@ class ResearchJobs:
         if not snapshot.source_snapshot.active_sources:
             raise ApiError(422, "SEARCH_CONFIGURATION_REQUIRED", "دست‌کم یک منبع فعال انتخاب کنید.")
         if snapshot.research_mode == "cache_only":
-            if not self.settings.gateway.cache_available(SourcePolicy(snapshot.source_snapshot),
+            if not self.settings.gateway.cache_available(CurrentSourcePolicy(snapshot.source_snapshot, self.settings.get_sources),
                                                          snapshot.max_cache_age_hours):
                 raise ApiError(422, "RESEARCH_EVIDENCE_INSUFFICIENT", "شاهد محلی با عمر مجاز در دسترس نیست.")
         elif snapshot.search_profile is None or not self.settings.is_ready(snapshot.search_profile):
@@ -171,7 +171,7 @@ class ResearchJobs:
         try:
             outcome = self.settings.gateway.run(
                 job_id, ResearchQueryPlan.model_validate(plan) if plan else None,
-                SourcePolicy(snapshot.source_snapshot), profile.limits if profile else ResearchLimits(),
+                CurrentSourcePolicy(snapshot.source_snapshot, self.settings.get_sources), profile.limits if profile else ResearchLimits(),
                 mode=snapshot.research_mode, max_cache_age_hours=snapshot.max_cache_age_hours, credential=key,
                 cancelled=cancelled, sanitize=self.settings.sanitize, on_phase=phase_changed,
                 resume=bool(job["workflow"].get("resume_count") and (

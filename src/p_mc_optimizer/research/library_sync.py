@@ -18,7 +18,7 @@ from .contracts import SearchHit, SourceSnapshot
 from .contracts_v21 import LibrarySourceConfig, SyncLimits
 from .fetch import DocumentFetcher
 from .library_store import LibraryEntry
-from .source_policy import SourcePolicy, SourcePolicyError, canonical_url
+from .source_policy import SourcePolicy, SourcePolicyError, canonical_url, effective_permissions
 from .storage import canonical, digest, now
 from .transport import PinnedTransport, ResearchError, Response
 
@@ -242,6 +242,13 @@ class SourceSynchronizer:
             if tuple(config.source_id for config in configs) != tuple(request.source_ids):
                 raise ApiError(409, "SOURCE_CONFIG_CHANGED", "فهرست منابع با تنظیمات اجرا سازگار نیست.")
             for config in configs:
+                grants = effective_permissions(config.source_id, snapshot, current)
+                if not grants["fetch"] or not grants["store"]:
+                    raise ApiError(409, "SOURCE_PERMISSION_REVOKED", "دریافت و نگهداری این منبع مجاز نیست.")
+                try:
+                    config.check_source(snapshot)
+                except SourcePolicyError:
+                    raise ApiError(409, "SOURCE_CONFIG_CHANGED", "آدرس‌های منبع در محدودهٔ مجاز کار نیستند.") from None
                 if not self.library.configuration_is_current(conn, config, current):
                     raise ApiError(409, "SOURCE_CONFIG_CHANGED", "تنظیمات منبع تغییر کرده است.")
                 locked = conn.execute("SELECT run_id FROM source_sync_locks WHERE source_id=?", (config.source_id,)).fetchone()
@@ -393,6 +400,9 @@ class SourceSynchronizer:
         current = self.library.source_snapshot(conn)
         if not self.library.configuration_is_current(conn, config, current):
             raise ResearchError("SOURCE_CONFIG_CHANGED")
+        grants = effective_permissions(config.source_id, current)
+        if not grants["fetch"] or not grants["store"]:
+            raise ResearchError("SOURCE_PERMISSION_REVOKED")
         return current
 
     def check_running(self, conn, run, worker_id):
@@ -588,6 +598,7 @@ class SourceSynchronizer:
                 session = _Session(self, run, worker_id, config, frozen, limits, started, stopped, responses)
                 try:
                     self._crawl(session, result)
+                    session.timeout()
                 except ResearchError as exc:
                     if exc.code in {_CANCELLED, _WORKER_STOPPED}:
                         raise
@@ -613,6 +624,40 @@ class SourceSynchronizer:
             raise
         return self._finish(run, worker_id, results, reason, started)
 
+    def _publish_source(self, conn, row, config, result):
+        """One source is a publication unit. A damaged artifact cannot roll back its neighbours."""
+        if not result["documents_checked"] and not result["reason_codes"]:
+            result["reason_codes"].append("SOURCE_EMPTY")
+        failed = bool(result["reason_codes"] or result["budget_limited"] or result["failed"])
+        generation = None
+        conn.execute("SAVEPOINT sync_source")
+        try:
+            self.check_scope(conn, config)
+            value, observations = self.library.publish_staged(
+                conn, row["run_id"], owner_job_id=row["owner_job_id"],
+                sources=(config.source_id,), failures_only=failed,
+            )
+            if not failed and len(observations) != result["documents_checked"]:
+                raise ResearchError("LIBRARY_STAGING_CHANGED")
+            if observations:
+                generation = value
+        except ResearchError as exc:
+            conn.execute("ROLLBACK TO sync_source")
+            failed = True
+            result["reason_codes"].append(exc.code)
+        finally:
+            conn.execute("RELEASE sync_source")
+        if failed:
+            result["discarded"] = result["new"] + result["changed"] + result["unchanged"]
+            result["new"] = result["changed"] = result["unchanged"] = 0
+            result["status"] = "failed"
+        else:
+            result["status"] = "completed"
+        result["reason_codes"] = list(dict.fromkeys(
+            "SYNC_BUDGET_EXHAUSTED" if code == _BUDGET else code for code in result["reason_codes"]
+        ))
+        return generation
+
     def _finish(self, run, worker_id, results, reason, started):
         with self.library.connect(write=True) as conn:
             row = self._row(conn, run["run_id"])
@@ -627,39 +672,20 @@ class SourceSynchronizer:
             if reason in {_CANCELLED, _WORKER_STOPPED}:
                 status = "cancelled" if reason == _CANCELLED else "interrupted"
             else:
-                valid = []
-                current = self.library.source_snapshot(conn)
                 for value in json.loads(row["payload"])["configs"]:
                     config = LibrarySourceConfig.model_validate(value)
                     result = results.get(config.source_id)
-                    if not self.library.configuration_is_current(conn, config, current):
-                        reasons.append("SOURCE_CONFIG_CHANGED")
-                        if result:
-                            result["new"] = result["changed"] = result["unchanged"] = 0
-                            result["reason_codes"].append("SOURCE_CONFIG_CHANGED")
+                    if result is None:
+                        results[config.source_id] = {
+                            "new": 0, "changed": 0, "unchanged": 0, "failed": 0,
+                            "status": "not_started", "reason_codes": [reason or "SOURCE_EMPTY"],
+                            "budget_limited": reason == _BUDGET,
+                        }
                         continue
-                    valid.append(config.source_id)
-                    if result:
-                        reasons.extend(result["reason_codes"])
-                        if result["budget_limited"]:
-                            reasons.append(_BUDGET)
-                if conn.execute("SELECT 1 FROM library_staging WHERE run_id=? LIMIT 1", (run["run_id"],)).fetchone():
-                    conn.execute("SAVEPOINT sync_publication")
-                    try:
-                        generation, observations = self.library.publish_staged(
-                            conn, run["run_id"], owner_job_id=row["owner_job_id"], sources=valid,
-                        )
-                    except ResearchError as exc:
-                        conn.execute("ROLLBACK TO sync_publication")
-                        conn.execute("RELEASE sync_publication")
-                        self._terminal(
-                            conn, row, "failed", {"sources": results, "reason_codes": [exc.code]},
-                            elapsed=monotonic() - started,
-                        )
-                        return self._public(conn, self._row(conn, run["run_id"]))
-                    conn.execute("RELEASE sync_publication")
-                    if not observations:
-                        generation = None
+                    generation = self._publish_source(conn, row, config, result) or generation
+                    reasons.extend(result["reason_codes"])
+                    if result["budget_limited"]:
+                        reasons.append(_BUDGET)
                 successful = sum(result["new"] + result["changed"] + result["unchanged"] for result in results.values())
                 status = ("partial" if reasons else "completed") if successful else "failed"
                 if not successful and not reasons:

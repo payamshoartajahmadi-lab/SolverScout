@@ -1,0 +1,181 @@
+{
+  "schema_version": "solverscout.p10.synthetic_replay/1",
+  "data_kind": "synthetic_contract",
+  "data_permission": "SYNTHETIC_TEST_ONLY",
+  "training_allowed": false,
+  "product_loadable": false,
+  "activation": "BLOCKED",
+  "scientific_result": "NOT_EVALUATED",
+  "consumption": {
+    "solver_runs": 0,
+    "objective_evaluations": 0,
+    "llm_calls": 0,
+    "matrix_runs": 0
+  },
+  "software": "PASS",
+  "fixtures": {
+    "E2": {
+      "decisions": 720,
+      "exact_r3_matches": 720
+    },
+    "F": {
+      "decisions": 720,
+      "exact_r3_matches": 720
+    }
+  },
+  "budgets": [
+    {
+      "fixture": "E2",
+      "data_kind": "synthetic_contract",
+      "budget": 10000,
+      "total": 360,
+      "eligible": 360,
+      "recommended": 360,
+      "abstained": 0,
+      "failed": 0,
+      "coverage": 1.0,
+      "exact_r3_matches": 360,
+      "r4_instance_pairs": 36,
+      "mean_policy_nr_exact": "1/20",
+      "mean_sbs_nr_exact": "1/4",
+      "mean_vbs_nr_exact": "1/20",
+      "mean_improvement_exact": "1/5",
+      "ratio_of_sums_exact": "1",
+      "p5_comparable_pairs": 0,
+      "p5_unpaired": 360,
+      "p5_delta_nr": null,
+      "p5_status": "NOT_EVALUATED",
+      "gate1": "PASS",
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS",
+      "p_raw_exact": "1/8388608",
+      "p_holm_exact": "3/4194304"
+    },
+    {
+      "fixture": "E2",
+      "data_kind": "synthetic_contract",
+      "budget": 20000,
+      "total": 360,
+      "eligible": 360,
+      "recommended": 360,
+      "abstained": 0,
+      "failed": 0,
+      "coverage": 1.0,
+      "exact_r3_matches": 360,
+      "r4_instance_pairs": 36,
+      "mean_policy_nr_exact": "1/20",
+      "mean_sbs_nr_exact": "1/4",
+      "mean_vbs_nr_exact": "1/20",
+      "mean_improvement_exact": "1/5",
+      "ratio_of_sums_exact": "1",
+      "p5_comparable_pairs": 0,
+      "p5_unpaired": 360,
+      "p5_delta_nr": null,
+      "p5_status": "NOT_EVALUATED",
+      "gate1": "PASS",
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "PASS",
+      "gate2_simulated_holm": "PASS",
+      "p_raw_exact": "1/8388608",
+      "p_holm_exact": "3/4194304"
+    },
+    {
+      "fixture": "F",
+      "data_kind": "synthetic_contract",
+      "budget": 10000,
+      "total": 360,
+      "eligible": 360,
+      "recommended": 360,
+      "abstained": 0,
+      "failed": 0,
+      "coverage": 1.0,
+      "exact_r3_matches": 360,
+      "r4_instance_pairs": 36,
+      "mean_policy_nr_exact": "7/20",
+      "mean_sbs_nr_exact": "7/20",
+      "mean_vbs_nr_exact": "1/20",
+      "mean_improvement_exact": "0",
+      "ratio_of_sums_exact": "0",
+      "p5_comparable_pairs": 0,
+      "p5_unpaired": 360,
+      "p5_delta_nr": null,
+      "p5_status": "NOT_EVALUATED",
+      "gate1": "PASS",
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "FAIL",
+      "gate2_simulated_holm": "FAIL",
+      "p_raw_exact": "1",
+      "p_holm_exact": "1"
+    },
+    {
+      "fixture": "F",
+      "data_kind": "synthetic_contract",
+      "budget": 20000,
+      "total": 360,
+      "eligible": 360,
+      "recommended": 360,
+      "abstained": 0,
+      "failed": 0,
+      "coverage": 1.0,
+      "exact_r3_matches": 360,
+      "r4_instance_pairs": 36,
+      "mean_policy_nr_exact": "7/20",
+      "mean_sbs_nr_exact": "7/20",
+      "mean_vbs_nr_exact": "1/20",
+      "mean_improvement_exact": "0",
+      "ratio_of_sums_exact": "0",
+      "p5_comparable_pairs": 0,
+      "p5_unpaired": 360,
+      "p5_delta_nr": null,
+      "p5_status": "NOT_EVALUATED",
+      "gate1": "PASS",
+      "gate2": "NOT_EVALUATED",
+      "gate2_simulated_raw": "FAIL",
+      "gate2_simulated_holm": "FAIL",
+      "p_raw_exact": "1",
+      "p_holm_exact": "1"
+    }
+  ],
+  "p5_exclusion": "NO_PAIRED_P5_OUTCOME_OR_PREDECISION_COST_LEDGER",
+  "definitions": {
+    "eligible": "Held-out synthetic R3 decisions in Gate 1 passing budgets with validated source groups.",
+    "coverage": "Recommended / eligible. Failed counts non-completed selected runs, retaining numeric NR.",
+    "r4_instance_pairs": "P4 synthetic instances after ten seeds. SBS is training-only. VBS is hindsight only.",
+    "mean_improvement_exact": "P4 mean SBS NR minus mean ela_knn NR across synthetic instances.",
+    "gate2_simulated": "Verified from frozen P4/R4 outputs, with six planned Holm comparisons.",
+    "p5_comparable_pairs": "No product pair can be inferred from equal recorded synthetic FE and wall time."
+  },
+  "files": {
+    "budgets.csv": {
+      "status": "READ",
+      "sha256": "50b26cacb79b618d2775ee12328ebd32dcb7333fc1394705ff776c85e8764289",
+      "bytes": 889
+    },
+    "decisions.csv": {
+      "status": "READ",
+      "sha256": "ea5c16e55696416fa549eb496452cf549574adc1b73388e8b2404e80be899475",
+      "bytes": 461570
+    },
+    "exclusions.csv": {
+      "status": "READ",
+      "sha256": "7625911d482fa26ab4719152e1a551ccca1efdd21c9eac92f00fe6db1def3164",
+      "bytes": 1467
+    },
+    "folds.csv": {
+      "status": "READ",
+      "sha256": "aa95d5b8a561ad3b79cee3eed9ff1e93ca8ea28e14706fd317ec447277cb3446",
+      "bytes": 3249
+    },
+    "input_manifest.json": {
+      "status": "READ",
+      "sha256": "51f468c0f0876b753f2984f1ade1081fac93d5e1d7f33e0491651d76e18ee271",
+      "bytes": 8935
+    },
+    "leakage_control.json": {
+      "status": "READ",
+      "sha256": "9d6b27fbfc7a7eec671e088bb873985fcf61e3110d74be870c81fa0009733cb4",
+      "bytes": 7722
+    }
+  }
+}

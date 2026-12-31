@@ -176,6 +176,10 @@ CATALOG_CONFIGURATION_LABELS = {
     "phase": "مرحله",
     "catalog_trial_id": "شناسهٔ Trial",
     "parameters": "پارامترهای سازنده",
+    "qualification_sha256": "هش گزارش صلاحیت پایه",
+    "numeric_policy_id": "سیاست تنظیم بودجه",
+    "certificate_hash": "هش گواهی عددی",
+    "effective_parameters": "پارامترهای مؤثر اجرا",
 }
 
 
@@ -370,10 +374,8 @@ def presentation_from_report(facts, usage, termination_reason):
     return answer_projection(facts.get("problem"), selected, runs, (), {}, usage, termination_reason, steps=steps)
 
 
-def report_view(report):
-    """Refresh the presentation on export without rewriting the stored evidence."""
-    facts = report["facts"]
-    if "presentation" not in facts:
-        return report
-    view = presentation_from_report(facts, report["usage"], report["termination_reason"])
-    return {**report, "facts": {**facts, "presentation": view}}
+def report_view(report, *, active_problem_ref=None, job_id=None):
+    """Refresh only the validated copy without rewriting the stored evidence."""
+    from .report_evidence import validated_report
+
+    return validated_report(report, active_problem_ref=active_problem_ref, job_id=job_id)[0]

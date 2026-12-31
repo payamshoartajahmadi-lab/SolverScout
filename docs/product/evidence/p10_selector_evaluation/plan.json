@@ -1,0 +1,71 @@
+{
+  "controls": [
+    "P10-01",
+    "P10-02",
+    "P10-03",
+    "P10-04",
+    "P10-05",
+    "P10-06",
+    "P10-07"
+  ],
+  "data_scope": "synthetic controls E2, F, P6; fixed seeds and folds from R3, statistics from R4; P9 audit only",
+  "environment": {
+    "backend": "local_process",
+    "numeric": {
+      "architecture": "arm64",
+      "dtype": "float64",
+      "environment_id": "2.0:Darwin:arm64:3.12:numpy1.26.0",
+      "mealpy_source_manifest_sha256": "aaa24917df47dba10db01ec9e2243c68deee87c51901b1d73206a86b96f6c649",
+      "mealpy_version": "3.0.3",
+      "mode": "single",
+      "numeric_source_manifest_sha256": "3a17103f312f9d27f7545ebac1dbbb08be5186d997ae8a607c1d441c29d5cd38",
+      "numpy_version": "1.26.0",
+      "platform_system": "Darwin",
+      "python_major_minor": "3.12",
+      "rng": "PCG64",
+      "schema_version": "1.0"
+    },
+    "packages": {
+      "fastapi": "0.162.2",
+      "httpx": "0.28.1",
+      "mealpy": "3.0.3",
+      "numpy": "1.26.0",
+      "pydantic": "2.14.3",
+      "pytest": "9.2.0",
+      "scipy": "1.16.3"
+    },
+    "python": "3.12.16",
+    "threads": 1
+  },
+  "inputs": {
+    "E2/input/benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+    "E2/input/performance_matrix.jsonl": "edf4d3cc28dfefc783a9847b710c1d37a87705b428e7c73e944c939951f0579b",
+    "E2/input/performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+    "E2/input/references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c",
+    "F/input/benchmark_research.json": "d835fee00b4272b0b2393780c8a1f07b55a94e2f1dc58ee5101a6b41ea97e33e",
+    "F/input/performance_matrix.jsonl": "d57bcff794bad3a0b1af7d7b2263d1dc6cf4cfe65085c7f0f69d7103fca0e3de",
+    "F/input/performance_matrix.meta.json": "cf3705fbc227a1f5f7205e4534aaaa4e686013abb0c8e4ee59c38ce38c773652",
+    "F/input/references.json": "4f22171d42853adfa7e226036acd1f0b9339004d1a34fee33a39de987850c87c"
+  },
+  "limits": {
+    "new_fe": 0,
+    "observed_training_rows": 0,
+    "performance_matrix_runs": 0,
+    "raw_collection": 0,
+    "real_model_calls": 0,
+    "solver_runs": 0
+  },
+  "p4_observed": "BLOCKED",
+  "p6_control_sha256": "16711cd4b4adaca1b0a685b0435372f7a4f68388be941054b48529d9e1f4bfef",
+  "p8_catalog_hash": "c1b5e53c7dfdc47acba0cd20486927156a8be3f4e90330c660a0a07a297b624f",
+  "p9_plan_sha256": "d9a5df728063c509beb2c1dcdd404d785cc094224c4678892fffff127c71565e",
+  "policy": "off/observe only",
+  "product_base": "1e301e102565ec585341e626fb0ad4f60cfa624e",
+  "research_reference": "edf02e1a298cdcc9b0a9df183772c7fecd1b2b79",
+  "schema": "selector_evaluation_plan.v1",
+  "stop_on": [
+    "input drift",
+    "P4 observed gate failure blocks observed branch",
+    "no dispatch or matrix generation"
+  ]
+}

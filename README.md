@@ -1,14 +1,16 @@
 # SolverScout Agent — University Demo
 
-**2.3.0 Beta 2** · Python package `2.3.0b2`
+**2.3.0 Beta 3** · Python package `2.3.0b3`
 
-[Download the preview ZIP](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/download/v2.3.0-beta.2/SolverScout-2.3.0-beta.2.zip) · [Release notes and checksum](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/tag/v2.3.0-beta.2)
+[Download the preview ZIP](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/download/v2.3.0-beta.3/SolverScout-2.3.0-beta.3.zip) · [Release notes and checksum](https://github.com/payamshoartajahmadi-lab/SolverScout/releases/tag/v2.3.0-beta.3)
 
 Extract the complete archive. Open `START_HERE_FA.html` for six saved reports, or run `python3.12 preview.py` (on Windows, use `py -3.12 preview.py`) in the folder containing the launcher. The first run installs dependencies. The preview uses a separate data folder and opens the UI on port 18571. Append `stop` to stop it.
 
 The assistant lets you review a draft, start a run, follow progress and ask about recorded results or errors. Manual runs remain available. Each chat message is a separate request to the configured model and can incur charges. Chat stays in the current session.
 
-Stop the old preview and back up your data before upgrading. The ZIP launcher uses `~/SolverScout-2.3.0-beta.1-Data` when present and otherwise defaults to `~/SolverScout-2.3.0-beta.2-Data`. To override it, pass `--data-dir DIR` on each command. [Release notes](RELEASE_NOTES.md) · [Proposed next phases](docs/product/roadmap/README.md)
+Stop the previous version and back up your data before upgrading. To preserve Beta 2’s behavior the launcher reuses `~/SolverScout-2.3.0-beta.1-Data` first, then `~/SolverScout-2.3.0-beta.2-Data`. New installations use `~/SolverScout-2.3.0-beta.3-Data`. Pass `--data-dir DIR` on every command to select another location.
+
+Beta 3 can compare two qualified configurations in one request. Each pilot has its own budget and recorded outcome. If you revise a formulation, the agent must use evidence from the active revision. You can ask about the winning method and the verified result after a run. Changing methods during a solve based on progress remains disabled. [Release notes](RELEASE_NOTES.md) · [A4 acceptance](docs/product/A4_LIVE_ACCEPTANCE_FA.md) · [C2 follow-up](docs/product/A4_C2_FOLLOWUP_FA.md)
 
 SolverScout takes an optimization problem as text, a formula, and, when needed, a data file. One language model uses tool calling through a configured API to choose the next step. Whether to research, compare methods, or run pilots depends on the problem. The report records the method actually used, the computed result, and whether an independent check verified the answer.
 

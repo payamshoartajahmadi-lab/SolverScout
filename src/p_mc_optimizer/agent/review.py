@@ -1,4 +1,6 @@
 """Bind optional user review to a saved formulation and its job-owned input snapshots."""
+import re
+
 from pydantic import ValidationError
 
 from p_mc_optimizer.domain.models import strict_json_loads
@@ -14,6 +16,23 @@ REVIEW_TOOLS = {"run_solver", "run_python", "profile_problem"}
 REVIEW_HINT = ("صورت‌بندی معتبر را در problem یا problem_ref همین کار ارائه کن تا کاربر آن را بازبینی کند. "
                "برای مدل اجرایی از register_problem و ارجاع برگشتی استفاده کن. "
                "پیش از آن می‌توانی داده و منبع را با read_data و read_source بخوانی.")
+
+
+def asks_for_formulation_approval(question):
+    """Identify a request for approval, never infer an approval from text."""
+    for item in question["questions"]:
+        key = re.sub(r"[\s_.-]+", "_", item["id"].strip().lower())
+        if re.fullmatch(r"(?:confirm|approve)_(?:formulation|model|problem|problem_formulation)"
+                        r"|(?:formulation|model|problem)_(?:approval|confirmation)", key):
+            return True
+        # A generic question id is also common. Match only a request about the
+        # formulation itself, not a request to confirm a particular bound/unit.
+        text = item["text_fa"].translate(str.maketrans("أيك", "ایک"))
+        compact = re.sub(r"[\s\u200c؟?،.]+", "", text)
+        if re.fullmatch(r"(?:آیا|لطفا)?(?:این|همین)?(?:صورتبندی|مدل)(?:پیشنهادی|اصلاحشده|بالا|فعلی)?"
+                        r"(?:را)?(?:تاییدمیکنید|تاییدکنید|موردتاییدشماست|موردتاییداست)", compact):
+            return True
+    return False
 
 
 def new_review():
@@ -133,6 +152,12 @@ def prepare_review(conn, job, tool, call_id, message_id, arguments, verify_file,
 
     pending = dict(binding, review_id=db.new_id(), requested_at=utc_now(), tool=tool,
                    assistant_message_id=message_id, tool_call_id=call_id, request_sha256=db.digest(data))
+    if tool == "run_solver":
+        # Preserve the resolved pair, never the token of the superseded revision.
+        pending["reviewed_method"] = {
+            "solver_id": request.solver_id,
+            "config_id": catalog_configuration["config_id"] if catalog_configuration else request.config_id,
+        }
     if catalog_configuration is not None:
         pending["catalog_configuration"] = catalog_configuration
     job["review"].update(pending=pending, approved=None)

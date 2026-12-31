@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "scope": "synthetic_same_schema_rollback",
+  "commits": {
+    "A3": "c617ab653c9d929da21449b518668d550f946395",
+    "A4": "5a82e0e1a64b0c71e79bda0ba892da9f7b5a833c"
+  },
+  "distinct_commits": true,
+  "cases": [
+    {
+      "order": [
+        "A3",
+        "A4",
+        "A3"
+      ],
+      "status": "PASS",
+      "schema_version": 6,
+      "same_schema": true,
+      "same_jobs_events_and_ledger": true,
+      "legacy_pending": "needs_input",
+      "agent_pending": "queued",
+      "archive": {
+        "status": "failed",
+        "artifacts_checked": [
+          "json",
+          "html",
+          "csv"
+        ],
+        "fixture_known": 1,
+        "fixture_unknown": 7,
+        "reserved": 0
+      }
+    },
+    {
+      "order": [
+        "A4",
+        "A3",
+        "A4"
+      ],
+      "status": "PASS",
+      "schema_version": 6,
+      "same_schema": true,
+      "same_jobs_events_and_ledger": true,
+      "legacy_pending": "needs_input",
+      "agent_pending": "queued",
+      "archive": {
+        "status": "failed",
+        "artifacts_checked": [
+          "json",
+          "html",
+          "csv"
+        ],
+        "fixture_known": 1,
+        "fixture_unknown": 7,
+        "reserved": 0
+      }
+    }
+  ],
+  "fresh_model_calls": 0,
+  "new_tool_invocations": 0,
+  "fresh_objective_evaluations": 0
+}
