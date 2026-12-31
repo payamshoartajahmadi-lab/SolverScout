@@ -78,6 +78,20 @@ def _selected_is_bound(facts, selected, records, settled):
         return False
 
 
+def comparison_metadata(facts, plan):
+    """Only attribute a reason to an intact comparison of this job and revision."""
+    pair = plan.get("comparison_pair")
+    problem = facts.get("problem") or {}
+    if (not isinstance(pair, dict) or plan.get("phase") != "comparison" or plan.get("kind") != "execution_plan"
+            or not problem.get("ref") or problem["ref"] != facts.get("problem_ref")
+            or not plan.get("job_id") or plan["job_id"] != (facts.get("identity") or {}).get("job_id")
+            or not adaptive_binding._same_problem(plan, problem, explicit=True) or not adaptive_binding._intact(plan)
+            or type(pair.get("position")) is not int or pair["position"] not in (1, 2)
+            or not isinstance(pair.get("reason"), str)):
+        return None
+    return _pick(pair, "position", "reason")
+
+
 def selection_evidence(facts, identity):
     """Project the saved decision, never rerank pilots or expose invocation arguments."""
     problem = facts.get("problem") or {}
@@ -137,8 +151,8 @@ def selection_evidence(facts, identity):
         if plan.get("kind") != "execution_plan" or not adaptive_binding._intact(plan):
             continue
         stage.update(_pick(plan, "quota", "seconds", "seed", "reason_code"))
-        pair = plan.get("comparison_pair")
-        if plan["phase"] == "comparison" and isinstance(pair, dict) and pair.get("position") == 1:
+        pair = comparison_metadata(facts, plan)
+        if pair and pair["position"] == 1:
             data["comparison_reason"] = pair["reason"]
         if plan.get("chosen"):
             stage["planned"] = _pick(plan["chosen"], "solver_id", "config_id")

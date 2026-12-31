@@ -284,15 +284,27 @@ class Engine:
                         adaptive_execution.settle(conn, job, item["id"])
                 unknown = conn.execute("SELECT 1 FROM agent_invocations WHERE job=? AND status='outcome_unknown'",
                                        (row["id"],)).fetchone()
-                self.finish(conn, job, "interrupted", "tool_outcome_unknown" if unknown else "runtime_shutdown")
+                if job.get("cancel_requested") and not unknown:
+                    self.finish(conn, job, "cancelled", "user_cancelled")
+                else:
+                    self.finish(conn, job, "interrupted", "tool_outcome_unknown" if unknown else "runtime_shutdown")
 
     def resume(self, identity):
         job = self.get(identity)
-        if job["status"] != "interrupted":
-            raise db.invalid_state()
         with self.repo.connect() as conn:
             rows = [dict(row) for row in conn.execute(
                 "SELECT * FROM agent_invocations WHERE job=? AND status='outcome_unknown'", (identity,))]
+        # Early paired jobs could close on cancellation before reconciling a
+        # worker. Permit only explicit settlement of that exact outstanding pair.
+        if job["status"] != "interrupted" and not (
+            job["status"] == "cancelled" and job.get("cancel_requested") and rows
+            and job.get("pending_comparison_sha256")
+            and all(row["tool"] == "run_solver" and row["message_id"] == job["pending_batch"]
+                    and (json.loads(row["arguments"]).get("comparison_pair") or {}).get("request_sha256")
+                    == job["pending_comparison_sha256"] for row in rows)
+        ):
+            raise db.invalid_state()
+        original_status = job["status"]
         for row in rows:
             meta = json.loads(row["arguments"])
             tool = row["tool"]
@@ -315,7 +327,9 @@ class Engine:
                     raise db.invalid_state("پایان پردازهٔ محاسباتی هنوز تأیید نشده است.")
         with self.repo.transaction() as conn:
             job = db.get_job(conn, identity)
-            if job["status"] != "interrupted":
+            outstanding = {r["id"] for r in conn.execute(
+                "SELECT id FROM agent_invocations WHERE job=? AND status='outcome_unknown'", (identity,))}
+            if job["status"] != original_status or outstanding != {row["id"] for row in rows}:
                 raise db.invalid_state()
             for row in rows:
                 if row["tool"] == ela.TOOL:
@@ -360,6 +374,9 @@ class Engine:
                              (db.dump(result), row["id"]))
                 job["unknown_active_seconds_charged"] = job.get("unknown_active_seconds_charged", 0.) + unknown_active
                 adaptive_execution.settle(conn, job, row["id"])
+            if job.get("cancel_requested"):
+                self.finish(conn, job, "cancelled", "user_cancelled")
+                return
             job.update(status="queued", termination_reason=None, report=None, cancel_requested=False)
             db.update_job(conn, job)
             db.event(conn, identity, "resumed")
@@ -722,10 +739,11 @@ class Engine:
                 if old_unadmitted:
                     continue
                 if pair and pair["position"] == 2:
+                    if not adaptive_execution.completed_pair_pilot(conn, identity, batch["id"], pair):
+                        # Unknown worker outcomes must stay reconcilable even on cancellation.
+                        break
                     if self.stop_if_needed(conn, job):
                         return "stop"
-                    if not adaptive_execution.completed_pair_pilot(conn, identity, batch["id"], pair):
-                        break
                 if tool == "run_solver":
                     try:
                         raw_args = resolve_card_arguments(conn, job, raw_args, self.executor)

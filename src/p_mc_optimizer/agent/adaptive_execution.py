@@ -789,10 +789,17 @@ def settle(conn, job, invocation_id):
 
 def model_summary(conn, job):
     """Give the central agent only its own compact stage evidence, no P6 recommendation."""
+    from .adaptive_binding import _same_problem, verified_results
+
     identity = job["job_id"]
     try:
         plans = _plans(conn, identity)
-        active = [p for p in plans if p["phase"] in {"comparison", "main", "refinement"}]
+        # History and cost belong to the job. A proposed peer, scores and winner
+        # belong only to the current formulation, including its exact revision.
+        ref = job.get("active_problem_ref")
+        problem = db.get_ref(conn, identity, ref, {"problem"}) if ref else None
+        active = [p for p in plans if p["phase"] in {"comparison", "main", "refinement"}
+                  and problem and _same_problem(p, problem, explicit=True)]
         pilots = [p for p in active if p["phase"] == "comparison"]
         winner = _comparison_winner(conn, identity, pilots)
         stages = []
@@ -805,6 +812,9 @@ def model_summary(conn, job):
                            "candidate_refs": (outcome or {}).get("candidate_refs", [])})
             # The transcript drops old tool calls. Keep the actual, linked scores
             # visible to the agent even after main solve, verification and refinement.
+            if plan.get("comparison_pair") and _pilot_score(conn, identity, plan) is None:
+                stages[-1]["candidate_refs"] = []
+                continue
             if (outcome and outcome["settled"] and outcome.get("binding_status") == "BOUND"
                     and outcome["status"] == "succeeded" and outcome.get("run_ref")):
                 run = db.get_ref(conn, identity, outcome["run_ref"], {"run"})
@@ -819,16 +829,14 @@ def model_summary(conn, job):
             pending.update(quota=first["quota"], seconds=first["seconds"], seed=first["seed"],
                            peer_solver_id=first["chosen"]["solver_id"], peer_config_id=first["chosen"]["config_id"])
         refs = []
-        if job.get("active_problem_ref"):
-            problem = db.get_ref(conn, identity, job["active_problem_ref"], {"problem"})
-            from .adaptive_binding import verified_results
+        if problem:
             refs = [{"candidate_ref": item["candidate"]["ref"], "verification_ref": item["verification_ref"],
                      "phase": item["phase"]} for item in verified_results(conn, job, problem)]
         return {"policy": POLICY["policy_id"], "stages": stages, "pending_comparison": pending,
                 "comparison_winner": {k: winner[k] for k in ("solver_id", "config_id")} if winner else None,
                 "comparison_status": "COMPLETE" if winner else "INCOMPLETE" if pilots else "NOT_RUN",
                 "verified_candidates": refs, "progress_switch_enabled": False}
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         return {"policy": POLICY["policy_id"], "status": "P7_EVIDENCE_INVALID"}
 
 

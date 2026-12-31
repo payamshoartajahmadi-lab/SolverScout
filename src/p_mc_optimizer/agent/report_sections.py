@@ -4,6 +4,7 @@ from json import dumps
 
 from p_mc_optimizer.reporting.landscape import configuration_analysis_view, render_configuration_analysis
 
+from .report_evidence import comparison_metadata
 from .workspace_read import (CATALOG_CONFIGURATION_LABELS, EVALUATION_LABELS, METHOD_ORIGINS,
                              SOLVE_PROVENANCE_LABELS, USAGE_LABELS, presentation_from_report,
                              registered_method_metadata)
@@ -815,8 +816,7 @@ def render_adaptive_execution(facts):
             ("سهم زمان (ثانیه)", _literal(row.get("seconds"))),
             ("علت تصمیم", _structured_value(row.get("reason_code", row.get("reason_codes")))),
         ]
-        pair = row.get("comparison_pair")
-        if row.get("phase") == "comparison" and isinstance(pair, dict):
+        if pair := comparison_metadata(facts, row):
             fields.append(("ترتیب در درخواست مشترک", _literal(pair.get("position"))))
             if pair.get("position") == 1:
                 fields.append(("دلیل مقایسه از دید عامل", _text(pair.get("reason"))))
