@@ -337,15 +337,16 @@ class Engine:
                                    "پایان فعالیت قبلی تأیید شد، خروجی کامل در دسترس نیست.", status="failed")
                 unknown_time = row["reserved"]
                 unknown_active = row["reserved"]
-                managed = job.get("execution_policy") == "adaptive_v1" and bool(json.loads(row["arguments"]).get("execution_plan_ref"))
                 if row["tool"] in COMPUTE:
                     result["usage"]["evaluation_accounting"] = "unmetered"
-                    if managed and row["result"]:
+                    if row["result"]:
                         # The interrupted invocation may already have published
                         # partial counts. Preserve those charges; reserve only the
                         # unknown remainder of its existing time envelope.
                         previous_usage = json.loads(row["result"]).get("usage") or {}
-                        result["usage"].update(previous_usage, evaluation_accounting="partial")
+                        accounting = ("unmetered" if previous_usage.get("evaluation_accounting") == "unmetered"
+                                      and previous_usage.get("objective_evaluations") is None else "partial")
+                        result["usage"].update(previous_usage, evaluation_accounting=accounting)
                         unknown_time = max(0.0, row["reserved"] - previous_usage.get("compute_seconds", 0.0))
                         unknown_active = max(0.0, row["reserved"] - previous_usage.get("elapsed_seconds", 0.0))
                     job["unknown_compute_seconds_charged"] = job.get("unknown_compute_seconds_charged", 0.) + unknown_time
