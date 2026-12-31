@@ -201,6 +201,8 @@ TOOLS = {
                     "Use next_offset for pagination. Offsets count Unicode code points. No URLs or network access."),
     "read_data": (ReadData, "Inspect or page through a permitted data or output artifact."),
     "register_problem": (RegisterProblem, """Register an expression or executable formulation without evaluating it.
+For numeric expressions use agent.problem/1. Use ** for powers (x**2), * for multiplication, pi and cos(...).
+Translate mathematical notation to the expression syntax. Do not use ^, LaTeX or a Python evaluator for this.
 Use schema_version agent.executable_problem/1 for structured decisions. Set deterministic=true, one objective,
 an object solution_schema with additionalProperties=false and required/properties, and a Python
 evaluate(solution, ctx). Set maxItems and items on arrays and maxLength on strings. Use exact job input

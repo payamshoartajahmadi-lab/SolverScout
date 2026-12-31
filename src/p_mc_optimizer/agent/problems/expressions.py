@@ -100,6 +100,10 @@ def compile_expression(
     wrapped = "(\n" + text.strip() + "\n)"
     try:
         for token in tokenize.generate_tokens(io.StringIO(wrapped).readline):
+            if token.type == tokenize.OP and token.string == "^":
+                raise _invalid("عملگر ^ در عبارت مجاز نیست. برای توان از ** استفاده کن.",
+                               expression=name, expected="**", received="^",
+                               repair_hint="توان را با ** بنویس، مثلاً x**2. عبارت را با همان معنا دوباره بفرست.")
             if token.type == tokenize.COMMENT or (token.type == tokenize.NAME and not token.string.isascii()):
                 raise _invalid(expression=name)
         tree = ast.parse(wrapped, mode="eval")

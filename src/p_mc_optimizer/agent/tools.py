@@ -6,6 +6,7 @@ from time import monotonic
 
 from pydantic import ValidationError
 
+from p_mc_optimizer.application.errors import ApiError
 from p_mc_optimizer.domain.models import strict_json_loads
 
 from . import storage as db
@@ -19,7 +20,7 @@ from .formulations import (
     automatic_budget_applies, register_problem, registered_files, require_active_problem, require_solver_representation,
 )
 from .problems import AgentProblem, Tolerances
-from .problems.executable import is_executable, validate_solution
+from .problems.executable import EXECUTABLE_SCHEMA_VERSION, is_executable, validate_solution
 from .problems.expressions import NumericError
 from . import adaptive_execution, catalog_inventory, routing, selector_observation
 
@@ -50,8 +51,32 @@ def argument_error(tool, error, *, repair_hint=None):
     # Custom model errors can include structured hints such as unresolved symbols.
     custom = next((issue for issue in issues if issue["type"].isupper()), None)
     if custom is not None:
-        return db.RefError(custom["type"], custom["msg"], {**custom.get("ctx", {}), **details})
+        return db.RefError(custom["type"], custom["msg"], {**details, **(custom.get("ctx") or {})})
     return db.RefError("INVALID_TOOL_ARGUMENTS", "آرگومان یا صورت‌بندی ابزار معتبر نیست.", details)
+
+
+def campaign_tool_error(tool, parsed, error):
+    """Diagnose a denied call without re-running the guard or admitting the tool."""
+    if isinstance(error, db.RefError):
+        return error
+    if isinstance(error, ApiError):
+        return db.RefError(error.error_code, error.message_fa)
+    # Some guards deliberately discard validation data when logging a rejection.
+    # Reconstruct it from the product contract, never from exception text.
+    if tool in TOOLS and isinstance(parsed, dict):
+        try:
+            request = TOOLS[tool][0].model_validate(parsed)
+        except ValidationError as exc:
+            return argument_error(tool, exc)
+        if (tool == "register_problem" and error.args == ("PROBLEM_SCHEMA",)
+                and request.problem.schema_version == EXECUTABLE_SCHEMA_VERSION):
+            return db.RefError(
+                "UNSUPPORTED_PROBLEM_REPRESENTATION", "این اجرا مدل دارای ارزیاب پایتون را نمی‌پذیرد.",
+                {"field_path": "problem.schema_version", "received": EXECUTABLE_SCHEMA_VERSION,
+                 "expected": "agent.problem/1",
+                 "repair_hint": "مدل عبارتی agent.problem/1 را با variables و objectives و بدون evaluator ثبت کن."},
+            )
+    return db.RefError("INVALID_TOOL_ARGUMENTS", "درخواست با سیاست کمپین سازگار نیست.")
 
 
 def compact_capability_card(card):

@@ -19,7 +19,7 @@ from . import adaptive_execution, catalog_inventory, paired_comparison, selector
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
-from .context import bounded_context
+from .context import REVIEW_ACTION, bounded_context
 from .contracts import AskUser, Budget, Final, ProfileProblem, RunSolver, ToolResult, ToolUsage, tool_definitions
 from .feedback import json_diagnosis
 from .graph import build_graph
@@ -29,9 +29,13 @@ from .problems import Tolerances
 from .problems.executable import is_executable
 from .problems.mealpy_solver import bind_catalog_configuration, is_catalog_solver
 from .review import (
-    REVIEW_TOOLS, approved_call, new_review, prepare_review, validate_executable_approval, validate_reviewed_call,
+    REVIEW_TOOLS, approved_call, asks_for_formulation_approval, new_review, prepare_review,
+    validate_executable_approval, validate_reviewed_call,
 )
-from .tools import COMPUTE, TOOL_MESSAGE_CHARACTER_LIMIT, ToolExecutor, argument_error, compact_capability_card, rejection
+from .tools import (
+    COMPUTE, TOOL_MESSAGE_CHARACTER_LIMIT, ToolExecutor, argument_error, campaign_tool_error,
+    compact_capability_card, rejection,
+)
 
 LOG = logging.getLogger(__name__)
 
@@ -533,6 +537,7 @@ class Engine:
                 state["remaining"].update(adaptive_execution.remaining_budget(book, job["budget"]))
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
+                    state["active_problem_ref"] = active_ref
                 configuration_policy = job.get("configuration_policy", "off")
                 if job.get("execution_policy") == "adaptive_v1":
                     state["execution_policy"] = "adaptive_v1"
@@ -670,6 +675,9 @@ class Engine:
                 db.update_job(conn, job)
                 return "tools"
             if question is not None:
+                if job.get("review_formulation") and asks_for_formulation_approval(question):
+                    return self.contract_failure(conn, job, "FORMULATION_REVIEW_REQUIRED",
+                                                 details={"repair_hint": REVIEW_ACTION})
                 db.message(conn, identity, call_id, {"role": "assistant", "content": db.dump(question)})
                 job.update(status="waiting_user", question=question, last_contract_error=None, contract_repeats=0)
                 db.update_job(conn, job)
@@ -968,13 +976,14 @@ class Engine:
                     call["profile_association"] = profile_association
                 if allocation_fe is not None:
                     call["fe_remaining"] = allocation_fe
+                parsed = None
                 try:
                     if self.campaign_tool_guard:
                         parsed = strict_json_loads(raw_args, limit=2 * 1024 * 1024)
                         self.campaign_tool_guard(job, tool, parsed, usage)
                 except (ValueError, ApiError) as exc:
-                    result = rejection(tool, invocation_id, getattr(exc, "error_code", "INVALID_TOOL_ARGUMENTS"),
-                                       getattr(exc, "message_fa", "درخواست با سیاست کمپین سازگار نیست."))
+                    error = campaign_tool_error(tool, parsed, exc)
+                    result = rejection(tool, invocation_id, error.code, error.message_fa, error.details)
                 else:
                     result = self.executor.run(job, call,
                                                lambda: self.stop.is_set() or self.get(identity)["cancel_requested"],
