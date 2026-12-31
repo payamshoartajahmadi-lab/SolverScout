@@ -11,7 +11,7 @@ from p_mc_optimizer.catalog.budget_policy import POLICY_DEFINITION as CATALOG_BU
 from p_mc_optimizer.domain.models import strict_json_loads
 from p_mc_optimizer.selector import POLICY_SHA256 as SELECTOR_SHA256, POLICY_VERSION as SELECTOR_VERSION
 
-from . import configuration_profile as ela, storage as db
+from . import configuration_profile as ela, model_refs, storage as db
 from .contracts import Budget, ComparisonRequest
 from .problems.scipy_solver import LP, MILP, SLSQP, SLSQPParameters
 
@@ -378,13 +378,19 @@ def _pair_matches(conn, job_id, row, pair, problem_ref, quota, seconds, chosen, 
         request = ComparisonRequest.model_validate(strict_json_loads(calls[0]["function"]["arguments"]))
     except (ValueError, KeyError, TypeError):
         return False
+    # Preserve the digest of the native call, including its short problem name.
+    if request.problem_ref != problem_ref:
+        bindings = message.get("ref_bindings")
+        if (not isinstance(bindings, dict) or bindings.get(request.problem_ref) != problem_ref
+                or model_refs.for_job(conn, job_id).get(request.problem_ref) != problem_ref):
+            return False
     proposal = request.comparison
     position = pair["position"]
     expected = {"request_sha256": db.digest(calls), "provider_call_id": calls[0]["id"],
                 "position": position, "reason": proposal.reason, "card_refs": proposal.card_refs}
     if (pair != expected or db.digest(json.loads(row["arguments"]).get("comparison_pair")) != db.digest(pair)
             or row["call_id"] != ("" if position == 1 else "peer:") + expected["provider_call_id"]
-            or request.problem_ref != problem_ref or proposal.evaluation_limit != quota
+            or proposal.evaluation_limit != quota
             or proposal.time_limit_seconds != seconds):
         return False
     cards = (chosen, peer) if position == 1 else (peer, chosen)

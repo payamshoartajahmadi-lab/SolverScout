@@ -15,7 +15,8 @@ from p_mc_optimizer.llm.provider import error_detail
 from p_mc_optimizer.persistence.repository import utc_now
 
 from . import storage as db
-from . import adaptive_execution, catalog_inventory, paired_comparison, selector_observation
+from . import adaptive_execution, catalog_inventory, model_refs, paired_comparison, selector_observation
+from .answer_json import parse_answer_json
 from .capabilities import environment_snapshot
 from .compute.settings import load_compute_settings, runner_for, runtime_health
 from . import configuration_profile as ela
@@ -60,13 +61,13 @@ class Deadline(ValueError):
 def _parse_model_reply(raw_message):
     reply = assistant_message(raw_message)
     if reply.get("tool_calls"):
-        return reply, None, None
-    body = strict_json_loads(reply["content"] or "", limit=65536)
+        return reply, None, None, False
+    body, repaired = parse_answer_json(reply["content"] or "")
     if not isinstance(body, dict):
         raise ValueError("INVALID_CONTENT")
     if body.get("kind") == "ask_user":
-        return reply, AskUser.model_validate(body).model_dump(mode="json"), None
-    return reply, None, Final.model_validate(body)
+        return reply, AskUser.model_validate(body).model_dump(mode="json"), None, False
+    return reply, None, Final.model_validate(body), repaired
 
 
 def routing_clarification(result):
@@ -475,6 +476,11 @@ class Engine:
             return "stop"
         content = "بازخورد قرارداد برنامه: " + code + ". پاسخ معتبر را دوباره تولید کن."
         if details:
+            if details.get("allowed_refs") and details.get("expected") != ["source"]:
+                by_ref = {ref: alias for alias, ref in model_refs.for_job(conn, job["job_id"]).items()}
+                aliases = [by_ref[ref] for ref in details["allowed_refs"] if ref in by_ref]
+                if aliases:
+                    details = {**details, "allowed_aliases": aliases}
             content += "\n" + db.dump({"code": code, "details": self.sanitize(details)})
         db.message(conn, job["job_id"], db.new_id(), {"role": "user", "content": content})
         db.update_job(conn, job)
@@ -535,9 +541,10 @@ class Engine:
                     "source_ids": job["source_policy"].get("source_ids"),
                     "base_seed": job["base_seed"]}
                 state["remaining"].update(adaptive_execution.remaining_budget(book, job["budget"]))
+                if active_ref or job.get("review_formulation"):
+                    state["active_problem_ref"] = active_ref
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
-                    state["active_problem_ref"] = active_ref
                 configuration_policy = job.get("configuration_policy", "off")
                 if job.get("execution_policy") == "adaptive_v1":
                     state["execution_policy"] = "adaptive_v1"
@@ -556,6 +563,7 @@ class Engine:
                         recommendation = None
                     if recommendation is not None:
                         state["configuration_profile"] = recommendation
+                model_refs.project(history, state, model_refs.aliases(refs), TOOL_MESSAGE_CHARACTER_LIMIT)
         if outcome is None:
             backend = job.get("python_backend", "docker")
             initial = self.executor.capabilities(backend=backend, environment=job.get("runtime_environment"),
@@ -640,11 +648,17 @@ class Engine:
             conn.execute("UPDATE agent_model_calls SET status='processed' WHERE id=?", (call_id,))
             try:
                 if response_deadline is None:
-                    reply, question, final = _parse_model_reply(outcome["raw"])
+                    reply, question, final, repaired = _parse_model_reply(outcome["raw"])
                 else:
-                    reply, question, final = response_deadline.run(lambda: _parse_model_reply(outcome["raw"]))
+                    reply, question, final, repaired = response_deadline.run(lambda: _parse_model_reply(outcome["raw"]))
                 try:
                     if final is not None:
+                        if repaired:
+                            update_provenance(conn, call_id, local_json_repair="latex_escape")
+                        expanded = model_refs.expand_final(final, model_refs.for_job(conn, identity))
+                        if repaired or expanded is not final:
+                            final = expanded
+                            reply["content"] = db.dump(final.model_dump(mode="json"))
                         check_final(conn, identity, final,
                                     require_verification=job.get("require_verification_for_computed_results", False))
                 finally:
@@ -668,6 +682,9 @@ class Engine:
                     details = json_diagnosis(exc)
                 return self.contract_failure(conn, job, code, details=details)
             if reply.get("tool_calls"):
+                bindings = model_refs.bind_calls(reply["tool_calls"], model_refs.for_job(conn, identity))
+                if bindings:
+                    reply["ref_bindings"] = bindings
                 db.message(conn, identity, call_id, reply)
                 if paired_comparison.proposal(reply["tool_calls"]) is not None:
                     job["pending_comparison_sha256"] = db.digest(reply["tool_calls"])
@@ -692,7 +709,12 @@ class Engine:
         backend = job.get("python_backend", "docker")
         with self.repo.connect() as conn:
             batch = next(row for row in db.messages(conn, identity) if row["id"] == job["pending_batch"])
+            bindings = batch.get("ref_bindings", {})
+            names = model_refs.for_job(conn, identity) if bindings else {}
         try:
+            if not isinstance(bindings, dict) or any(key not in names or names[key] != ref
+                                                     for key, ref in bindings.items()):
+                raise db.RefError("INVALID_REFERENCE", "پیوند نام کوتاه با رکورد این کار تغییر کرده است.")
             paired = paired_comparison.expand(job, batch["tool_calls"])
         except db.RefError as error:
             # A pair cannot share a turn with another action. Reject the entire
@@ -721,7 +743,7 @@ class Engine:
             pair = provider_call["comparison_pair"] if paired else None
             tool = provider_call["function"]["name"]
             call_id = provider_call["id"]
-            raw_args = provider_call["function"]["arguments"]
+            raw_args = model_refs.expand_arguments(tool, provider_call["function"]["arguments"], bindings)
             approval = approved_call(job, batch["id"], call_id)
             review_error = None
             if approval is not None and tool != "run_solver":
