@@ -1,0 +1,50 @@
+{
+  "tested_sha": "6851af566f0c1878f8a21ae1a1fe74be0e4c47ec",
+  "branch": "product/a2-decision-unification",
+  "modules": 160,
+  "selected": 1981,
+  "passed": 1977,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 4,
+  "skip_reasons": [
+    {
+      "test": "test_real_docker_smoke_and_egress_policy",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[timed_out]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_real_docker_stops_entire_container[cancelled]",
+      "reason": "BLOCKED: real Docker runtime unavailable (DOCKER_CLI_UNAVAILABLE)"
+    },
+    {
+      "test": "test_windows_isolated_dns_resolves_localhost_without_external_network",
+      "reason": "Windows resolver environment regression"
+    }
+  ],
+  "live_provider_deselected": 1,
+  "prior_preserved": 1960,
+  "groups": 10,
+  "live_calls": 0,
+  "status": "READY_FOR_REVIEW",
+  "preserved_results": true,
+  "fixture_checks": 46,
+  "active_versions": 4,
+  "replays": 2,
+  "replay_cases_per_pass": 15,
+  "applied": 0,
+  "stored_reports": 48,
+  "retained_selected": 31,
+  "focused_decision_tests": 74,
+  "focused_a1": 161,
+  "connection_tests": 0,
+  "real_performance_matrix": false,
+  "reviewed_sha": "e1a37edfa8bf701c81b1d0f0f08be2ac440462e8",
+  "added": 21,
+  "failed_before": 15,
+  "failed_after": 0,
+  "package_checksums": 240
+}
