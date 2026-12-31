@@ -148,7 +148,7 @@ def _boundary(conn, job, problem, fixture, trace):
     return plan, route, outcome, run
 
 
-def _check_main_verification(trace, main, run, result):
+def _check_main_verification(conn, problem, trace, main, run, result):
     """Require a verified main when checks exist, independent of additional pilot checks."""
     # _boundary permits only verification plans after main. Use those independent
     # reservations, not the presence of a (possibly deleted) verification record.
@@ -163,9 +163,18 @@ def _check_main_verification(trace, main, run, result):
         _require(outcome and outcome["binding_status"] == "BOUND" and outcome["candidate_refs"],
                  "P11_MAIN_VERIFICATION_MISMATCH")
         for ref in outcome["candidate_refs"]:
-            # result_binding retains the latest check per candidate.
-            expected[ref] = (outcome["verification_ref"], outcome["verification_sha256"])
-    _require(expected.items() <= verified.items() and any(
+            expected.setdefault(ref, []).append((outcome["verification_ref"], outcome["verification_sha256"]))
+    for ref, history in expected.items():
+        # result_binding only attests to the last check. Validate earlier links
+        # against the same candidate and run, even when the recheck is valid.
+        _require(verified.get(ref) == history[-1], "P11_MAIN_VERIFICATION_MISMATCH")
+        if len(history) > 1:
+            candidate = db.get_ref(conn, main["job_id"], ref, {"candidate"})
+            origin = db.get_ref(conn, main["job_id"], candidate["run_ref"], {"run"})
+            matching = {(v["ref"], v["sha256"]) for v, _ in binding._verified_checks(
+                conn, main["job_id"], problem, origin, candidate, trace["outcomes"])}
+            _require(set(history) <= matching, "P11_MAIN_VERIFICATION_MISMATCH")
+    _require(any(
         link["phase"] == "main" and link["plan_ref"] == main["ref"] and link["plan_sha256"] == main["sha256"]
         and link["run_ref"] == run["ref"] and link["run_sha256"] == run["sha256"]
         and link["candidate_ref"] in expected for link in links), "P11_MAIN_VERIFICATION_MISMATCH")
@@ -234,7 +243,7 @@ def _observe(conn, job, problem, policy, trace, result):
                  and not book["reserved_fe"] and not book["unknown_compute_seconds_charged"]
                  and not book["unknown_active_seconds_charged"], "P7_RESERVATION_CONFLICT")
         plan, route, outcome, run = _boundary(conn, job, problem, fixture, trace)
-        _check_main_verification(trace, plan, run, result)
+        _check_main_verification(conn, problem, trace, plan, run, result)
         row.update(plan_ref=plan["ref"], plan_sha256=plan["sha256"], run_ref=run["ref"], run_sha256=run["sha256"],
                    outcome_ref=outcome["ref"], outcome_sha256=outcome["sha256"],
                    history_sha256=run.get("progress_history_sha256"), current=_identity(plan["chosen"]),

@@ -189,3 +189,35 @@ def test_additional_check_does_not_mask_or_invalidate_main(monkeypatch, second_t
             _stopped(_observation(conn))
         else:
             assert _observation(conn)["action"] == "switch"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("candidate_sha256", "0" * 64), ("candidate_ref", "other-candidate"),
+    ("values", {"z": 4.0, "a": 0.0}), ("target_ref", "other-run"), ("problem_revision", 3),
+])
+def test_valid_recheck_cannot_hide_earlier_broken_candidate_link(monkeypatch, field, value):
+    add = db.add_ref
+
+    def wrong_link(conn, job, kind, payload, **kw):
+        if kind == "verification" and payload["invocation_id"] == "check":
+            # Both the stored record and its tool result contain the same wrong link.
+            target = payload if field in {"target_ref", "problem_revision"} else payload["candidates"][0]
+            target[field] = value
+        return add(conn, job, kind, payload, **kw)
+
+    monkeypatch.setattr(db, "add_ref", wrong_link)
+    with scenario.fixture(pilots=True) as conn:
+        first = pr.replay(conn, scenario.JOB, scenario.policy())
+        _stopped(first["execution_trace"]["progress_observation"])
+        job = db.get_job(conn, scenario.JOB)
+        model = db.get_ref(conn, scenario.JOB, job["active_problem_ref"], {"problem"})
+        candidate = next(c for c in db.refs(conn, scenario.JOB, "candidate") if c["invocation_id"] == "main")
+        reserve = scenario._reserve
+        monkeypatch.setattr(scenario, "_reserve", lambda c, _, tool: reserve(c, "second-check", tool))
+        scenario._check(conn, job, model, candidate)
+        conn.execute("PRAGMA query_only=ON")
+        facts = pr.replay(conn, scenario.JOB, scenario.policy())
+        assert facts["result_binding"]["selected"]["candidate_ref"] == candidate["ref"]
+        row = facts["execution_trace"]["progress_observation"]
+        _stopped(row)
+        assert row["reason_code"] == "P11_MAIN_VERIFICATION_MISMATCH"
