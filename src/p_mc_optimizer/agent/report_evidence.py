@@ -185,6 +185,11 @@ def _problem_matches(facts, active_ref, identity):
     workspace = facts.get("workspace") or {}
     if workspace.get("active_problem_ref") and workspace["active_problem_ref"] != problem["ref"]:
         return False
+    for saved in (*workspace.get("formulations", ()), *facts.get("records", ())):
+        if saved.get("ref") == problem["ref"] and any(
+            key in saved and saved[key] != problem.get(key) for key in ("revision", "sha256")
+        ):
+            return False
     if is_executable(problem):
         return executable_problem_sha256(problem) == problem["sha256"]
     if "schema_version" not in problem["problem"] and adaptive_binding._intact(problem):
@@ -216,11 +221,23 @@ def _direct_bound(facts, identity):
         return False
     if verification["target_ref"] != candidate["ref"] and (not run or verification["target_ref"] != run["ref"]):
         return False
+    # Some older snapshots omit the verification invocation ID or the step log.
+    if verification.get("invocation_id") and facts.get("steps"):
+        steps = [s for s in facts["steps"] if s.get("invocation_id") == verification["invocation_id"]]
+        if len(steps) != 1 or steps[0]["tool"] != "verify_solution" or steps[0]["status"] != "succeeded":
+            return False
     index = verification["candidate_refs"].index(candidate["ref"])
     if (db.digest(verification["candidates"][index]) != db.digest(check)
             or check.get("candidate_ref", candidate["ref"]) != candidate["ref"]
             or check.get("candidate_sha256", candidate["sha256"]) != candidate["sha256"]):
         return False
+    if "values" in check:
+        # The expression checker converts finite ints to floats and -0.0 to 0.0.
+        # Use numeric equality without accepting booleans or changing tolerances.
+        values, checked = candidate.get("values"), check["values"]
+        if (not isinstance(values, dict) or not isinstance(checked, dict) or values != checked
+                or not all(adaptive_binding._finite(v) for v in (*values.values(), *checked.values()))):
+            return False
     summary = verification_summary(check, candidate, run)
     if summary["validation_status"] != "passed" or not check.get("objective_values"):
         return False
@@ -258,7 +275,10 @@ def validated_report(report, *, active_problem_ref=None, job_id=None):
     identity = job_id or report["job_id"]
     if identity != report["job_id"]:
         return _unavailable(report, "PROBLEM_MISMATCH"), {}
-    if active_problem_ref and (report.get("final") or {}).get("problem_ref") not in (None, active_problem_ref):
+    final = report.get("final")
+    if final is not None and not isinstance(final, dict):
+        return _unavailable(report, "ANSWER_MISMATCH"), {}
+    if active_problem_ref and (final or {}).get("problem_ref") not in (None, active_problem_ref):
         return _unavailable(report, "PROBLEM_MISMATCH"), {}
     if not report.get("schema_version") and not any(
             key in facts for key in ("problem_ref", "records", "result_binding", "presentation")):
@@ -295,6 +315,15 @@ def validated_report(report, *, active_problem_ref=None, job_id=None):
                      else selected and _direct_bound(facts, identity))
             if not valid:
                 return _unavailable(report, "ANSWER_MISMATCH"), {}
+            if final and final.get("answer_type") == "computed_result":
+                results, checks = final.get("result_refs"), final.get("verification_refs")
+                candidate = selected["candidate"]["ref"]
+                run = (selected.get("run") or {}).get("ref")
+                if (final.get("problem_ref") != facts["problem_ref"]
+                        or not isinstance(results, list) or not isinstance(checks, list)
+                        or selected["verification_ref"] not in checks
+                        or (candidate not in results and (not run or run not in results))):
+                    return _unavailable(report, "ANSWER_MISMATCH"), {}
         if "presentation" not in facts:
             return report, selection
         # An independent damaged pilot cannot invalidate an otherwise verified main answer.
@@ -305,7 +334,16 @@ def validated_report(report, *, active_problem_ref=None, job_id=None):
         presentation = presentation_from_report(facts, report["usage"], report["termination_reason"])
         presentation.pop("comparison_counts", None)
         if selected:
-            presentation.update(verification_summary(selected["check"], selected["candidate"], selected.get("run")))
+            candidate = selected["candidate"]["ref"]
+            checked = answer_projection(facts["problem"], selected, (), (selected["candidate"],),
+                                        {candidate: selected["check"]}, report["usage"], report["termination_reason"])
+            status = checked["candidate_statuses"][0]
+            presentation.update({k: v for k, v in status.items() if k != "candidate_ref"})
+            presentation["checks_summary"] = checked["checks_summary"]
+            presentation["candidate_statuses"] = [
+                status if entry["candidate_ref"] == candidate else entry
+                for entry in presentation["candidate_statuses"]
+            ]
         if counts := selection.get("comparison_counts"):
             presentation["comparison_counts"] = counts
         return {**report, "facts": {**facts, "presentation": presentation}}, selection
