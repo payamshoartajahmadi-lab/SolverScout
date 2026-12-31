@@ -796,6 +796,10 @@ def render_adaptive_execution(facts):
     if not trace:
         return ""
     content = f'<p>سیاست اجرای کار · {_literal(trace.get("execution_policy"))}</p>'
+    if counts := (facts.get("presentation") or {}).get("comparison_counts"):
+        content += _table(("اجرای مقایسه‌ای", "روش متمایز", "پیکربندی متمایز"),
+                          [tuple(_literal(counts[key]) for key in
+                                 ("executions", "distinct_methods", "distinct_configurations"))])
     if trace.get("progress_observation"):
         content += _progress_section(facts)
         content += "<h3>مراحل و مصرف ثبت‌شدهٔ کار</h3>"

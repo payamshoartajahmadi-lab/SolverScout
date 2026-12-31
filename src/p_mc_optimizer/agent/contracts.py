@@ -130,7 +130,7 @@ class RunSolver(ProblemInput):
         None, description="Exact config_id returned with this Catalog solver by list_capabilities."
     )
     profile_ref: Ref | None = Field(
-        None, description="Optional explicit attribution to the same problem revision's profile recommendation. Also pass its exact solver_id and config_id."
+        None, description="Optional attribution to this revision's profile recommendation. Pass its matching card_ref or exact solver_id and config_id."
     )
     parameters: dict[str, bool | int | float | str | list[float] | None] = Field(default_factory=dict, max_length=50)
     seed: Seed | None = None
@@ -188,10 +188,11 @@ For executable models with registered routing.tsp_cycle.v1 or scheduling.job_sho
 otherwise use the returned problem_ref in run_python. Follow the solve with verify_solution."""),
     "run_solver": (RunSolver, "Run an eligible registered numerical solver against the active immutable problem. "
                    "For OR-Tools routing/job-shop use the registered executable problem_ref. "
-                   "For a Catalog solver, copy solver_id and config_id from the same list_capabilities row."),
+                   "Pass problem_ref and card_ref from one eligible list_capabilities row, or use solver_id "
+                   "and the exact config_id for a Catalog configuration."),
     "profile_problem": (ProfileProblem, "Optionally profile the active registered expression problem before solving. "
-                        "A new analysis can use 500 objective evaluations. Reuse its profile_ref and explicit solver_id "
-                        "and config_id if you choose its recommended adjustment. Direct or exact solves may skip this tool."),
+                        "A new analysis can use 500 objective evaluations. Reuse its profile_ref and matching "
+                        "card_ref or exact solver_id and config_id if you choose its adjustment. Direct solves may skip this."),
     "run_python": (RunPython, """Run Python in the configured backend. Use the same alias in input_artifact_refs,
 inside Python, and in proposed_problem.data_refs. Example for input_artifact_refs=["input_1"]:
 import os, runpy
@@ -222,6 +223,18 @@ def tool_definitions(*, configuration_policy="off", execution_policy="off", fixe
         if name == "profile_problem" and configuration_policy == "off":
             continue
         schema = contract.model_json_schema()
+        if name == "run_solver":
+            # The model may send a short reference. Only canonical IDs reach RunSolver.
+            schema["required"].remove("solver_id")
+            if not schema["required"]:
+                del schema["required"]
+            card = {"type": "string", "pattern": "^card_[0-9a-f]{20}$"}
+            schema["properties"]["card_ref"] = {
+                **card, "description": "Use with the active problem_ref instead of copying solver_id/config_id."
+            }
+            schema["$defs"]["AdaptiveStage"]["properties"]["peer_card_ref"] = {
+                **card, "description": "Exact other Catalog card for phase comparison instead of peer_solver_id/peer_config_id."
+            }
         if name == "run_solver" and configuration_policy == "off":
             schema["properties"].pop("profile_ref", None)
         if name == "run_solver" and (execution_policy != "adaptive_v1" or fixed_method_requested):

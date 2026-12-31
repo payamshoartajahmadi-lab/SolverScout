@@ -23,6 +23,7 @@ from .context import bounded_context
 from .contracts import AskUser, Budget, Final, ProfileProblem, RunSolver, ToolResult, ToolUsage, tool_definitions
 from .feedback import json_diagnosis
 from .graph import build_graph
+from .method_cards import resolve_arguments as resolve_card_arguments
 from .model_usage import model_counts, update_provenance
 from .problems import Tolerances
 from .problems.executable import is_executable
@@ -114,9 +115,16 @@ class Engine:
         with self.repo.connect() as conn:
             return db.get_job(conn, identity)
 
-    def create(self, payload, session):
+    def create(self, payload, session, *, idempotency_key=None):
         from .sources import freeze_policy
 
+        if idempotency_key is not None:
+            key = db.digest([session, idempotency_key])
+            request_hash = db.digest(payload.model_dump(mode="json"))
+            # A lost response must be replayable even after the profile or files change.
+            with self.repo.connect() as conn:
+                if prior := db.submitted_job(conn, key, request_hash):
+                    return prior
         budget = Budget.model_validate(payload.budget_overrides)
         profile = self.gateway.agent_profile(payload.provider_profile_id)
         source_policy = freeze_policy(self.search_settings, payload.source_policy_id,
@@ -147,6 +155,11 @@ class Engine:
         if payload.fixed_method_requested:
             job["fixed_method_requested"] = True
         with self.repo.transaction() as conn:
+            # BEGIN IMMEDIATE serializes competing first submissions, including their uploads.
+            if idempotency_key is not None:
+                if prior := db.submitted_job(conn, key, request_hash):
+                    return prior
+                db.record_submission(conn, key, request_hash, identity)
             conn.execute("INSERT INTO agent_jobs VALUES(?,?,?)", (identity, job["status"], db.dump(job)))
             total = 0
             for ref in payload.upload_refs:
@@ -389,59 +402,30 @@ class Engine:
             return "stop"
         return "tools" if job["pending_batch"] else "model"
 
-    def usage(self, conn, job):
+    def usage(self, conn, job, *, book=None):
         identity = job["job_id"]
+        if book is None:
+            book = adaptive_execution.ledger(conn, job, include_usage=True)
         calls = [dict(row) for row in conn.execute(
             "SELECT status,metadata FROM agent_model_calls WHERE job=?", (identity,))]
-        invocations = [dict(row) for row in conn.execute(
-            "SELECT id,tool,status,reserved,result FROM agent_invocations WHERE job=?", (identity,))]
-        recorded_tools = [(row["tool"], json.loads(row["result"])["usage"]) for row in invocations if row["result"]]
-        tools = [usage for _, usage in recorded_tools]
         tokens = [json.loads(row["metadata"]).get("usage") or {} for row in calls]
-        unmetered = sum(x["evaluation_accounting"] in {"unmetered", "partial"} for x in tools)
-        unresolved = sum(x["status"] in {"reserved", "outcome_unknown"} and x["tool"] in COMPUTE for x in invocations)
-        fe = [x["objective_evaluations"] for x in tools if x["objective_evaluations"] is not None]
-        profile_usage = {}
-        if job.get("configuration_policy") == ela.POLICY:
-            ticket = job.get("profile_sampling") or {}
-            reserved = next((x for x in invocations if x["id"] == ticket.get("invocation_id")
-                             and x["status"] in {"reserved", "outcome_unknown"}), None)
-            known_open = ticket.get("known_started", 0) if reserved and not reserved["result"] else 0
-            fe.append(known_open)
-            profile_usage = {
-                "known_profile_objective_evaluations": known_open + sum(x["objective_evaluations"] or 0
-                    for name, x in recorded_tools if name == ela.TOOL),
-                "known_verification_objective_evaluations": sum(x["objective_evaluations"] or 0
-                    for name, x in recorded_tools if name == "verify_solution"),
-                "unknown_profile_objective_evaluations": (
-                    ela.PROFILE_FE - ticket.get("known_started", 0)
-                    if reserved and reserved["status"] == "outcome_unknown" else ticket.get("unknown_charged", 0)
-                ),
-            }
         provenance = model_counts(calls)
         provenance["replay_model_calls"] += conn.execute(
             "SELECT count(*) FROM agent_events WHERE job=? AND json_extract(payload, '$.type')='model_replayed'",
             (identity,),
         ).fetchone()[0]
-        return {"model_calls": len(calls), **provenance, "tool_invocations": len(invocations),
+        return {"model_calls": book["model_used"], **provenance, "tool_invocations": book["tool_used"],
                 "unadmitted_tool_calls": conn.execute("SELECT count(*) FROM agent_unadmitted WHERE job=?", (identity,)).fetchone()[0],
-                "search_invocations": sum(x["tool"] == "search_sources" for x in invocations),
-                "python_invocations": sum(x["tool"] == "run_python" for x in invocations),
-                "fresh_documents": job["fresh_documents"], "active_seconds": job["active_seconds"],
-                "compute_seconds": sum(x["compute_seconds"] for x in tools),
-                "cleanup_seconds": sum(x["cleanup_seconds"] for x in tools),
-                "reserved_compute_seconds": sum(x["reserved"] for x in invocations),
-                "known_objective_evaluations": sum(fe),
-                "known_solver_objective_evaluations": sum(x["objective_evaluations"] or 0
-                                                         for name, x in recorded_tools if name == "run_solver"),
-                "unknown_active_seconds_charged": job.get("unknown_active_seconds_charged", 0.),
-                "unknown_compute_seconds_charged": job.get("unknown_compute_seconds_charged", 0.),
-                "evaluation_coverage": "partial" if unmetered or unresolved else "complete" if fe else "not_applicable",
-                "unmetered_compute_calls": unmetered, "unknown_compute_calls": unresolved,
+                "fresh_documents": job.get("fresh_documents", 0), "active_seconds": job.get("active_seconds", 0.),
+                "compute_seconds": book["compute_seconds"], "reserved_compute_seconds": book["reserved_seconds"],
+                "known_objective_evaluations": book["known_fe"],
+                "unknown_active_seconds_charged": book["unknown_active_seconds_charged"],
+                "unknown_compute_seconds_charged": book["unknown_compute_seconds_charged"],
+                "unknown_compute_calls": len(book["unresolved"]), **book["usage"],
                 "known_input_tokens": sum(x.get("prompt_tokens") or 0 for x in tokens),
                 "known_output_tokens": sum(x.get("completion_tokens") or 0 for x in tokens),
                 "unknown_token_calls": sum(x.get("prompt_tokens") is None or x.get("completion_tokens") is None for x in tokens),
-                "cost": None, **profile_usage}
+                "cost": None}
 
     def finish(self, conn, job, status, reason, final=None):
         from .report import snapshot
@@ -487,8 +471,9 @@ class Engine:
                 call_id, outcome = prior["id"], json.loads(prior["response"])
             else:
                 call_id, outcome = db.new_id(), None
-            usage = self.usage(conn, job)
-            remaining = job["budget"]["active_seconds"] - job["active_seconds"] - job.get("unknown_active_seconds_charged", 0.)
+            book = adaptive_execution.ledger(conn, job, include_usage=True)
+            usage = self.usage(conn, job, book=book)
+            remaining = book["free_active_seconds"]
             if not prior and (remaining <= 0 or usage["model_calls"] >= job["budget"]["model_calls"]):
                 self.finish(conn, job, "completed", "budget_exhausted")
                 return "stop"
@@ -523,10 +508,10 @@ class Engine:
                          "input_files": [db.file_metadata(r) for r in db.file_refs(conn, identity, records=refs)],
                          "latest_problem": latest_problem, "remaining": {
                     key: max(0, job["budget"][key] - usage[key]) for key in
-                    ("model_calls", "tool_invocations", "search_invocations", "fresh_documents", "python_invocations",
-                     "compute_seconds", "active_seconds")},
+                    ("model_calls", "tool_invocations", "search_invocations", "fresh_documents", "python_invocations")},
                     "source_ids": job["source_policy"].get("source_ids"),
                     "base_seed": job["base_seed"]}
+                state["remaining"].update(adaptive_execution.remaining_budget(book, job["budget"]))
                 if job.get("review_formulation"):
                     state["review_formulation"] = True
                 configuration_policy = job.get("configuration_policy", "off")
@@ -539,21 +524,8 @@ class Engine:
                     if (state["adaptive_execution"].get("stages")
                             and state["remaining"]["model_calls"] <= 1):
                         state["final_response_reserved"] = True
-                fe_limit = job["budget"]["objective_evaluations"]
-                if fe_limit is not None or configuration_policy == ela.POLICY:
-                    state["remaining"]["objective_evaluations"] = (
-                        max(0, fe_limit - usage["known_objective_evaluations"]
-                            - usage.get("unknown_profile_objective_evaluations", 0)) if fe_limit is not None else None
-                    )
                 if configuration_policy == ela.POLICY:
                     state["configuration_policy"] = configuration_policy
-                    state["remaining"]["compute_seconds"] = max(
-                        0, state["remaining"]["compute_seconds"] - usage["reserved_compute_seconds"]
-                        - usage["unknown_compute_seconds_charged"],
-                    )
-                    state["remaining"]["active_seconds"] = max(
-                        0, state["remaining"]["active_seconds"] - usage["unknown_active_seconds_charged"],
-                    )
                     try:
                         recommendation = ela.current_summary(conn, job)
                     except db.RefError:
@@ -698,7 +670,7 @@ class Engine:
             raw_args = provider_call["function"]["arguments"]
             approval = approved_call(job, batch["id"], call_id)
             review_error = None
-            if approval is not None:
+            if approval is not None and tool != "run_solver":
                 try:
                     validate_reviewed_call(approval, tool, raw_args)
                 except db.RefError as error:
@@ -720,9 +692,18 @@ class Engine:
                     continue
                 if old_unadmitted:
                     continue
-                usage = self.usage(conn, job)
+                if tool == "run_solver":
+                    try:
+                        raw_args = resolve_card_arguments(conn, job, raw_args, self.executor)
+                        if approval is not None:
+                            validate_reviewed_call(approval, tool, raw_args)
+                    except db.RefError as error:
+                        review_error = error
+                book = adaptive_execution.ledger(conn, job, include_usage=True)
+                usage = self.usage(conn, job, book=book)
                 budget = job["budget"]
-                active = budget["active_seconds"] - job["active_seconds"] - job.get("unknown_active_seconds_charged", 0.)
+                active = book["free_active_seconds"]
+                available = adaptive_execution.tool_budget(book, budget, {"tool": tool})
                 protected = adaptive_execution.protected_actions(conn, job)
                 reason = None
                 if usage["unknown_compute_calls"]:
@@ -773,11 +754,6 @@ class Engine:
                         review_error = exc
                         reason = getattr(exc, "code", "INVALID_TOOL_ARGUMENTS")
                 if tool in COMPUTE and profile_reuse is None and reason is None:
-                    reserve = (budget["compute_seconds"] - usage["compute_seconds"] - usage["reserved_compute_seconds"]
-                               - usage["unknown_compute_seconds_charged"])
-                    if tool != "verify_solution" and not conn.execute(
-                            "SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (identity,)).fetchone():
-                        reserve -= budget["verification_reserve_seconds"]
                     try:
                         compute_args = strict_json_loads(raw_args, limit=2 * 1024 * 1024)
                         requested = compute_args.get("time_limit_seconds", 30)
@@ -788,17 +764,19 @@ class Engine:
                             executable_verification = is_executable(problem)
                     except (ValueError, AttributeError):
                         requested = 30
-                    reserve = max(0, min(reserve, active, requested, budget["per_tool_seconds"]))
+                    reserve = min(available["compute_seconds"], requested)
+                    exhausted = ("P7_BUDGET_EXHAUSTED" if tool == "run_solver" and
+                                 job.get("execution_policy") == "adaptive_v1" and
+                                 isinstance(compute_args, dict) and compute_args.get("adaptive_stage")
+                                 else "BUDGET_EXHAUSTED")
                     if reserve <= 0:
-                        reason = "BUDGET_EXHAUSTED"
+                        reason = exhausted
                     if budget["objective_evaluations"] is not None:
                         if tool == "run_python" or executable_verification or usage["evaluation_coverage"] == "partial":
                             reason = "BUDGET_POLICY_INCOMPATIBLE"
-                        elif usage["known_objective_evaluations"] >= budget["objective_evaluations"]:
-                            reason = "BUDGET_EXHAUSTED"
-                        elif tool == ela.TOOL and (
-                            budget["objective_evaluations"] - usage["known_objective_evaluations"] < ela.MIN_FE_WITH_SOLVE
-                        ):
+                        elif available["objective_evaluations"] <= 0:
+                            reason = exhausted
+                        elif tool == ela.TOOL and available["objective_evaluations"] < ela.MIN_FE_WITH_SOLVE:
                             review_error = db.RefError(
                                 "PROFILE_EVALUATION_BUDGET_REQUIRED",
                                 "برای تحلیل، یک حل و بررسی مستقل دست‌کم ۱۰۰۱ ارزیابی باقی‌مانده لازم است.",
@@ -898,9 +876,7 @@ class Engine:
                                 pass
                         from .routing import classify_problem
                         classification = classify_problem(record, requirement=(record or {}).get("routing_requirement", "auto"))
-                        remaining = {"objective_evaluations": (None if budget["objective_evaluations"] is None else
-                                     max(0, budget["objective_evaluations"] - usage["known_objective_evaluations"])),
-                                     "compute_seconds": reserve, "active_seconds": active}
+                        remaining = {**available, "compute_seconds": reserve}
                         selector_observation.record_decision(conn, job, self.repo.data_dir, self.executor.artifact_path, record,
                                                         classification=classification,
                                                         decision="rejected", proposed={"solver_id": recorded_args.get("solver_id") or tool,
@@ -933,8 +909,8 @@ class Engine:
                         "catalog_configuration": catalog_configuration}
                 if profile_association is not None:
                     call["profile_association"] = profile_association
-                if budget["objective_evaluations"] is not None:
-                    call["fe_remaining"] = budget["objective_evaluations"] - usage["known_objective_evaluations"]
+                if available["objective_evaluations"] is not None:
+                    call["fe_remaining"] = available["objective_evaluations"]
                 try:
                     if self.campaign_tool_guard:
                         parsed = strict_json_loads(raw_args, limit=2 * 1024 * 1024)
@@ -1062,9 +1038,12 @@ class Engine:
             conn.execute("BEGIN")
             job = db.get_job(conn, identity)
             facts = (job.get("report") or {}).get("facts", {})
-            workspace = facts.get("workspace") or workspace_snapshot(
-                conn, job, active_problem_ref=facts.get("problem_ref"),
-            )
+            workspace = facts.get("workspace")
+            active = job.get("active_problem_ref")
+            if not workspace or (active and (active != facts.get("problem_ref")
+                                             or active != workspace.get("active_problem_ref"))):
+                workspace = workspace_snapshot(conn, job, active_problem_ref=(active or facts.get("problem_ref"))
+                                               if facts else None)
             visible = []
             for item in db.messages(conn, identity):
                 if item["role"] == "tool" or "tool_calls" in item:

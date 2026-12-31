@@ -15,7 +15,7 @@ from p_mc_optimizer.agent.report_sections import (
 from p_mc_optimizer.agent.feedback import response_outcome
 from p_mc_optimizer.agent.workspace_read import (
     EVALUATION_LABELS, METHOD_ORIGINS, SOLVE_PROVENANCE_LABELS, USAGE_LABELS, display_usage, presentation_from_report,
-    registered_method_metadata,
+    registered_method_metadata, report_view,
 )
 
 
@@ -379,6 +379,7 @@ def usage_view(usage):
 
 
 def answer_view(report):
+    report = report_view(report)
     facts = report["facts"]
     selected = facts.get("selected")
     presentation = presentation_from_report(facts, report["usage"], report["termination_reason"])

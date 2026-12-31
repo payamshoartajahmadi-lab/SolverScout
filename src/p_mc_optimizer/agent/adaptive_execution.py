@@ -11,6 +11,7 @@ from p_mc_optimizer.catalog.budget_policy import POLICY_DEFINITION as CATALOG_BU
 from p_mc_optimizer.selector import POLICY_SHA256 as SELECTOR_SHA256, POLICY_VERSION as SELECTOR_VERSION
 
 from . import configuration_profile as ela, storage as db
+from .contracts import Budget
 from .problems.scipy_solver import LP, MILP, SLSQP, SLSQPParameters
 
 POLICY = {
@@ -124,7 +125,10 @@ def _usage(row):
     return known, bool(complete), usage, data, result
 
 
-def ledger(conn, job, *, current_id=None, after=False):
+_DEFAULT_BUDGET = Budget().model_dump()
+
+
+def ledger(conn, job, *, current_id=None, after=False, include_usage=False):
     """Read charges and live reservations once, directly from agent_invocations."""
     identity = job["job_id"]
     rows = conn.execute("SELECT * FROM agent_invocations WHERE job=? ORDER BY rowid", (identity,)).fetchall()
@@ -134,16 +138,41 @@ def ledger(conn, job, *, current_id=None, after=False):
     unknown_unbounded = False
     unresolved = []
     phases = {}
+    ticket = job.get("profile_sampling") or {}
+    stats = {"search_invocations": 0, "python_invocations": 0, "cleanup_seconds": 0.,
+             "known_solver_objective_evaluations": 0, "known_verification_objective_evaluations": 0,
+             "known_profile_objective_evaluations": 0,
+             "unknown_profile_objective_evaluations": ticket.get("unknown_charged", 0),
+             "unmetered_compute_calls": 0}
+    has_count = False
     for row in rows:
         if row["id"] == current_id and not after:
             continue
-        plan = _plan_of(conn, identity, row)
+        try:
+            plan = _plan_of(conn, identity, row)
+        except db.RefError:
+            if not include_usage:
+                raise
+            # Reporting must still account for spent work after a broken binding.
+            plan = None
+            incomplete = unknown_unbounded = True
         count, complete, usage, _, result = _usage(row)
         if row["tool"] == ela.TOOL and row["status"] in {"reserved", "outcome_unknown"} and result is None:
-            ticket = job.get("profile_sampling") or {}
             open_count = ticket.get("known_started")
             if ticket.get("invocation_id") == row["id"] and _count(open_count):
                 count = open_count
+        if include_usage:
+            has_count |= _count(usage.get("objective_evaluations"))
+            stats["cleanup_seconds"] += usage.get("cleanup_seconds", 0.)
+            stats["unmetered_compute_calls"] += usage.get("evaluation_accounting") in {"partial", "unmetered"}
+            stats["search_invocations"] += row["tool"] == "search_sources"
+            stats["python_invocations"] += row["tool"] == "run_python"
+            if row["tool"] == "run_solver":
+                stats["known_solver_objective_evaluations"] += count
+            elif row["tool"] == "verify_solution":
+                stats["known_verification_objective_evaluations"] += count
+            elif row["tool"] == ela.TOOL:
+                stats["known_profile_objective_evaluations"] += count
         known += count
         spent = usage.get("compute_seconds", 0)
         if not _number(spent):
@@ -151,10 +180,17 @@ def ledger(conn, job, *, current_id=None, after=False):
         else:
             compute += spent
         quota = plan.get("quota") if plan else None
+        if plan is None and row["tool"] == ela.TOOL and ticket.get("invocation_id") == row["id"]:
+            quota = ela.PROFILE_FE
         if row["tool"] in COMPUTE:
             if (plan is not None and row["status"] not in {"reserved", "outcome_unknown"}
                     and row["id"] != current_id):
-                outcome = _latest_outcome(conn, identity, plan)
+                try:
+                    outcome = _latest_outcome(conn, identity, plan)
+                except db.RefError:
+                    if not include_usage:
+                        raise
+                    outcome = None
                 if outcome is None or outcome.get("settled") is not True:
                     complete = False
             if row["status"] == "reserved":
@@ -169,7 +205,10 @@ def ledger(conn, job, *, current_id=None, after=False):
                 if row["status"] == "outcome_unknown":
                     unresolved.append(row["id"])
                 if _count(quota):
-                    unknown_fe += max(0, quota - count)
+                    unknown = max(0, quota - count)
+                    unknown_fe += unknown
+                    if row["tool"] == ela.TOOL and row["id"] == ticket.get("invocation_id"):
+                        stats["unknown_profile_objective_evaluations"] = unknown
                 else:
                     unknown_unbounded = True
             if row["status"] in {"reserved", "outcome_unknown"}:
@@ -186,7 +225,7 @@ def ledger(conn, job, *, current_id=None, after=False):
         bucket["known_fe"] += count
         bucket["compute_seconds"] += spent if _number(spent) else 0
         bucket["invocations"] += 1
-    budget = job["budget"]
+    budget = {**_DEFAULT_BUDGET, **job.get("budget", {})}
     calls = conn.execute("SELECT count(*) FROM agent_model_calls WHERE job=?", (identity,)).fetchone()[0]
     unknown_seconds = job.get("unknown_compute_seconds_charged", 0.)
     unknown_active = job.get("unknown_active_seconds_charged", 0.)
@@ -194,10 +233,10 @@ def ledger(conn, job, *, current_id=None, after=False):
     total_fe = budget["objective_evaluations"]
     remaining_fe = None if total_fe is None else free_evaluations(total_fe, known, reserved_fe, 0, unknown_fe)
     free_compute_seconds = total_seconds - compute - reserved_seconds - unknown_seconds
-    free_active_seconds = budget["active_seconds"] - job["active_seconds"] - unknown_active - reserved_active_seconds
+    free_active_seconds = budget["active_seconds"] - job.get("active_seconds", 0.) - unknown_active - reserved_active_seconds
     remaining_seconds = min(free_compute_seconds, free_active_seconds)
     profile_count = sum(phases.get(phase, {}).get("known_fe", 0) for phase in ("profile", ela.TOOL))
-    return {"known_fe": known, "reserved_fe": reserved_fe, "unknown_fe_charged": unknown_fe, "unknown_fe_unbounded": unknown_unbounded,
+    book = {"known_fe": known, "reserved_fe": reserved_fe, "unknown_fe_charged": unknown_fe, "unknown_fe_unbounded": unknown_unbounded,
             "total_fe": known if not incomplete and not unresolved else None,
             "fe_limit": total_fe, "free_fe": remaining_fe, "coverage": "partial" if incomplete or unresolved else "complete",
             "compute_seconds": compute, "reserved_seconds": reserved_seconds, "reserved_active_seconds": reserved_active_seconds,
@@ -210,6 +249,52 @@ def ledger(conn, job, *, current_id=None, after=False):
             "tool_used": len(rows), "tool_limit": budget["tool_invocations"], "tools_remaining": budget["tool_invocations"] - len(rows),
             "model_used": calls, "model_limit": budget["model_calls"], "models_remaining": budget["model_calls"] - calls,
             "unresolved": unresolved, "phases": phases}
+    if include_usage:
+        if job.get("configuration_policy") != ela.POLICY:
+            for key in ("known_profile_objective_evaluations", "known_verification_objective_evaluations",
+                        "unknown_profile_objective_evaluations"):
+                del stats[key]
+        if book["coverage"] == "complete" and not has_count:
+            stats["evaluation_coverage"] = "not_applicable"
+        else:
+            stats["evaluation_coverage"] = book["coverage"]
+        book["usage"] = stats
+    return book
+
+
+def remaining_budget(book, budget):
+    """Job balances and the portion spendable on a new solve before a fresh check."""
+    budget = {**_DEFAULT_BUDGET, **budget}
+    fe = None if book["free_fe"] is None else max(0, book["free_fe"])
+    solver_fe = None if fe is None else max(0, fe - 1)
+    if fe is not None and book["coverage"] == "partial":
+        solver_fe = 0
+    return {"objective_evaluations": fe, "evaluation_coverage": book["coverage"],
+            "compute_seconds": max(0., book["free_compute_seconds"]),
+            "active_seconds": max(0., book["free_active_seconds"]),
+            "solver_objective_evaluations": solver_fe,
+            "solver_seconds": max(0., min(book["free_seconds"] - budget["verification_reserve_seconds"],
+                                          budget["per_tool_seconds"]))}
+
+
+def tool_budget(book, budget, call):
+    """Apply tool-local limits *after* withholding the job's independent check."""
+    available = remaining_budget(book, budget)
+    tool = call.get("tool")
+    seconds = available["solver_seconds"]
+    if tool == "verify_solution":
+        seconds = max(0., min(book["free_seconds"], budget.get("per_tool_seconds", _DEFAULT_BUDGET["per_tool_seconds"])))
+    if tool in COMPUTE:
+        seconds = min(seconds, call.get("timeout", seconds))
+    fe = available["solver_objective_evaluations" if tool == "run_solver" else "objective_evaluations"]
+    requested = call.get("fe_remaining")
+    if requested is not None:
+        fe = requested if fe is None else min(fe, requested)
+    result = {"objective_evaluations": fe, "compute_seconds": seconds, "active_seconds": available["active_seconds"],
+            "evaluation_coverage": available["evaluation_coverage"]}
+    if tool == "list_capabilities":
+        result["solver_objective_evaluations"] = available["solver_objective_evaluations"]
+    return result
 
 
 def _plans(conn, job_id):

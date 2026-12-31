@@ -56,9 +56,11 @@ def agent_router(engine):
         return {"artifact_ref": ref, "name": name, "bytes": len(body), "sha256": digest}
 
     @router.post("/jobs", status_code=202)
-    def create(payload: CreateJob, session: SESS):
+    def create(payload: CreateJob, session: SESS,
+               idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key",
+                                                             pattern=r"^[!-~]{1,200}$")] = None):
         try:
-            identity = engine.create(payload, sha256(session.encode()).hexdigest())
+            identity = engine.create(payload, sha256(session.encode()).hexdigest(), idempotency_key=idempotency_key)
         except ValidationError:
             raise ApiError(422, "INVALID_AGENT_BUDGET", "سقف‌های کار با سیاست عامل سازگار نیستند.") from None
         except ValueError as exc:
@@ -114,7 +116,8 @@ def agent_router(engine):
                 validate_history(engine.executor, job, db.refs(conn, identity, "source"), for_model=False)
             except db.RefError as error:
                 raise ApiError(409, error.code, error.message_fa) from error
-            return {k: job["report"][k] for k in ("job_id", "answer_markdown", "narrative_origin")}
+            view = report_view(job["report"], active_problem_ref=job.get("active_problem_ref"), job_id=identity)
+            return {k: view[k] for k in ("job_id", "answer_markdown", "narrative_origin")}
 
     @router.get("/jobs/{identity}/report")
     def report(identity: str, format: Literal["json", "html", "markdown"] = "json"):
@@ -126,6 +129,7 @@ def agent_router(engine):
                 raise db.invalid_state("هنوز گزارش ذخیره نشده است.")
             from p_mc_optimizer.agent.knowledge import export_report
             value = export_report(engine.executor, job, db.refs(conn, identity, "source"), value)
+            value = report_view(value, active_problem_ref=job.get("active_problem_ref"), job_id=identity)
             if format == "html":
                 facts = value["facts"]
                 if "workspace" not in facts:
@@ -135,7 +139,7 @@ def agent_router(engine):
                 return HTMLResponse(report_html(value))
         if format == "markdown":
             return PlainTextResponse(report_markdown(value), media_type="text/markdown")
-        return report_view(value)
+        return value
 
     @router.get("/settings/compute", response_model=ComputeSettings)
     def compute_settings():

@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 import streamlit as st
 
+from p_mc_optimizer.agent.contracts import CreateJob
 from p_mc_optimizer.agent.report import report_html, report_markdown
 from p_mc_optimizer.ui.agent_views import (
     JOB_STATUS, TERMINATION, answer_view, event_rows, explanation_view, formulation_view, label_value, number,
@@ -125,19 +126,48 @@ def _fill_sample(widget_key):
     st.session_state[widget_key] = EXAMPLE
 
 
-def _submit(attempt, problem, files, options, *, on_created=None):
+def _research_choices(draft):
+    search = st.checkbox("پژوهش از منابع مجاز در صورت نیاز", value=True, key=f"research-{draft}",
+                         help="با خاموش کردن پژوهش، دریافت وب و استفاده از نسخهٔ قدیمی هم غیرفعال می‌شوند.")
+    web = st.checkbox("دریافت تازه از وب در محدودهٔ منابع مجاز", key=f"web-{draft}")
+    stale = st.checkbox("استفاده از نسخهٔ ذخیره‌شدهٔ قدیمی با ذکر تاریخ", key=f"stale-{draft}")
+    return {"search": search, "web": web, "stale": stale}
+
+
+def _solve_request(message, *, review, search, web, stale, profile=False, adaptive=False, fixed=False,
+                   fe_limit=None, compute_limit=None, conditional_limit=None):
+    """One sparse CreateJob request for both screens. Only automatic mode has a conditional cap."""
+    limits = {key: int(value) for key, value in (
+        ("objective_evaluations", fe_limit), ("compute_seconds", compute_limit),
+    ) if value is not None}
+    automatic = conditional_limit is not None
+    job = CreateJob(
+        message=message, review_formulation=review, search_allowed=search,
+        web_allowed=search and web, allow_stale_sources=search and stale,
+        configuration_policy="ela_de_v1" if automatic or profile else "off",
+        execution_policy="adaptive_v1" if automatic or adaptive else "off",
+        fixed_method_requested=fixed, adaptive_evaluation_limit=conditional_limit, budget_overrides=limits,
+    )
+    return {**job.model_dump(mode="json", exclude_defaults=True), "review_formulation": review}
+
+
+def _submit(attempt, draft, problem, files, *, on_created=None, **options):
     if not problem.strip():
         st.error("متن مسئله را وارد کنید.")
+        return
+    if len(files) > 20:
+        st.error("حداکثر ۲۰ فایل را می‌توانید به یک مسئله اضافه کنید.")
         return
     prefix = "assistant-draft" if on_created else "agent-draft"
     if st.session_state.get(f"{prefix}-submitting") or (not on_created and _selected_job()):
         return
     session = st.session_state.setdefault("agent-session", str(uuid4()))
+    request = _solve_request(problem, **options)
     contents = [(file.name, file.getvalue()) for file in files]
-    signature = [(name, sha256(body).hexdigest()) for name, body in contents]
+    signature = (draft, request, [(name, sha256(body).hexdigest()) for name, body in contents])
     cache = st.session_state.get(f"{prefix}-uploads") or {}
     if cache.get("signature") != signature:
-        cache = {"signature": signature, "refs": []}
+        cache = {"signature": signature, "refs": [], "key": str(uuid4())}
         st.session_state[f"{prefix}-uploads"] = cache
     st.session_state[f"{prefix}-submitting"] = True
     try:
@@ -146,8 +176,8 @@ def _submit(attempt, problem, files, options, *, on_created=None):
             if not uploaded:
                 return
             cache["refs"].append(uploaded["artifact_ref"])
-        created = attempt("POST", "/agent/jobs",
-                          {"message": problem, "upload_refs": cache["refs"], **options}, agent_session=session)
+        created = attempt("POST", "/agent/jobs", {**request, "upload_refs": list(cache["refs"])},
+                          agent_session=session, idempotency_key=cache["key"])
         if created:
             (on_created or _select_job)(created["job_id"])
             st.session_state[f"{prefix}-id"] = str(uuid4())
@@ -190,21 +220,10 @@ def _draft(attempt):
                 compute_limit = st.number_input("سقف کل زمان محاسبه (ثانیه)", min_value=11, max_value=1800,
                                                 value=None, step=1,
                                                 help="مقدار خالی از سقف زمانی استاندارد کار استفاده می‌کند.")
-                search = st.checkbox("پژوهش از منابع مجاز در صورت نیاز", value=True)
-                web = st.checkbox("دریافت تازه از وب در محدودهٔ منابع مجاز")
-                stale = st.checkbox("استفاده از نسخهٔ ذخیره‌شدهٔ قدیمی با ذکر تاریخ")
+                research = _research_choices(draft)
             if st.form_submit_button("شروع حل", type="primary", icon=":material/play_arrow:", width="stretch"):
-                overrides = {}
-                if fe_limit is not None:
-                    overrides["objective_evaluations"] = int(fe_limit)
-                if compute_limit is not None:
-                    overrides["compute_seconds"] = int(compute_limit)
-                _submit(attempt, problem, files, {"search_allowed": search, "web_allowed": web,
-                        "allow_stale_sources": stale, "review_formulation": review,
-                        **({"configuration_policy": "ela_de_v1"} if adaptive else {}),
-                        **({"execution_policy": "adaptive_v1"} if adaptive_execution else {}),
-                        **({"fixed_method_requested": True} if fixed_method else {}),
-                        **({"budget_overrides": overrides} if overrides else {})})
+                _submit(attempt, draft, problem, files, review=review, profile=adaptive, adaptive=adaptive_execution,
+                        fixed=fixed_method, fe_limit=fe_limit, compute_limit=compute_limit, **research)
 
 
 def _header(title, *, status=None, model=None, usage=None):

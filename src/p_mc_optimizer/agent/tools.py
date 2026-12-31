@@ -13,6 +13,7 @@ from .capabilities import LIBRARIES, capability_card, environment_snapshot, publ
 from .compute import executable_runtime
 from .compute.settings import load_compute_settings, runner_for
 from .contracts import TOOLS, ToolResult, ToolUsage
+from .method_cards import card_refs
 from . import configuration_profile as ela
 from .formulations import (
     automatic_budget_applies, register_problem, registered_files, require_active_problem, require_solver_representation,
@@ -54,7 +55,7 @@ def argument_error(tool, error, *, repair_hint=None):
 
 
 def compact_capability_card(card):
-    fields = ("id", "kind", "available", "reason_code", "config_id", "catalog_hash", "is_default",
+    fields = ("id", "kind", "available", "reason_code", "card_ref", "config_id", "catalog_hash", "is_default",
               "configuration_status", "installed_version", "version", "evaluation_accounting",
               "pilot_500_compatible", "qualification_sha256", "certificate_hash")
     compact = {key: card[key] for key in fields if key in card}
@@ -257,30 +258,8 @@ class ToolExecutor:
 
     def remaining_budget(self, conn, job, call=None):
         call = call or {}
-        budget = job.get("budget", {})
-        fe_limit = budget.get("objective_evaluations")
-        rows = [json.loads(row["result"])["usage"] for row in conn.execute(
-            "SELECT result FROM agent_invocations WHERE job=? AND result IS NOT NULL", (job["job_id"],))]
-        reserved, = conn.execute("SELECT COALESCE(SUM(reserved),0) FROM agent_invocations WHERE job=? AND id!=?",
-                                 (job["job_id"], call.get("id", ""))).fetchone()
-        needs_verification = not conn.execute("SELECT 1 FROM agent_refs WHERE job=? AND kind='verification'", (job["job_id"],)).fetchone()
-        known = sum(row.get("objective_evaluations") or 0 for row in rows)
-        fe_remaining = call.get("fe_remaining")
-        if fe_limit is not None:
-            available_fe = max(0, fe_limit - known)
-            fe_remaining = available_fe if fe_remaining is None else min(fe_remaining, available_fe)
-        elapsed_compute = sum(row.get("compute_seconds", 0) for row in rows)
-        verification_reserve = budget.get("verification_reserve_seconds", 10) if needs_verification and call.get("tool") != "verify_solution" else 0
-        compute_remaining = max(0, budget.get("compute_seconds", 180) - elapsed_compute - reserved
-                                - job.get("unknown_compute_seconds_charged", 0) - verification_reserve)
-        if call.get("tool") in COMPUTE:
-            compute_remaining = min(compute_remaining, call.get("timeout", compute_remaining), budget.get("per_tool_seconds", 60))
-        active_remaining = max(0, budget.get("active_seconds", 600) - job.get("active_seconds", 0)
-                               - job.get("unknown_active_seconds_charged", 0))
-        return {"objective_evaluations": fe_remaining, "compute_seconds": min(compute_remaining, active_remaining),
-                "active_seconds": active_remaining,
-                "evaluation_coverage": "partial" if any(row.get("evaluation_accounting") in {"partial", "unmetered"}
-                                                          for row in rows) else "complete"}
+        book = adaptive_execution.ledger(conn, job, current_id=call.get("id"))
+        return adaptive_execution.tool_budget(book, job.get("budget", {}), call)
 
     def registered_input(self, conn, job, problem):
         binding = problem.get("checker_binding")
@@ -329,7 +308,11 @@ class ToolExecutor:
         if problem and problem.get("assignment_binding"):
             self.assignment_input(conn, job, problem)
         path = Path(registered["path"]) if registered else None
-        route = routing.route_capabilities(problem, data["items"], hard_fe=remaining["objective_evaluations"],
+        # Discovery needs total FE for profiling, routing needs the smaller spendable balance.
+        route_fe = remaining.get("solver_objective_evaluations", remaining["objective_evaluations"])
+        if route_fe is not None and remaining["evaluation_coverage"] == "partial":
+            route_fe = None  # record policy incompatibility below, not numeric exhaustion
+        route = routing.route_capabilities(problem, data["items"], hard_fe=route_fe,
                                            remaining_seconds=remaining["compute_seconds"], environment=environment,
                                            requirement=(problem or {}).get("routing_requirement", "auto"),
                                            structured_input_path=path)
@@ -362,6 +345,11 @@ class ToolExecutor:
                 data["routing"]["recommended"] = ({key: recommendation[key] for key in ("solver_id", "config_id", "catalog_hash")
                                                    if key in recommendation} if recommendation else None)
                 data["routing"]["decision_ref"] = ref
+                aliases = card_refs(job, record, route["eligible"], environment)
+                for item in data["items"]:
+                    token = aliases.get((item["id"], item.get("config_id")))
+                    if token and item["available"] and item["kind"] == "registered_solver":
+                        item["card_ref"] = token
                 if "adaptive_evaluation_limit" in job:
                     catalog = [c for c in route["eligible"] if c.get("configuration_status") == "qualified"
                                and c.get("evaluation_accounting") == "metered" and c.get("config_id")]
