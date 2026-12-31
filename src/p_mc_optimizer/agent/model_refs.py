@@ -137,3 +137,22 @@ def project(history, state, names, tool_limit):
         rendered = db.dump(result)
         if len(rendered) <= tool_limit:
             msg["content"] = rendered
+
+
+def compact_state(state):
+    """For a tight context keep every record and link, omitting duplicated UUIDs."""
+    records = state.get("refs", [])
+    by_ref = {r["ref"]: r["alias"] for r in records if "alias" in r and "ref" in r}
+    if not by_ref:
+        return state
+    compact = []
+    for record in records:
+        row = record.copy()
+        if row.get("ref") in by_ref:
+            del row["ref"]
+        if row.get("problem_ref") in by_ref:
+            row["problem_ref"] = by_ref[row["problem_ref"]]
+        if row.get("candidate_refs"):
+            row["candidate_refs"] = [by_ref.get(ref, ref) for ref in row["candidate_refs"]]
+        compact.append(row)
+    return {**state, "refs": compact}

@@ -244,3 +244,23 @@ def test_old_problem_alias_never_redirects_and_invalid_final_offers_live_names(t
     assert report["final"]["problem_ref"] == report["facts"]["problem"]["ref"]
     assert report["facts"]["problem"]["revision"] == 2
     assert report["usage"]["known_objective_evaluations"] == 0
+
+
+def test_large_context_keeps_aliases_and_links_without_mutating_records():
+    from p_mc_optimizer.agent.context import bounded_context
+
+    ids = [f"00000000-0000-0000-0000-{i:012}" for i in range(309)]
+    state = {"refs": [{"ref": ids[0], "kind": "run", "candidate_refs": ids[1:], "alias": "run_1"},
+                      *[{"ref": ref, "kind": "candidate", "alias": f"candidate_{i}"}
+                        for i, ref in enumerate(ids[1:], 1)]]}
+    before = db.digest(state)
+    large = bounded_context([], state, 64000)
+    assert _state({"messages": large}) == state
+    cap = len(db.dump(large)) - 1
+    compact = bounded_context([], state, cap)
+    assert len(db.dump(compact)) <= cap
+    rows = _state({"messages": compact})["refs"]
+    assert len(rows) == 309 and rows[0]["candidate_refs"] == [row["alias"] for row in rows[1:]]
+    assert db.digest(state) == before
+    with pytest.raises(ValueError, match="CONTEXT_BUDGET_EXHAUSTED"):
+        bounded_context([], state, 1000)

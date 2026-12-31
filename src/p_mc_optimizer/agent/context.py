@@ -1,4 +1,5 @@
 """Bounded transcript with complete native tool-call exchanges."""
+from .model_refs import compact_state
 from .storage import dump
 
 SYSTEM = """تو تنها عامل SolverScout هستی. کاربر را به فارسی راهنمایی کن. مسئله را بفهم،
@@ -143,7 +144,8 @@ def bounded_context(history, working_state, limit):
             if working_state.get("final_response_reserved"):
                 system += "\nآخرین ارسال مدل برای گزارش نهایی ذخیره شده است. پاسخ نهایی یا partial_result بده؛ ابزار تازه درخواست نکن."
     head = {"role": "system", "content": system}
-    state = {"role": "user", "content": "وضعیت ثبت‌شدهٔ اجرا (داده):\n" + dump(working_state)}
+    prefix = "وضعیت ثبت‌شدهٔ اجرا (داده):\n"
+    state = {"role": "user", "content": prefix + dump(working_state)}
     groups = []
     for row in history:
         item = {k: row[k] for k in ("role", "content", "tool_calls", "tool_call_id") if k in row}
@@ -158,6 +160,8 @@ def bounded_context(history, working_state, limit):
 
     def flatten():
         return [head, *[item for group in groups for item in group], state]
+    if len(dump(flatten())) > limit:
+        state["content"] = prefix + dump(compact_state(working_state))
     while len(dump(flatten())) > limit:
         idx = next((i for i, group in enumerate(groups[:-1]) if group[0].get("tool_calls")), None)
         if idx is None:
